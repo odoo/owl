@@ -131,7 +131,7 @@ used for the same purpose:
   the template reads the new one. Do not derive state from it in a
   [`computed`](computed_values.md) value, an [effect](effects.md) or
   [`useOnChange`](hooks.md#useonchange).
-- a **signal prop** ([`t.signal(...)`](types_validation.md#tsignaltype)) is a
+- a **signal prop** ([`t.signal(...)`](types_validation.md#tsignaltype-options)) is a
   value the component reacts to. The component reads it with
   `this.props.value()`, and everything that reads it (templates, computed
   values, effects) is notified when it changes, without re-rendering the

@@ -211,8 +211,9 @@ props = useProps({
   effects), and the parent passes the signal itself (`value="this.count"`, not
   `value="this.count()"`). Only the components reading it re-render. A plain
   value is accepted too: `useProps` checks it against `type` and serves it
-  through a signal of the child. A parent that has a plain value can pass
-  `value.signal="expr"`.
+  through a signal of the child. A parent can also pass `value.signal="expr"`:
+  the child evaluates `expr` in a computed, so it must read a signal, a proxy
+  or a constant (a plain field changed by the parent leaves the child stale).
 - Props are read-only. Assigning `this.props.x = ...` throws. Ask the parent
   to change them (callback prop, or a signal prop declared
   `t.signal(type, { settable: true })`, which the child may `.set()`).
@@ -235,7 +236,7 @@ expression evaluated in the parent:
 <Child onSave.bind="this.save"/>                   <!-- bound to the parent -->
 <Child onDelete.alike="() => this.delete(item.id)"/> <!-- ignored when comparing props -->
 <Child label.translate="Some text"/>                <!-- literal, translated string -->
-<Child value.signal="this.state.count"/>            <!-- wrap a plain value in a stable signal -->
+<Child value.signal="this.state.count"/>            <!-- evaluated in the child: read a signal or a proxy -->
 ```
 
 - `title="hello"` passes the variable `hello` (usually `undefined`), not a

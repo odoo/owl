@@ -7,8 +7,9 @@ Here is what you need to do:
 
 - Convert the `x` and `y` fields in the window descriptor from plain numbers
   to **signals**, so updating them triggers a re-render
-- Update the `Window` props to accept `x` and `y` as `t.signal()`, and read
-  them with `()` in the template
+- Update the `Window` props to accept `x` and `y` as
+  `t.signal(t.number(), { settable: true })`, since the window sets them, and
+  read them with `()` in the template
 - Add a `startDrag` method to the `Window` component that listens to
   `mousemove` and `mouseup` on the document to update `x` and `y`
 - Bind `startDrag` to `t-on-mousedown` on the title bar

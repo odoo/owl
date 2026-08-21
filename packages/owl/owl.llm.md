@@ -209,17 +209,21 @@ props = useProps({
 - **Signal props** are for values the component reacts to: declare
   `t.signal(type)`, read `this.props.value()` (in the template, `computed`,
   effects), and the parent passes the signal itself (`value="this.count"`, not
-  `value="this.count()"`). Only the components reading it re-render. A parent
-  that has a plain value can pass `value.signal="expr"`.
+  `value="this.count()"`). Only the components reading it re-render. A plain
+  value is accepted too: `useProps` checks it against `type` and serves it
+  through a signal of the child. A parent that has a plain value can pass
+  `value.signal="expr"`.
 - Props are read-only. Assigning `this.props.x = ...` throws. Ask the parent
-  to change them (callback prop, or a signal prop the child may `.set()`).
+  to change them (callback prop, or a signal prop declared
+  `t.signal(type, { settable: true })`, which the child may `.set()`).
 - Validation (against the schema) only runs in dev mode. Extra props not in
   the schema are allowed. With a schema, `this.props` only has the declared
   keys.
 - `useProps.static("name", type?)` reads one prop once and stores the value
   directly (`todo = useProps.static("todo", t.instanceOf(Todo))`). In dev
   mode it throws if the parent later passes a different reference. Use it
-  for identity-stable values (models, buses, signals).
+  for identity-stable values (models, buses, signals). In a schema,
+  `type.static()` does the same for one key of `useProps({ ... })`.
 - `useProps` may be called several times in one component.
 
 Passing props from a parent template. Every attribute value is a JS
@@ -276,7 +280,7 @@ type User = typeof userType.type; // the TypeScript type of the values (type pos
 | `t.instanceOf(Class)` | an instance of `Class` |
 | `t.constructor(Class)`, `t.component()` | `Class` itself or a subclass / a component class |
 | `t.ref(ElementClass?)` | `null` or an `HTMLElement` (of that class) |
-| `t.signal(type?)` | a signal or computed value |
+| `t.signal(type?, { settable: true }?)` | a signal or computed value; with `settable`, it must have a `set` method |
 | `t.function(params?, returnType?)` | a function |
 | `t.promise(type?)` | a `Promise` |
 | `t.or([typeA, typeB])` | any of the types (there is no `t.union`) |
@@ -290,7 +294,8 @@ type User = typeof userType.type; // the TypeScript type of the values (type pos
 - **Only checked for TypeScript**, not at runtime: the parameters and return
   type of `t.function`, the value type of `t.signal` and `t.promise`, and the
   `type` option of `signal(value, { type })`. `t.signal(t.number())` accepts a
-  signal holding a string.
+  signal holding a string. Only a plain value given to a read-only `t.signal`
+  key of `useProps` is checked against the value type.
 - `schema.toShape()` (on `t.object`, `t.strictObject` and `t.and` of them)
   returns the `{ key: type }` map, to reuse a schema as props:
   `useProps(userType.toShape())`.

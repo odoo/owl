@@ -6,8 +6,8 @@ export class Window extends Component {
     props = useProps({
         title: t.string(),
         onClose: t.function().optional(),
-        x: t.signal().optional(),
-        y: t.signal().optional(),
+        x: t.signal(t.number(), { settable: true }).optional(),
+        y: t.signal(t.number(), { settable: true }).optional(),
         zIndex: t.signal().optional(),
         component: t.function().optional(),
     });

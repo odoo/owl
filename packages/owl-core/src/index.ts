@@ -18,6 +18,7 @@ export {
   untrack,
   type Equals,
   type ReactiveValue,
+  type WritableReactiveValue,
   type Atom,
   type ComputationAtom,
   ComputationFlags,

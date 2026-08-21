@@ -48,14 +48,18 @@ export declare const isStatic: unique symbol;
 export type Static<T> = T & {
   [isStatic]: T;
   optional(): Optional<T & { [isStatic]: T }>;
-  optional(
-    value: T extends Function ? () => T : StringLike<T> | (() => StringLike<T>)
-  ): WithDefault<T & { [isStatic]: T }>;
+  optional(value: DefaultValue<T>): WithDefault<T & { [isStatic]: T }>;
 };
 
 // A string type also accepts a `String` object: `stringType` validates one, and
 // the vdom renders it as text.
 export type StringLike<T> = [string] extends [T] ? T | String : T;
+
+export type DefaultValue<T> = T extends Function ? () => T : StringLike<T> | (() => StringLike<T>);
+
+// Phantom brand of a read-only `types.signal()`: props promote a plain value passed on it.
+export declare const isPromotable: unique symbol;
+export type Promotable<T> = { [isPromotable]: T };
 
 // Type-level brand carried by every type built by the `types` factories. It
 // is phantom: at runtime, only the `optional` method exists on the validator.
@@ -74,9 +78,7 @@ export type Type<T> = T & {
    * per consumer, so mutable defaults ([], {}) are not shared. A default for
    * a function type must use the factory form.
    */
-  optional(
-    value: T extends Function ? () => T : StringLike<T> | (() => StringLike<T>)
-  ): WithDefault<T>;
+  optional(value: DefaultValue<T>): WithDefault<T>;
   /**
    * Marks the type as static: props read such a key once and keep it. Only
    * meaningful at the top level of a prop declaration.
@@ -147,15 +149,39 @@ export type ResolveOptionalEntries<T> = PrettifyShape<
   GetRequiredEntries<T> & GetOptionalEntries<T>
 >;
 
+type Not<B extends boolean> = B extends true ? false : true;
+type IsPromotable<T> = IsAny<T> extends true ? false : T extends Promotable<any> ? true : false;
+type PromotedValue<T> = T extends Promotable<infer U> ? U : never;
+type IsAbsentForReader<T> = IsOptional<T> extends true ? Not<IsPromotable<T>> : false;
+type IsOmittable<T> = IsOptional<T> extends true ? true : HasDefault<T>;
+type ReaderValue<T> =
+  IsPromotable<T> extends true
+    ? IsOptional<T> extends true
+      ? ReactiveValue<PromotedValue<T> | undefined>
+      : StripBrands<T>
+    : StripBrands<T>;
+type ParentValue<T> =
+  IsPromotable<T> extends true ? StripBrands<T> | PromotedValue<T> : StripBrands<T>;
+
 // Object type as seen by the reader of the values once defaults are applied:
 // defaulted keys are required (the default fills them), only optional keys
-// may be absent. Resolves to a flat object type, so editors display it
-// expanded.
+// may be absent, except a read-only signal key, which props promote even when
+// omitted. Resolves to a flat object type, so editors display it expanded.
 export type ResolveReaderObjectType<T> = PrettifyShape<
   {
-    [K in keyof T as IsOptional<T[K]> extends true ? never : K]: StripBrands<T[K]>;
+    [K in keyof T as IsAbsentForReader<T[K]> extends true ? never : K]: ReaderValue<T[K]>;
   } & {
-    [K in keyof T as IsOptional<T[K]> extends true ? K : never]?: StripBrands<T[K]>;
+    [K in keyof T as IsAbsentForReader<T[K]> extends true ? K : never]?: StripBrands<T[K]>;
+  }
+>;
+
+// Object type as seen by the parent giving the props: a read-only signal key
+// also takes the plain value that props promote.
+export type ResolveParentObjectType<T> = PrettifyShape<
+  {
+    [K in keyof T as IsOmittable<T[K]> extends true ? never : K]: ParentValue<T[K]>;
+  } & {
+    [K in keyof T as IsOmittable<T[K]> extends true ? K : never]?: ParentValue<T[K]>;
   }
 >;
 
@@ -209,6 +235,28 @@ export interface SignalTypeMeta {
 /** Returns the signal metadata of a `types.signal(...)` type, if it is one. */
 export function getSignalType(type: any): SignalTypeMeta | undefined {
   return findInChain(type, signalSymbol)?.[signalSymbol];
+}
+
+/**
+ * Returns the validator of a prop typed `type`: props promote a plain value
+ * passed on a read-only signal key, so that value is checked against the
+ * inner type.
+ */
+export function promotableType(type: any): any {
+  const meta = getSignalType(type);
+  if (!meta || meta.settable) {
+    return type;
+  }
+  const validate = function validatePromotable(context: ValidationContext) {
+    const value = context.value;
+    if (value === undefined || (typeof value === "function" && value[atomSymbol])) {
+      context.validate(type);
+    } else if (meta.type) {
+      context.validate(meta.type);
+    }
+  } as any;
+  validate[innerTypeSymbol] = type;
+  return validate;
 }
 
 // Runtime implementation of the `optional` method declared on `Type`. With a
@@ -688,9 +736,25 @@ interface SignalTypeOptions {
   settable?: boolean;
 }
 
-function reactiveValueType(): Type<ReactiveValue<any>>;
-function reactiveValueType<T>(): Type<ReactiveValue<T>>;
-function reactiveValueType<T>(type: T): Type<ReactiveValue<StripBrands<T>>>;
+// No `.static()`: a signal prop is static by nature, and the wrapper would drop
+// the promotion brand.
+type NoStatic = { static: never };
+
+// A signal default would be called as a factory: the child would get a copy.
+type NotASignal<V> = V extends Function ? V & { set?: never } : V;
+
+type ReadonlySignalType<T> = {
+  optional(): Optional<ReactiveValue<T>> & Promotable<T> & NoStatic;
+  optional(
+    value: NotASignal<DefaultValue<T>> | (() => ReactiveValue<T>)
+  ): WithDefault<ReactiveValue<T>> & Promotable<T> & NoStatic;
+} & Type<ReactiveValue<T>> &
+  Promotable<T> &
+  NoStatic;
+
+function reactiveValueType(): ReadonlySignalType<any>;
+function reactiveValueType<T>(): ReadonlySignalType<T>;
+function reactiveValueType<T>(type: T): ReadonlySignalType<StripBrands<T>>;
 function reactiveValueType<T>(
   type: T,
   options: { settable: true }

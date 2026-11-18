@@ -38,6 +38,7 @@ export class ComponentNode extends Scope implements VNode<ComponentNode> {
   renderFn!: Function;
   parent: ComponentNode | null;
   children: { [key: string]: ComponentNode } = Object.create(null);
+  signals: Map<string, any> | null = null;
 
   willUpdateProps: LifecycleHook[] = [];
   // Fired right after `props` is applied to `node.props` on a parent re-render,
@@ -295,6 +296,7 @@ export class ComponentNode extends Scope implements VNode<ComponentNode> {
     this.status = STATUS.MOUNTED;
     this.fiber!.renderState |= APPLIED_TO_DOM;
     this.children = this.fiber!.childrenMap;
+    this.signals = this.fiber!.signals;
     this.fiber = null;
   }
 
@@ -332,6 +334,7 @@ export class ComponentNode extends Scope implements VNode<ComponentNode> {
     }
     const fiber = this.fiber!;
     this.children = fiber.childrenMap;
+    this.signals = fiber.signals;
     removalDepth++;
     try {
       this.bdom!.patch(fiber.bdom!, hasChildren);

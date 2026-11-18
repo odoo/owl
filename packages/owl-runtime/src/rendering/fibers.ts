@@ -44,6 +44,7 @@ export function makeRootFiber(node: ComponentNode): Fiber {
     root.locked = false;
     current.children = [];
     current.childrenMap = {};
+    current.signals = null;
     current.bdom = null;
     if (fibersInError.has(current)) {
       fibersInError.delete(current);
@@ -153,6 +154,7 @@ export class Fiber {
   renderState = 0;
   deep: boolean = false;
   childrenMap: ComponentNode["children"] = {};
+  signals: ComponentNode["signals"] = null;
 
   constructor(node: ComponentNode, parent: Fiber | null) {
     this.node = node;
@@ -377,6 +379,7 @@ export class MountFiber extends RootFiber {
     try {
       const node = this.node;
       node.children = this.childrenMap;
+      node.signals = this.signals;
       (node.app.constructor as any).validateTarget(this.target!);
       if (node.bdom) {
         // this is a complicated situation: if we mount a fiber with an existing

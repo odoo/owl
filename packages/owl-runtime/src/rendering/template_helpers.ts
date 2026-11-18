@@ -197,22 +197,18 @@ function callHandler(fn: any, ctx: any, ev: Event) {
 
 type CachedSignal<T> = Signal<T> & { readonly: ReactiveValue<T> };
 
-const signalCaches = new WeakMap<ComponentNode, Map<string, CachedSignal<any>>>();
-
 function toSignal(node: ComponentNode, cacheKey: string, value: any): ReactiveValue<any> {
-  let cache = signalCaches.get(node);
-  if (!cache) {
-    cache = new Map();
-    signalCaches.set(node, cache);
-  }
-  const existing = cache.get(cacheKey);
+  const fiber = node.fiber!;
+  const signals = (fiber.signals ||= new Map());
+  const existing: CachedSignal<any> | undefined = node.signals?.get(cacheKey);
   if (existing) {
     existing.set(value);
+    signals.set(cacheKey, existing);
     return existing.readonly;
   }
   const s = signal(value) as CachedSignal<any>;
   s.readonly = computed(s);
-  cache.set(cacheKey, s);
+  signals.set(cacheKey, s);
   return s.readonly;
 }
 

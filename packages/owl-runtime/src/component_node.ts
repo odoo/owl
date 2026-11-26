@@ -11,7 +11,17 @@ import {
 } from "@odoo/owl-core";
 import type { App } from "./app";
 import { Component, ComponentConstructor } from "./component";
-import { Content, create, mountTree, Owner } from "./rendering/content";
+import {
+  Content,
+  create,
+  getCurrentTransition,
+  inTransition,
+  markPropsUpdated,
+  mountTree,
+  Owner,
+  Transition,
+  transitionForUpdate,
+} from "./rendering/content";
 import { handleError } from "./rendering/error_handling";
 
 // -----------------------------------------------------------------------------
@@ -20,9 +30,10 @@ import { handleError } from "./rendering/error_handling";
 //
 // A component is rendered once: its template is instantiated in its owner, and
 // render effects keep the dom up to date. A component with onWillStart hooks
-// shows an empty placeholder until they resolve. Props are updated in place
-// (see updateProps): the component is not re-rendered, its render effects
-// re-run if they read a prop that changed.
+// renders once they resolve, and its transition (see rendering/content.ts)
+// waits for it: the content containing it is inserted in the dom only then.
+// Props are updated in place (see updateProps): the component is not
+// re-rendered, its render effects re-run if they read a prop that changed.
 // -----------------------------------------------------------------------------
 
 type LifecycleHook = Function;
@@ -41,15 +52,16 @@ export class ComponentNode extends Scope implements Content {
   placeholder: Text | null = null;
   // waiting for its onWillStart hooks
   pending = false;
-  // whether the initial mount of the root waits for this component
-  countedAsPending = false;
+  // the transition in which the component was created, and whether it waits
+  // for this component
+  transition: Transition | null = getCurrentTransition();
+  counted = false;
+  // the transition the dom of this component waits for: its regions hold new
+  // content for it, and its other render effects are deferred
+  pendingTransition: Transition | null = null;
   propsVersion = 0;
-
-  // root only: components of the initial tree waiting for onWillStart, and
-  // whether the root was inserted in its target
-  pendingCount = 0;
-  inserted = false;
-  readyCallbacks: (() => void)[] | null = null;
+  // releases the transition waiting for an async onWillUpdateProps
+  propsWait: (() => void) | null = null;
 
   willUpdateProps: LifecycleHook[] = [];
   // Fired right after `props` is applied to `node.props`, so reactive prop
@@ -105,8 +117,9 @@ export class ComponentNode extends Scope implements Content {
   }
 
   /**
-   * Renders the component: right away, or once its onWillStart hooks resolve
-   * (with a placeholder until then).
+   * Renders the component: right away, or once its onWillStart hooks resolve.
+   * Its transition waits for it (if it did not commit, otherwise the component
+   * shows a placeholder until then).
    */
   start() {
     if (!this.willStart.length) {
@@ -137,10 +150,10 @@ export class ComponentNode extends Scope implements Content {
     }
     this.pending = true;
     this.placeholder = document.createTextNode("");
-    // the initial mount of the root waits for the components of its tree
-    if (!this.root.inserted) {
-      this.countedAsPending = true;
-      this.root.pendingCount++;
+    const transition = this.transition;
+    if (transition && !transition.committed) {
+      this.counted = true;
+      transition.add();
     }
     const promise = error ? Promise.reject(error) : Promise.all(promises!);
     promise
@@ -157,7 +170,8 @@ export class ComponentNode extends Scope implements Content {
           this.content!.mount(parentEl, placeholder);
           placeholder.remove();
         }
-        if (this.parent ? this.parent.status === STATUS.MOUNTED : this.inserted) {
+        // otherwise, the commit of the transition mounts it
+        if (!this.counted && this.parent?.status === STATUS.MOUNTED) {
           mountTree(this);
         }
       })
@@ -172,39 +186,27 @@ export class ComponentNode extends Scope implements Content {
       .finally(() => this.releasePending());
   }
 
+  /** The transition no longer waits for this component (may commit it). */
   releasePending() {
-    if (this.countedAsPending) {
-      this.countedAsPending = false;
-      this.root.decrementPending();
+    if (this.counted) {
+      this.counted = false;
+      this.transition!.decrement();
     }
   }
 
   renderContent() {
     const ctx = { this: this.component, __owl__: this };
-    this.content = create(this.owner, () => this.template.call(this.component, ctx, this));
-  }
-
-  decrementPending() {
-    if (--this.pendingCount === 0 && this.readyCallbacks) {
-      const callbacks = this.readyCallbacks;
-      this.readyCallbacks = null;
-      for (const cb of callbacks) {
-        cb();
-      }
-    }
-  }
-
-  /** Resolves when no component of the initial tree waits for onWillStart. */
-  whenReady(): Promise<void> {
-    if (!this.pendingCount) {
-      return Promise.resolve();
-    }
-    return new Promise((resolve) => (this.readyCallbacks ||= []).push(resolve));
+    // the components it creates belong to the same transition
+    this.content = inTransition(this.transition, () =>
+      create(this.owner, () => this.template.call(this.component, ctx, this))
+    );
   }
 
   /**
    * Called by the props effect of the parent. The component is not
    * re-rendered: the props signals (see useProps) notify what read them.
+   * An async onWillUpdateProps delays the transition of the parent (see
+   * rendering/content.ts), and the new props are applied when it resolves.
    */
   updateProps(props: Record<string, any>) {
     if (!propsChanged(this.props, props)) {
@@ -240,17 +242,57 @@ export class ComponentNode extends Scope implements Content {
       }
     }
     if (promises) {
-      Promise.all(promises).then(
-        () => {
-          if (version === this.propsVersion && this.status < STATUS.DESTROYED) {
-            this.applyProps(props);
-          }
-        },
-        (error) => handleError({ node: this, error })
-      );
+      // the transition the update of the parent waits for (which this
+      // component waits for too), or the one this component was created in if
+      // its content is not in the dom yet
+      const created = this.transition;
+      let transition: Transition;
+      if (created && !created.committed) {
+        transition = created;
+      } else {
+        transition = transitionForUpdate(this.parent!);
+        transition.join(this);
+        transition.waitFrom(this.parent!);
+      }
+      transition.add();
+      const release = () => {
+        if (this.propsWait === release) {
+          this.propsWait = null;
+          transition.decrement();
+        }
+      };
+      // a previous update still waiting is superseded
+      this.propsWait?.();
+      this.propsWait = release;
+      Promise.all(promises)
+        .then(
+          () => {
+            if (version === this.propsVersion && this.status < STATUS.DESTROYED) {
+              this.applyPropsInTransition(props);
+            }
+          },
+          (error) => handleError({ node: this, error })
+        )
+        .finally(release);
     } else {
-      this.applyProps(props);
+      this.propsWait?.();
+      this.applyPropsInTransition(props);
     }
+  }
+
+  /**
+   * Applies new props. If the dom of the parent waits for a transition, so
+   * does the dom of this component: it joins it (its render effects computing
+   * props still run, so its children get their new props too).
+   */
+  applyPropsInTransition(props: Record<string, any>) {
+    const pending = this.parent && this.parent.pendingTransition;
+    const created = this.transition;
+    if (pending && (!created || created.committed)) {
+      pending.join(this);
+    }
+    markPropsUpdated(this);
+    this.applyProps(props);
   }
 
   applyProps(props: Record<string, any>) {
@@ -292,8 +334,9 @@ export class ComponentNode extends Scope implements Content {
     this.owner?.dispose();
     this.finalize((e) => handleError({ error: e, node: this }));
     this.parent?.children.delete(this);
-    // destroyed while waiting for onWillStart: the initial mount goes on
+    // destroyed while waiting: its transition goes on
     this.releasePending();
+    this.propsWait?.();
   }
 
   /** Unmounts, removes and disposes this component. */
@@ -336,7 +379,7 @@ export class ComponentNode extends Scope implements Content {
   }
 }
 
-function propsChanged(props1: Record<string, any>, props2: Record<string, any>): boolean {
+export function propsChanged(props1: Record<string, any>, props2: Record<string, any>): boolean {
   for (const k in props2) {
     if (props1[k] !== props2[k]) {
       return true;

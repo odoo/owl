@@ -203,28 +203,55 @@ function byDepth(a: ComputationAtom, b: ComputationAtom) {
   return a.depth! - b.depth!;
 }
 
-const batchProcessEffects = batched(processEffects);
-function processEffects() {
+/**
+ * Runs the render effects queued so far (and the ones they queue) right away,
+ * instead of in the next flush. Used by owl-runtime to apply a whole update
+ * before calling the onMounted hooks of the components it inserts.
+ */
+export function flushRenderEffects() {
+  const [hasError, error] = runRenderEffects();
+  if (hasError) {
+    throw error;
+  }
+}
+
+/**
+ * Runs the queued render effects, in ascending `depth` order. Running one may
+ * queue others (e.g. a component's props effect notifies its child's render
+ * effects): they are merged into the rest of the queue, so that the next
+ * effect to run is always the one with the lowest depth (owl-runtime uses
+ * this to run the effects of some kinds before others).
+ */
+function runRenderEffects(): [boolean, unknown] {
   let hasError = false;
   let error: unknown;
-  // Render effects first, parents before children. Running one may queue
-  // others (e.g. a component's props effect notifies its child's render
-  // effects), hence the loop.
-  while (renderObservers.length) {
-    const queue = renderObservers;
-    renderObservers = [];
-    queue.sort(byDepth);
-    for (let i = 0; i < queue.length; i++) {
-      try {
-        updateComputation(queue[i]);
-      } catch (e) {
-        if (!hasError) {
-          hasError = true;
-          error = e;
-        }
+  let queue = renderObservers;
+  renderObservers = [];
+  queue.sort(byDepth);
+  let i = 0;
+  while (i < queue.length || renderObservers.length) {
+    if (renderObservers.length) {
+      queue = queue.slice(i).concat(renderObservers);
+      renderObservers = [];
+      queue.sort(byDepth);
+      i = 0;
+    }
+    try {
+      updateComputation(queue[i++]);
+    } catch (e) {
+      if (!hasError) {
+        hasError = true;
+        error = e;
       }
     }
   }
+  return [hasError, error];
+}
+
+const batchProcessEffects = batched(processEffects);
+function processEffects() {
+  // render effects first
+  let [hasError, error] = runRenderEffects();
   const pending = observers;
   observers = [];
   for (let i = 0; i < pending.length; i++) {

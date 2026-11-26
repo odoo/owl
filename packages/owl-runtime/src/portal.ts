@@ -3,7 +3,7 @@ import { Component } from "./component";
 import { useEffect } from "./hooks";
 import { onMounted, onWillDestroy } from "./lifecycle_hooks";
 import { useProps } from "./props";
-import { Content, create, mountOwner, Owner } from "./rendering/content";
+import { Content, create, inTransition, mountOwner, Owner, Transition } from "./rendering/content";
 import { helpers } from "./rendering/template_helpers";
 import { xml } from "./template_set";
 import { types as t } from "./types";
@@ -38,22 +38,35 @@ export class Portal extends Component {
       }
     };
 
-    // the content is inserted once the portal itself is mounted, so that a
-    // selector target (or a ref) can be resolved
+    // the content is created once the portal itself is mounted, so that a
+    // selector target (or a ref) can be resolved, and inserted once the
+    // components it contains are ready
     let isMounted = false;
     const render = () => {
       const target = resolveTarget(this.props.target);
       if (!target) {
         return;
       }
-      const owner = new Owner(node, node.owner);
+      const transition = new Transition();
       const ctx = { this: this, __owl__: node };
-      const content = create(owner, () => helpers.callSlot(ctx, node, "default", null, null, null));
-      current = { owner, content };
-      content.mount(target, null);
-      if (node.status === STATUS.MOUNTED) {
-        mountOwner(owner);
-      }
+      const entry = inTransition(transition, () => {
+        const owner = new Owner(node, node.owner);
+        const content = create(owner, () =>
+          helpers.callSlot(ctx, node, "default", null, null, null)
+        );
+        return { owner, content };
+      });
+      const { owner, content } = entry;
+      current = entry;
+      transition.onReady(() => {
+        if (current === entry) {
+          transition.committed = true;
+          content.mount(target, null);
+          if (node.status === STATUS.MOUNTED) {
+            mountOwner(owner);
+          }
+        }
+      });
     };
 
     onMounted(() => {

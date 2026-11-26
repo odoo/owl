@@ -1,10 +1,13 @@
 import {
   Component,
+  ErrorBoundary,
   mount,
   onMounted,
   onWillDestroy,
   onWillStart,
   onWillUnmount,
+  onWillUpdateProps,
+  Portal,
   proxy,
   signal,
   t,
@@ -270,31 +273,380 @@ describe("onWillStart", () => {
     expect(fixture.innerHTML).toBe("<div><b>child</b></div>");
   });
 
-  test("a later component shows a placeholder until it resolves", async () => {
+  test("a new branch is inserted once its components are ready", async () => {
+    const steps: string[] = [];
+    const def = makeDeferred();
+    class A extends Component {
+      static template = xml`<i>a</i>`;
+      setup() {
+        onWillUnmount(() => steps.push("A willUnmount"));
+        onWillDestroy(() => steps.push("A willDestroy"));
+      }
+    }
+    class B extends Component {
+      static template = xml`<b>b</b>`;
+      setup() {
+        onWillStart(() => def);
+        onMounted(() => steps.push(`B mounted: ${fixture.innerHTML}`));
+      }
+    }
+    class Parent extends Component {
+      static template = xml`<div><A t-if="!this.flag()"/><B t-else=""/></div>`;
+      static components = { A, B };
+      flag = signal(false);
+    }
+    const parent = await mount(Parent, fixture);
+    parent.flag.set(true);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><i>a</i></div>");
+    expect(steps).toEqual([]);
+
+    def.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><b>b</b></div>");
+    expect(steps).toEqual(["A willUnmount", "A willDestroy", "B mounted: <div><b>b</b></div>"]);
+  });
+
+  test("the dom of a component waits for its transition", async () => {
     const steps: string[] = [];
     const def = makeDeferred();
     class Child extends Component {
       static template = xml`<b>child</b>`;
       setup() {
         onWillStart(() => def);
-        onMounted(() => steps.push("child mounted"));
+        // the whole update is applied before the new components are mounted
+        onMounted(() => steps.push(fixture.innerHTML));
       }
     }
     class Parent extends Component {
-      static template = xml`<div>a<Child t-if="this.show()"/>b</div>`;
+      static template = xml`
+        <div><p t-out="this.count()"/><Child t-if="this.flag()"/></div>`;
+      static components = { Child };
+      flag = signal(false);
+      count = signal(0);
+    }
+    const parent = await mount(Parent, fixture);
+    parent.flag.set(true);
+    parent.count.set(1);
+    await nextTick();
+    parent.count.set(2);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><p>0</p></div>");
+
+    def.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><p>2</p><b>child</b></div>");
+    expect(steps).toEqual(["<div><p>2</p><b>child</b></div>"]);
+  });
+
+  test("an async onWillUpdateProps delays the update of its parent", async () => {
+    const def = makeDeferred();
+    class Child extends Component {
+      static template = xml`<b t-out="this.props.value"/>`;
+      props = useProps({ value: t.number() });
+      setup() {
+        onWillUpdateProps(() => def);
+      }
+    }
+    class Parent extends Component {
+      static template = xml`<div><p t-out="this.value()"/><Child value="this.value()"/></div>`;
+      static components = { Child };
+      value = signal(0);
+    }
+    const parent = await mount(Parent, fixture);
+    parent.value.set(1);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><p>0</p><b>0</b></div>");
+
+    def.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><p>1</p><b>1</b></div>");
+  });
+
+  test("an update waits for the async onWillUpdateProps of a grandchild", async () => {
+    const def = makeDeferred();
+    class GrandChild extends Component {
+      static template = xml`<b t-out="this.props.value"/>`;
+      props = useProps({ value: t.number() });
+      setup() {
+        onWillUpdateProps(() => def);
+      }
+    }
+    class Child extends Component {
+      static template = xml`<i t-out="this.props.value"/><GrandChild value="this.props.value"/>`;
+      static components = { GrandChild };
+      props = useProps({ value: t.number() });
+    }
+    class Parent extends Component {
+      static template = xml`<div><p t-out="this.value()"/><Child value="this.value()"/></div>`;
+      static components = { Child };
+      value = signal(0);
+    }
+    const parent = await mount(Parent, fixture);
+    parent.value.set(1);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><p>0</p><i>0</i><b>0</b></div>");
+
+    def.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><p>1</p><i>1</i><b>1</b></div>");
+  });
+
+  test("the children of a waiting component are waited for too", async () => {
+    const steps: string[] = [];
+    const defChild = makeDeferred();
+    const defGrandChild = makeDeferred();
+    class GrandChild extends Component {
+      static template = xml`<b>grandchild</b>`;
+      setup() {
+        onWillStart(() => defGrandChild);
+        onMounted(() => steps.push("GrandChild mounted"));
+      }
+    }
+    class Child extends Component {
+      static template = xml`<p>child<GrandChild/></p>`;
+      static components = { GrandChild };
+      setup() {
+        onWillStart(() => defChild);
+        onMounted(() => steps.push("Child mounted"));
+      }
+    }
+    class Parent extends Component {
+      static template = xml`<div>a<Child t-if="this.show()"/></div>`;
       static components = { Child };
       show = signal(false);
     }
     const parent = await mount(Parent, fixture);
     parent.show.set(true);
     await nextTick();
-    expect(fixture.innerHTML).toBe("<div>ab</div>");
+    defChild.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div>a</div>");
     expect(steps).toEqual([]);
+
+    defGrandChild.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div>a<p>child<b>grandchild</b></p></div>");
+    expect(steps).toEqual(["GrandChild mounted", "Child mounted"]);
+  });
+
+  test("a waiting content is destroyed if the region changes again", async () => {
+    const steps: string[] = [];
+    class Child extends Component {
+      static template = xml`<b t-out="this.props.value"/>`;
+      props = useProps({ value: t.number() });
+      setup() {
+        const value = this.props.value;
+        onWillStart(() => (value === 1 ? makeDeferred() : undefined));
+        onMounted(() => steps.push(`mounted ${value}`));
+        onWillDestroy(() => steps.push(`willDestroy ${value}`));
+      }
+    }
+    class Parent extends Component {
+      static template = xml`<div><Child t-if="this.value()" t-key="this.value()" value="this.value()"/></div>`;
+      static components = { Child };
+      value = signal(0);
+    }
+    const parent = await mount(Parent, fixture);
+    parent.value.set(1);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div></div>");
+
+    parent.value.set(2);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><b>2</b></div>");
+    expect(steps).toEqual(["willDestroy 1", "mounted 2"]);
+  });
+
+  test("going back to the content shown drops the waiting one", async () => {
+    const steps: string[] = [];
+    class Child extends Component {
+      static template = xml`<b>child</b>`;
+      setup() {
+        onWillStart(() => makeDeferred());
+        onWillDestroy(() => steps.push("Child willDestroy"));
+      }
+    }
+    class Parent extends Component {
+      static template = xml`<div><Child t-if="this.show()"/><i t-else="">nothing</i></div>`;
+      static components = { Child };
+      show = signal(false);
+    }
+    const parent = await mount(Parent, fixture);
+    const i = fixture.querySelector("i");
+    parent.show.set(true);
+    await nextTick();
+    parent.show.set(false);
+    await nextTick();
+    expect(steps).toEqual(["Child willDestroy"]);
+    expect(fixture.innerHTML).toBe("<div><i>nothing</i></div>");
+    expect(fixture.querySelector("i")).toBe(i);
+  });
+
+  test("the new contents of a component are inserted together", async () => {
+    const defA = makeDeferred();
+    const defB = makeDeferred();
+    class A extends Component {
+      static template = xml`<i>a</i>`;
+      setup() {
+        onWillStart(() => defA);
+      }
+    }
+    class B extends Component {
+      static template = xml`<b>b</b>`;
+      setup() {
+        onWillStart(() => defB);
+      }
+    }
+    class Parent extends Component {
+      static template = xml`<div><A t-if="this.a()"/><B t-if="this.b()"/><p t-if="this.c()">c</p></div>`;
+      static components = { A, B };
+      a = signal(false);
+      b = signal(false);
+      c = signal(false);
+    }
+    const parent = await mount(Parent, fixture);
+    parent.a.set(true);
+    await nextTick();
+    parent.b.set(true);
+    parent.c.set(true);
+    await nextTick();
+    defB.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div></div>");
+
+    defA.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><i>a</i><b>b</b><p>c</p></div>");
+  });
+
+  test("a list update waits for its new rows", async () => {
+    const steps: string[] = [];
+    const def = makeDeferred();
+    class Child extends Component {
+      static template = xml`<b t-out="this.props.id"/>`;
+      props = useProps({ id: t.number() });
+      setup() {
+        if (this.props.id === 3) {
+          onWillStart(() => def);
+        }
+        onMounted(() => steps.push(`mounted ${this.props.id}`));
+      }
+    }
+    class Parent extends Component {
+      static template = xml`
+        <ul><li t-foreach="this.state.items" t-as="item" t-key="item.id"><t t-out="item.text"/><Child id="item.id"/></li></ul>`;
+      static components = { Child };
+      state = proxy({
+        items: [
+          { id: 1, text: "a" },
+          { id: 2, text: "b" },
+        ],
+      });
+    }
+    const parent = await mount(Parent, fixture);
+    steps.splice(0);
+    const lis = [...fixture.querySelectorAll("li")];
+    parent.state.items = [
+      { id: 3, text: "c" },
+      { id: 1, text: "A" },
+    ];
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<ul><li>a<b>1</b></li><li>b<b>2</b></li></ul>");
 
     def.resolve();
     await nextTick();
-    expect(fixture.innerHTML).toBe("<div>a<b>child</b>b</div>");
-    expect(steps).toEqual(["child mounted"]);
+    expect(fixture.innerHTML).toBe("<ul><li>c<b>3</b></li><li>A<b>1</b></li></ul>");
+    expect(fixture.querySelectorAll("li")[1]).toBe(lis[0]);
+    expect(steps).toEqual(["mounted 3"]);
+  });
+
+  test("an error boundary in a waiting content shows its fallback when it commits", async () => {
+    const def = makeDeferred();
+    const defOk = makeDeferred();
+    class Boom extends Component {
+      static template = xml`<b>boom</b>`;
+      setup() {
+        onWillStart(() => def);
+      }
+    }
+    class Ok extends Component {
+      static template = xml`<i>ok</i>`;
+      setup() {
+        onWillStart(() => defOk);
+      }
+    }
+    class Parent extends Component {
+      static template = xml`
+        <div>
+          <t t-if="this.show()">
+            <ErrorBoundary><t t-set-slot="fallback">fallback</t><Boom/></ErrorBoundary>
+            <Ok/>
+          </t>
+        </div>`;
+      static components = { ErrorBoundary, Boom, Ok };
+      show = signal(false);
+    }
+    const parent = await mount(Parent, fixture);
+    parent.show.set(true);
+    await nextTick();
+    def.reject(new Error("kaboom"));
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div></div>");
+
+    defOk.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div>fallback<i>ok</i></div>");
+  });
+
+  test("a portal inserts its content once its components are ready", async () => {
+    const def = makeDeferred();
+    class Child extends Component {
+      static template = xml`<b>child</b>`;
+      setup() {
+        onWillStart(() => def);
+      }
+    }
+    class Parent extends Component {
+      static template = xml`<div><Portal target="'#target'"><p>portal<Child/></p></Portal></div>`;
+      static components = { Portal, Child };
+    }
+    const target = document.createElement("section");
+    target.id = "target";
+    fixture.appendChild(target);
+    await mount(Parent, fixture);
+    expect(target.innerHTML).toBe("");
+
+    def.resolve();
+    await nextTick();
+    expect(target.innerHTML).toBe("<p>portal<b>child</b></p>");
+  });
+
+  test("a region in a waiting content is updated right away", async () => {
+    const def = makeDeferred();
+    class Child extends Component {
+      static template = xml`<b>child</b>`;
+      setup() {
+        onWillStart(() => def);
+      }
+    }
+    class Parent extends Component {
+      static template = xml`
+        <div><t t-if="this.show()"><Child/><t t-if="this.inner()"><i>inner</i></t></t></div>`;
+      static components = { Child };
+      show = signal(false);
+      inner = signal(false);
+    }
+    const parent = await mount(Parent, fixture);
+    parent.show.set(true);
+    await nextTick();
+    parent.inner.set(true);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div></div>");
+
+    def.resolve();
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><b>child</b><i>inner</i></div>");
   });
 
   test("a component destroyed while waiting does not block the initial mount", async () => {

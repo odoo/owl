@@ -11,7 +11,7 @@ import {
   STATUS,
   toRaw,
 } from "@odoo/owl-core";
-import { mountTree } from "./rendering/content";
+import { inTransition, mountTree, Transition } from "./rendering/content";
 import { nodeErrorHandlers } from "./rendering/error_handling";
 import { TemplateSet, TemplateSetConfig } from "./template_set";
 import { validateTarget } from "./utils";
@@ -118,14 +118,20 @@ export class App extends TemplateSet {
     const subConfig = config as SubRootConfig<any>;
     let node: ComponentNode | null = null;
     let error: any = null;
+    // the initial mount: it commits when the root is inserted in its target
+    const transition = new Transition();
     try {
-      node = new ComponentNode(
-        Root,
-        props,
-        this,
-        subConfig.pluginManager || this.pluginManager,
-        null,
-        null
+      node = inTransition(
+        transition,
+        () =>
+          new ComponentNode(
+            Root,
+            props,
+            this,
+            subConfig.pluginManager || this.pluginManager,
+            null,
+            null
+          )
       );
     } catch (e) {
       error = e;
@@ -181,7 +187,7 @@ export class App extends TemplateSet {
         reject(e);
         return (preparedPromise = Promise.reject(e));
       }
-      return (preparedPromise = node!.whenReady());
+      return (preparedPromise = new Promise((resolve) => transition.onReady(resolve)));
     };
 
     const mount = (target: MountTarget, options: MountOptions = {}): Promise<any> => {
@@ -189,9 +195,14 @@ export class App extends TemplateSet {
         return promise;
       }
       App.validateTarget(target);
-      prepare().then(() => {
+      const insert = () => {
         const n = node!;
-        if (destroyed || this.destroyed || n.status !== STATUS.NEW || n.inserted) {
+        if (destroyed || this.destroyed || n.status !== STATUS.NEW || transition.committed) {
+          return;
+        }
+        if (transition.count) {
+          // a component of the initial tree started waiting in the meantime
+          transition.onReady(insert);
           return;
         }
         // the target may have been detached while waiting for onWillStart
@@ -203,15 +214,16 @@ export class App extends TemplateSet {
           ref = target.firstChild;
         }
         n.mount(target, ref);
-        n.inserted = true;
+        transition.committed = true;
         mountTree(n);
-      }, reject);
+      };
+      prepare().then(insert, reject);
       return promise;
     };
 
     const root = {
       get prepared() {
-        return started && !!node && node.pendingCount === 0;
+        return started && !!node && transition.count === 0;
       },
       get destroyed() {
         return destroyed;

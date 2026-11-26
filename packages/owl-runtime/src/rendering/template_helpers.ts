@@ -5,20 +5,24 @@ import {
   OwlError,
   ReactiveValue,
   signal,
+  STATUS,
   untrack,
 } from "@odoo/owl-core";
 import type { App } from "../app";
 import { Component } from "../component";
-import { ComponentNode } from "../component_node";
+import { ComponentNode, propsChanged } from "../component_node";
 import {
   catcher,
   Content,
+  EffectKind,
   getCurrentOwner,
+  inTransition,
   keyed,
   LazyValue,
   list,
   multi,
   out,
+  Owner,
   renderEffect,
   text,
   toggle,
@@ -153,40 +157,115 @@ function resolveComponent(parent: any, name: string): any {
 
 /**
  * A child component. Its props are computed by a render effect in the parent:
- * the first run creates the component, the next ones update its props.
+ * the first run creates the component, the next ones update its props. A
+ * component that is not mounted yet (waiting for onWillStart, or in a content
+ * waiting for a transition) is re-created instead, as with the vdom runtime:
+ * its onWillStart hooks run again, with the new props.
  */
+class ComponentSite implements Content {
+  C: any;
+  node: ComponentNode;
+  owner: Owner;
+  child: ComponentNode | null = null;
+  // if the component could not be created
+  empty: Content | null = null;
+
+  constructor(C: any, node: ComponentNode, propsFn: () => any) {
+    this.C = C;
+    this.node = node;
+    this.owner = getCurrentOwner();
+    let failed = false;
+    renderEffect(() => {
+      const props = propsFn();
+      const child = this.child;
+      if (child) {
+        untrack(() =>
+          child.status === STATUS.NEW ? this.recreate(props) : child.updateProps(props)
+        );
+        return;
+      }
+      if (failed) {
+        return;
+      }
+      untrack(() => {
+        try {
+          this.create(props, null);
+        } catch (e) {
+          failed = true;
+          throw e;
+        }
+      });
+    }, EffectKind.PROPS);
+    if (!this.child) {
+      this.empty = text("");
+    }
+  }
+
+  create(props: any, previous: ComponentNode | null): ComponentNode {
+    const node = this.node;
+    const child = new ComponentNode(this.C, props, node.app, node.pluginManager, node, this.owner);
+    this.child = child;
+    const components = this.owner.components;
+    const index = previous ? components.indexOf(previous) : -1;
+    if (index >= 0) {
+      components[index] = child;
+    } else {
+      components.push(child);
+    }
+    try {
+      child.start();
+    } catch (error) {
+      handleError({ node: child, error });
+    }
+    return child;
+  }
+
+  recreate(props: any) {
+    const previous = this.child!;
+    if (!propsChanged(previous.props, props)) {
+      return;
+    }
+    // its transition cannot commit while the component is replaced
+    const transition =
+      previous.transition && !previous.transition.committed ? previous.transition : null;
+    transition?.add();
+    try {
+      const first = previous.firstNode();
+      const parent = first.parentNode;
+      const next = previous.lastNode().nextSibling;
+      previous.destroy();
+      const child = inTransition(transition, () => this.create(props, previous));
+      if (parent) {
+        child.mount(parent, next);
+      }
+    } finally {
+      transition?.decrement();
+    }
+  }
+
+  current(): Content {
+    return this.child || this.empty!;
+  }
+
+  mount(parent: Node, ref: Node | null) {
+    this.current().mount(parent, ref);
+  }
+
+  remove() {
+    this.current().remove();
+  }
+
+  firstNode(): Node {
+    return this.current().firstNode();
+  }
+
+  lastNode(): Node {
+    return this.current().lastNode();
+  }
+}
+
 function createComponent(C: any, node: ComponentNode, propsFn: () => any): Content {
-  const owner = getCurrentOwner();
-  let child: ComponentNode | null = null;
-  let failed = false;
-  renderEffect(() => {
-    const props = propsFn();
-    if (child) {
-      const c = child;
-      untrack(() => c.updateProps(props));
-      return;
-    }
-    if (failed) {
-      return;
-    }
-    untrack(() => {
-      let c: ComponentNode;
-      try {
-        c = new ComponentNode(C, props, node.app, node.pluginManager, node, owner);
-      } catch (e) {
-        failed = true;
-        throw e;
-      }
-      child = c;
-      owner.components.push(c);
-      try {
-        c.start();
-      } catch (error) {
-        handleError({ node: c, error });
-      }
-    });
-  });
-  return child || text("");
+  return new ComponentSite(C, node, propsFn);
 }
 
 function component(

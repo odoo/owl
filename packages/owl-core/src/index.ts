@@ -30,6 +30,8 @@ export {
   updateComputation,
   removeSources,
   disposeComputation,
+  invalidateComputation,
+  flushRenderEffects,
 } from "./computations";
 
 // Reactivity: signal

@@ -1,17 +1,10 @@
 import { getScope, OwlError } from "@odoo/owl-core";
-import type {
-  compile,
-  CustomDirectives,
-  Template,
-  TemplateBlockDom,
-  TemplateFunction,
-  TemplateHelpers,
-} from "@odoo/owl-compiler";
-import { createBlock, html, list, multi, text, toggler } from "@odoo/owl-blockdom";
+import { compile, CustomDirectives, Template, TemplateFunction } from "@odoo/owl-compiler";
+import { createBlock } from "./blockdom";
 import { helpers } from "./rendering/template_helpers";
 import { ComponentNode } from "./component_node";
 
-const bdom = { text, createBlock, list, multi, html, toggler } satisfies TemplateBlockDom;
+const bdom = { createBlock };
 
 export interface TemplateSetConfig {
   dev?: boolean;
@@ -34,7 +27,7 @@ export class TemplateSet {
   translateFn?: (s: string, translationCtx: string) => string;
   translatableAttributes?: string[];
   customDirectives: CustomDirectives;
-  runtimeUtils: TemplateHelpers;
+  runtimeUtils: object;
   hasGlobalValues: boolean;
 
   constructor(config: TemplateSetConfig = {}) {

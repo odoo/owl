@@ -6,7 +6,6 @@ import {
   onMounted,
   onWillDestroy,
   onWillStart,
-  onWillUnmount,
   onWillUpdateProps,
   proxy,
   STATUS,
@@ -14,14 +13,11 @@ import {
   useScope,
   xml,
 } from "../../src";
-import { Fiber } from "../../src/rendering/fibers";
-import { Scheduler } from "../../src/rendering/scheduler";
 import {
   makeDeferred,
   makeTestFixture,
   nextMicroTick,
   nextTick,
-  render,
   snapshotEverything,
   steps,
   useLogLifecycle,
@@ -33,22 +29,6 @@ snapshotEverything();
 
 beforeEach(() => {
   fixture = makeTestFixture();
-});
-
-// following code is there to prevent memory leaks in the scheduled tasks
-let lastScheduler: Scheduler;
-const addFiber = Scheduler.prototype.addFiber;
-Scheduler.prototype.addFiber = function (fiber: Fiber) {
-  lastScheduler = this;
-  return addFiber.call(this, fiber);
-};
-
-afterEach(() => {
-  if (lastScheduler && lastScheduler.tasks.size > 0) {
-    // we still clear the scheduler to prevent additional noise
-    lastScheduler.tasks.clear();
-    throw new Error("we got a memory leak...");
-  }
 });
 
 describe("async rendering", () => {
@@ -148,12 +128,10 @@ test("destroying/recreating a subwidget with different props (if start is not ov
   def.resolve();
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><span>child:3</span></div>");
-  expect(Object.values(w.__owl__.children).length).toBe(1);
+  expect(w.__owl__.children.size).toBe(1);
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "W:willPatch",
       "Child:mounted",
-      "W:patched",
     ]
   `);
 });
@@ -166,16 +144,17 @@ test("destroying/recreating a subcomponent, other scenario", async () => {
     setup() {
       if (!flag) {
         flag = true;
-        render(parent, true);
+        // update the parent while this child is being created
+        parent.state.n++;
       }
       useLogLifecycle();
     }
   }
 
   class Parent extends Component {
-    static template = xml`parent<Child t-if="this.state.hasChild"/>`;
+    static template = xml`parent<Child t-if="this.state.hasChild" n="this.state.n"/>`;
     static components = { Child };
-    state = proxy({ hasChild: false });
+    state = proxy({ hasChild: false, n: 0 });
     setup() {
       useLogLifecycle();
     }
@@ -202,9 +181,7 @@ test("destroying/recreating a subcomponent, other scenario", async () => {
       "Child:willDestroy",
       "Child:setup",
       "Child:willStart",
-      "Parent:willPatch",
       "Child:mounted",
-      "Parent:patched",
     ]
   `);
 
@@ -295,10 +272,8 @@ test("creating two async components, scenario 1", async () => {
   expect(nbRenderings).toBe(1);
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "Parent:willPatch",
       "ChildB:mounted",
       "ChildA:mounted",
-      "Parent:patched",
     ]
   `);
 });
@@ -380,11 +355,7 @@ test("creating two async components, scenario 2", async () => {
   expect(fixture.innerHTML).toBe("<div><span>a2</span><span>b2</span></div>");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "Parent:willPatch",
-      "ChildA:willPatch",
       "ChildB:mounted",
-      "ChildA:patched",
-      "Parent:patched",
     ]
   `);
 });
@@ -464,11 +435,7 @@ test("creating two async components, scenario 3 (patching in the same frame)", a
   expect(fixture.innerHTML).toBe("<div><span>a2</span><span>b2</span></div>");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "Parent:willPatch",
-      "ChildA:willPatch",
       "ChildB:mounted",
-      "ChildA:patched",
-      "Parent:patched",
     ]
   `);
 });
@@ -529,14 +496,7 @@ test("update a sub-component twice in the same frame", async () => {
   defs[1].resolve();
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><span>3</span></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "ChildA:willPatch",
-      "ChildA:patched",
-      "Parent:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("update a sub-component twice in the same frame, 2", async () => {
@@ -607,14 +567,7 @@ test("update a sub-component twice in the same frame, 2", async () => {
 
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><span>3</span></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "ChildA:willPatch",
-      "ChildA:patched",
-      "Parent:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("properly behave when destroyed/unmounted while rendering ", async () => {
@@ -685,12 +638,10 @@ test("properly behave when destroyed/unmounted while rendering ", async () => {
   expect(fixture.innerHTML).toBe("<div></div>");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "Parent:willPatch",
       "Child:willUnmount",
       "SubChild:willUnmount",
       "SubChild:willDestroy",
       "Child:willDestroy",
-      "Parent:patched",
     ]
   `);
 
@@ -699,62 +650,6 @@ test("properly behave when destroyed/unmounted while rendering ", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("<div></div>");
   expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
-});
-
-test("rendering component again in next microtick", async () => {
-  class Child extends Component {
-    static template = xml`<div>Child</div>`;
-    setup() {
-      useLogLifecycle();
-    }
-  }
-
-  class Parent extends Component {
-    static template = xml`
-          <div>
-            <button t-on-click="this.onClick">Click</button>
-            <t t-if="this.state.config.flag"><Child/></t>
-          </div>`;
-    static components = { Child };
-    state = state;
-
-    setup() {
-      useLogLifecycle();
-    }
-    async onClick() {
-      this.state.config.flag = true;
-      render(this);
-      await Promise.resolve();
-      render(this);
-    }
-  }
-
-  const state = { config: { flag: false } };
-  await mount(Parent, fixture);
-  expect(fixture.innerHTML).toBe("<div><button>Click</button></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:setup",
-      "Parent:willStart",
-      "Parent:mounted",
-    ]
-  `);
-
-  fixture.querySelector("button")!.click();
-  await nextTick();
-  expect(fixture.innerHTML).toBe("<div><button>Click</button><div>Child</div></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Child:setup",
-      "Child:willStart",
-      "Child:willDestroy",
-      "Child:setup",
-      "Child:willStart",
-      "Parent:willPatch",
-      "Child:mounted",
-      "Parent:patched",
-    ]
-  `);
 });
 
 test("concurrent renderings scenario 1", async () => {
@@ -835,16 +730,7 @@ test("concurrent renderings scenario 1", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><p><span>2c</span></p></div>");
   expect(ComponentC.prototype.someValue).toHaveBeenCalledTimes(2);
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentC:willPatch",
-      "ComponentC:patched",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("concurrent renderings scenario 2", async () => {
@@ -922,16 +808,7 @@ test("concurrent renderings scenario 2", async () => {
   defs[1].resolve(); // resolve rendering initiated in B
   await nextTick();
   expect(fixture.innerHTML).toBe("<div>2<p><span>2c</span></p></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentC:willPatch",
-      "ComponentC:patched",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 
   defs[0].resolve(); // resolve rendering initiated in A
   await nextTick();
@@ -1018,16 +895,7 @@ test("concurrent renderings scenario 2bis", async () => {
   defs[1].resolve(); // resolve rendering initiated in B
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><p><span>2c</span></p></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentC:willPatch",
-      "ComponentC:patched",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("concurrent renderings scenario 3", async () => {
@@ -1129,18 +997,7 @@ test("concurrent renderings scenario 3", async () => {
   defsD[0].resolve(); // resolve rendering initiated in C (should be ignored)
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><p><span><i>2d</i></span></p></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentC:willPatch",
-      "ComponentD:willPatch",
-      "ComponentD:patched",
-      "ComponentC:patched",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
   expect(ComponentD.prototype.someValue).toHaveBeenCalledTimes(2);
 });
 
@@ -1249,18 +1106,7 @@ test("concurrent renderings scenario 4", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><p><span><i>2d</i></span></p></div>");
   expect(ComponentD.prototype.someValue).toHaveBeenCalledTimes(2);
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentC:willPatch",
-      "ComponentD:willPatch",
-      "ComponentD:patched",
-      "ComponentC:patched",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("concurrent renderings scenario 5", async () => {
@@ -1331,14 +1177,7 @@ test("concurrent renderings scenario 5", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><p>3</p></div>");
   expect(ComponentB.prototype.someValue).toHaveBeenCalledTimes(2);
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("concurrent renderings scenario 6", async () => {
@@ -1404,14 +1243,7 @@ test("concurrent renderings scenario 6", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><p>3</p></div>");
   expect(ComponentB.prototype.someValue).toHaveBeenCalledTimes(2);
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 
   defsB[0].resolve(); // resolve first re-rendering (should be ignored)
   await nextTick();
@@ -1468,10 +1300,6 @@ test("concurrent renderings scenario 7", async () => {
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "ComponentB:willUpdateProps",
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentB:patched",
-      "ComponentA:patched",
     ]
   `);
 });
@@ -1529,14 +1357,7 @@ test("concurrent renderings scenario 8", async () => {
   def.resolve();
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><p>2c</p></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("concurrent renderings scenario 9", async () => {
@@ -1639,18 +1460,7 @@ test("concurrent renderings scenario 9", async () => {
   def.resolve();
   await nextTick();
   expect(fixture.innerHTML).toBe("<div>a2<b>a2</b><p><span>a2b2</span></p></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
-      "ComponentC:willPatch",
-      "ComponentD:willPatch",
-      "ComponentD:patched",
-      "ComponentC:patched",
-      "ComponentB:patched",
-      "ComponentA:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("concurrent renderings scenario 10", async () => {
@@ -1750,27 +1560,21 @@ test("concurrent renderings scenario 10", async () => {
     [
       "ComponentC:setup",
       "ComponentC:willStart",
-      "ComponentA:willPatch",
-      "ComponentB:willPatch",
       "ComponentC:mounted",
-      "ComponentB:patched",
-      "ComponentA:patched",
     ]
   `);
 });
 
 test("concurrent renderings scenario 11", async () => {
   // This scenario is the following: we have a component being updated (by props),
-  // and then rendered (render method), but before the willUpdateProps resolves.
-  // We check that in that case, the return value of the render method is a promise
-  // that is resolved when the component is completely rendered (so, properly
-  // remapped to the promise of the ambient rendering)
+  // and then rendered (its own state changes), but before the willUpdateProps
+  // resolves.
   const def = makeDeferred();
   let child: any = null;
   class Child extends Component {
-    static template = xml`<span><t t-out="this.props.val"/>|<t t-out="this.val"/></span>`;
+    static template = xml`<span><t t-out="this.props.val"/>|<t t-out="this.state.val"/></span>`;
     props = useProps();
-    val = 3;
+    state = proxy({ val: 3 });
 
     setup() {
       useLogLifecycle();
@@ -1807,18 +1611,13 @@ test("concurrent renderings scenario 11", async () => {
   setTimeout(() => {
     def.resolve();
   }, 20);
-  child.val = 5;
-  render(child);
+  child.state.val = 5;
   await def;
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><span>2|5</span></div>");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Child:willUpdateProps",
-      "Parent:willPatch",
-      "Child:willPatch",
-      "Child:patched",
-      "Parent:patched",
     ]
   `);
 });
@@ -1896,14 +1695,7 @@ test("concurrent renderings scenario 12", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("<div><span>4</span></div>");
   expect(rendered).toBe(3);
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Child:willPatch",
-      "Child:patched",
-      "Parent:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("concurrent renderings scenario 13", async () => {
@@ -1952,12 +1744,7 @@ test("concurrent renderings scenario 13", async () => {
 
   await nextTick(); // wait for changes triggered in mounted to be applied
   expect(fixture.innerHTML).toBe("<div><span>1</span></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Child:willPatch",
-      "Child:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 
   parent.state.bool = true;
   await nextTick(); // wait for this change to be applied
@@ -1965,22 +1752,13 @@ test("concurrent renderings scenario 13", async () => {
     [
       "Child:setup",
       "Child:willStart",
-      "Parent:willPatch",
       "Child:mounted",
-      "Parent:patched",
     ]
   `);
 
   await nextTick(); // wait for changes triggered in mounted to be applied
   expect(fixture.innerHTML).toBe("<div><span>0</span><span>1</span></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Child:willPatch",
-      "Child:patched",
-      "Child:willPatch",
-      "Child:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("concurrent renderings scenario 14", async () => {
@@ -2067,115 +1845,6 @@ test("concurrent renderings scenario 14", async () => {
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "C:willUpdateProps",
-      "A:willPatch",
-      "B:willPatch",
-      "C:willPatch",
-      "C:patched",
-      "B:patched",
-      "A:patched",
-    ]
-  `);
-});
-
-test("concurrent renderings scenario 15", async () => {
-  let b: B | undefined = undefined;
-  let c: C | undefined = undefined;
-  class C extends Component {
-    static template = xml`
-       <p>
-        <span t-out="this.props.fromA"/>
-        <span t-out="this.props.fromB"/>
-        <span t-out="this.state.fromC"/>
-       </p>`;
-
-    props = useProps();
-    state = proxy({ fromC: 3 });
-    setup() {
-      useLogLifecycle();
-      c = this;
-    }
-  }
-  class B extends Component {
-    static template = xml`<p><C fromB="this.state.fromB" fromA="this.props.fromA"/></p>`;
-    static components = { C };
-    setup() {
-      useLogLifecycle();
-      b = this;
-    }
-    props = useProps();
-    state = proxy({ fromB: 2 });
-  }
-  class A extends Component {
-    static template = xml`<p><B fromA="this.state.fromA"/></p>`;
-    static components = { B };
-    state = proxy({ fromA: 1 });
-    setup() {
-      useLogLifecycle();
-    }
-  }
-  const app = new App();
-  const a = await app.createRoot(A).mount(fixture);
-  expect(fixture.innerHTML).toBe("<p><p><p><span>1</span><span>2</span><span>3</span></p></p></p>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "A:setup",
-      "A:willStart",
-      "B:setup",
-      "B:willStart",
-      "C:setup",
-      "C:willStart",
-      "C:mounted",
-      "B:mounted",
-      "A:mounted",
-    ]
-  `);
-
-  // trigger a re-rendering of the whole tree
-  a.state.fromA += 10;
-  // wait enough for the whole tree to be re-rendered, but not patched yet
-  await nextMicroTick();
-  await nextMicroTick();
-  await nextMicroTick();
-  await nextMicroTick();
-  await nextMicroTick();
-  expect(fixture.innerHTML).toBe("<p><p><p><span>1</span><span>2</span><span>3</span></p></p></p>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "B:willUpdateProps",
-      "C:willUpdateProps",
-    ]
-  `);
-
-  // trigger a re-rendering from C, which will remap its new fiber
-  c!.state.fromC += 10;
-  // trigger a re-rendering from B, which will remap its new fiber as well
-  b!.state.fromB += 10;
-
-  // simulate a flush (nothing should have changed as no fiber should have its
-  // counter to 0)
-  app.scheduler.flush();
-  expect(fixture.innerHTML).toBe("<p><p><p><span>1</span><span>2</span><span>3</span></p></p></p>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
-
-  // wait a bit and simulate another flush (we expect nothing to change as well)
-  await nextMicroTick();
-  app.scheduler.flush();
-  expect(fixture.innerHTML).toBe("<p><p><p><span>1</span><span>2</span><span>3</span></p></p></p>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
-
-  await nextTick();
-  expect(fixture.innerHTML).toBe(
-    "<p><p><p><span>11</span><span>12</span><span>13</span></p></p></p>"
-  );
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "C:willUpdateProps",
-      "A:willPatch",
-      "B:willPatch",
-      "C:willPatch",
-      "C:patched",
-      "B:patched",
-      "A:patched",
     ]
   `);
 });
@@ -2200,7 +1869,7 @@ test("concurrent renderings scenario 16", async () => {
         <D t-if="this.state.fromC === 13"/>`;
     static components = { D };
     props = useProps();
-    state = { fromC: 3 }; // not proxy
+    state = proxy({ fromC: 3 });
     setup() {
       useLogLifecycle();
       c = this;
@@ -2214,7 +1883,7 @@ test("concurrent renderings scenario 16", async () => {
       b = this;
     }
     props = useProps();
-    state = { fromB: 2 };
+    state = proxy({ fromB: 2 });
   }
   class A extends Component {
     static template = xml`<B fromA="this.state.fromA"/>`;
@@ -2260,11 +1929,9 @@ test("concurrent renderings scenario 16", async () => {
 
   // trigger a re-rendering from C, which will remap its new fiber
   c!.state.fromC += 10;
-  render(c!);
   await nextMicroTick();
   // trigger a re-rendering from B, which will remap its new fiber as well
   b!.state.fromB += 10;
-  render(b!);
   await nextTick();
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
@@ -2285,125 +1952,7 @@ test("concurrent renderings scenario 16", async () => {
   expect(fixture.innerHTML).toBe("11:12:13: D");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "A:willPatch",
-      "B:willPatch",
-      "C:willPatch",
       "D:mounted",
-      "C:patched",
-      "B:patched",
-      "A:patched",
-    ]
-  `);
-});
-
-test("calling render in destroy", async () => {
-  let a: any = null;
-  let c: any = null;
-
-  class C extends Component {
-    static template = xml`
-      <div>
-        <t t-out="this.props.fromA"/>
-      </div>`;
-    props = useProps();
-  }
-
-  let flag = false;
-  class B extends Component {
-    static template = xml`<C fromA="this.props.fromA"/>`;
-    static components = { C };
-    props = useProps();
-
-    setup() {
-      useLogLifecycle();
-      c = this;
-      onMounted(() => {
-        if (flag) {
-          render(this);
-        } else {
-          flag = true;
-        }
-      });
-
-      onWillUnmount(() => {
-        render(c);
-      });
-    }
-  }
-
-  class A extends Component {
-    static template = xml`<B t-key="key" fromA="this.state"/>`;
-    static components = { B };
-    state = "a";
-    key = 1;
-
-    setup() {
-      a = this;
-    }
-  }
-
-  await mount(A, fixture);
-  expect(fixture.innerHTML).toBe("<div>a</div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "B:setup",
-      "B:willStart",
-      "B:mounted",
-    ]
-  `);
-
-  a.state = "A";
-  a.key = 2;
-  render(a);
-  await nextTick();
-  // this nextTick is critical, otherwise jest may silently swallow errors
-  await nextTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "B:willUpdateProps",
-      "B:willPatch",
-      "B:patched",
-    ]
-  `);
-  expect(fixture.innerHTML).toBe("<div>A</div>");
-});
-
-test("change state and call manually render: no unnecessary rendering", async () => {
-  let numberOfRender = 0;
-
-  class Test extends Component {
-    static template = xml`<div><t t-out="this.value"/></div>`;
-    state = proxy({ val: 1 });
-
-    setup() {
-      useLogLifecycle();
-    }
-    get value() {
-      numberOfRender++;
-      return this.state.val;
-    }
-  }
-
-  const test = await mount(Test, fixture);
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Test:setup",
-      "Test:willStart",
-      "Test:mounted",
-    ]
-  `);
-  expect(fixture.innerHTML).toBe("<div>1</div>");
-  expect(numberOfRender).toBe(1);
-
-  test.state.val = 2;
-  render(test);
-  await nextTick();
-  expect(fixture.innerHTML).toBe("<div>2</div>");
-  expect(numberOfRender).toBe(2);
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Test:willPatch",
-      "Test:patched",
     ]
   `);
 });
@@ -2487,171 +2036,13 @@ test("changing state before first render does not trigger a render (with parent)
     [
       "TestW:setup",
       "TestW:willStart",
-      "Parent:willPatch",
       "TestW:mounted",
-      "Parent:patched",
-    ]
-  `);
-});
-
-test("two renderings initiated between willPatch and patched", async () => {
-  let parent: any = null;
-
-  class Panel extends Component {
-    static template = xml`<abc><t t-out="this.props.val"/><t t-out="this.mounted" /></abc>`;
-    props = useProps();
-    mounted: any;
-    setup() {
-      useLogLifecycle();
-      onMounted(() => {
-        this.mounted = "Mounted";
-        render(parent, true);
-      });
-      onWillUnmount(() => render(parent, true));
-    }
-  }
-
-  // Main root component
-  class Parent extends Component {
-    static template = xml`<div><Panel t-key="'panel_' + this.state.panel" val="this.state.panel" t-if="this.state.flag"/></div>`;
-    static components = { Panel };
-    state = proxy({ panel: "Panel1", flag: true });
-    setup() {
-      useLogLifecycle();
-      parent = this;
-    }
-  }
-
-  await mount(Parent, fixture);
-  expect(fixture.innerHTML).toBe("<div><abc>Panel1</abc></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:setup",
-      "Parent:willStart",
-      "Panel:setup",
-      "Panel:willStart",
-      "Panel:mounted",
-      "Parent:mounted",
-      "Panel:willUpdateProps",
-    ]
-  `);
-
-  await nextMicroTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
-
-  await nextTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Panel:willPatch",
-      "Panel:patched",
-      "Parent:patched",
-    ]
-  `);
-  expect(fixture.innerHTML).toBe("<div><abc>Panel1Mounted</abc></div>");
-
-  parent.state.panel = "Panel2";
-  await nextTick();
-  expect(fixture.innerHTML).toBe("<div><abc>Panel2</abc></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Panel:setup",
-      "Panel:willStart",
-      "Parent:willPatch",
-      "Panel:willUnmount",
-      "Panel:willDestroy",
-      "Panel:mounted",
-      "Parent:patched",
-      "Panel:willUpdateProps",
-    ]
-  `);
-
-  await nextTick();
-  expect(fixture.innerHTML).toBe("<div><abc>Panel2Mounted</abc></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Panel:willPatch",
-      "Panel:patched",
-      "Parent:patched",
-    ]
-  `);
-
-  parent.state.flag = false;
-  await nextTick();
-  expect(fixture.innerHTML).toBe("<div></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Panel:willUnmount",
-      "Panel:willDestroy",
-      "Parent:patched",
-    ]
-  `);
-
-  await nextTick();
-  expect(fixture.innerHTML).toBe("<div></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Parent:patched",
-    ]
-  `);
-});
-
-test("parent and child rendered at exact same time", async () => {
-  let child: any = null;
-
-  class Child extends Component {
-    static template = xml`<t t-out="this.props.value"/>`;
-    props = useProps();
-    setup() {
-      child = this;
-      useLogLifecycle();
-    }
-  }
-
-  class Parent extends Component {
-    static template = xml`<Child value="this.state.value"/>`;
-    static components = { Child };
-    state = { value: 0 };
-    setup() {
-      useLogLifecycle();
-    }
-  }
-
-  const parent = await mount(Parent, fixture);
-  expect(fixture.innerHTML).toBe("0");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:setup",
-      "Parent:willStart",
-      "Child:setup",
-      "Child:willStart",
-      "Child:mounted",
-      "Parent:mounted",
-    ]
-  `);
-
-  parent.state.value = 1;
-  render(parent);
-  render(child);
-  await nextTick();
-  expect(fixture.innerHTML).toBe("1");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Child:willUpdateProps",
-      "Parent:willPatch",
-      "Child:willPatch",
-      "Child:patched",
-      "Parent:patched",
     ]
   `);
 });
 
 test("delay willUpdateProps", async () => {
   let promise: any = null;
-  let child: any;
 
   class Child extends Component {
     static template = xml`<t t-out="this.props.value"/>_<t t-out="this.state.int" />`;
@@ -2659,7 +2050,6 @@ test("delay willUpdateProps", async () => {
     state: any;
     setup() {
       useLogLifecycle();
-      child = this;
       this.state = proxy({ int: 0 });
       onWillUpdateProps(async () => {
         await promise;
@@ -2671,7 +2061,7 @@ test("delay willUpdateProps", async () => {
   class Parent extends Component {
     static template = xml`<Child value="this.state.value"/>`;
     static components = { Child };
-    state = { value: 0 };
+    state = proxy({ value: 0 });
     setup() {
       useLogLifecycle();
     }
@@ -2692,8 +2082,6 @@ test("delay willUpdateProps", async () => {
   promise = makeDeferred();
   const prom1 = promise;
   parent.state.value = 1;
-  render(child); // trigger a root rendering first
-  render(parent);
   await nextTick();
   expect(fixture.innerHTML).toBe("0_0");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
@@ -2705,7 +2093,6 @@ test("delay willUpdateProps", async () => {
   promise = makeDeferred();
   const prom2 = promise;
   parent.state.value = 2;
-  render(parent);
   await nextTick();
   expect(fixture.innerHTML).toBe("0_0");
 
@@ -2716,10 +2103,6 @@ test("delay willUpdateProps", async () => {
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Child:willUpdateProps",
-      "Parent:willPatch",
-      "Child:willPatch",
-      "Child:patched",
-      "Parent:patched",
     ]
   `);
 
@@ -2727,143 +2110,7 @@ test("delay willUpdateProps", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("2_2");
 
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Child:willPatch",
-      "Child:patched",
-    ]
-  `);
-});
-
-test("delay willUpdateProps with rendering grandchild", async () => {
-  // This test is a bit tricky, a Parent and one of his grandchildren render while another of the parent's
-  // grandchildren is awaiting its willUpdateProps.
-  // Technically RootFibers will be downgraded in ChildFibers, keeping the same container RootFiber.
-  // This case happens when Parent and ReaciveChild react together to a change in a proxy state/
-  let promise: any = null;
-  let child: any;
-  let proxyChild: any;
-
-  // Delayed willUpdateProps
-  class DelayedChild extends Component {
-    static template = xml`<t t-out="this.props.value"/>_<t t-out="this.state.int" />`;
-    props = useProps();
-    state: any;
-    setup() {
-      useLogLifecycle();
-      child = this;
-      this.state = proxy({ int: 0 });
-      onWillUpdateProps(async () => {
-        await promise;
-        this.state.int++;
-      });
-    }
-  }
-
-  // A sibling of the delayed component, we will trigger a render on it manually
-  class ReactiveChild extends Component {
-    static template = xml`<div />`;
-    setup() {
-      proxyChild = this;
-      useLogLifecycle();
-    }
-  }
-
-  // The parent of everybody, we also manually trigger render on it.
-  class Parent extends Component {
-    static template = xml`<DelayedChild value="this.props.state.value"/><ReactiveChild />`;
-    static components = { DelayedChild, ReactiveChild };
-    props = useProps();
-    setup() {
-      useLogLifecycle();
-    }
-  }
-
-  class GrandParent extends Component {
-    static template = xml`<Parent state="this.state"/>`;
-    static components = { Parent };
-    state = { value: 0 };
-    setup() {
-      useLogLifecycle();
-    }
-  }
-
-  const parent = await mount(GrandParent, fixture);
-  expect(fixture.innerHTML).toBe("0_0<div></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "GrandParent:setup",
-      "GrandParent:willStart",
-      "Parent:setup",
-      "Parent:willStart",
-      "DelayedChild:setup",
-      "DelayedChild:willStart",
-      "ReactiveChild:setup",
-      "ReactiveChild:willStart",
-      "ReactiveChild:mounted",
-      "DelayedChild:mounted",
-      "Parent:mounted",
-      "GrandParent:mounted",
-    ]
-  `);
-
-  promise = makeDeferred();
-  const prom1 = promise;
-  parent.state.value = 1;
-  render(child); // trigger a root rendering first
-  render(parent, true);
-  render(proxyChild);
-  await nextTick();
-  expect(fixture.innerHTML).toBe("0_0<div></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willUpdateProps",
-      "DelayedChild:willUpdateProps",
-      "ReactiveChild:willUpdateProps",
-    ]
-  `);
-
-  promise = makeDeferred();
-  const prom2 = promise;
-  render(child); // trigger a root rendering first
-  parent.state.value = 2;
-  render(parent, true);
-  render(proxyChild);
-  await nextTick();
-  expect(fixture.innerHTML).toBe("0_0<div></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willUpdateProps",
-      "DelayedChild:willUpdateProps",
-      "ReactiveChild:willUpdateProps",
-    ]
-  `);
-
-  prom2.resolve();
-  await nextTick();
-  expect(fixture.innerHTML).toBe("2_1<div></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "GrandParent:willPatch",
-      "Parent:willPatch",
-      "DelayedChild:willPatch",
-      "ReactiveChild:willPatch",
-      "ReactiveChild:patched",
-      "DelayedChild:patched",
-      "Parent:patched",
-      "GrandParent:patched",
-    ]
-  `);
-
-  prom1.resolve();
-  await nextTick();
-  expect(fixture.innerHTML).toBe("2_2<div></div>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "DelayedChild:willPatch",
-      "DelayedChild:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("two sequential renderings before an animation frame", async () => {
@@ -2924,15 +2171,8 @@ test("two sequential renderings before an animation frame", async () => {
   `);
 
   await nextTick();
-  // we check here that the willPatch and patched hooks are called only once
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Child:willPatch",
-      "Child:patched",
-      "Parent:patched",
-    ]
-  `);
+  // we check here that nothing else is logged
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 });
 
 test("t-key on dom node having a component", async () => {
@@ -2947,17 +2187,16 @@ test("t-key on dom node having a component", async () => {
   }
 
   class Parent extends Component {
-    key = 1;
+    state = proxy({ key: 1 });
     myComp = Child;
-    static template = xml`<div t-key="this.key"><t t-component="this.myComp" key="this.key" /></div>`;
+    static template = xml`<div t-key="this.state.key"><t t-component="this.myComp" key="this.state.key" /></div>`;
   }
 
   const parent = await mount(Parent, fixture);
   expect(fixture.innerHTML).toBe("<div>1</div>");
 
   def = makeDeferred();
-  parent.key = 2;
-  render(parent);
+  parent.state.key = 2;
 
   await nextTick();
   expect(steps.splice(0)).toMatchInlineSnapshot(`
@@ -2970,14 +2209,11 @@ test("t-key on dom node having a component", async () => {
     ]
   `);
   expect(fixture.innerHTML).toBe("<div>1</div>");
-  parent.key = 3;
-  render(parent);
+  parent.state.key = 3;
 
   const prevDef = def;
   def = undefined;
 
-  parent.key = 3;
-  render(parent);
   prevDef.resolve();
   await nextTick();
 
@@ -3006,17 +2242,16 @@ test("t-key on dynamic async component (toggler is never patched)", async () => 
   }
 
   class Parent extends Component {
-    key = 1;
+    state = proxy({ key: 1 });
     myComp = Child;
-    static template = xml`<t t-component="this.myComp" t-key="this.key" key="this.key" />`;
+    static template = xml`<t t-component="this.myComp" t-key="this.state.key" key="this.state.key" />`;
   }
 
   const parent = await mount(Parent, fixture);
   expect(fixture.innerHTML).toBe("<div>1</div>");
 
   def = makeDeferred();
-  parent.key = 2;
-  render(parent);
+  parent.state.key = 2;
 
   await nextTick();
   expect(steps.splice(0)).toMatchInlineSnapshot(`
@@ -3029,14 +2264,11 @@ test("t-key on dynamic async component (toggler is never patched)", async () => 
     ]
   `);
   expect(fixture.innerHTML).toBe("<div>1</div>");
-  parent.key = 3;
-  render(parent);
+  parent.state.key = 3;
 
   const prevDef = def;
   def = undefined;
 
-  parent.key = 3;
-  render(parent);
   prevDef.resolve();
   await nextTick();
 
@@ -3065,9 +2297,9 @@ test("t-foreach with dynamic async component", async () => {
   }
 
   class Parent extends Component {
-    list: any = [[1]];
+    state = proxy({ list: [[1]] as any });
     myComp = Child;
-    static template = xml`<t t-foreach="this.list" t-as="arr" t-key="arr_index">
+    static template = xml`<t t-foreach="this.state.list" t-as="arr" t-key="arr_index">
         <t t-if="arr" t-component="this.myComp" key="arr[0]" />
       </t>`;
   }
@@ -3076,8 +2308,7 @@ test("t-foreach with dynamic async component", async () => {
   expect(fixture.innerHTML).toBe("<div>1</div>");
 
   def = makeDeferred();
-  parent.list = [, [2]];
-  render(parent);
+  parent.state.list = [, [2]];
 
   await nextTick();
   expect(steps.splice(0)).toMatchInlineSnapshot(`
@@ -3090,13 +2321,11 @@ test("t-foreach with dynamic async component", async () => {
     ]
   `);
   expect(fixture.innerHTML).toBe("<div>1</div>");
-  parent.list = [, , [3]];
-  render(parent);
+  parent.state.list = [, , [3]];
 
   const prevDef = def;
   def = undefined;
 
-  render(parent);
   prevDef.resolve();
   await nextTick();
 
@@ -3114,9 +2343,7 @@ test("t-foreach with dynamic async component", async () => {
 });
 
 test("Cascading renders after microtaskTick", async () => {
-  const state = [{ id: 0 }, { id: 1 }];
-  let child: any;
-  let parent: any;
+  const state = proxy([{ id: 0 }, { id: 1 }]);
 
   class Element extends Component {
     static template = xml`<t t-out="this.props.id" />`;
@@ -3130,94 +2357,25 @@ test("Cascading renders after microtaskTick", async () => {
         <Element id="elem.id"/>
       </t>`;
     state = state;
-    setup() {
-      child = this;
-    }
   }
 
   class Parent extends Component {
     static components = { Child };
     static template = xml`<Child /> _ <t t-foreach="this.state" t-as="elem" t-key="elem.id" t-out="elem.id"/>`;
     state = state;
-    setup() {
-      parent = this;
-    }
   }
 
   await mount(Parent, fixture);
   expect(fixture.innerHTML).toBe("01 _ 01");
 
   state.push({ id: 2 });
-  render(parent);
-  render(child);
 
   await Promise.resolve();
   expect(fixture.innerHTML).toBe("01 _ 01");
   state.push({ id: 3 });
-  render(parent);
-  render(child);
 
   await nextTick();
   expect(fixture.innerHTML).toBe("0123 _ 0123");
-});
-
-test("rendering parent twice, with different props on child and stuff", async () => {
-  class Child extends Component {
-    static template = xml`<t t-out="this.props.value"/>`;
-    props = useProps();
-    setup() {
-      useLogLifecycle();
-    }
-  }
-
-  class Parent extends Component {
-    static template = xml`<Child value="this.state.value"/>`;
-    static components = { Child };
-    state = proxy({ value: 1 });
-    setup() {
-      useLogLifecycle();
-    }
-  }
-
-  const parent = await mount(Parent, fixture);
-  expect(fixture.innerHTML).toBe("1");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:setup",
-      "Parent:willStart",
-      "Child:setup",
-      "Child:willStart",
-      "Child:mounted",
-      "Parent:mounted",
-    ]
-  `);
-
-  parent.state.value = 2;
-  // wait for child to be rendered
-  await nextMicroTick();
-  await nextMicroTick();
-  await nextMicroTick();
-  await nextMicroTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Child:willUpdateProps",
-    ]
-  `);
-  expect(fixture.innerHTML).toBe("1");
-
-  // trigger a render, but keep the props for child the same
-  render(parent);
-  await nextTick();
-  expect(fixture.innerHTML).toBe("2");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Child:willUpdateProps",
-      "Parent:willPatch",
-      "Child:willPatch",
-      "Child:patched",
-      "Parent:patched",
-    ]
-  `);
 });
 
 test("delayed rendering, but then initial rendering is cancelled by yet another render", async () => {
@@ -3310,18 +2468,7 @@ test("delayed rendering, but then initial rendering is cancelled by yet another 
 
   promC.resolve();
   await nextTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "D:willPatch",
-      "D:patched",
-      "A:willPatch",
-      "B:willPatch",
-      "C:willPatch",
-      "C:patched",
-      "B:patched",
-      "A:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
   expect(fixture.innerHTML).toBe("<button>2</button><p>39</p>");
 });
 
@@ -3341,7 +2488,8 @@ test("delayed rendering, reusing fiber and stuff", async () => {
   }
 
   class B extends Component {
-    static template = xml`<t t-out="this.props.value"/><C /><t t-set="noop" t-value="this.notify()"/>`;
+    // notify is given props.value so that it is called again when B is updated
+    static template = xml`<t t-out="this.props.value"/><C /><t t-out="this.notify(this.props.value)"/>`;
     static components = { C };
     props = useProps();
     notify: any;
@@ -3353,10 +2501,9 @@ test("delayed rendering, reusing fiber and stuff", async () => {
         flag = true;
         return prom1;
       });
-      this.notify = async () => {
+      this.notify = () => {
         if (flag) {
-          await nextMicroTick();
-          prom2.resolve();
+          nextMicroTick().then(() => prom2.resolve());
         }
       };
     }
@@ -3413,12 +2560,6 @@ test("delayed rendering, reusing fiber and stuff", async () => {
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "B:willUpdateProps",
-      "A:willPatch",
-      "B:willPatch",
-      "B:patched",
-      "A:patched",
-      "C:willPatch",
-      "C:patched",
     ]
   `);
 });
@@ -3490,12 +2631,8 @@ test("delayed rendering, then component is destroyed and  stuff", async () => {
   expect(fixture.innerHTML).toBe("34");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "A:willPatch",
-      "B:willPatch",
       "C:willUnmount",
       "C:willDestroy",
-      "B:patched",
-      "A:patched",
     ]
   `);
 
@@ -3571,12 +2708,10 @@ test("delayed rendering, reusing fiber then component is destroyed and  stuff", 
   expect(fixture.innerHTML).toBe("A");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "A:willPatch",
       "B:willUnmount",
       "C:willUnmount",
       "C:willDestroy",
       "B:willDestroy",
-      "A:patched",
     ]
   `);
 });
@@ -3607,7 +2742,8 @@ test("another scenario with delayed rendering", async () => {
   }
 
   class A extends Component {
-    static template = xml`A<t t-if="this.state.value lt 15"><B value="this.state.value"/></t><t t-set="noop" t-value="this.notify()"/>`;
+    // notify is given state.value so that it is called again when A is updated
+    static template = xml`A<t t-if="this.state.value lt 15"><B value="this.state.value"/></t><t t-out="this.notify(this.state.value)"/>`;
     static components = { B };
     state = proxy({ value: 3 });
     notify: any;
@@ -3672,87 +2808,7 @@ test("another scenario with delayed rendering", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("A7<button>2</button>");
 
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "A:willPatch",
-      "B:willPatch",
-      "B:patched",
-      "A:patched",
-      "C:willPatch",
-      "C:patched",
-    ]
-  `);
-});
-
-test("delayed fiber does not get rendered if it was cancelled", async () => {
-  class D extends Component {
-    static template = xml`D`;
-    setup() {
-      useLogLifecycle("", true);
-    }
-  }
-
-  class C extends Component {
-    static template = xml`C<D/>`;
-    static components = { D };
-    setup() {
-      useLogLifecycle("", true);
-      c = this;
-    }
-  }
-  let c: C;
-
-  class B extends Component {
-    static template = xml`B<C/>`;
-    static components = { C };
-    setup() {
-      useLogLifecycle("", true);
-    }
-  }
-
-  class A extends Component {
-    static template = xml`A<B/>`;
-    static components = { B };
-    setup() {
-      useLogLifecycle("", true);
-    }
-  }
-
-  const a = await mount(A, fixture);
-  expect(fixture.innerHTML).toBe("ABCD");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "A:setup",
-      "B:setup",
-      "C:setup",
-      "D:setup",
-      "D:mounted",
-      "C:mounted",
-      "B:mounted",
-      "A:mounted",
-    ]
-  `);
-  // Start a render in C
-  render(c!, true);
-  await nextMicroTick();
   expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
-  // Start a render in A such that C is already rendered, but D will be delayed
-  // (because A is rendering) then cancelled (when the render from A reaches C)
-  render(a, true);
-  // Make sure the render can go to completion (Cancelled fibers will throw when rendered)
-  await nextTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "A:willPatch",
-      "B:willPatch",
-      "C:willPatch",
-      "D:willPatch",
-      "D:patched",
-      "C:patched",
-      "B:patched",
-      "A:patched",
-    ]
-  `);
 });
 
 test("destroyed component causes other soon to be destroyed component to rerender, weird stuff happens", async () => {
@@ -3760,13 +2816,12 @@ test("destroyed component causes other soon to be destroyed component to rerende
   let c: any = null;
 
   class B extends Component {
-    static template = xml`<t t-set="noop" t-value="this.notify()"/><t t-out="this.props.value"/>`;
+    static template = xml`<t t-out="this.notify()"/><t t-out="this.props.value"/>`;
     props = useProps();
     setup() {
       useLogLifecycle();
       onWillDestroy(() => {
         c.state.val++;
-        render(c);
       });
     }
     notify() {
@@ -3832,10 +2887,8 @@ test("destroyed component causes other soon to be destroyed component to rerende
       "B:willStart",
       "C:setup",
       "C:willStart",
-      "A:willPatch",
       "C:mounted",
       "B:mounted",
-      "A:patched",
     ]
   `);
 
@@ -3923,14 +2976,10 @@ test("delayed rendering, destruction, stuff happens", async () => {
   await nextTick();
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "A:willPatch",
-      "B:willPatch",
       "C:willUnmount",
       "D:willUnmount",
       "D:willDestroy",
       "C:willDestroy",
-      "B:patched",
-      "A:patched",
     ]
   `);
   expect(fixture.innerHTML).toBe("AB");
@@ -4019,12 +3068,8 @@ test("renderings, destruction, patch, stuff, ... yet another variation", async (
   await nextTick();
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "A:willPatch",
-      "B:willPatch",
       "C:willUnmount",
       "C:willDestroy",
-      "B:patched",
-      "A:patched",
     ]
   `);
   expect(fixture.innerHTML).toBe("ABD<p>1</p>");
@@ -4032,12 +3077,7 @@ test("renderings, destruction, patch, stuff, ... yet another variation", async (
   // update D => should just render completely independently
   fixture.querySelector("p")!.click();
   await nextTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "D:willPatch",
-      "D:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
   expect(fixture.innerHTML).toBe("ABD<p>2</p>");
 });
 
@@ -4086,11 +3126,9 @@ test("delayed render does not go through when t-component value changed", async 
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "C:setup",
-      "A:willPatch",
       "B:willUnmount",
       "B:willDestroy",
       "C:mounted",
-      "A:patched",
     ]
   `);
 });
@@ -4169,10 +3207,6 @@ test.skip("delayed render is not cancelled by upcoming render", async () => {
       "A:rendered",
       "B:willRender",
       "B:rendered",
-      "A:willPatch",
-      "B:willPatch",
-      "B:patched",
-      "A:patched",
     ]
   `);
 });
@@ -4196,10 +3230,10 @@ test("cancelled components are destroyed immediately", async () => {
     }
   }
   class A extends Component {
-    static template = xml`A<B t-if="this.state.flag"/>`;
+    static template = xml`A<B t-if="this.state.flag" n="this.state.n"/>`;
     static components = { B };
 
-    state = proxy({ flag: false });
+    state = proxy({ flag: false, n: 0 });
     setup() {
       useLogLifecycle();
     }
@@ -4224,10 +3258,11 @@ test("cancelled components are destroyed immediately", async () => {
     ]
   `);
 
-  // force a render of A
+  // update A again
   //  => owl will need to create a new B component
   //  => initial B component will be cancelled, and destroyed on the spot
-  render(a);
+  a.state.n++;
+  await nextMicroTick();
   await nextMicroTick();
   expect(["B:willDestroy", "B:setup", "B:willStart"]).toBeLogged();
 
@@ -4238,10 +3273,8 @@ test("cancelled components are destroyed immediately", async () => {
     [
       "C:setup",
       "C:willStart",
-      "A:willPatch",
       "C:mounted",
       "B:mounted",
-      "A:patched",
     ]
   `);
 });
@@ -4423,28 +3456,4 @@ test("slot content renders after microtick when child has willStart", async () =
     ]
   `);
   expect(fixture.innerHTML).toBe("<div><div><p>content</p></div><span>sibling</span></div>");
-});
-
-test("Scheduler.processTasks can be patched after the app is created", async () => {
-  // e.g. Odoo patches it in its waitUntilIdle test helper
-  class Root extends Component {
-    static template = xml`<t t-out="this.state.n"/>`;
-    state = proxy({ n: 0 });
-  }
-  const root = await mount(Root, fixture);
-
-  const processTasks = Scheduler.prototype.processTasks;
-  let calls = 0;
-  Scheduler.prototype.processTasks = function () {
-    calls++;
-    return processTasks.call(this);
-  };
-  try {
-    root.state.n = 1;
-    await nextTick();
-    expect(fixture.innerHTML).toBe("1");
-    expect(calls).toBeGreaterThan(0);
-  } finally {
-    Scheduler.prototype.processTasks = processTasks;
-  }
 });

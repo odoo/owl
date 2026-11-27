@@ -5,7 +5,7 @@ exports[`t-call > a component in a t-call body and one of the sub-template 1`] =
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent, zero, callTemplate } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, ["v"]);
+  const comp1 = createComponent(\`Child\`, true, false, false, ["v"]);
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
@@ -26,7 +26,7 @@ exports[`t-call > a component in a t-call body and one of the sub-template 2`] =
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent, zero } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, ["v"]);
+  const comp1 = createComponent(\`Child\`, true, false, false, ["v"]);
   
   let block1 = createBlock(\`<b><block-child-0/><block-child-1/></b>\`);
   
@@ -58,8 +58,8 @@ exports[`t-call > a slot in a loop of a sub-template called in a loop 1`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent, markRaw } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, []);
-  const comp2 = createComponent(app, \`Slotter\`, true, true, false, []);
+  const comp1 = createComponent(\`Child\`, true, false, false, []);
+  const comp2 = createComponent(\`Slotter\`, true, true, false, []);
   
   function slot1(ctx, node, key = "") {
     return comp1({}, key + \`__1\`, node, this, null);
@@ -140,7 +140,7 @@ exports[`t-call > a t-call body in a loop of a sub-template called in a loop 1`]
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { prepareList, createComponent, zero, callTemplate, withKey } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, ["v"]);
+  const comp1 = createComponent(\`Child\`, true, false, false, ["v"]);
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
@@ -293,7 +293,7 @@ exports[`t-call > dynamic t-call with same sub component 2`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, []);
+  const comp1 = createComponent(\`Child\`, true, false, false, []);
   
   return function template(ctx, node, key = "") {
     return comp1({}, key + \`__1\`, node, this, null);
@@ -317,7 +317,7 @@ exports[`t-call > dynamic t-call with same sub component 4`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, []);
+  const comp1 = createComponent(\`Child\`, true, false, false, []);
   
   return function template(ctx, node, key = "") {
     return comp1({}, key + \`__1\`, node, this, null);
@@ -330,7 +330,7 @@ exports[`t-call > dynamic t-call: key is propagated 1`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent, callTemplate } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, []);
+  const comp1 = createComponent(\`Child\`, true, false, false, []);
   
   return function template(ctx, node, key = "") {
     const b2 = comp1({}, key + \`__1\`, node, this, null);
@@ -359,7 +359,7 @@ exports[`t-call > dynamic t-call: key is propagated 3`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, []);
+  const comp1 = createComponent(\`Child\`, true, false, false, []);
   
   return function template(ctx, node, key = "") {
     return comp1({}, key + \`__1\`, node, this, null);
@@ -480,7 +480,7 @@ exports[`t-call > parent is set within t-call 2`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, []);
+  const comp1 = createComponent(\`Child\`, true, false, false, []);
   
   return function template(ctx, node, key = "") {
     return comp1({}, key + \`__1\`, node, this, null);
@@ -518,7 +518,7 @@ exports[`t-call > parent is set within t-call with no parentNode 2`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, []);
+  const comp1 = createComponent(\`Child\`, true, false, false, []);
   
   return function template(ctx, node, key = "") {
     return comp1({}, key + \`__1\`, node, this, null);
@@ -603,7 +603,7 @@ exports[`t-call > sub components in two t-calls 2`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, ["val"]);
+  const comp1 = createComponent(\`Child\`, true, false, false, ["val"]);
   
   return function template(ctx, node, key = "") {
     return comp1({val: ctx['this'].state.val}, key + \`__1\`, node, this, null);
@@ -682,7 +682,7 @@ exports[`t-call > t-call in t-foreach and children component 2`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, ["val"]);
+  const comp1 = createComponent(\`Child\`, true, false, false, ["val"]);
   
   return function template(ctx, node, key = "") {
     return comp1({val: ctx['val']}, key + \`__1\`, node, this, null);
@@ -723,8 +723,8 @@ exports[`t-call > t-call with t-call-context and subcomponent 2`] = `
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, ["name"]);
-  const comp2 = createComponent(app, \`Child\`, true, false, false, ["name"]);
+  const comp1 = createComponent(\`Child\`, true, false, false, ["name"]);
+  const comp2 = createComponent(\`Child\`, true, false, false, ["name"]);
   
   return function template(ctx, node, key = "") {
     const b2 = comp1({name: ctx['aab']}, key + \`__1\`, node, this, null);
@@ -766,8 +766,8 @@ exports[`t-call > t-call with t-call-context and subcomponent, in dev mode 2`] =
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, false, false, ["name"]);
-  const comp2 = createComponent(app, \`Child\`, true, false, false, ["name"]);
+  const comp1 = createComponent(\`Child\`, true, false, false, ["name"]);
+  const comp2 = createComponent(\`Child\`, true, false, false, ["name"]);
   
   return function template(ctx, node, key = "") {
     const props1 = {name: ctx['aab']};
@@ -838,7 +838,7 @@ exports[`t-call > t-call-context: ComponentNode is not looked up in the context 
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { createRef, safeOutput, markRaw, createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, true, false, []);
+  const comp1 = createComponent(\`Child\`, true, true, false, []);
   
   let block2 = createBlock(\`<div block-ref="0">outside slot</div>\`);
   let block4 = createBlock(\`<div block-ref="0">I'm the default slot</div>\`);
@@ -893,7 +893,7 @@ exports[`t-call > t-call-context: slots don't make component available again whe
 ) {
   let { text, createBlock, list, multi, html, toggler } = bdom;
   let { safeOutput, markRaw, createComponent } = helpers;
-  const comp1 = createComponent(app, \`Child\`, true, true, false, []);
+  const comp1 = createComponent(\`Child\`, true, true, false, []);
   
   function slot1(ctx, node, key = "") {
     return safeOutput(Object.keys(ctx['this']));

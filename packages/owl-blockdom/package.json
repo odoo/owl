@@ -1,6 +1,6 @@
 {
   "name": "@odoo/owl-blockdom",
-  "version": "3.0.0-beta.1",
+  "version": "3.0.0-beta.2",
   "description": "Virtual DOM (blockdom) for Odoo Web Library (OWL)",
   "main": "dist/owl-blockdom.cjs.js",
   "module": "dist/owl-blockdom.es.js",

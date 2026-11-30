@@ -87,7 +87,7 @@ exports[`refs > ref in slot is unset across a t-if nested inside the slot conten
   let block1 = createBlock(\`<section><block-child-0/></section>\`);
   
   return function template(ctx, node, key = "") {
-    const b2 = callSlot(ctx, node, key, 'default', false, {});
+    const b2 = callSlot(ctx, node, key + \`__1\`, 'default', false, {});
     return block1([], [b2]);
   }
 }"
@@ -128,7 +128,7 @@ exports[`refs > ref in slot is unset when an intermediate host is removed in pla
   let block1 = createBlock(\`<i><block-child-0/></i>\`);
   
   return function template(ctx, node, key = "") {
-    const b2 = callSlot(ctx, node, key, 'default', false, {});
+    const b2 = callSlot(ctx, node, key + \`__1\`, 'default', false, {});
     return block1([], [b2]);
   }
 }"
@@ -168,11 +168,11 @@ exports[`refs > ref in slot is unset when forwarded through a nested component 2
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   function slot1(ctx, node, key = "") {
-    return callSlot(ctx, node, key, 'default', false, {});
+    return callSlot(ctx, node, key + \`__1\`, 'default', false, {});
   }
   
   return function template(ctx, node, key = "") {
-    const b3 = comp1({slots: markRaw({'default': {__render: slot1.bind(this), __ctx: ctx}})}, key + \`__1\`, node, this, null);
+    const b3 = comp1({slots: markRaw({'default': {__render: slot1.bind(this), __ctx: ctx}})}, key + \`__2\`, node, this, null);
     return block1([], [b3]);
   }
 }"
@@ -187,7 +187,7 @@ exports[`refs > ref in slot is unset when forwarded through a nested component 3
   let block1 = createBlock(\`<i><block-child-0/></i>\`);
   
   return function template(ctx, node, key = "") {
-    const b2 = callSlot(ctx, node, key, 'default', false, {});
+    const b2 = callSlot(ctx, node, key + \`__1\`, 'default', false, {});
     return block1([], [b2]);
   }
 }"
@@ -224,7 +224,7 @@ exports[`refs > ref in slot is unset when the host removes it in place (host sur
   return function template(ctx, node, key = "") {
     let b2;
     if (ctx['this'].show()) {
-      const b3 = callSlot(ctx, node, key, 'default', false, {});
+      const b3 = callSlot(ctx, node, key + \`__1\`, 'default', false, {});
       b2 = block2([], [b3]);
     }
     return multi([b2]);
@@ -265,7 +265,7 @@ exports[`refs > ref in slot is unset when the slot host is removed 2`] = `
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node, key = "") {
-    const b2 = callSlot(ctx, node, key, 'default', false, {});
+    const b2 = callSlot(ctx, node, key + \`__1\`, 'default', false, {});
     return block1([], [b2]);
   }
 }"
@@ -345,7 +345,7 @@ exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node, key = "") {
-    const b2 = callSlot(ctx, node, key, 'default', false, {});
+    const b2 = callSlot(ctx, node, key + \`__1\`, 'default', false, {});
     return block1([], [b2]);
   }
 }"
@@ -449,7 +449,7 @@ exports[`refs > ref shared between t-if and t-else, t-else has a slotted compone
   let { callSlot } = helpers;
   
   return function template(ctx, node, key = "") {
-    return callSlot(ctx, node, key, 'default', false, {});
+    return callSlot(ctx, node, key + \`__1\`, 'default', false, {});
   }
 }"
 `;
@@ -530,7 +530,7 @@ exports[`refs > refs are properly bound in slots 2`] = `
   let block1 = createBlock(\`<span><block-child-0/></span>\`);
   
   return function template(ctx, node, key = "") {
-    const b2 = callSlot(ctx, node, key, 'footer', false, {});
+    const b2 = callSlot(ctx, node, key + \`__1\`, 'footer', false, {});
     return block1([], [b2]);
   }
 }"

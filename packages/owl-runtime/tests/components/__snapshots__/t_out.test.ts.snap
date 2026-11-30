@@ -18,7 +18,7 @@ exports[`components in t-out > simple list 1`] = `
       let ctx = Object.create(ctx1);
       ctx[\`n\`] = k_block1[i1];
       const key1 = ctx['n'];
-      ctx[\`blabla\`] = new LazyValue(value1, ctx, this, node, key1);
+      ctx[\`blabla\`] = new LazyValue(value1, ctx, this, node, key + \`__2__\${key1}\`);
       c_block1[i1] = withKey(safeOutput(ctx['blabla']), key1);
     }
     return list(c_block1);

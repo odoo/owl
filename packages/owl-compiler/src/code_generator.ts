@@ -25,8 +25,6 @@ import {
   EventHandlers,
 } from "./parser";
 
-const zero = Symbol("zero");
-
 type BlockType = "block" | "text" | "multi" | "list" | "html";
 const whitespaceRE = /\s+/g;
 
@@ -276,7 +274,6 @@ export class CodeGenerator {
   translatableAttributes: string[] = TRANSLATABLE_ATTRS;
   ast: AST;
   staticDefs: { id: string; expr: string }[] = [];
-  slotNames: Set<String | Symbol> = new Set();
   helpers: Set<keyof TemplateHelpers> = new Set();
   constructor(ast: AST, options: CodeGenOptions) {
     this.translateFn = options.translateFn || ((s: string) => s);
@@ -760,13 +757,7 @@ export class CodeGenerator {
 
   compileZero() {
     this.helpers.add("zero");
-    const isMultiple = this.slotNames.has(zero);
-    this.slotNames.add(zero);
-    let key = this.target.loopLevel ? `key${this.target.loopLevel}` : "key";
-    if (isMultiple) {
-      key = this.generateComponentKey(key);
-    }
-    return `ctx[zero]?.(node, ${key}) || text("")`;
+    return `ctx[zero]?.(node, ${this.generateComponentKey()}) || text("")`;
   }
 
   compileTOut(ast: ASTTOut, ctx: Context): string {
@@ -1047,7 +1038,10 @@ export class CodeGenerator {
       this.helpers.add("LazyValue");
       const bodyAst: AST = { type: ASTType.Multi, content: ast.body };
       const name = this.compileInNewTarget("value", bodyAst, ctx);
-      let key = this.target.currentKey(ctx);
+      let key = this.generateComponentKey();
+      if (ctx.tKeyExpr) {
+        key = `${ctx.tKeyExpr} + ${key}`;
+      }
       let value = `new LazyValue(${name}, ctx, this, node, ${key})`;
       value = ast.value ? (value ? `withDefault(${expr}, ${value})` : expr) : value;
       this.helpers.add("withDefault");
@@ -1092,12 +1086,12 @@ export class CodeGenerator {
     return null;
   }
 
-  generateComponentKey(currentKey: string = "key") {
+  generateComponentKey() {
     const parts = [generateId("__")];
     for (let i = 0; i < this.target.loopLevel; i++) {
       parts.push(`\${key${i + 1}}`);
     }
-    return `${currentKey} + \`${parts.join("__")}\``;
+    return `key + \`${parts.join("__")}\``;
   }
 
   generateSignalCacheKey() {
@@ -1330,23 +1324,16 @@ export class CodeGenerator {
     let blockString: string;
     let slotName;
     let dynamic = false;
-    let isMultiple = false;
     if (ast.name.match(INTERP_REGEXP)) {
       dynamic = true;
-      isMultiple = true;
       slotName = interpolate(ast.name);
     } else {
       slotName = "'" + ast.name + "'";
-      isMultiple = isMultiple || this.slotNames.has(ast.name);
-      this.slotNames.add(ast.name);
     }
     const attrs = { ...ast.attrs };
     const dynProps = attrs["t-props"];
     delete attrs["t-props"];
-    let key = this.target.loopLevel ? `key${this.target.loopLevel}` : "key";
-    if (isMultiple) {
-      key = this.generateComponentKey(key);
-    }
+    const key = this.generateComponentKey();
 
     const props = ast.attrs
       ? this.formatPropObject(attrs, ast.attrsTranslationCtx, ctx.translationCtx)

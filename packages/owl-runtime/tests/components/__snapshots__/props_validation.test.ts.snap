@@ -715,7 +715,7 @@ exports[`props validation > can validate through slots 2`] = `
   let { callSlot } = helpers;
   
   return function template(ctx, node, key = "") {
-    return callSlot(ctx, node, key, 'default', false, {});
+    return callSlot(ctx, node, key + \`__1\`, 'default', false, {});
   }
 }"
 `;

@@ -252,6 +252,27 @@ describe("t-set", () => {
     expect(fixture.innerHTML).toBe("Child  in slot C");
   });
 
+  test("t-set with a component in body, in nested loops", async () => {
+    class Child extends Component {
+      static template = xml`<i><t t-out="this.props.v"/></i>`;
+      props = useProps(["v"]);
+    }
+    class Comp extends Component {
+      static template = xml`
+        <div>
+          <t t-foreach="[1, 2]" t-as="i" t-key="i">
+            <t t-foreach="[1]" t-as="j" t-key="j">
+              <t t-set="v"><Child v="i"/></t>
+              <t t-out="v"/>
+            </t>
+          </t>
+        </div>`;
+      static components = { Child };
+    }
+    await mount(Comp, fixture);
+    expect(fixture.innerHTML).toBe("<div><i>1</i><i>2</i></div>");
+  });
+
   test("slots with an t-set with a component in body", async () => {
     class Child extends Component {
       static template = xml`Child`;

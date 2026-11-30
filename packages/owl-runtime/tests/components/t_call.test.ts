@@ -490,4 +490,56 @@ describe("t-call", () => {
     expect(evalCount).toBe(0);
     expect(fixture.innerHTML).toBe("<span>no zero here</span>");
   });
+
+  test("a component in a t-call body and one of the sub-template", async () => {
+    class Child extends Component {
+      static template = xml`<i><t t-out="this.props.v"/></i>`;
+      props = useProps(["v"]);
+    }
+    const sub = xml`<b><Child v="'A'"/><t t-out="0"/></b>`;
+    class Parent extends Component {
+      static template = xml`<div><t t-call="${sub}"><Child v="'B'"/></t></div>`;
+      static components = { Child };
+    }
+    await mount(Parent, fixture);
+    expect(fixture.innerHTML).toBe("<div><b><i>A</i><i>B</i></b></div>");
+  });
+
+  test("a t-call body in a loop of a sub-template called in a loop", async () => {
+    class Child extends Component {
+      static template = xml`<i><t t-out="this.props.v"/></i>`;
+      props = useProps(["v"]);
+    }
+    const sub = xml`<t t-foreach="[1]" t-as="j" t-key="j"><t t-out="0"/></t>`;
+    class Parent extends Component {
+      static template = xml`
+        <div>
+          <t t-foreach="[1, 2]" t-as="i" t-key="i">
+            <t t-call="${sub}"><Child v="i"/></t>
+          </t>
+        </div>`;
+      static components = { Child };
+    }
+    await mount(Parent, fixture);
+    expect(fixture.innerHTML).toBe("<div><i>1</i><i>2</i></div>");
+  });
+
+  test("a slot in a loop of a sub-template called in a loop", async () => {
+    class Child extends Component {
+      static template = xml`<i>child</i>`;
+    }
+    const sub = xml`<t t-foreach="[1]" t-as="j" t-key="j"><t t-call-slot="default"/></t>`;
+    class Slotter extends Component {
+      static template = xml`
+        <div>
+          <t t-foreach="[1, 2]" t-as="i" t-key="i"><t t-call="${sub}"/></t>
+        </div>`;
+    }
+    class Parent extends Component {
+      static template = xml`<Slotter><Child/></Slotter>`;
+      static components = { Child, Slotter };
+    }
+    await mount(Parent, fixture);
+    expect(fixture.innerHTML).toBe("<div><i>child</i><i>child</i></div>");
+  });
 });

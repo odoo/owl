@@ -1984,4 +1984,24 @@ describe("slots", () => {
       "<p>1 hello <div>child</div></p><p>2 hello <div>child</div></p>"
     );
   });
+
+  test("slot with a component in nested loops", async () => {
+    class Child extends Component {
+      static template = xml`<i>child</i>`;
+    }
+    class Slotter extends Component {
+      static template = xml`
+        <div>
+          <t t-foreach="[1, 2]" t-as="i" t-key="i">
+            <t t-foreach="[1]" t-as="j" t-key="j"><t t-call-slot="default"/></t>
+          </t>
+        </div>`;
+    }
+    class Parent extends Component {
+      static template = xml`<Slotter><Child/></Slotter>`;
+      static components = { Child, Slotter };
+    }
+    await mount(Parent, fixture);
+    expect(fixture.innerHTML).toBe("<div><i>child</i><i>child</i></div>");
+  });
 });

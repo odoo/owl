@@ -132,7 +132,7 @@ exports[`misc > global 2`] = `
   
   return function template(ctx, node, key = "") {
     let attr1 = 'agüero';
-    const b2 = ctx[zero]?.(node, key) || text("");
+    const b2 = ctx[zero]?.(node, key + \`__1\`) || text("");
     return block1([attr1], [b2]);
   }
 }"

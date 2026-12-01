@@ -287,6 +287,11 @@ type User = typeof userType.type; // the TypeScript type of the values (type pos
   `null`: use `t.or([type, t.literal(null)])` for that. `.optional(value)` also
   gives a default, which `useProps` and `useConfig` apply. Use a factory
   (`() => []`) for mutable values and for functions.
+- `type.extend({ key: type })` also requires the keys of the shape, without
+  requiring a plain object: `t.function().extend({ toggle: t.function() })` is
+  a function with a `toggle` key (`t.and([t.function(), t.object(...)])`
+  rejects every function). Build such values with `Object.assign(fn, { ... })`
+  so their TypeScript type includes the keys.
 - **Only checked for TypeScript**, not at runtime: the parameters and return
   type of `t.function`, the value type of `t.signal` and `t.promise`, and the
   `type` option of `signal(value, { type })`. `t.signal(t.number())` accepts a

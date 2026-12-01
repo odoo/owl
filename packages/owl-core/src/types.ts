@@ -586,16 +586,18 @@ function tuple<const T extends unknown[]>(types: T): Type<StripBrandsAll<T>> {
 
 function union<T extends unknown[]>(types: T): Type<StripBrands<T[number]>> {
   return makeType(function validateUnion(context: ValidationContext) {
-    let firstIssueIndex = 0;
     const subIssues: ValidationIssue[] = [];
     for (const type of types) {
-      const subContext = context.withIssues(subIssues);
+      // each member gets its own issue list: `isValid` reads it, so issues
+      // from previously tried members must not leak into this probe
+      const memberIssues: ValidationIssue[] = [];
+      const subContext = context.withIssues(memberIssues);
       subContext.validate(type);
-      if (subIssues.length === firstIssueIndex || subContext.issueDepth > 0) {
-        context.mergeIssues(subIssues.slice(firstIssueIndex));
+      if (!memberIssues.length || subContext.issueDepth > 0) {
+        context.mergeIssues(memberIssues);
         return;
       }
-      firstIssueIndex = subIssues.length;
+      subIssues.push(...memberIssues);
     }
     context.addIssue({
       message: "value does not match union type",

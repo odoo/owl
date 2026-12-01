@@ -957,6 +957,54 @@ test("union of a nested union and an array", () => {
   ]);
 });
 
+test("union members are probed independently of previous failures", () => {
+  // a member that matches after another member failed must pass, even when it
+  // validates nested keys
+  const objects = t.or([
+    t.string(),
+    t.object({ a: t.number(), b: t.string() }),
+    t.object({ a: t.number(), c: t.number() }),
+  ]);
+  expect(validateType({ a: 1, c: 2 }, objects)).toEqual([]);
+  // a custom validator must still run after a previous member failed
+  const positive = t.or([t.string(), t.customValidator(t.number(), (n) => n > 0)]);
+  expect(validateType(1, positive)).toEqual([]);
+  expect(validateType(-1, positive)).toEqual([
+    {
+      message: "value does not match union type",
+      path: "",
+      received: -1,
+      subIssues: [
+        { message: "value is not a string", path: "", received: -1 },
+        { message: "value does not match custom validation", path: "", received: -1 },
+      ],
+    },
+  ]);
+});
+
+test("union with optional members", () => {
+  const nullable = t.or([t.literal(false), t.literal(null)]).optional();
+  const type = t.or([nullable, t.array(nullable)]);
+  expect(validateType(undefined, type)).toEqual([]);
+  expect(validateType([undefined, null], type)).toEqual([]);
+  // the optional wrapper does not change the depth of a failure
+  expect(validateType([1], type)).toEqual([
+    {
+      message: "value does not match union type",
+      path: "0",
+      received: 1,
+      subIssues: [
+        { message: "value is not equal to false", path: "0", received: 1 },
+        { message: "value is not equal to null", path: "0", received: 1 },
+      ],
+    },
+  ]);
+  const objectOrString = t.or([t.object({ a: t.number() }).optional(), t.string()]);
+  expect(validateType({ a: "x" }, objectOrString)).toEqual([
+    { message: "value is not a number", path: "a", received: "x" },
+  ]);
+});
+
 test("complex type", () => {
   const complexType = t.object({
     a: t.number().optional(),

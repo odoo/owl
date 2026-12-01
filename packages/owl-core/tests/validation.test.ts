@@ -6,6 +6,7 @@ import {
   getDefault,
   proxy,
   signal,
+  StripBrands,
   t,
   types,
   validateType,
@@ -252,6 +253,113 @@ describe("function", () => {
   test("parameters and return types are not checked", () => {
     expect(validateType(() => {}, t.function([t.string()], t.boolean()))).toEqual([]);
     expect(validateType(function () {}, t.function([t.string()], t.boolean()))).toEqual([]);
+  });
+
+  test("function can be extended", () => {
+    const validation = t.signal().extend({ toggle: t.function() });
+    const sigBool: StripBrands<typeof validation> = Object.assign(signal(false), {
+      toggle: () => sigBool.set(!sigBool()),
+    });
+
+    expect(validateType(sigBool, validation)).toEqual([]);
+  });
+
+  test("a function is not an object", () => {
+    const validation = t.and([t.function(), t.object({ toggle: t.function() })]);
+    const fn = Object.assign(() => {}, { toggle: () => {} });
+    expect(validateType(fn, validation)).toEqual([
+      { message: "value is not an object", path: "", received: fn },
+    ]);
+  });
+});
+
+describe(".extend()", () => {
+  test("checks the base type and the extension keys", () => {
+    const validation = t.function().extend({ toggle: t.function(), label: t.string().optional() });
+    const fn = () => {};
+    expect(validateType(fn, validation)).toEqual([
+      { message: "object value has missing keys", path: "", missingKeys: ["toggle"], received: fn },
+    ]);
+    const withKeys = Object.assign(() => {}, { toggle: 1, label: 2 });
+    expect(validateType(withKeys, validation)).toEqual([
+      { message: "value is not a function", path: "toggle", received: 1 },
+      { message: "value is not a string", path: "label", received: 2 },
+    ]);
+    expect(
+      validateType(
+        Object.assign(() => {}, { toggle: () => {} }),
+        validation
+      )
+    ).toEqual([]);
+  });
+
+  test("a value of the wrong kind only reports the base type", () => {
+    const validation = t.function().extend({ toggle: t.function() });
+    expect(validateType(123, validation)).toEqual([
+      { message: "value is not a function", path: "", received: 123 },
+    ]);
+    expect(validateType(null, validation)).toEqual([
+      { message: "value is not a function", path: "", received: null },
+    ]);
+    expect(validateType(undefined, validation)).toEqual([
+      { message: "value is not a function", path: "", received: undefined },
+    ]);
+  });
+
+  test("an object with the keys but of the wrong kind is rejected", () => {
+    const validation = t.function().extend({ toggle: t.function() });
+    const value = { toggle: () => {} };
+    expect(validateType(value, validation)).toEqual([
+      { message: "value is not a function", path: "", received: value },
+    ]);
+  });
+
+  test("extensions accumulate, including the shape of an object base", () => {
+    const validation = t
+      .object({ a: t.string() })
+      .extend({ b: t.number() })
+      .extend({ c: t.boolean() });
+    expect(validation.toShape()).toEqual({
+      a: expect.any(Function),
+      b: expect.any(Function),
+      c: expect.any(Function),
+    });
+    expect(validateType({ a: "x", b: 1, c: true }, validation)).toEqual([]);
+    expect(validateType({ a: "x" }, validation)).toEqual([
+      {
+        message: "object value has missing keys",
+        path: "",
+        missingKeys: ["b"],
+        received: { a: "x" },
+      },
+      {
+        message: "object value has missing keys",
+        path: "",
+        missingKeys: ["c"],
+        received: { a: "x" },
+      },
+    ]);
+  });
+
+  test("composes with .optional()", () => {
+    const validation = t.object({
+      cb: t.function().extend({ toggle: t.function() }).optional(),
+    });
+    expect(validateType({}, validation)).toEqual([]);
+    const fn = () => {};
+    expect(validateType({ cb: fn }, validation)).toEqual([
+      {
+        message: "object value has missing keys",
+        path: "cb",
+        missingKeys: ["toggle"],
+        received: fn,
+      },
+    ]);
+  });
+
+  test("defaults of the extension are applied to an object value", () => {
+    const validation = t.object({ a: t.string() }).extend({ b: t.number().optional(3) });
+    expect(applyDefaults({ a: "x" }, validation)).toEqual({ a: "x", b: 3 });
   });
 });
 
@@ -954,6 +1062,54 @@ test("union of a nested union and an array", () => {
         { message: "value is not equal to null", path: "0", received: 1 },
       ],
     },
+  ]);
+});
+
+test("union members are probed independently of previous failures", () => {
+  // a member that matches after another member failed must pass, even when it
+  // validates nested keys
+  const objects = t.or([
+    t.string(),
+    t.object({ a: t.number(), b: t.string() }),
+    t.object({ a: t.number(), c: t.number() }),
+  ]);
+  expect(validateType({ a: 1, c: 2 }, objects)).toEqual([]);
+  // a custom validator must still run after a previous member failed
+  const positive = t.or([t.string(), t.customValidator(t.number(), (n) => n > 0)]);
+  expect(validateType(1, positive)).toEqual([]);
+  expect(validateType(-1, positive)).toEqual([
+    {
+      message: "value does not match union type",
+      path: "",
+      received: -1,
+      subIssues: [
+        { message: "value is not a string", path: "", received: -1 },
+        { message: "value does not match custom validation", path: "", received: -1 },
+      ],
+    },
+  ]);
+});
+
+test("union with optional members", () => {
+  const nullable = t.or([t.literal(false), t.literal(null)]).optional();
+  const type = t.or([nullable, t.array(nullable)]);
+  expect(validateType(undefined, type)).toEqual([]);
+  expect(validateType([undefined, null], type)).toEqual([]);
+  // the optional wrapper does not change the depth of a failure
+  expect(validateType([1], type)).toEqual([
+    {
+      message: "value does not match union type",
+      path: "0",
+      received: 1,
+      subIssues: [
+        { message: "value is not equal to false", path: "0", received: 1 },
+        { message: "value is not equal to null", path: "0", received: 1 },
+      ],
+    },
+  ]);
+  const objectOrString = t.or([t.object({ a: t.number() }).optional(), t.string()]);
+  expect(validateType({ a: "x" }, objectOrString)).toEqual([
+    { message: "value is not a number", path: "a", received: "x" },
   ]);
 });
 

@@ -32,7 +32,7 @@ export declare const isOptional: unique symbol;
 export type Optional<T> = T & { [isOptional]: T };
 
 // Type-level brand carried by every type built by the `types` factories. It
-// is phantom: at runtime, only the `optional` method exists on the validator.
+// is phantom: at runtime, only the `optional` and `extend` methods exist on the validator.
 export declare const typeBrand: unique symbol;
 export type Type<T> = T & {
   [typeBrand]: T;
@@ -49,6 +49,13 @@ export type Type<T> = T & {
    * a function type must use the factory form.
    */
   optional(value: T extends Function ? () => T : T | (() => T)): WithDefault<T>;
+  /**
+   * Requires the value to also carry the keys of `shape`, on top of matching
+   * this type: `t.function().extend({ toggle: t.function() })` is a function
+   * with a `toggle` key. Unlike `t.and([..., t.object(shape)])`, the value does
+   * not have to be a plain object, so any base type can be extended.
+   */
+  extend<Shape extends {}>(shape: Shape): ShapeType<Shape, T & ResolveOptionalEntries<Shape>>;
 
   type: T;
 };
@@ -60,9 +67,12 @@ export type Type<T> = T & {
  * `{ key: type }` map (with `.optional()` brands intact), so it can be reused —
  * most notably to drive component props: `useProps(schema.toShape())`.
  */
-export type ShapeType<Shape, T> = Type<T> & {
+export type ShapeType<Shape, T> = {
   toShape(): Shape;
-};
+  // Comes before `Type<T>` so that this overload wins: the extended type keeps
+  // the keys of the base shape.
+  extend<S extends {}>(shape: S): ShapeType<Shape & S, T & ResolveOptionalEntries<S>>;
+} & Type<T>;
 
 // The shape carried by an intersection member, or `never` if it has none (only
 // object/intersection types expose `toShape`).
@@ -172,10 +182,26 @@ function isOptionalType(type: any): boolean {
   return typeof type === "function" && optionalSymbol in type;
 }
 
-// Attaches the `optional` method to a validator: every `types` factory
+// Attaches the `optional` and `extend` methods to a validator: every `types` factory
 // funnels its validator through this.
 function makeType(validate: (context: ValidationContext) => void): any {
   (validate as any).optional = (value?: any) => makeOptional(validate, value);
+  (validate as any).extend = (shape: any) => intersection([validate, keysType(shape)]);
+  return validate;
+}
+
+// The key checks of `t.object(shape)`, without requiring a plain object: the
+// kind of the value is left to the type being extended. A value that cannot
+// carry keys is skipped, as the extended type already reports it.
+function keysType(shape: any): any {
+  const validate = makeType(function validateExtension(context: ValidationContext) {
+    const value = context.value;
+    if (value !== null && (typeof value === "object" || typeof value === "function")) {
+      validateKeys(context, shape, false);
+    }
+  });
+  validate[shapeSymbol] = shape;
+  validate.toShape = () => shape;
   return validate;
 }
 
@@ -398,6 +424,10 @@ function validateObject(context: ValidationContext, schema: any, isStrict: boole
     context.addIssue({ message: "value is not an object" });
     return;
   }
+  validateKeys(context, schema, isStrict);
+}
+
+function validateKeys(context: ValidationContext, schema: any, isStrict: boolean) {
   if (!schema) {
     return;
   }
@@ -586,16 +616,18 @@ function tuple<const T extends unknown[]>(types: T): Type<StripBrandsAll<T>> {
 
 function union<T extends unknown[]>(types: T): Type<StripBrands<T[number]>> {
   return makeType(function validateUnion(context: ValidationContext) {
-    let firstIssueIndex = 0;
     const subIssues: ValidationIssue[] = [];
     for (const type of types) {
-      const subContext = context.withIssues(subIssues);
+      // each member gets its own issue list: `isValid` reads it, so issues
+      // from previously tried members must not leak into this probe
+      const memberIssues: ValidationIssue[] = [];
+      const subContext = context.withIssues(memberIssues);
       subContext.validate(type);
-      if (subIssues.length === firstIssueIndex || subContext.issueDepth > 0) {
-        context.mergeIssues(subIssues.slice(firstIssueIndex));
+      if (!memberIssues.length || subContext.issueDepth > 0) {
+        context.mergeIssues(memberIssues);
         return;
       }
-      firstIssueIndex = subIssues.length;
+      subIssues.push(...memberIssues);
     }
     context.addIssue({
       message: "value does not match union type",

@@ -412,6 +412,71 @@ t.object({ color: t.string().optional("red") });
 // rejects:   "42"       with the first example ("value is not a number")
 ```
 
+### `.extend(shape)`
+
+Every type exposes an `.extend(shape)` method that requires the value to also
+carry the keys of `shape`, on top of matching the type itself. The keys are
+checked like the keys of [`t.object`](#tobjectshape): a key whose type is
+marked with [`.optional()`](#optionalvalue) may be omitted, and extra keys are
+allowed.
+
+This is useful for values that are not plain objects but carry extra keys,
+such as a function or a signal with attached helpers:
+
+```js
+t.function().extend({ toggle: t.function() });
+
+// validates: Object.assign(() => {}, { toggle: () => {} })
+// rejects:   () => {}  ("object value has missing keys", missing "toggle")
+// rejects:   42        ("value is not a function")
+```
+
+The base type is checked first. If the value cannot carry keys at all (a
+primitive, `null` or `undefined`), only the base type's issue is reported, not
+a list of missing keys.
+
+`.extend()` differs from `t.and([type, t.object(shape)])`, because
+`t.object` requires a plain object: `t.and([t.function(), t.object({ ... })])`
+rejects every function with "value is not an object". `.extend()` leaves the
+kind of the value to the base type, so any type can be extended:
+
+```js
+t.signal(t.boolean()).extend({ toggle: t.function() }); // a signal with a toggle helper
+t.instanceOf(Date).extend({ label: t.string(), extra: t.number().optional() });
+t.object({ a: t.string() }).extend({ b: t.number() }); // same as t.object({ a: ..., b: ... })
+```
+
+Extended types compose like any other type: `.extend()` can be chained to
+accumulate keys, and the result can be made [`.optional()`](#optionalvalue),
+used as a prop type or nested in another schema.
+
+```js
+class Toggler extends Component {
+  props = useProps({
+    onToggle: t.function().extend({ toggle: t.function() }),
+    maybe: t.function().extend({ toggle: t.function() }).optional(),
+  });
+}
+```
+
+In TypeScript, the extended type is the base type intersected with the keys,
+with optional keys typed as optional properties:
+
+```ts
+const toggleable = t.signal(t.boolean()).extend({ toggle: t.function<[], void>() });
+type Toggleable = typeof toggleable.type;
+// => ReactiveValue<boolean> & { toggle: () => void }
+```
+
+A value built by mutation (`sig.toggle = ...`) keeps its original static type,
+because TypeScript does not widen a variable's type after its declaration. Use
+`Object.assign`, whose return type includes the added keys:
+
+```ts
+const sig = signal(false);
+const value: Toggleable = Object.assign(sig, { toggle: () => sig.set(!sig()) });
+```
+
 ### `.toShape()`
 
 Object schemas ([`t.object`](#tobjectshape), [`t.strictObject`](#tstrictobjectshape))
@@ -420,6 +485,8 @@ that returns the `{ key: type }` map the schema was built from, with the
 [`.optional()`](#optionalvalue) markers intact. For an intersection, the shapes
 of the members are merged (members with no shape, such as a plain
 [`t.customValidator`](#tcustomvalidatortype-predicate-errormessage), are skipped).
+An [extended type](#extendshape) exposes it too: its shape is the extension
+keys, merged with the shape of the base type if it has one.
 
 This lets a reusable schema drive component props without redeclaring it:
 [`useProps()`](props.md#schema) expects a shape, so pass `schema.toShape()`.

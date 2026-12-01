@@ -1,4 +1,5 @@
 import { ASTType, ForEachNoFlag, parse } from "../src/parser";
+import { getConsoleOutput } from "./helpers";
 
 describe("qweb parser", () => {
   // ---------------------------------------------------------------------------
@@ -390,6 +391,17 @@ describe("qweb parser", () => {
   // ---------------------------------------------------------------------------
   // t-out
   // ---------------------------------------------------------------------------
+
+  test("t-esc node (deprecated)", async () => {
+    expect(parse(`<t t-esc="text"/>`)).toEqual({
+      type: ASTType.TOut,
+      expr: "text",
+      body: null,
+    });
+    expect(getConsoleOutput()).toEqual([
+      'warn:t-esc has been deprecated in favor of t-out. If the value to render is not wrapped by the "markup" function, it will be escaped',
+    ]);
+  });
 
   test("t-out node", async () => {
     expect(parse(`<t t-out="text"/>`)).toEqual({
@@ -2138,13 +2150,26 @@ describe("qweb parser", () => {
   // unknown directives
   // ---------------------------------------------------------------------------
 
+  // they are ignored with a warning, to not break the templates that were
+  // written when they were silently ignored
+
   test("unknown directive on a t node", async () => {
-    expect(() => parse(`<t t-best-beer="rochefort 10">test</t>`)).toThrow(
-      "Unknown QWeb directive: 't-best-beer'"
-    );
-    expect(() => parse(`<div><t t-best-beer="rochefort 10"/></div>`)).toThrow(
-      "Unknown QWeb directive: 't-best-beer'"
-    );
+    expect(parse(`<t t-best-beer="rochefort 10">test</t>`)).toEqual({
+      type: ASTType.Text,
+      value: "test",
+    });
+    parse(`<div><t t-best-beer="rochefort 10"/></div>`);
+    expect(getConsoleOutput()).toEqual([
+      "warn:Unknown QWeb directive: 't-best-beer': it is ignored",
+      "warn:Unknown QWeb directive: 't-best-beer': it is ignored",
+    ]);
+  });
+
+  test("the warning for an ignored directive names the template", async () => {
+    parse(`<t t-best-beer="rochefort 10">test</t>`, undefined, "some.template");
+    expect(getConsoleOutput()).toEqual([
+      `warn:Unknown QWeb directive: 't-best-beer': it is ignored (template "some.template")`,
+    ]);
   });
 
   test("t-name is allowed on a t node", async () => {
@@ -2155,88 +2180,92 @@ describe("qweb parser", () => {
   });
 
   test("removed Owl 2 directives suggest their replacement", async () => {
-    for (const tag of ["t", "div"]) {
-      expect(() => parse(`<${tag} t-esc="value"/>`)).toThrow(
-        "Unknown QWeb directive: 't-esc' (use 't-out')"
-      );
-      expect(() => parse(`<${tag} t-slot="default"/>`)).toThrow(
-        "Unknown QWeb directive: 't-slot' (use 't-call-slot' to render a slot)"
-      );
-      expect(() => parse(`<${tag} t-raw="value"/>`)).toThrow(
-        "Unknown QWeb directive: 't-raw' (use 't-out' with a value marked as safe with the 'markup' function)"
-      );
-      expect(() => parse(`<${tag} t-portal="body">x</${tag}>`)).toThrow(
-        "Unknown QWeb directive: 't-portal' (use the 'Portal' component)"
-      );
-    }
+    parse(`<t t-slot="default"/>`);
+    parse(`<t t-raw="value"/>`);
+    parse(`<t t-portal="body">x</t>`);
+    expect(getConsoleOutput()).toEqual([
+      "warn:Unknown QWeb directive: 't-slot' (use 't-call-slot' to render a slot): it is ignored",
+      "warn:Unknown QWeb directive: 't-raw' (use 't-out' with a value marked as safe with the 'markup' function): it is ignored",
+      "warn:Unknown QWeb directive: 't-portal' (use the 'Portal' component): it is ignored",
+    ]);
+    // on a DOM element, an unknown directive always threw
+    expect(() => parse(`<div t-slot="default"/>`)).toThrow(
+      "Unknown QWeb directive: 't-slot' (use 't-call-slot' to render a slot)"
+    );
+    expect(() => parse(`<div t-raw="value"/>`)).toThrow(
+      "Unknown QWeb directive: 't-raw' (use 't-out' with a value marked as safe with the 'markup' function)"
+    );
+    expect(() => parse(`<div t-portal="body">x</div>`)).toThrow(
+      "Unknown QWeb directive: 't-portal' (use the 'Portal' component)"
+    );
   });
 
   test("directives for DOM elements are not supported on t nodes", async () => {
-    expect(() => parse(`<t t-on-click="this.onClick">x</t>`)).toThrow(
-      "Directive 't-on-click' is not supported on <t> nodes"
-    );
-    expect(() => parse(`<t t-att-class="this.cls">x</t>`)).toThrow(
-      "Directive 't-att-class' is not supported on <t> nodes"
-    );
-    expect(() => parse(`<t t-ref="this.ref">x</t>`)).toThrow(
-      "Directive 't-ref' is not supported on <t> nodes"
-    );
+    expect(parse(`<t t-on-click="this.onClick">x</t>`)).toEqual({ type: ASTType.Text, value: "x" });
+    parse(`<t t-att-class="this.cls">x</t>`);
+    parse(`<t t-ref="this.ref">x</t>`);
+    expect(getConsoleOutput()).toEqual([
+      "warn:Directive 't-on-click' is not supported on <t> nodes: it is ignored",
+      "warn:Directive 't-att-class' is not supported on <t> nodes: it is ignored",
+      "warn:Directive 't-ref' is not supported on <t> nodes: it is ignored",
+    ]);
   });
 
   test("unknown directive with t-set", async () => {
-    expect(() => parse(`<t t-set="a" t-value="1" t-best-beer="2"/>`)).toThrow(
-      "Unknown QWeb directive: 't-best-beer'"
-    );
+    parse(`<t t-set="a" t-value="1" t-best-beer="2"/>`);
+    expect(getConsoleOutput()).toEqual([
+      "warn:Unknown QWeb directive: 't-best-beer': it is ignored",
+    ]);
   });
 
   test("unknown directive with t-call", async () => {
-    expect(() => parse(`<t t-call="sub" t-best-beer="2"/>`)).toThrow(
-      "Unknown QWeb directive: 't-best-beer'"
-    );
+    parse(`<t t-call="sub" t-best-beer="2"/>`);
+    expect(getConsoleOutput()).toEqual([
+      "warn:Unknown QWeb directive: 't-best-beer': it is ignored",
+    ]);
   });
 
   test("unknown directive with t-call-slot", async () => {
-    expect(() => parse(`<t t-call-slot="default" t-best-beer="2"/>`)).toThrow(
-      "Unknown QWeb directive: 't-best-beer'"
-    );
+    parse(`<t t-call-slot="default" t-best-beer="2"/>`);
+    expect(getConsoleOutput()).toEqual([
+      "warn:Unknown QWeb directive: 't-best-beer': it is ignored",
+    ]);
   });
 
   test("unknown directive with t-set-slot", async () => {
-    expect(() =>
-      parse(`<MyComponent><t t-set-slot="name" t-best-beer="2">foo</t></MyComponent>`)
-    ).toThrow("Unknown QWeb directive: 't-best-beer'");
+    parse(`<MyComponent><t t-set-slot="name" t-best-beer="2">foo</t></MyComponent>`);
+    expect(getConsoleOutput()).toEqual([
+      "warn:Unknown QWeb directive: 't-best-beer': it is ignored",
+    ]);
   });
 
   test("misspelled attribute directives", async () => {
     for (const attr of ["t-attclass", "t-attr-class", "t-atts", "t-attf"]) {
-      expect(() => parse(`<div ${attr}="'a'"/>`)).toThrow(`Unknown QWeb directive: '${attr}'`);
+      expect(parse(`<div ${attr}="'a'"/>`)).toMatchObject({ type: ASTType.DomNode, attrs: null });
+      expect(getConsoleOutput()).toEqual([`warn:Unknown QWeb directive: '${attr}': it is ignored`]);
     }
   });
 
   test("known directives used where they are not supported", async () => {
-    expect(() => parse(`<t t-call="sub" t-key="k"/>`)).toThrow(
-      "Directive 't-key' cannot be used with 't-call'"
-    );
-    expect(() => parse(`<t t-set="a" t-value="1" t-out="x"/>`)).toThrow(
-      "Directive 't-set' cannot be used with 't-out'"
-    );
-    expect(() => parse(`<t t-out="x" t-ref="this.ref"/>`)).toThrow(
-      "Directive 't-ref' is not supported on <t> nodes"
-    );
+    parse(`<t t-call="sub" t-key="k"/>`);
+    parse(`<t t-set="a" t-value="1" t-out="x"/>`);
+    parse(`<t t-out="x" t-ref="this.ref"/>`);
+    parse(`<C><t t-set-slot="a" t-if="c">x</t><t t-set-slot="b" t-else="">y</t></C>`);
+    parse(`<t t-translation="on">x</t>`);
+    parse(`<div t-call-block="b"/>`);
+    parse(`<div t-call-slot="default"/>`);
+    expect(getConsoleOutput()).toEqual([
+      "warn:Directive 't-key' cannot be used with 't-call': it is ignored",
+      "warn:Directive 't-set' cannot be used with 't-out': it is ignored",
+      "warn:Directive 't-ref' is not supported on <t> nodes: it is ignored",
+      "warn:t-elif and t-else directives must be preceded by a t-if or t-elif directive: it is ignored",
+      `warn:Directive 't-translation' only accepts the value "off": it is ignored`,
+      "warn:Directive 't-call-block' can only be used on <t> nodes (used on a <div>): the <div> is ignored",
+      "warn:Directive 't-call-slot' can only be used on <t> nodes (used on a <div>): the <div> is ignored",
+    ]);
+    // on a DOM element, an unknown directive always threw
     expect(() => parse(`<div t-else="">x</div>`)).toThrow(
       "t-elif and t-else directives must be preceded by a t-if or t-elif directive"
-    );
-    expect(() =>
-      parse(`<C><t t-set-slot="a" t-if="c">x</t><t t-set-slot="b" t-else="">y</t></C>`)
-    ).toThrow("t-elif and t-else directives must be preceded by a t-if or t-elif directive");
-    expect(() => parse(`<t t-translation="on">x</t>`)).toThrow(
-      `Directive 't-translation' only accepts the value "off"`
-    );
-    expect(() => parse(`<div t-call-block="b"/>`)).toThrow(
-      "Directive 't-call-block' can only be used on <t> nodes (used on a <div>)"
-    );
-    expect(() => parse(`<div t-call-slot="default"/>`)).toThrow(
-      "Directive 't-call-slot' can only be used on <t> nodes (used on a <div>)"
     );
   });
 

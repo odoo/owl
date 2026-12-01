@@ -200,10 +200,15 @@ export type AST =
 // -----------------------------------------------------------------------------
 const cache: WeakMap<Element, AST> = new WeakMap();
 
-export function parse(xml: string | Element, customDir?: CustomDirectives): AST {
+export function parse(
+  xml: string | Element,
+  customDir?: CustomDirectives,
+  templateName?: string
+): AST {
   const ctx = {
     inPreTag: false,
     customDirectives: customDir,
+    templateName,
   };
   if (typeof xml === "string") {
     const elem = parseXML(`<t>${xml}</t>`).firstChild as Element;
@@ -229,7 +234,6 @@ function _parse(xml: Element, ctx: ParsingContext): AST {
 
 // Owl 2 directives that no longer exist: the error tells what to use instead.
 const REMOVED_DIRECTIVES: Record<string, string> = {
-  "t-esc": "use 't-out'",
   "t-raw": "use 't-out' with a value marked as safe with the 'markup' function",
   "t-slot": "use 't-call-slot' to render a slot",
   "t-portal": "use the 'Portal' component",
@@ -240,6 +244,7 @@ const REMOVED_DIRECTIVES: Record<string, string> = {
 const KNOWN_DIRECTIVES = new Set([
   "t-name",
   "t-out",
+  "t-esc",
   "t-if",
   "t-elif",
   "t-else",
@@ -279,27 +284,40 @@ function isKnownDirective(attr: string): boolean {
 }
 
 /**
- * Error for a directive that is left on a node once the parse functions took
+ * Message for a directive that is left on a node once the parse functions took
  * the ones they handle: it is either unknown, or a known directive that is not
  * supported on this node (or together with the directive `usedWith`).
  */
-function directiveError(attr: string, node: Element, usedWith?: string): OwlError {
+function directiveMessage(attr: string, node: Element, usedWith?: string): string {
   if (!isKnownDirective(attr)) {
     const hint = REMOVED_DIRECTIVES[attr];
-    return new OwlError(`Unknown QWeb directive: '${attr}'${hint ? ` (${hint})` : ""}`);
+    return `Unknown QWeb directive: '${attr}'${hint ? ` (${hint})` : ""}`;
   }
   if (attr === "t-elif" || attr === "t-else") {
-    return new OwlError(
-      "t-elif and t-else directives must be preceded by a t-if or t-elif directive"
-    );
+    return "t-elif and t-else directives must be preceded by a t-if or t-elif directive";
   }
   if (attr === "t-translation") {
-    return new OwlError(`Directive 't-translation' only accepts the value "off"`);
+    return `Directive 't-translation' only accepts the value "off"`;
   }
   if (usedWith) {
-    return new OwlError(`Directive '${attr}' cannot be used with '${usedWith}'`);
+    return `Directive '${attr}' cannot be used with '${usedWith}'`;
   }
-  return new OwlError(`Directive '${attr}' is not supported on <${node.tagName}> nodes`);
+  return `Directive '${attr}' is not supported on <${node.tagName}> nodes`;
+}
+
+function warn(message: string, ctx: ParsingContext) {
+  const template = ctx.templateName ? ` (template "${ctx.templateName}")` : "";
+  console.warn(`${message}${template}`);
+}
+
+/**
+ * Before 3.0.0-beta.2, the directives that have no effect were silently
+ * ignored: Owl now reports them, but with a warning, as they are still
+ * ignored. Throwing would break the templates that are not in the code, such
+ * as the views of Odoo customized in a database.
+ */
+function warnIgnoredDirective(message: string, ctx: ParsingContext) {
+  warn(`${message}: it is ignored`, ctx);
 }
 
 // Nodes with a t-set-slot directive. Their slot attributes (scope, handlers,
@@ -317,12 +335,13 @@ function isSlotAttribute(node: Element, attr: string): boolean {
 }
 
 /**
- * Throws if the node still has a directive (a t-* attribute) once the parse
+ * Warns if the node still has a directive (a t-* attribute) once the parse
  * functions took the ones they handle: otherwise, it would be silently
  * ignored.
  */
 function checkNoUnknownDirective(
   node: Element,
+  ctx: ParsingContext,
   isHandled?: (attr: string) => boolean,
   usedWith?: string
 ) {
@@ -333,7 +352,7 @@ function checkNoUnknownDirective(
       !isHandled?.(attr) &&
       !isSlotAttribute(node, attr)
     ) {
-      throw directiveError(attr, node, usedWith);
+      warnIgnoredDirective(directiveMessage(attr, node, usedWith), ctx);
     }
   }
 }
@@ -343,6 +362,7 @@ interface ParsingContext {
   nameSpace?: string;
   inPreTag: boolean;
   customDirectives?: CustomDirectives;
+  templateName?: string;
 }
 
 function parseNode(node: Node, ctx: ParsingContext): AST | null {
@@ -376,7 +396,7 @@ function parseTNode(node: Element, ctx: ParsingContext): AST | null {
   if (node.tagName !== "t") {
     return null;
   }
-  checkNoUnknownDirective(node);
+  checkNoUnknownDirective(node, ctx);
   return parseChildNodes(node, ctx);
 }
 
@@ -547,7 +567,13 @@ function parseDOMNode(node: Element, ctx: ParsingContext): AST | null {
         continue;
       }
       if (attr.startsWith("t-") && !isAttributeDirective(attr)) {
-        throw directiveError(attr, node);
+        if (!attr.startsWith("t-att")) {
+          // this one always threw
+          throw new OwlError(directiveMessage(attr, node));
+        }
+        // a misspelled attribute directive (t-attclass, ...)
+        warnIgnoredDirective(directiveMessage(attr, node), ctx);
+        continue;
       }
       const tModel = ctx.tModelInfo;
       if (tModel && ["t-att-value", "t-attf-value"].includes(attr)) {
@@ -581,14 +607,21 @@ function parseDOMNode(node: Element, ctx: ParsingContext): AST | null {
 // -----------------------------------------------------------------------------
 
 function parseTOutNode(node: Element, ctx: ParsingContext): AST | null {
-  if (!node.hasAttribute("t-out")) {
+  if (!node.hasAttribute("t-out") && !node.hasAttribute("t-esc")) {
     return null;
   }
-  const expr = node.getAttribute("t-out")!;
+  if (node.hasAttribute("t-esc")) {
+    warn(
+      `t-esc has been deprecated in favor of t-out. If the value to render is not wrapped by the "markup" function, it will be escaped`,
+      ctx
+    );
+  }
+  const expr = (node.getAttribute("t-out") || node.getAttribute("t-esc"))!;
   node.removeAttribute("t-out");
+  node.removeAttribute("t-esc");
   if (node.hasAttribute("t-set")) {
-    // t-set would be ignored: the node outputs the value, it has no body
-    throw directiveError("t-set", node, "t-out");
+    // the node outputs the value, it has no body
+    warnIgnoredDirective(directiveMessage("t-set", node, "t-out"), ctx);
   }
 
   const tOut: AST = { type: ASTType.TOut, expr, body: null };
@@ -596,7 +629,7 @@ function parseTOutNode(node: Element, ctx: ParsingContext): AST | null {
   node.removeAttribute("t-ref");
   const ast = parseNode(node, ctx);
   if (ref && ast?.type !== ASTType.DomNode) {
-    throw directiveError("t-ref", node);
+    warnIgnoredDirective(directiveMessage("t-ref", node), ctx);
   }
   if (!ast) {
     return tOut;
@@ -694,7 +727,7 @@ function parseTCall(node: Element, ctx: ParsingContext): AST | null {
   const context = node.getAttribute("t-call-context");
   node.removeAttribute("t-call");
   node.removeAttribute("t-call-context");
-  checkNoUnknownDirective(node, (attr) => attr.startsWith("t-translation-context-"), "t-call");
+  checkNoUnknownDirective(node, ctx, (attr) => attr.startsWith("t-translation-context-"), "t-call");
 
   let attrs: Attrs | null = null;
   let attrsTranslationCtx: Attrs | null = null;
@@ -730,12 +763,13 @@ function parseTCallBlock(node: Element, ctx: ParsingContext): AST | null {
     return null;
   }
   if (node.tagName !== "t") {
-    throw new OwlError(
-      `Directive 't-call-block' can only be used on <t> nodes (used on a <${node.tagName}>)`
+    warn(
+      `Directive 't-call-block' can only be used on <t> nodes (used on a <${node.tagName}>): the <${node.tagName}> is ignored`,
+      ctx
     );
   }
   const name = node.getAttribute("t-call-block")!;
-  checkNoUnknownDirective(node, (attr) => attr === "t-call-block", "t-call-block");
+  checkNoUnknownDirective(node, ctx, (attr) => attr === "t-call-block", "t-call-block");
   return {
     type: ASTType.TCallBlock,
     name,
@@ -794,7 +828,7 @@ function parseTSetNode(node: Element, ctx: ParsingContext): AST | null {
   if (!node.hasAttribute("t-set")) {
     return null;
   }
-  checkNoUnknownDirective(node, (attr) => attr === "t-set" || attr === "t-value", "t-set");
+  checkNoUnknownDirective(node, ctx, (attr) => attr === "t-set" || attr === "t-value", "t-set");
   const name = node.getAttribute("t-set")!;
   const value = node.getAttribute("t-value") || null;
   const defaultValue = node.innerHTML === node.textContent ? node.textContent || null : null;
@@ -965,14 +999,16 @@ function parseTCallSlot(node: Element, ctx: ParsingContext): AST | null {
     return null;
   }
   if (node.tagName !== "t") {
-    throw new OwlError(
-      `Directive 't-call-slot' can only be used on <t> nodes (used on a <${node.tagName}>)`
+    warn(
+      `Directive 't-call-slot' can only be used on <t> nodes (used on a <${node.tagName}>): the <${node.tagName}> is ignored`,
+      ctx
     );
   }
   const name = node.getAttribute("t-call-slot")!;
   node.removeAttribute("t-call-slot");
   checkNoUnknownDirective(
     node,
+    ctx,
     (attr) =>
       attr === "t-props" || attr.startsWith("t-on-") || attr.startsWith("t-translation-context-"),
     "t-call-slot"

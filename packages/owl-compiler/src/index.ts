@@ -37,7 +37,7 @@ export function compile(
   }
 ): TemplateFunction {
   // parsing
-  const ast = parse(template, options.customDirectives);
+  const ast = parse(template, options.customDirectives, options.name);
 
   // code generation
   const codeGenerator = new CodeGenerator(ast, options);

@@ -1,6 +1,6 @@
 import { compile } from "@odoo/owl-compiler";
 import { TemplateSet } from "../../src/template_set";
-import { renderToString, snapshotTemplate, TestContext } from "../helpers";
+import { getConsoleOutput, renderToString, snapshotTemplate, TestContext } from "../helpers";
 
 // -----------------------------------------------------------------------------
 // basic validation
@@ -58,6 +58,30 @@ describe("basic validation", () => {
   test("error when unknown directive", () => {
     const template = `<div t-best-beer="rochefort 10">test</div>`;
     expect(() => renderToString(template)).toThrow("Unknown QWeb directive: 't-best-beer'");
+  });
+
+  test("directives with no effect are ignored, with a warning", () => {
+    const context = new TestContext();
+    context.addTemplate("sub", `<span>sub</span>`);
+    context.addTemplate(
+      "main",
+      `<div>
+        <t t-att-class="'a'" t-on-click="this.onClick">a</t>
+        <t t-call="sub" t-key="1"/>
+        <t t-best-beer="2">b</t>
+        <t t-set="x" t-value="1" t-out="'c'"/>
+        <t t-out="'d'" t-ref="this.ref"/>
+      </div>`
+    );
+    expect(context.renderToString("main")).toBe("<div>a<span>sub</span>bcd</div>");
+    expect(getConsoleOutput()).toEqual([
+      `warn:Directive 't-att-class' is not supported on <t> nodes: it is ignored (template "main")`,
+      `warn:Directive 't-on-click' is not supported on <t> nodes: it is ignored (template "main")`,
+      `warn:Directive 't-key' cannot be used with 't-call': it is ignored (template "main")`,
+      `warn:Unknown QWeb directive: 't-best-beer': it is ignored (template "main")`,
+      `warn:Directive 't-set' cannot be used with 't-out': it is ignored (template "main")`,
+      `warn:Directive 't-ref' is not supported on <t> nodes: it is ignored (template "main")`,
+    ]);
   });
 
   test("compilation error", () => {

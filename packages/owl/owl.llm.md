@@ -88,7 +88,7 @@ class ApiPlugin extends Plugin {
 
 class SessionPlugin extends Plugin {
   static sequence = 10; // started before default (50) plugins
-  api = usePlugin(ApiPlugin); // dependency: auto-started
+  api = usePlugin(ApiPlugin); // dependency: must be provided too
   user = signal(null);
   isAdmin = computed(() => this.user()?.admin ?? false);
 
@@ -114,7 +114,9 @@ session = usePlugin(SessionPlugin); // template: this.session.user()?.name
   plugins to that component and its descendants. They are destroyed with
   it. A provided plugin with the same `static id` (defaults to the class
   name) shadows the ancestor's one for the subtree.
-- `usePlugin(P)` throws `Unknown plugin "P"` if no ancestor provides it.
+- `usePlugin(P)` throws `Unknown plugin "P"` if no ancestor provides it, in a
+  plugin too. A dependency given in the same list is started first, whatever
+  the order of the list.
 - Hooks allowed in plugins: `usePlugin`, `useConfig`, `onWillStart`,
   `onWillDestroy`, `useEffect`, `useImmediateEffect`, `useOnChange`,
   `useListener`, `useScope`. There is no mounted/patched lifecycle.
@@ -474,14 +476,14 @@ import { mount, App } from "@odoo/owl";
 const component = await mount(Root, document.body, {
   dev: true, // props validation, t-key checks, better errors
   templates, // XML string/document, or { name: precompiled fn }
-  plugins: [SessionPlugin],
+  plugins: [ApiPlugin, SessionPlugin],
   config: { apiBaseUrl: "/api" },
   props: { mode: "full" },
   translateFn: (text, ctx) => text,
 });
 
 // several roots sharing templates/plugins:
-const app = new App({ dev: true, templates, plugins: [SessionPlugin] });
+const app = new App({ dev: true, templates, plugins: [ApiPlugin, SessionPlugin] });
 await app.pluginManager.ready; // mount() does it: plugins with an async onWillStart must be started
 const r = app.createRoot(Widget, { props: { id: 1 } });
 await r.mount(target); // r.prepare() renders off-DOM first; r.destroy() is your job

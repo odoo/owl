@@ -115,7 +115,7 @@ describe("basic features", () => {
     }
 
     const manager = new PluginManager(new App());
-    manager.startPlugins([A]);
+    manager.startPlugins([A, P]);
     const a = manager.getPlugin(A)!;
     expect(a.p.value).toBe(1);
   });
@@ -132,7 +132,7 @@ describe("basic features", () => {
     );
   });
 
-  test("plugin depending on another plugin with the same id (start only A, B is started implicitly)", () => {
+  test("plugin depending on another plugin with the same id (start only A)", () => {
     class A extends Plugin {
       static id = "plugin";
       b = usePlugin(B);
@@ -140,7 +140,9 @@ describe("basic features", () => {
     class B extends Plugin {
       static id = "plugin";
     }
-    expect(() => new PluginManager(new App()).startPlugins([A])).not.toThrow();
+    expect(() => new PluginManager(new App()).startPlugins([A])).toThrow(
+      `Unknown plugin "plugin" (used by plugin "plugin")`
+    );
   });
 
   test("plugin depending on another plugin with the same id (start A and B)", () => {
@@ -152,7 +154,7 @@ describe("basic features", () => {
       static id = "plugin";
     }
     expect(() => new PluginManager(new App()).startPlugins([A, B])).toThrow(
-      `Trying to start a plugin with the same id as an other plugin (id: 'plugin', existing plugin: 'A', starting plugin: 'B')`
+      `Unknown plugin "plugin" (used by plugin "plugin")`
     );
   });
 
@@ -275,7 +277,7 @@ describe("basic features", () => {
     expect(manager.getPlugin(A)).toBe(a);
   });
 
-  test("plugin auto start dependencies", () => {
+  test("plugin dependencies are started first", () => {
     const steps: string[] = [];
     let a = null;
     let b = null;
@@ -311,11 +313,22 @@ describe("basic features", () => {
     const manager = new PluginManager(new App());
     expect(steps.splice(0)).toEqual([]);
 
-    manager.startPlugins([C]); // note that we only start plugin C
+    manager.startPlugins([C, B, A]);
     expect(steps.splice(0)).toEqual(["setup A", "setup B", "setup C"]);
     expect(manager.getPluginById<B>("b")!.a).toBe(a);
     expect(manager.getPluginById<C>("c")!.a).toBe(a);
     expect(manager.getPluginById<C>("c")!.b).toBe(b);
+  });
+
+  test("plugin dependencies must be provided", () => {
+    class A extends Plugin {}
+    class B extends Plugin {
+      a = usePlugin(A);
+    }
+
+    const manager = new PluginManager(new App());
+    expect(() => manager.startPlugins([B])).toThrow(`Unknown plugin "A" (used by plugin "B")`);
+    expect(manager.getPlugin(A)).toBe(null);
   });
 
   test("dependency can be set in setup", () => {
@@ -337,7 +350,7 @@ describe("basic features", () => {
     }
 
     const manager = new PluginManager(new App());
-    manager.startPlugins([B]);
+    manager.startPlugins([B, A]);
     expect(manager.getPluginById<B>("b")!.a).toBe(a);
   });
 

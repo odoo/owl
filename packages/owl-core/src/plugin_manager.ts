@@ -75,6 +75,8 @@ export class PluginManager extends Scope {
   // Plugins given to `startPlugins` that are not started yet, by id (see
   // getDependency).
   private pendingPlugins = new Map<string, PluginConstructor>();
+  // The plugin being started, to name it in errors.
+  private startingPlugin: PluginConstructor | null = null;
 
   constructor(app: ScopeApp, options: PluginManagerOptions = {}) {
     super(app);
@@ -107,17 +109,23 @@ export class PluginManager extends Scope {
   }
 
   /**
-   * Returns the plugin that a plugin of this manager depends on, and starts it
-   * if needed. A plugin that this manager is about to start is started now:
-   * otherwise, the lookup would find the one of a parent manager, and the
-   * result would depend on the order of the plugins given to `startPlugins`.
+   * Returns the plugin that a plugin of this manager depends on, which this
+   * manager or a parent must provide. A plugin that this manager is about to
+   * start is started now: otherwise, the lookup would find the one of a parent
+   * manager, and the result would depend on the order of the plugins given to
+   * `startPlugins`.
    */
   getDependency<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> {
     const pending = this.pendingPlugins.get(pluginConstructor.id);
     if (pending) {
       return this.startPlugin(pending) as InstanceType<T>;
     }
-    return this.getPlugin(pluginConstructor) ?? this.startPlugin(pluginConstructor)!;
+    const plugin = this.getPlugin(pluginConstructor);
+    if (!plugin) {
+      const user = this.startingPlugin ? ` (used by plugin "${this.startingPlugin.id}")` : "";
+      throw new OwlError(`Unknown plugin "${pluginConstructor.id}"${user}`);
+    }
+    return plugin;
   }
 
   startPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null {
@@ -136,10 +144,16 @@ export class PluginManager extends Scope {
     }
 
     this.pendingPlugins.delete(pluginConstructor.id);
-    const plugin = new pluginConstructor();
-    this.plugins[pluginConstructor.id] = plugin;
-    plugin.setup();
-    return plugin as InstanceType<T>;
+    const previous = this.startingPlugin;
+    this.startingPlugin = pluginConstructor;
+    try {
+      const plugin = new pluginConstructor();
+      this.plugins[pluginConstructor.id] = plugin;
+      plugin.setup();
+      return plugin as InstanceType<T>;
+    } finally {
+      this.startingPlugin = previous;
+    }
   }
 
   startPlugins(pluginConstructors: PluginConstructor[]): void {

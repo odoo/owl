@@ -173,8 +173,8 @@ destroyed.
 ## Plugin Dependencies
 
 A plugin can depend on other plugins by calling `usePlugin()` in its class
-fields or `setup()`. If the dependency has not been started yet, it is
-auto-started:
+fields or `setup()`. Like in a component, the dependency must be provided, with
+the plugin itself or by a parent:
 
 ```js
 class RouterPlugin extends Plugin {
@@ -195,10 +195,14 @@ class ActionPlugin extends Plugin {
 }
 ```
 
-When `ActionPlugin` is started, it will automatically start `RouterPlugin`
-if it hasn't been started already. If both are given to the same
-`providePlugins`, `ActionPlugin` gets that `RouterPlugin`, whatever their order,
-even when a parent also provides one.
+```js
+mount(Root, document.body, { plugins: [ActionPlugin, RouterPlugin] });
+```
+
+A dependency given in the same list is started first, whatever the order of the
+list: if both are given to the same `providePlugins`, `ActionPlugin` gets that
+`RouterPlugin`, even when a parent also provides one. A dependency that is not
+provided anywhere is an error (`Unknown plugin "RouterPlugin"`).
 
 ## Configuration
 

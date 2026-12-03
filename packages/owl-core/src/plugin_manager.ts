@@ -72,6 +72,9 @@ export class PluginManager extends Scope {
   // from Scope.
   ready: Promise<void> = Promise.resolve();
   private hasPendingReady = false;
+  // Plugins given to `startPlugins` that are not started yet, by id (see
+  // getDependency).
+  private pendingPlugins = new Map<string, PluginConstructor>();
 
   constructor(app: ScopeApp, options: PluginManagerOptions = {}) {
     super(app);
@@ -103,6 +106,20 @@ export class PluginManager extends Scope {
     return this.getPluginById<InstanceType<T>>(pluginConstructor.id);
   }
 
+  /**
+   * Returns the plugin that a plugin of this manager depends on, and starts it
+   * if needed. A plugin that this manager is about to start is started now:
+   * otherwise, the lookup would find the one of a parent manager, and the
+   * result would depend on the order of the plugins given to `startPlugins`.
+   */
+  getDependency<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> {
+    const pending = this.pendingPlugins.get(pluginConstructor.id);
+    if (pending) {
+      return this.startPlugin(pending) as InstanceType<T>;
+    }
+    return this.getPlugin(pluginConstructor) ?? this.startPlugin(pluginConstructor)!;
+  }
+
   startPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null {
     if (!pluginConstructor.id) {
       throw new OwlError(`Plugin "${pluginConstructor.name}" has no id`);
@@ -118,6 +135,7 @@ export class PluginManager extends Scope {
       return null;
     }
 
+    this.pendingPlugins.delete(pluginConstructor.id);
     const plugin = new pluginConstructor();
     this.plugins[pluginConstructor.id] = plugin;
     plugin.setup();
@@ -136,6 +154,9 @@ export class PluginManager extends Scope {
     });
     if (!fresh.length) {
       return;
+    }
+    for (const ctor of fresh) {
+      this.pendingPlugins.set(ctor.id, ctor);
     }
     // Sort ascending by sequence and group plugins of equal sequence into
     // batches. A batch's willStart callbacks all settle before the next batch

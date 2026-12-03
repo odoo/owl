@@ -598,6 +598,67 @@ describe("sub plugin managers", () => {
     subManager.startPlugins([ShadowA]);
     expect(subManager.getPluginById<A>("A")!.someFunction()).toBe(123);
   });
+
+  test("dependency provided again is the local one, whatever the order", () => {
+    class A extends Plugin {}
+    class B extends Plugin {
+      a = usePlugin(A);
+    }
+
+    const app = new App();
+    const manager = new PluginManager(app);
+    manager.startPlugins([A, B]);
+
+    for (const plugins of [
+      [A, B],
+      [B, A],
+    ]) {
+      const subManager = new PluginManager(app, { parent: manager });
+      subManager.startPlugins(plugins);
+      const a = subManager.getPlugin(A);
+      expect(a).not.toBe(manager.getPlugin(A));
+      expect(subManager.getPlugin(B)!.a).toBe(a);
+    }
+  });
+
+  test("dependency provided again in a later batch is the local one", () => {
+    class A extends Plugin {
+      static sequence = 60;
+    }
+    class B extends Plugin {
+      a = usePlugin(A);
+    }
+
+    const app = new App();
+    const manager = new PluginManager(app);
+    manager.startPlugins([A]);
+
+    const subManager = new PluginManager(app, { parent: manager });
+    subManager.startPlugins([A, B]);
+    expect(subManager.getPlugin(B)!.a).toBe(subManager.getPlugin(A));
+    expect(subManager.getPlugin(A)).not.toBe(manager.getPlugin(A));
+  });
+
+  test("dependency shadowed by a plugin listed later is the shadowing one", () => {
+    class A extends Plugin {
+      value = 1;
+    }
+    class ShadowA extends Plugin {
+      static id = "A";
+      value = 2;
+    }
+    class B extends Plugin {
+      a = usePlugin(A);
+    }
+
+    const app = new App();
+    const manager = new PluginManager(app);
+    manager.startPlugins([A]);
+
+    const subManager = new PluginManager(app, { parent: manager });
+    subManager.startPlugins([B, ShadowA]);
+    expect(subManager.getPlugin(B)!.a.value).toBe(2);
+  });
 });
 
 describe("plugins and resources", () => {

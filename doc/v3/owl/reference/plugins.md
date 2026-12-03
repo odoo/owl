@@ -196,7 +196,9 @@ class ActionPlugin extends Plugin {
 ```
 
 When `ActionPlugin` is started, it will automatically start `RouterPlugin`
-if it hasn't been started already.
+if it hasn't been started already. If both are given to the same
+`providePlugins`, `ActionPlugin` gets that `RouterPlugin`, whatever their order,
+even when a parent also provides one.
 
 ## Configuration
 

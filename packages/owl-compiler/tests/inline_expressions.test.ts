@@ -132,6 +132,7 @@ describe("expression evaluation", () => {
     expect(compileExpr("-3")).toBe("-3");
     expect(compileExpr("-a")).toBe("-ctx['a']");
     expect(compileExpr("typeof a")).toBe("typeof ctx['a']");
+    expect(compileExpr("typeof(a)")).toBe("typeof(ctx['a'])");
   });
 
   test("various binary operators", () => {
@@ -249,6 +250,7 @@ describe("expression evaluation", () => {
     expect(compileExpr("new Date()")).toBe("new Date()");
     expect(compileExpr("a.c in b")).toBe("ctx['a'].c in ctx['b']");
     expect(compileExpr("typeof val")).toBe("typeof ctx['val']");
+    expect(compileExpr("d instanceof Date")).toBe("ctx['d'] instanceof Date");
   });
 
   test("binary operators", () => {

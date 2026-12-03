@@ -9,13 +9,13 @@ export type PluginInstance<T extends PluginConstructor> = Omit<InstanceType<T>, 
 export function usePlugin<T extends PluginConstructor>(pluginType: T): PluginInstance<T> {
   const scope = useScope();
 
-  let plugin = scope.pluginManager.getPluginById<InstanceType<T>>(pluginType.id);
+  // a plugin may start a dependency given in the same list (see getDependency)
+  const plugin =
+    scope instanceof PluginManager
+      ? scope.getDependency(pluginType)
+      : scope.pluginManager.getPlugin(pluginType);
   if (!plugin) {
-    if (scope instanceof PluginManager) {
-      plugin = scope.pluginManager.startPlugin(pluginType)!;
-    } else {
-      throw new OwlError(`Unknown plugin "${pluginType.id}"`);
-    }
+    throw new OwlError(`Unknown plugin "${pluginType.id}"`);
   }
 
   // A plugin can define a specialized, per-consumer view of itself (see

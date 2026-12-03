@@ -28,7 +28,7 @@ import { OwlError } from "@odoo/owl-core";
 //------------------------------------------------------------------------------
 
 const RESERVED_WORDS =
-  "true,false,NaN,null,undefined,debugger,console,window,in,instanceof,new,function,return,eval,void,Math,RegExp,Array,Object,Date,__globals__".split(
+  "true,false,NaN,null,undefined,debugger,console,window,in,instanceof,typeof,new,function,return,eval,void,Math,RegExp,Array,Object,Date,__globals__".split(
     ","
   );
 
@@ -258,7 +258,10 @@ const isRightSeparator = (token: Token) =>
  * the list of variables so it does not get replaced by a lookup in the context
  */
 // Leading spaces are trimmed during tokenization, so they need to be added back for some values
-const paddedValues = new Map([["in ", " in "]]);
+const paddedValues = new Map([
+  ["in ", " in "],
+  ["instanceof", " instanceof "],
+]);
 
 interface ProcessedExpr {
   expr: string;

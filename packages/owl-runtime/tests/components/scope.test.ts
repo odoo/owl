@@ -46,7 +46,7 @@ describe("useScope", () => {
       value = 123;
     }
 
-    const app = new App({ plugins: [PluginA] });
+    const app = new App({ plugins: [PluginA, PluginB] });
     expect(() => usePlugin(PluginB)).toThrow("No active scope");
 
     let value = 0;

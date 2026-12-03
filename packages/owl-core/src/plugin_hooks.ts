@@ -9,7 +9,7 @@ export type PluginInstance<T extends PluginConstructor> = Omit<InstanceType<T>, 
 export function usePlugin<T extends PluginConstructor>(pluginType: T): PluginInstance<T> {
   const scope = useScope();
 
-  // a plugin starts its dependencies, a component only finds them
+  // a plugin may start a dependency given in the same list (see getDependency)
   const plugin =
     scope instanceof PluginManager
       ? scope.getDependency(pluginType)

@@ -35,6 +35,26 @@ Signals are one of the four reactive primitives. See [Reactivity](reactivity.md)
 for how they relate to [computed values](computed_values.md),
 [proxies](proxies.md), and [effects](effects.md).
 
+## Reading without subscribing
+
+`peek()` returns the value of a signal without subscribing the current effect,
+computed value or render to it, like [`untrack(() => s())`](effects.md#untrack):
+
+```js
+const count = signal(0);
+const step = signal(1);
+
+effect(() => {
+  // re-runs when count changes, not when step changes
+  console.log(count() + step.peek());
+});
+```
+
+For a [collection signal](#collection-signals), `peek()` returns the same
+reactive value as a read, so reading its content still subscribes:
+`list.peek().length` re-runs when an item is added. To read the content
+without subscribing, use `untrack(() => list().length)`.
+
 ## Typing signals
 
 The type of a signal is normally inferred from its initial value, so `signal(0)`

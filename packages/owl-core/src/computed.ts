@@ -72,7 +72,17 @@ export function computed<TRead, TWrite = TRead>(
     }
     return computation.value;
   }
+  function peekComputed() {
+    if (computation.flags & ComputationFlags.STATE_MASK) {
+      updateComputation(computation);
+    }
+    if (hasError) {
+      throw computation.value;
+    }
+    return computation.value;
+  }
   readComputed[atomSymbol] = computation;
+  readComputed.peek = peekComputed;
   readComputed.set = options.set ?? readonlySetter;
 
   getScope()?.computations.push(computation);

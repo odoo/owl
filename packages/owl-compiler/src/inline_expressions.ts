@@ -129,7 +129,7 @@ let tokenizeNumber: Tokenizer = function (expr) {
   let s = expr[0];
   if (s && s.match(/[0-9]/)) {
     let i = 1;
-    while (expr[i] && expr[i].match(/[0-9]|\./)) {
+    while (expr[i] && expr[i].match(/[\w.]/)) {
       s += expr[i];
       i++;
     }

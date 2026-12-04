@@ -3,6 +3,9 @@ import { compileExpr, processExpr, tokenize } from "../src/inline_expressions";
 describe("tokenizer", () => {
   test("simple tokens", () => {
     expect(tokenize("1.3")).toEqual([{ type: "VALUE", value: "1.3" }]);
+    for (const literal of ["10_000", "1.5e3", "0x1F", "0o17", "0b101", "10n"]) {
+      expect(tokenize(literal)).toEqual([{ type: "VALUE", value: literal }]);
+    }
 
     expect(tokenize("{}")).toEqual([
       { type: "LEFT_BRACE", value: "{" },
@@ -87,6 +90,7 @@ describe("expression evaluation", () => {
   test("simple static values", () => {
     expect(compileExpr("1")).toBe("1");
     expect(compileExpr("1 ")).toBe("1");
+    expect(compileExpr("0b1 + 1e3 + 1e-3 + 0x1F + 10n")).toBe("0b1+1e3+1e-3+0x1F+10n");
     expect(compileExpr("'some string#/, {' ")).toBe("'some string#/, {'");
     expect(compileExpr("{ } ")).toBe("{}");
     expect(compileExpr("{a: 1} ")).toBe("{a:1}");

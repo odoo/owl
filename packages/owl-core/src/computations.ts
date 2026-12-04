@@ -3,6 +3,11 @@ import { batched } from "./batched";
 export interface ReactiveValue<TRead, TWrite = TRead> {
   (): TRead;
   /**
+   * Read the value without subscribing the current computation (an effect, a
+   * computed value or a render) to it, like `untrack(() => value())`.
+   */
+  peek(): TRead;
+  /**
    * Update the value of the reactive with a new value. If the new value is different
    * from the previous values, all computations that depends on this reactive will
    * be invalidated, and effects will rerun.

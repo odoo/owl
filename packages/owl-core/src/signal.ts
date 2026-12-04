@@ -45,6 +45,7 @@ function buildSignal<T>(value: T, set: (atom: Atom) => T, equals?: Equals<T>): S
     return readValue;
   };
   readSignal[atomSymbol] = atom;
+  readSignal.peek = () => readValue;
 
   readSignal.set = function writeSignal(newValue: T) {
     if (equalsFn(atom.value, newValue)) {

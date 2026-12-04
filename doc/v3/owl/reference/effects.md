@@ -167,6 +167,9 @@ const c = computed(() => {
 // c depends on s only once (the tracked read)
 ```
 
+To read a single signal or computed value, `s.peek()` is shorter than
+`untrack(() => s())` (see [Reading without subscribing](signals.md#reading-without-subscribing)).
+
 `untrack` also breaks effect [ownership](#nested-effects): an `effect()`
 created inside `untrack` is not attached to the surrounding effect, so it
 survives when the outer effect re-runs or is disposed. In that case the caller

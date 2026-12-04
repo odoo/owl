@@ -1099,7 +1099,7 @@ export class CodeGenerator {
     for (let i = 0; i < this.target.loopLevel; i++) {
       parts.push(`\${key${i + 1}}`);
     }
-    return `\`${parts.join("__")}\``;
+    return `key + \`${parts.join("__")}\``;
   }
 
   /**
@@ -1165,6 +1165,15 @@ export class CodeGenerator {
 
   compileComponent(ast: ASTComponent, ctx: Context): string {
     let { block } = ctx;
+    // cmap key
+    let expr: string;
+    if (ast.isDynamic) {
+      expr = generateId("Comp");
+      this.define(expr, compileExpr(ast.name));
+    } else {
+      expr = `\`${ast.name}\``;
+    }
+
     // props
     const hasSlotsProp = "slots" in (ast.props || {});
     const props: string[] = [];
@@ -1177,7 +1186,13 @@ export class CodeGenerator {
         const compiledValue = compileExpr(ast.props![p]);
         const propName = /^[a-z_]+$/i.test(name) ? name : `'${name}'`;
         this.helpers.add("toSignal");
-        const cacheKey = this.generateSignalCacheKey();
+        let cacheKey = this.generateSignalCacheKey();
+        if (ast.isDynamic) {
+          cacheKey = `(${expr}).name + ${cacheKey}`;
+        }
+        if (ctx.tKeyExpr) {
+          cacheKey = `${ctx.tKeyExpr} + ${cacheKey}`;
+        }
         props.push(`${propName}: toSignal(node, ${cacheKey}, ${compiledValue})`);
         continue;
       }
@@ -1251,15 +1266,6 @@ export class CodeGenerator {
     if (slotDef && (ast.dynamicProps || hasSlotsProp)) {
       this.helpers.add("markRaw");
       this.addLine(`${propVar!}.slots = markRaw(Object.assign(${slotDef}, ${propVar!}.slots))`);
-    }
-
-    // cmap key
-    let expr: string;
-    if (ast.isDynamic) {
-      expr = generateId("Comp");
-      this.define(expr, compileExpr(ast.name));
-    } else {
-      expr = `\`${ast.name}\``;
     }
 
     if (block && (ctx.forceNewBlock === false || ctx.tKeyExpr)) {

@@ -111,6 +111,7 @@ class VList {
     let endVn2 = ch2[endIdx2];
 
     let mapping: any = undefined;
+    let newKeys: any = undefined;
 
     while (startIdx1 <= endIdx1 && startIdx2 <= endIdx2) {
       // -------------------------------------------------------------------
@@ -163,6 +164,27 @@ class VList {
         cMoveBefore.call(endVn1, nextChild, _anchor);
         endVn1 = ch1[--endIdx1];
         startVn2 = ch2[++startIdx2];
+        continue;
+      }
+      // -------------------------------------------------------------------
+      // old head or tail not in the new list: remove it now, otherwise the
+      // code below moves every child it places before that head, even when
+      // they are already in order (and a moved element loses its scroll)
+      newKeys = newKeys || createMapping(ch2, startIdx2, endIdx2);
+      if (newKeys[startKey1] === undefined) {
+        if (withBeforeRemove) {
+          beforeRemove.call(startVn1);
+        }
+        cRemove.call(startVn1);
+        startVn1 = ch1[++startIdx1];
+        continue;
+      }
+      if (newKeys[endKey1] === undefined) {
+        if (withBeforeRemove) {
+          beforeRemove.call(endVn1);
+        }
+        cRemove.call(endVn1);
+        endVn1 = ch1[--endIdx1];
         continue;
       }
       // -------------------------------------------------------------------

@@ -40,6 +40,20 @@ function kPair(n: number): VNode {
   return withKey(multi(bnodes), n);
 }
 
+// text of the nodes fn removes from the fixture and inserts back
+function movedNodes(fn: () => void): string[] {
+  const observer = new MutationObserver(() => {});
+  observer.observe(fixture, { childList: true });
+  fn();
+  const records = observer.takeRecords();
+  observer.disconnect();
+  const removed = new Set(records.flatMap((r) => [...r.removedNodes]));
+  return records
+    .flatMap((r) => [...r.addedNodes])
+    .filter((node) => removed.has(node))
+    .map((node) => node.textContent!);
+}
+
 describe("list node: misc", () => {
   test("list node", async () => {
     const bnodes = [1, 2, 3].map((key) => kText(`text${key}`, key));
@@ -459,5 +473,45 @@ describe("miscellaneous operations", () => {
 
     patch(tree, list([4, 3, 2, 1, 5, 0].map(n)));
     expect(fixture.innerHTML).toBe("432150");
+  });
+});
+
+// a moved element loses its scroll position, so children that keep their
+// order must stay in place
+describe("children in the same order are not moved", () => {
+  test("remove first and last: [1,2,3,4,5] => [2,3,4]", () => {
+    const tree = list([1, 2, 3, 4, 5].map(n));
+    mount(tree, fixture);
+
+    const moved = movedNodes(() => patch(tree, list([2, 3, 4].map(n))));
+    expect(fixture.innerHTML).toBe("234");
+    expect(moved).toEqual([]);
+  });
+
+  test("remove first and last: [1,2,3,4,5] => [2,3,4] (multi)", () => {
+    const tree = list([1, 2, 3, 4, 5].map(kPair));
+    mount(tree, fixture);
+
+    const moved = movedNodes(() => patch(tree, list([2, 3, 4].map(kPair))));
+    expect(fixture.innerHTML).toBe("<p>2</p><p>2</p><p>3</p><p>3</p><p>4</p><p>4</p>");
+    expect(moved).toEqual([]);
+  });
+
+  test("remove first and add last: [1,2,3,4,5] => [2,3,4,5,6]", () => {
+    const tree = list([1, 2, 3, 4, 5].map(n));
+    mount(tree, fixture);
+
+    const moved = movedNodes(() => patch(tree, list([2, 3, 4, 5, 6].map(n))));
+    expect(fixture.innerHTML).toBe("23456");
+    expect(moved).toEqual([]);
+  });
+
+  test("replace first and last: [1,2,3,4,5] => [0,2,3,4,6]", () => {
+    const tree = list([1, 2, 3, 4, 5].map(n));
+    mount(tree, fixture);
+
+    const moved = movedNodes(() => patch(tree, list([0, 2, 3, 4, 6].map(n))));
+    expect(fixture.innerHTML).toBe("02346");
+    expect(moved).toEqual([]);
   });
 });

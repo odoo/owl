@@ -697,6 +697,45 @@ describe("writable computed", () => {
   });
 });
 
+describe("peek", () => {
+  test("peek returns the value without subscribing", async () => {
+    const s = signal(1);
+    const c = spyComputed(() => s() * 2);
+    const e = spyEffect(() => c.peek());
+    e();
+    expectSpy(e.spy, 1, { result: 2 });
+    s.set(2);
+    await waitScheduler();
+    expectSpy(e.spy, 1);
+    expect(c.peek()).toBe(4);
+    expect(c()).toBe(4);
+    expectSpy(c.spy, 2);
+  });
+
+  test("a computed that peeks at another one does not depend on it", () => {
+    const a = signal(1);
+    const double = computed(() => a() * 2);
+    const b = signal(10);
+    const sum = spyComputed(() => b() + double.peek());
+    expect(sum()).toBe(12);
+    a.set(2);
+    expect(sum()).toBe(12);
+    expectSpy(sum.spy, 1);
+    b.set(20);
+    expect(sum()).toBe(24);
+  });
+
+  test("peek throws the error of the getter", () => {
+    class TestError extends Error {
+      override name = "TestError";
+    }
+    const c = computed(() => {
+      throw new TestError("fail");
+    });
+    expect(() => c.peek()).toThrow(TestError);
+  });
+});
+
 describe("equals option", () => {
   test("an equal recompute does not notify observers and keeps the previous value", async () => {
     const n = signal(1);

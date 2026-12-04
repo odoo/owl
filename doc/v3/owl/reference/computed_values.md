@@ -24,6 +24,11 @@ read are not subscribed to.
 A computed value is read-only by default: calling `.set()` throws an
 `OwlError`. To make it writable, provide a `set` option (see below).
 
+Like a signal, a computed value has a
+[`peek()`](signals.md#reading-without-subscribing) method, which returns the
+value without subscribing to it. It still recomputes the value first if a
+dependency changed.
+
 Computed values build on [signals](signals.md) and other reactive reads. See
 [Reactivity](reactivity.md) for the bigger picture.
 

@@ -40,7 +40,33 @@ test("trigger a signal", async () => {
 
   const fakeSignal = () => {};
   fakeSignal.set = () => {};
+  fakeSignal.peek = () => {};
   expect(() => signal.trigger(fakeSignal)).toThrow(/Value is not a signal/);
+});
+
+describe("peek", () => {
+  test("peek returns the value without subscribing", async () => {
+    const s = signal(1);
+    const e = spyEffect(() => s.peek());
+    e();
+    expectSpy(e.spy, 1, { result: 1 });
+    s.set(2);
+    await waitScheduler();
+    expectSpy(e.spy, 1);
+    expect(s.peek()).toBe(2);
+  });
+
+  test("peek returns the reactive value of a collection signal", async () => {
+    const list = signal.Array([1, 2]);
+    expect(list.peek()).toBe(list());
+    // reading its content still subscribes
+    const e = spyEffect(() => list.peek().length);
+    e();
+    expectSpy(e.spy, 1, { result: 2 });
+    list().push(3);
+    await waitScheduler();
+    expectSpy(e.spy, 2, { result: 3 });
+  });
 });
 
 describe("signal.ref", () => {

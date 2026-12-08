@@ -5,6 +5,8 @@ import {
   makeTestFixture,
   nextTick,
   snapshotEverything,
+  steps,
+  useLogLifecycle,
 } from "../helpers";
 
 snapshotEverything();
@@ -512,6 +514,72 @@ describe("slots", () => {
     await mount(Parent, fixture);
 
     expect(fixture.innerHTML).toBe("<div><span>hey</span></div>");
+  });
+
+  test("default content and slot content do not share components", async () => {
+    class Item extends Component {
+      static template = xml`<i><t t-out="this.props.v"/></i>`;
+      props = useProps();
+      setup() {
+        useLogLifecycle(this.props.v);
+      }
+    }
+    class Box extends Component {
+      static template = xml`<t t-call-slot="default"><Item v="'d'"/></t>`;
+      static components = { Item };
+    }
+    class Middle extends Component {
+      static template = xml`<Box slots="this.props.show ? this.props.slots : {}"/>`;
+      static components = { Box };
+      props = useProps();
+    }
+    class Parent extends Component {
+      static template = xml`<Middle show="this.state.show"><Item v="'s1'"/><Item v="'s2'"/></Middle>`;
+      static components = { Middle, Item };
+      state = proxy({ show: true });
+    }
+
+    const parent = await mount(Parent, fixture);
+    expect(fixture.innerHTML).toBe("<i>s1</i><i>s2</i>");
+    expect(steps.splice(0)).toMatchInlineSnapshot(`
+      [
+        "Item (s1):setup",
+        "Item (s1):willStart",
+        "Item (s2):setup",
+        "Item (s2):willStart",
+        "Item (s2):mounted",
+        "Item (s1):mounted",
+      ]
+    `);
+    parent.state.show = false;
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<i>d</i>");
+    expect(steps.splice(0)).toMatchInlineSnapshot(`
+      [
+        "Item (d):setup",
+        "Item (d):willStart",
+        "Item (s1):willUnmount",
+        "Item (s1):willDestroy",
+        "Item (s2):willUnmount",
+        "Item (s2):willDestroy",
+        "Item (d):mounted",
+      ]
+    `);
+    parent.state.show = true;
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<i>s1</i><i>s2</i>");
+    expect(steps.splice(0)).toMatchInlineSnapshot(`
+      [
+        "Item (s1):setup",
+        "Item (s1):willStart",
+        "Item (s2):setup",
+        "Item (s2):willStart",
+        "Item (d):willUnmount",
+        "Item (d):willDestroy",
+        "Item (s2):mounted",
+        "Item (s1):mounted",
+      ]
+    `);
   });
 
   test("slots are properly bound to correct component", async () => {

@@ -51,7 +51,7 @@ function callSlot(
     if (slotBDom) {
       child1 = dynamic ? toggler(name, slotBDom) : slotBDom;
     } else {
-      child2 = defaultContent(ctx, parent, key);
+      child2 = defaultContent(ctx, parent, key + "__default");
     }
     return multi([child1, child2]);
   }

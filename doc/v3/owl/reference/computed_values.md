@@ -21,8 +21,8 @@ Dependency tracking is dynamic: only the values read during the **last**
 evaluation are tracked. If a branch is not taken, the values it would have
 read are not subscribed to.
 
-A computed value is read-only by default: calling `.set()` throws an
-`OwlError`. To make it writable, provide a `set` option (see below).
+A computed value is read-only by default: it has no `.set()`. To make it
+writable, provide a `set` option (see below).
 
 Like a signal, a computed value has a
 [`peek()`](signals.md#reading-without-subscribing) method, which returns the

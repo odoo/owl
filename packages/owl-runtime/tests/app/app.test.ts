@@ -77,6 +77,40 @@ describe("app", () => {
     expect(root.destroyed).toBe(true);
   });
 
+  test("a mounted root does not keep the components of its first render alive", async () => {
+    const { setFlagsFromString } = await import("node:v8");
+    const { runInNewContext } = await import("node:vm");
+    setFlagsFromString("--expose-gc");
+    const gc: () => void = runInNewContext("gc");
+
+    let childRef: WeakRef<object> | null = null;
+    class Child extends Component {
+      static template = xml`<span>child</span>`;
+      setup() {
+        childRef = new WeakRef(this);
+      }
+    }
+    class Parent extends Component {
+      static template = xml`<div><Child t-if="this.state.show"/></div>`;
+      static components = { Child };
+      state = proxy({ show: true });
+    }
+
+    const app = new App();
+    const root = app.createRoot(Parent);
+    const parent = await root.mount(fixture);
+    parent.state.show = false;
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div></div>");
+    expect(root.prepared).toBe(true);
+
+    // a WeakRef target is kept until the end of the current task
+    await new Promise((resolve) => setTimeout(resolve));
+    gc();
+    expect(childRef!.deref()).toBe(undefined);
+    app.destroy();
+  });
+
   test("app: clear scheduler tasks on destroy", async () => {
     let def = makeDeferred();
     class B extends Component {

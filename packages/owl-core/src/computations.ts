@@ -69,7 +69,8 @@ export enum ComputationFlags {
   // instead of being batched in the microtask flush (see `immediateEffect`).
   IMMEDIATE = 8,
   // Effect disposed by its own dispose function or by its parent: a run still
-  // in progress unsubscribes again when it ends.
+  // in progress unsubscribes again when it ends. Also set on the computations
+  // of a destroyed scope: read without tracking.
   DISPOSED = 16,
 }
 
@@ -254,12 +255,15 @@ export function updateComputation(computation: ComputationAtom) {
   // directly re-add them at compute. Especially as we are making them stale.
   removeSources(computation);
   const previousComputation = currentComputation;
-  currentComputation = computation;
+  const isDisposed = computation.flags & ComputationFlags.DISPOSED;
+  currentComputation = isDisposed ? undefined : computation;
   try {
     computation.value = computation.compute();
   } finally {
     // mark executed even after a throw, as invalidateAtom only notifies an executed computation
-    computation.flags &= ~ComputationFlags.STATE_MASK;
+    if (!isDisposed) {
+      computation.flags &= ~ComputationFlags.STATE_MASK;
+    }
     // Restore the previous tracking pointer even if compute() threw, so a
     // subsequent atom read does not silently attach itself as a source of
     // the failed computation.

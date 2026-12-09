@@ -160,6 +160,8 @@ export class App extends TemplateSet {
     }
 
     let fiber: MountFiber | null = null;
+    // Dropped once mounted: it keeps the components of the first render alive.
+    let isMounted = false;
     let preparedPromise: Promise<void> | null = null;
     let resolvePrepared: (() => void) | null = null;
     let destroyed = false;
@@ -202,6 +204,8 @@ export class App extends TemplateSet {
       // root.mounted. Without this ordering the callback would never fire for
       // the commit-after-prepare sequence.
       node.mounted.push(() => {
+        isMounted = true;
+        fiber = null;
         resolve(node.component);
         handlers!.shift();
       });
@@ -235,7 +239,7 @@ export class App extends TemplateSet {
         // MOUNTED, with nothing left to ever clean it up.
         return promise;
       }
-      if (error) {
+      if (error || isMounted) {
         return promise;
       }
       App.validateTarget(target);
@@ -249,7 +253,7 @@ export class App extends TemplateSet {
         // counter === 0 means every descendant has rendered — the synchronous
         // signal that the render phase is done. (MountFiber.prepared is only
         // set later, when the scheduler runs complete() in the next frame.)
-        return fiber ? fiber.counter === 0 : false;
+        return isMounted || (fiber ? fiber.counter === 0 : false);
       },
       get destroyed() {
         return destroyed;

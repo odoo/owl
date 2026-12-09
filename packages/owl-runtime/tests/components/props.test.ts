@@ -2,6 +2,7 @@ import {
   Component,
   effect,
   mount,
+  onWillDestroy,
   onWillUpdateProps,
   proxy,
   signal,
@@ -847,6 +848,99 @@ test(".signal suffix: child receives a read-only reactive value", async () => {
   expect(childError).toBeDefined();
   expect(childError.message).toMatch(/read-only/);
   expect(fixture.innerHTML).toBe("3");
+});
+
+test(".signal suffix: a site in a t-call sub-template keeps its own value", async () => {
+  class Child extends Component {
+    static template = xml`<i><t t-out="this.props.v()"/></i>`;
+    props = useProps({ v: t.signal(t.string()) });
+  }
+  const sub = xml`<Child v.signal="this.state.b"/>`;
+  class Parent extends Component {
+    static template = xml`<div><Child v.signal="this.state.a"/><t t-call="${sub}"/></div>`;
+    static components = { Child };
+    state = proxy({ a: "A", b: "B" });
+  }
+
+  await mount(Parent, fixture);
+  expect(fixture.innerHTML).toBe("<div><i>A</i><i>B</i></div>");
+});
+
+test(".signal suffix: a slot called per item keeps one value per item", async () => {
+  class Item extends Component {
+    static template = xml`<i><t t-out="this.props.v()"/></i>`;
+    props = useProps({ v: t.signal(t.string()) });
+  }
+  class List extends Component {
+    static template = xml`
+      <t t-foreach="this.props.items" t-as="item" t-key="item">
+        <t t-call-slot="default" item="item"/>
+      </t>`;
+    props = useProps();
+  }
+  class Parent extends Component {
+    static template = xml`
+      <List items="this.state.items">
+        <t t-set-slot="default" t-slot-scope="scope"><Item v.signal="scope.item"/></t>
+      </List>`;
+    static components = { List, Item };
+    state = proxy({ items: ["x", "y", "z"] });
+  }
+
+  await mount(Parent, fixture);
+  expect(fixture.innerHTML).toBe("<i>x</i><i>y</i><i>z</i>");
+});
+
+test(".signal suffix: a new t-key does not change the value of the outgoing child", async () => {
+  const seen: string[] = [];
+  class Child extends Component {
+    static template = xml`<i><t t-out="this.props.v()"/></i>`;
+    props = useProps({ v: t.signal(t.string()) });
+    setup() {
+      onWillDestroy(() => seen.push(this.props.v()));
+    }
+  }
+  class Parent extends Component {
+    static template = xml`<div><Child t-key="this.state.k" v.signal="this.state.v"/></div>`;
+    static components = { Child };
+    state = proxy({ k: 1, v: "A" });
+  }
+
+  const parent = await mount(Parent, fixture);
+  parent.state.k = 2;
+  parent.state.v = "B";
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<div><i>B</i></div>");
+  expect(seen).toEqual(["A"]);
+});
+
+test(".signal suffix: a new t-component class does not change the outgoing value", async () => {
+  const seen: string[] = [];
+  class A extends Component {
+    static template = xml`<i><t t-out="this.props.v()"/></i>`;
+    props = useProps({ v: t.signal(t.string()) });
+    setup() {
+      onWillDestroy(() => seen.push(this.props.v()));
+    }
+  }
+  class B extends Component {
+    static template = xml`<b><t t-out="this.props.v()"/></b>`;
+    props = useProps({ v: t.signal(t.string()) });
+  }
+  class Parent extends Component {
+    static template = xml`<div><t t-component="this.C" v.signal="this.state.v"/></div>`;
+    state = proxy({ child: "a", v: "A" });
+    get C() {
+      return this.state.child === "a" ? A : B;
+    }
+  }
+
+  const parent = await mount(Parent, fixture);
+  parent.state.child = "b";
+  parent.state.v = "B";
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<div><b>B</b></div>");
+  expect(seen).toEqual(["A"]);
 });
 
 describe("reactive props (issue #1908)", () => {

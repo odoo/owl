@@ -173,9 +173,10 @@ export function setCurrentEvent(ev: Event): void {
 }
 
 function makeListener(handler: EventListener): EventListener {
-  const attachedDuring = currentEvent?.deref();
+  // Kept weakly: the event keeps its target, and the listener may outlive it.
+  const attachedDuring = currentEvent;
   return function (this: EventTarget, ev: Event) {
-    if (ev === attachedDuring) {
+    if (ev === attachedDuring?.deref()) {
       return;
     }
     setCurrentEvent(ev);

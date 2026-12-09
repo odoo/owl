@@ -1,5 +1,5 @@
 import { OwlError } from "./owl_error";
-import { ComputationAtom, disposeComputation } from "./computations";
+import { ComputationAtom, ComputationFlags, disposeComputation } from "./computations";
 import { STATUS, StatusValue } from "./status";
 import type { PluginManager } from "./plugin_manager";
 
@@ -170,6 +170,7 @@ export abstract class Scope {
     }
     for (const computation of this.computations) {
       disposeComputation(computation);
+      computation.flags |= ComputationFlags.DISPOSED;
     }
     this.status = STATUS.DESTROYED;
   }

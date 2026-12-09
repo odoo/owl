@@ -433,6 +433,78 @@ describe("reactive cleanup on component destruction", () => {
     expect(selectedIdAtom.observers.size).toBe(0);
   });
 
+  test("reading a computed after its component is destroyed does not subscribe it again", async () => {
+    const selectedId = signal(1);
+    const selectedIdAtom: Atom = (selectedId as any)[atomSymbol];
+
+    let child: any;
+    class Child extends Component {
+      static template = xml`<span t-out="this.isSelected()"/>`;
+      isSelected = computed(() => selectedId() === 1);
+      setup() {
+        child = this;
+      }
+    }
+
+    class Parent extends Component {
+      static template = xml`<div><Child t-if="this.show()"/></div>`;
+      static components = { Child };
+      show = signal(true);
+    }
+
+    const parent = await mount(Parent, fixture);
+    expect(selectedIdAtom.observers.size).toBe(1);
+
+    parent.show.set(false);
+    await nextTick();
+    expect(selectedIdAtom.observers.size).toBe(0);
+
+    expect(child.isSelected()).toBe(true);
+    expect(child.isSelected.peek()).toBe(true);
+    selectedId.set(2);
+    expect(child.isSelected()).toBe(false);
+    expect(selectedIdAtom.observers.size).toBe(0);
+  });
+
+  test("a computed read after its component is destroyed does not keep it alive", async () => {
+    const { setFlagsFromString } = await import("node:v8");
+    const { runInNewContext } = await import("node:vm");
+    setFlagsFromString("--expose-gc");
+    const gc: () => void = runInNewContext("gc");
+
+    const selectedId = signal(1);
+    let readLater: (() => boolean) | null = null;
+    let childRef: WeakRef<object> | null = null;
+
+    class Child extends Component {
+      static template = xml`<span t-out="this.isSelected()"/>`;
+      id = 1;
+      isSelected = computed(() => selectedId() === this.id);
+      setup() {
+        childRef = new WeakRef(this);
+        readLater = () => this.isSelected();
+      }
+    }
+
+    class Parent extends Component {
+      static template = xml`<div><Child t-if="this.show()"/></div>`;
+      static components = { Child };
+      show = signal(true);
+    }
+
+    const parent = await mount(Parent, fixture);
+    parent.show.set(false);
+    await nextTick();
+    expect(readLater!()).toBe(true);
+    readLater = null;
+
+    // a WeakRef target is kept until the end of the current task
+    await new Promise((resolve) => setTimeout(resolve));
+    gc();
+    expect(childRef!.deref()).toBe(undefined);
+    expect(selectedId()).toBe(1);
+  });
+
   test("destroying multiple children with computeds cleans up all signal observers", async () => {
     const selectedId = signal(0);
     const selectedIdAtom: Atom = (selectedId as any)[atomSymbol];

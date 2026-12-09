@@ -1,6 +1,6 @@
 {
   "name": "@odoo/owl",
-  "version": "3.0.0-beta.2",
+  "version": "3.0.0-beta.3",
   "description": "Odoo Web Library (OWL)",
   "main": "dist/owl.cjs",
   "module": "dist/owl.es.js",
@@ -43,10 +43,10 @@
   },
   "homepage": "https://github.com/odoo/owl#readme",
   "devDependencies": {
-    "@odoo/owl-blockdom": "3.0.0-beta.2",
-    "@odoo/owl-compiler": "3.0.0-beta.2",
-    "@odoo/owl-core": "3.0.0-beta.2",
-    "@odoo/owl-runtime": "3.0.0-beta.2",
+    "@odoo/owl-blockdom": "3.0.0-beta.3",
+    "@odoo/owl-compiler": "3.0.0-beta.3",
+    "@odoo/owl-core": "3.0.0-beta.3",
+    "@odoo/owl-runtime": "3.0.0-beta.3",
     "jsdom": "^25.0.1"
   }
 }

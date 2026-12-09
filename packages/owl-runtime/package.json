@@ -1,6 +1,6 @@
 {
   "name": "@odoo/owl-runtime",
-  "version": "3.0.0-beta.2",
+  "version": "3.0.0-beta.3",
   "description": "Component runtime for Odoo Web Library (OWL)",
   "main": "dist/owl-runtime.cjs.js",
   "module": "dist/owl-runtime.es.js",

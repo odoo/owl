@@ -188,6 +188,9 @@ async function startRelease() {
 
   // ----------------------------------------------------------------------------
   log(`Step ${step++}/${STEPS}: building devtools...`);
+  // zip adds to an existing archive, and mv moves into an existing folder:
+  // remove what a previous release (or an aborted run) left behind
+  await execCommand("rm -rf dist/owl-devtools.zip dist/devtools-chrome dist/devtools-firefox");
   const chromeResult = await execCommand("npm run build:devtools-chrome");
   if (chromeResult !== 0) {
     logError("Build devtools chrome failed. Aborting.");

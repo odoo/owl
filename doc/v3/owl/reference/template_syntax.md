@@ -545,6 +545,11 @@ object as context. This can be done by using the `t-call-context` directive:
 <t t-call="other-template" t-call-context="obj"/>
 ```
 
+The keys of `obj` are then the variables of the sub template, and `obj.this`
+is its `this`. The variables of the caller are not available. For example,
+`t-call-context="{ this, value: 1 }"` gives the sub template the current `this`
+and a `value` variable.
+
 ### Dynamic sub templates
 
 The `t-call` directive can also be used to dynamically call a sub template,

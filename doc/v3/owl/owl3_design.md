@@ -1030,33 +1030,22 @@ calling context.
 
 #### t-call-context rendering context
 
-In Owl 3.x, the rendering context for templates called with `t-call-context`
-has been changed to align with the new rendering context model (see
-[Rendering Context](#rendering-context)).
-
-The context object passed to `t-call-context` is now accessible through `this`
-instead of being directly available as local variables:
+As in Owl 2.x, the object passed to `t-call-context` is the rendering context
+of the called template: its keys are the variables of the template. With the
+new rendering context model (see [Rendering Context](#rendering-context)),
+`this` is a variable too, so the called template only has a `this` if the
+object gives one:
 
 ```xml
-<!-- owl 2.x -->
-<t t-call="sub" t-call-context="someObj"/>
-<!-- in "sub" template, values are accessed directly: -->
-<t t-out="value"/>
-
-<!-- owl 3.x -->
-<t t-call="sub" t-call-context="someObj"/>
-<!-- in "sub" template, values must be accessed through "this": -->
-<t t-out="this.value"/>
+<t t-call="sub" t-call-context="{ value: 1, this: { name: 'a' } }"/>
+<!-- in "sub" template: -->
+<t t-out="value"/> <t t-out="this.name"/>
 ```
 
-This makes the scoping rules consistent: local template variables (such as
-those passed as `t-call` attributes) are accessed directly, while values from
-the context object are accessed through `this`.
-
-Additionally, the `__owl__` reference is no longer included in the context.
-This means that slots are not accessible within templates called with
-`t-call-context`, ensuring the context is "pure" and contains only what is
-explicitly passed.
+The `t-call` attributes are added to these variables. The variables of the
+caller and the `__owl__` reference are not included, so slots are not
+accessible within templates called with `t-call-context`: the context only
+contains what is explicitly passed.
 
 <details><summary>Notes on code migration (owl 2.x -> 3.x)</summary>
 

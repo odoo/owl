@@ -713,7 +713,7 @@ exports[`t-call > t-call with t-call-context and subcomponent 1`] = `
   
   return function template(ctx, node, key = "") {
     const ctx1 = ctx['this'].subctx;
-    return callTemplate(\`someTemplate\`, this, app, {this: ctx1}, node, key + \`__1\`);
+    return callTemplate(\`someTemplate\`, this, app, ctx1, node, key + \`__1\`);
   }
 }"
 `;
@@ -727,8 +727,8 @@ exports[`t-call > t-call with t-call-context and subcomponent 2`] = `
   const comp2 = createComponent(app, \`Child\`, true, false, false, ["name"]);
   
   return function template(ctx, node, key = "") {
-    const b2 = comp1({name: ctx['this'].aab}, key + \`__1\`, node, this, null);
-    const b3 = comp2({name: ctx['this'].lpe}, key + \`__2\`, node, this, null);
+    const b2 = comp1({name: ctx['aab']}, key + \`__1\`, node, this, null);
+    const b3 = comp2({name: ctx['lpe']}, key + \`__2\`, node, this, null);
     return multi([b2, b3]);
   }
 }"
@@ -756,7 +756,7 @@ exports[`t-call > t-call with t-call-context and subcomponent, in dev mode 1`] =
   
   return function template(ctx, node, key = "") {
     const ctx1 = ctx['this'].subctx;
-    return callTemplate(\`someTemplate\`, this, app, {this: ctx1}, node, key + \`__1\`);
+    return callTemplate(\`someTemplate\`, this, app, ctx1, node, key + \`__1\`);
   }
 }"
 `;
@@ -770,9 +770,9 @@ exports[`t-call > t-call with t-call-context and subcomponent, in dev mode 2`] =
   const comp2 = createComponent(app, \`Child\`, true, false, false, ["name"]);
   
   return function template(ctx, node, key = "") {
-    const props1 = {name: ctx['this'].aab};
+    const props1 = {name: ctx['aab']};
     const b2 = comp1(props1, key + \`__1\`, node, this, null);
-    const props2 = {name: ctx['this'].lpe};
+    const props2 = {name: ctx['lpe']};
     const b3 = comp2(props2, key + \`__2\`, node, this, null);
     return multi([b2, b3]);
   }
@@ -801,7 +801,7 @@ exports[`t-call > t-call with t-call-context, simple use 1`] = `
   
   return function template(ctx, node, key = "") {
     const ctx1 = ctx['this'].subctx;
-    return callTemplate(\`someTemplate\`, this, app, {this: ctx1}, node, key + \`__1\`);
+    return callTemplate(\`someTemplate\`, this, app, ctx1, node, key + \`__1\`);
   }
 }"
 `;
@@ -813,8 +813,8 @@ exports[`t-call > t-call with t-call-context, simple use 2`] = `
   let { safeOutput } = helpers;
   
   return function template(ctx, node, key = "") {
-    const b2 = safeOutput(ctx['this'].aab);
-    const b3 = safeOutput(ctx['this'].lpe);
+    const b2 = safeOutput(ctx['aab']);
+    const b3 = safeOutput(ctx['lpe']);
     return multi([b2, b3]);
   }
 }"
@@ -828,7 +828,7 @@ exports[`t-call > t-call-context: ComponentNode is not looked up in the context 
   
   return function template(ctx, node, key = "") {
     const ctx1 = {method:function(){},myRef:ctx['this'].myRef,myRef2:ctx['this'].myRef2};
-    return callTemplate(\`someTemplate\`, this, app, {this: ctx1}, node, key + \`__1\`);
+    return callTemplate(\`someTemplate\`, this, app, ctx1, node, key + \`__1\`);
   }
 }"
 `;
@@ -846,7 +846,7 @@ exports[`t-call > t-call-context: ComponentNode is not looked up in the context 
   
   function slot1(ctx, node, key = "") {
     ctx = Object.create(ctx);
-    let ref2 = createRef(ctx['this'].myRef2, node);
+    let ref2 = createRef(ctx['myRef2'], node);
     const b4 = block4([ref2]);
     ctx["test"] = 3;
     const b6 = safeOutput(ctx['test']);
@@ -855,9 +855,9 @@ exports[`t-call > t-call-context: ComponentNode is not looked up in the context 
   }
   
   return function template(ctx, node, key = "") {
-    let ref1 = createRef(ctx['this'].myRef, node);
+    let ref1 = createRef(ctx['myRef'], node);
     const b2 = block2([ref1]);
-    const b7 = comp1({prop: (ctx['this'].method).bind(this),slots: markRaw({'default': {__render: slot1.bind(this), __ctx: ctx}})}, key + \`__1\`, node, this, null);
+    const b7 = comp1({prop: (ctx['method']).bind(this),slots: markRaw({'default': {__render: slot1.bind(this), __ctx: ctx}})}, key + \`__1\`, node, this, null);
     return multi([b2, b7]);
   }
 }"
@@ -882,8 +882,8 @@ exports[`t-call > t-call-context: slots don't make component available again whe
   let { callTemplate } = helpers;
   
   return function template(ctx, node, key = "") {
-    const ctx1 = {};
-    return callTemplate(\`template\`, this, app, {this: ctx1}, node, key + \`__1\`);
+    const ctx1 = {this:{}};
+    return callTemplate(\`template\`, this, app, ctx1, node, key + \`__1\`);
   }
 }"
 `;
@@ -920,6 +920,34 @@ exports[`t-call > t-call-context: slots don't make component available again whe
 }"
 `;
 
+exports[`t-call > t-call-context: this can be given in the object 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { text, createBlock, list, multi, html, toggler } = bdom;
+  let { callTemplate } = helpers;
+  
+  return function template(ctx, node, key = "") {
+    const ctx1 = {this:ctx['this'],label:'value'};
+    return callTemplate(\`someTemplate\`, this, app, ctx1, node, key + \`__1\`);
+  }
+}"
+`;
+
+exports[`t-call > t-call-context: this can be given in the object 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { text, createBlock, list, multi, html, toggler } = bdom;
+  let { safeOutput } = helpers;
+  
+  return function template(ctx, node, key = "") {
+    const b2 = safeOutput(ctx['this'].name);
+    const b3 = text(\`: \`);
+    const b4 = safeOutput(ctx['label']);
+    return multi([b2, b3, b4]);
+  }
+}"
+`;
+
 exports[`t-call > t-call-context: this is not available inside t-call-context 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -928,7 +956,7 @@ exports[`t-call > t-call-context: this is not available inside t-call-context 1`
   
   return function template(ctx, node, key = "") {
     const ctx1 = {};
-    return callTemplate(\`someTemplate\`, this, app, {this: ctx1}, node, key + \`__1\`);
+    return callTemplate(\`someTemplate\`, this, app, ctx1, node, key + \`__1\`);
   }
 }"
 `;
@@ -940,7 +968,7 @@ exports[`t-call > t-call-context: this is not available inside t-call-context 2`
   let { safeOutput } = helpers;
   
   return function template(ctx, node, key = "") {
-    return safeOutput(Object.keys(ctx['this']));
+    return safeOutput(typeof ctx['this']);
   }
 }"
 `;

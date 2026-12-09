@@ -840,7 +840,7 @@ exports[`t-call (template calling) > t-call with attributes and t-call-context 1
   
   return function template(ctx, node, key = "") {
     const ctx1 = ctx['obj'];
-    return callTemplate(\`sub\`, this, app, Object.assign({this: ctx1}, {'v1': ctx['val1'], 'v2': ctx['val2']}), node, key + \`__1\`);
+    return callTemplate(\`sub\`, this, app, Object.assign(Object.create(ctx1), {'v1': ctx['val1'], 'v2': ctx['val2']}), node, key + \`__1\`);
   }
 }"
 `;
@@ -856,8 +856,8 @@ exports[`t-call (template calling) > t-call with attributes and t-call-context 2
   return function template(ctx, node, key = "") {
     const b2 = safeOutput(ctx['v1']);
     const b3 = safeOutput(ctx['v2']);
-    const b4 = safeOutput(ctx['this'].v3);
-    const b5 = safeOutput(ctx['this'].v4);
+    const b4 = safeOutput(ctx['v3']);
+    const b5 = safeOutput(ctx['v4']);
     return block1([], [b2, b3, b4, b5]);
   }
 }"
@@ -1150,7 +1150,7 @@ exports[`t-call (template calling) > t-call-context 1`] = `
   
   return function template(ctx, node, key = "") {
     const ctx1 = ctx['obj'];
-    return callTemplate(\`sub\`, this, app, {this: ctx1}, node, key + \`__1\`);
+    return callTemplate(\`sub\`, this, app, ctx1, node, key + \`__1\`);
   }
 }"
 `;
@@ -1164,7 +1164,7 @@ exports[`t-call (template calling) > t-call-context 2`] = `
   let block1 = createBlock(\`<span><block-child-0/></span>\`);
   
   return function template(ctx, node, key = "") {
-    const b2 = safeOutput(ctx['this'].value);
+    const b2 = safeOutput(ctx['value']);
     return block1([], [b2]);
   }
 }"
@@ -1185,7 +1185,7 @@ exports[`t-call (template calling) > t-call-context and value in body 1`] = `
   return function template(ctx, node, key = "") {
     const lazyBlock1 = callBody1.bind(this, ctx);
     const ctx1 = ctx['obj'];
-    return callTemplate(\`sub\`, this, app, Object.assign({this: ctx1}, {[zero]: lazyBlock1}), node, key + \`__1\`);
+    return callTemplate(\`sub\`, this, app, Object.assign(Object.create(ctx1), {[zero]: lazyBlock1}), node, key + \`__1\`);
   }
 }"
 `;
@@ -1199,8 +1199,97 @@ exports[`t-call (template calling) > t-call-context and value in body 2`] = `
   let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
   
   return function template(ctx, node, key = "") {
-    const b2 = safeOutput(ctx['this'].value1);
-    const b3 = safeOutput(ctx['this'].value2);
+    const b2 = safeOutput(ctx['value1']);
+    const b3 = safeOutput(ctx['value2']);
+    return block1([], [b2, b3]);
+  }
+}"
+`;
+
+exports[`t-call (template calling) > t-call-context: t-set in the called template does not change the object 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { text, createBlock, list, multi, html, toggler } = bdom;
+  let { callTemplate, safeOutput } = helpers;
+  
+  return function template(ctx, node, key = "") {
+    const ctx1 = ctx['obj'];
+    const b2 = callTemplate(\`sub\`, this, app, ctx1, node, key + \`__1\`);
+    const b3 = safeOutput(ctx['obj'].a);
+    return multi([b2, b3]);
+  }
+}"
+`;
+
+exports[`t-call (template calling) > t-call-context: t-set in the called template does not change the object 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { text, createBlock, list, multi, html, toggler } = bdom;
+  let { safeOutput } = helpers;
+  
+  return function template(ctx, node, key = "") {
+    ctx = Object.create(ctx);
+    ctx["a"] = 2;
+    return safeOutput(ctx['a']);
+  }
+}"
+`;
+
+exports[`t-call (template calling) > t-call-context: the this key of the object is this 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { text, createBlock, list, multi, html, toggler } = bdom;
+  let { callTemplate } = helpers;
+  
+  return function template(ctx, node, key = "") {
+    const ctx1 = {'a':1,this:{'b':2}};
+    return callTemplate(\`sub\`, this, app, ctx1, node, key + \`__1\`);
+  }
+}"
+`;
+
+exports[`t-call (template calling) > t-call-context: the this key of the object is this 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { text, createBlock, list, multi, html, toggler } = bdom;
+  let { safeOutput } = helpers;
+  
+  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  
+  return function template(ctx, node, key = "") {
+    const b2 = safeOutput(ctx['a']);
+    const b3 = safeOutput(ctx['this'].b);
+    return block1([], [b2, b3]);
+  }
+}"
+`;
+
+exports[`t-call (template calling) > t-call-context: the variables of the caller are not available 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { text, createBlock, list, multi, html, toggler } = bdom;
+  let { callTemplate } = helpers;
+  
+  return function template(ctx, node, key = "") {
+    ctx = Object.create(ctx);
+    ctx["b"] = 2;
+    const ctx1 = {a:1};
+    return callTemplate(\`sub\`, this, app, ctx1, node, key + \`__1\`);
+  }
+}"
+`;
+
+exports[`t-call (template calling) > t-call-context: the variables of the caller are not available 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { text, createBlock, list, multi, html, toggler } = bdom;
+  let { safeOutput } = helpers;
+  
+  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  
+  return function template(ctx, node, key = "") {
+    const b2 = safeOutput(ctx['a']);
+    const b3 = safeOutput(ctx['b']);
     return block1([], [b2, b3]);
   }
 }"

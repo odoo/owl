@@ -991,23 +991,16 @@ export class CodeGenerator {
       attrs.push(`[zero]: ${zeroStr}`);
     }
 
-    let ctxExpr: string;
-    const ctxString = `{${attrs.join(", ")}}`;
+    // the context object replaces the variables of the caller: its keys are
+    // the variables of the called template, and its `this` key is `this`
+    let baseCtx = "ctx";
     if (ast.context) {
-      const dynCtxVar = generateId("ctx");
-      this.addLine(`const ${dynCtxVar} = ${compileExpr(ast.context)};`);
-      if (attrs.length) {
-        ctxExpr = `Object.assign({this: ${dynCtxVar}}, ${ctxString})`;
-      } else {
-        ctxExpr = `{this: ${dynCtxVar}}`;
-      }
-    } else {
-      if (attrs.length === 0) {
-        ctxExpr = "ctx";
-      } else {
-        ctxExpr = `Object.assign(Object.create(ctx), ${ctxString})`;
-      }
+      baseCtx = generateId("ctx");
+      this.addLine(`const ${baseCtx} = ${compileExpr(ast.context)};`);
     }
+    const ctxExpr = attrs.length
+      ? `Object.assign(Object.create(${baseCtx}), {${attrs.join(", ")}})`
+      : baseCtx;
     const key = this.generateComponentKey();
     this.helpers.add("callTemplate");
     this.insertBlock(`callTemplate(${subTemplate}, this, app, ${ctxExpr}, node, ${key})`, block!, {

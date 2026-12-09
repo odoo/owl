@@ -479,15 +479,42 @@ describe("t-call (template calling)", () => {
 
   test("t-call-context", () => {
     const context = new TestContext();
-    context.addTemplate("sub", `<span><t t-out="this.value"/></span>`);
+    context.addTemplate("sub", `<span><t t-out="value"/></span>`);
     context.addTemplate("main", `<t t-call="sub" t-call-context="obj"/>`);
 
     expect(context.renderToString("main", { obj: { value: 123 } })).toBe("<span>123</span>");
   });
 
+  test("t-call-context: the this key of the object is this", () => {
+    const context = new TestContext();
+    context.addTemplate("sub", `<span><t t-out="a"/><t t-out="this.b"/></span>`);
+    context.addTemplate("main", `<t t-call="sub" t-call-context="{'a': 1, this: { 'b': 2 }}"/>`);
+
+    expect(context.renderToString("main")).toBe("<span>12</span>");
+  });
+
+  test("t-call-context: the variables of the caller are not available", () => {
+    const context = new TestContext();
+    context.addTemplate("sub", `<span><t t-out="a"/><t t-out="b"/></span>`);
+    context.addTemplate(
+      "main",
+      `<t t-set="b" t-value="2"/><t t-call="sub" t-call-context="{ a: 1 }"/>`
+    );
+
+    expect(context.renderToString("main")).toBe("<span>1</span>");
+  });
+
+  test("t-call-context: t-set in the called template does not change the object", () => {
+    const context = new TestContext();
+    context.addTemplate("sub", `<t t-set="a" t-value="2"/><t t-out="a"/>`);
+    context.addTemplate("main", `<t t-call="sub" t-call-context="obj"/><t t-out="obj.a"/>`);
+
+    expect(context.renderToString("main", { obj: { a: 1 } })).toBe("21");
+  });
+
   test("t-call-context and value in body", () => {
     const context = new TestContext();
-    context.addTemplate("sub", `<span><t t-out="this.value1"/><t t-out="this.value2"/></span>`);
+    context.addTemplate("sub", `<span><t t-out="value1"/><t t-out="value2"/></span>`);
     context.addTemplate(
       "main",
       `
@@ -532,7 +559,7 @@ describe("t-call (template calling)", () => {
     const context = new TestContext();
     context.addTemplate(
       "sub",
-      `<span><t t-out="v1"/><t t-out="v2"/><t t-out="this.v3"/><t t-out="this.v4"/></span>`
+      `<span><t t-out="v1"/><t t-out="v2"/><t t-out="v3"/><t t-out="v4"/></span>`
     );
     context.addTemplate("main", `<t t-call="sub" t-call-context="obj" v1="val1" v2="val2"/>`);
 

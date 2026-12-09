@@ -256,7 +256,7 @@ describe("t-call", () => {
     await mount(Root, fixture, {
       templates: `
         <templates>
-          <t t-name="someTemplate"><t t-out="this.aab"/><t t-out="this.lpe"/></t>
+          <t t-name="someTemplate"><t t-out="aab"/><t t-out="lpe"/></t>
         </templates>`,
     });
     expect(fixture.innerHTML).toBe("aaronlucas");
@@ -281,8 +281,8 @@ describe("t-call", () => {
       templates: `
         <templates>
           <t t-name="someTemplate">
-            <Child name="this.aab"/>
-            <Child name="this.lpe"/>
+            <Child name="aab"/>
+            <Child name="lpe"/>
           </t>
         </templates>`,
     });
@@ -309,8 +309,8 @@ describe("t-call", () => {
       templates: `
         <templates>
           <t t-name="someTemplate">
-            <Child name="this.aab"/>
-            <Child name="this.lpe"/>
+            <Child name="aab"/>
+            <Child name="lpe"/>
           </t>
         </templates>`,
     });
@@ -346,9 +346,9 @@ describe("t-call", () => {
       templates: `
         <templates>
           <t t-name="someTemplate">
-            <div t-ref="this.myRef">outside slot</div>
-            <Child prop.bind="this.method">
-              <div t-ref="this.myRef2">I'm the default slot</div>
+            <div t-ref="myRef">outside slot</div>
+            <Child prop.bind="method">
+              <div t-ref="myRef2">I'm the default slot</div>
               <t t-set="test" t-value="3"/>
               <div t-out="test"/>
             </Child>
@@ -369,7 +369,7 @@ describe("t-call", () => {
     }
 
     class Root extends Component {
-      static template = xml`<t t-call="template" t-call-context="{}"/>`;
+      static template = xml`<t t-call="template" t-call-context="{ this: {} }"/>`;
       static components = { Child };
       someValue = "Hello";
     }
@@ -398,11 +398,26 @@ describe("t-call", () => {
       templates: `
         <templates>
           <t t-name="someTemplate">
-            <t t-out="Object.keys(this)"/>
+            <t t-out="typeof this"/>
           </t>
         </templates>`,
     });
-    expect(fixture.innerHTML).toBe("");
+    expect(fixture.innerHTML).toBe("undefined");
+  });
+
+  test("t-call-context: this can be given in the object", async () => {
+    class Root extends Component {
+      static template = xml`<t t-call="someTemplate" t-call-context="{ this, label: 'value' }"/>`;
+      name = "root";
+    }
+
+    await mount(Root, fixture, {
+      templates: `
+        <templates>
+          <t t-name="someTemplate"><t t-out="this.name"/>: <t t-out="label"/></t>
+        </templates>`,
+    });
+    expect(fixture.innerHTML).toBe("root: value");
   });
 
   test("dynamic t-call with same sub component", async () => {

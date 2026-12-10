@@ -1,6 +1,6 @@
 import { OwlError } from "@odoo/owl-core";
 import { compileExpr, INTERP_REGEXP, interpolate, processExpr } from "./inline_expressions";
-import type { TemplateBlockDom, TemplateHelpers } from "./template_contract";
+import type { ComponentHelpers, TemplateBlockDom, TemplateHelpers } from "./template_contract";
 import {
   AST,
   ASTComponent,
@@ -274,7 +274,7 @@ export class CodeGenerator {
   translatableAttributes: string[] = TRANSLATABLE_ATTRS;
   ast: AST;
   staticDefs: { id: string; expr: string }[] = [];
-  helpers: Set<keyof TemplateHelpers> = new Set();
+  helpers: Set<keyof (TemplateHelpers & ComponentHelpers)> = new Set();
   constructor(ast: AST, options: CodeGenOptions) {
     this.translateFn = options.translateFn || ((s: string) => s);
     if (options.translatableAttributes) {
@@ -1234,16 +1234,12 @@ export class CodeGenerator {
 
     let propString = this.getPropString(props, ast.dynamicProps);
 
-    let propVar: string;
-    if ((slotDef && (ast.dynamicProps || hasSlotsProp)) || this.dev) {
-      propVar = generateId("props");
-      this.define(propVar!, propString);
-      propString = propVar!;
-    }
-
     if (slotDef && (ast.dynamicProps || hasSlotsProp)) {
+      const propVar = generateId("props");
+      this.define(propVar, propString);
+      propString = propVar;
       this.helpers.add("markRaw");
-      this.addLine(`${propVar!}.slots = markRaw(Object.assign(${slotDef}, ${propVar!}.slots))`);
+      this.addLine(`${propVar}.slots = markRaw(Object.assign(${slotDef}, ${propVar}.slots))`);
     }
 
     // cmap key
@@ -1268,7 +1264,7 @@ export class CodeGenerator {
     this.helpers.add("createComponent");
     this.staticDefs.push({
       id,
-      expr: `createComponent(app, ${
+      expr: `createComponent(${
         ast.isDynamic ? null : expr
       }, ${!ast.isDynamic}, ${!!ast.slots}, ${!!ast.dynamicProps}, [${propList}])`,
     });

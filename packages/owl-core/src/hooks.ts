@@ -129,7 +129,7 @@ export function useOnChange<T extends unknown[]>(
  * arrow function (or bind it) if it relies on `this`.
  *
  * An event already being dispatched when the listener is attached is never
- * delivered to `handler` (see `currentEvent`).
+ * delivered to `handler` (see `currentEvents`).
  *
  * Example — close a menu when the user clicks anywhere on `window`:
  *   useListener(window, "click", () => this.close());
@@ -159,24 +159,32 @@ export function useListener(
 }
 
 /**
- * The last native event owl started dispatching. Kept past the end of its own
+ * The last native events owl started dispatching. Kept past the end of their own
  * handler, since a component created by that handler is set up a few microtasks
- * later, while the event is still bubbling. Nothing clears it, and an `Event`
- * keeps its `target` alive, hence the `WeakRef`.
+ * later, while the event is still bubbling. An event dispatched meanwhile (e.g.
+ * on a bus, by that same handler) must not hide it: an event is only dropped
+ * once its dispatch is over, when a newer one comes. Never mutated, so that a
+ * listener can keep it as is, and an `Event` keeps its `target` alive, hence
+ * the `WeakRef`s.
  */
-let currentEvent: WeakRef<Event> | null = null;
+let currentEvents: readonly WeakRef<Event>[] = [];
 
 export function setCurrentEvent(ev: Event): void {
-  if (currentEvent?.deref() !== ev) {
-    currentEvent = new WeakRef(ev);
+  if (currentEvents.some((ref) => ref.deref() === ev)) {
+    return;
   }
+  const inFlight = currentEvents.filter((ref) => {
+    const event = ref.deref();
+    return event !== undefined && event.eventPhase !== Event.NONE;
+  });
+  currentEvents = [...inFlight, new WeakRef(ev)];
 }
 
 function makeListener(handler: EventListener): EventListener {
-  // Kept weakly: the event keeps its target, and the listener may outlive it.
-  const attachedDuring = currentEvent;
+  // Kept weakly: the events keep their target, and the listener may outlive them.
+  const attachedDuring = currentEvents;
   return function (this: EventTarget, ev: Event) {
-    if (ev === attachedDuring?.deref()) {
+    if (attachedDuring.some((ref) => ref.deref() === ev)) {
       return;
     }
     setCurrentEvent(ev);

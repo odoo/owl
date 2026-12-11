@@ -403,6 +403,48 @@ describe("hooks", () => {
     expect(steps).toEqual(["clicked"]);
   });
 
+  test("useListener ignores the event that created its component, despite a nested event", async () => {
+    // the click handler dispatches an event on a bus, which owl sees after the
+    // click: the click is still the one in flight when Child is set up. It does
+    // not bubble here: in a browser, Child is set up before it reaches `window`,
+    // where any listener (e.g. one left by another test) records it again.
+    const steps: string[] = [];
+    const bus = new EventTarget();
+
+    class Child extends Component {
+      static template = xml`<div>child</div>`;
+      setup() {
+        useListener(window, "click", () => steps.push("clicked"));
+      }
+    }
+    class Parent extends Component {
+      static template = xml`
+        <button t-on-click="() => this.open()">open</button>
+        <Child t-if="this.show()"/>`;
+      static components = { Child };
+      show = signal(false);
+      setup() {
+        useListener(bus, "update", () => steps.push("update"));
+      }
+      open() {
+        this.show.set(true);
+        bus.dispatchEvent(new Event("update"));
+      }
+    }
+
+    await mount(Parent, fixture);
+    const ev = new MouseEvent("click");
+    fixture.getElementsByTagName("button")[0].dispatchEvent(ev);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<button>open</button><div>child</div>");
+
+    window.dispatchEvent(ev);
+    expect(steps).toEqual(["update"]);
+
+    window.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(steps).toEqual(["update", "clicked"]);
+  });
+
   test("useListener does not keep alive the event it is attached during", async () => {
     const { setFlagsFromString } = await import("node:v8");
     const { runInNewContext } = await import("node:vm");

@@ -6,8 +6,14 @@ import { makeTestFixture, nextTick } from "../helpers";
 test("the compiler imports only the helpers used by each module", () => {
   const code = compileModule({ Button: '<button t-on-click="() => this.click()"/>' });
   expect(code.split("\n")[0]).toBe(
-    'import { cloneTemplate, createEventHandler } from "@odoo/owl-runtime/internal";'
+    'import { cloneTemplate, createElementHandler } from "@odoo/owl-runtime/internal";'
   );
+  expect(code).not.toContain("createSyntheticHandler");
+  const delegated = compileModule({
+    Button: '<button t-on-click.synthetic.capture.passive="this.click"/>',
+  });
+  expect(delegated).toContain('createSyntheticHandler("click", true, true)');
+  expect(delegated).not.toContain("createElementHandler");
   expect(code).not.toContain("block-handler-");
   expect(code).not.toContain("new Function");
   const text = compileModule({ Title: "Title" });

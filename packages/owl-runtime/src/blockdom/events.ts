@@ -22,7 +22,7 @@ export function createEventHandler(rawEvent: string): EventHandlerCreator {
 
 // Native listener
 let nextNativeEventId = 1;
-function createElementHandler(
+export function createElementHandler(
   evName: string,
   capture: boolean = false,
   passive: boolean = false
@@ -61,7 +61,7 @@ function createElementHandler(
 // Synthetic handler: a form of event delegation that allows placing only one
 // listener per event type.
 let nextSyntheticEventId = 1;
-function createSyntheticHandler(
+export function createSyntheticHandler(
   evName: string,
   capture: boolean = false,
   passive: boolean = false

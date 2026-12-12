@@ -420,9 +420,9 @@ exports[`refs > refs and recursive templates 1`] = `
 exports[`refs > refs and t-key 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createEventHandler, keyed, createRef, bindRef, multi } = helpers;
+  const { cloneTemplate, createElementHandler, keyed, createRef, bindRef, multi } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.renderId++;
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button"]);
   const clone2 = cloneTemplate(["p"]);
   return function template(ctx, node) {
@@ -442,10 +442,10 @@ exports[`refs > refs and t-key 1`] = `
 exports[`refs > refs are properly bound in slots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, insert, callHandler, createEventHandler, createRef, bindRef, markRaw, component } = helpers;
+  const { cloneTemplate, output, bind, insert, callHandler, createElementHandler, createRef, bindRef, markRaw, component } = helpers;
   const binding1 = output((ctx) => (ctx['this'].state.val));
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].doSomething, ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["button",null,["do something"]]);
   const clone1 = cloneTemplate(["div",null,[["span",["class","counter"],[""]],""]]);
   return function template(ctx, node) {

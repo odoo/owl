@@ -61,9 +61,9 @@ exports[`an in-place change keeps per-row callbacks stable 1`] = `
 exports[`an in-place change keeps per-row callbacks stable 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createEventHandler, output, bind, insert, text, toggle } = helpers;
+  const { cloneTemplate, callHandler, createElementHandler, output, bind, insert, text, toggle } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].props.toggle, ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const binding1 = output((ctx) => (ctx['this'].props.todo.id));
   const clone1 = cloneTemplate(["button",null,["",""]]);
   return function template(ctx, node) {
@@ -205,9 +205,9 @@ exports[`basics > arrow functions as prop correctly capture their scope 1`] = `
 exports[`basics > arrow functions as prop correctly capture their scope 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createEventHandler } = helpers;
+  const { cloneTemplate, callHandler, createElementHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].props.onClick, ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button"]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -286,9 +286,9 @@ exports[`basics > support prop names that aren't valid bare object property name
 exports[`basics > support prop names that aren't valid bare object property names 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createEventHandler } = helpers;
+  const { cloneTemplate, callHandler, createElementHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].props.onClick, ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button"]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -462,9 +462,9 @@ exports[`can use .translate suffix 2`] = `
 exports[`default props don't cause spurious updates with t-props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createEventHandler, output, bind, component, multi } = helpers;
+  const { cloneTemplate, callHandler, createElementHandler, output, bind, component, multi } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",null,["tick: ",""]]);
   const binding1 = output((ctx) => (ctx['this'].v()));
   return function template(ctx, node) {
@@ -668,9 +668,9 @@ exports[`per-row callbacks stay stable and capture the latest row 1`] = `
 exports[`per-row callbacks stay stable and capture the latest row 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createEventHandler, output, bind, insert, text, toggle } = helpers;
+  const { cloneTemplate, callHandler, createElementHandler, output, bind, insert, text, toggle } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].props.toggle, ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const binding1 = output((ctx) => (ctx['this'].props.todo().id));
   const clone1 = cloneTemplate(["button",null,["",""]]);
   return function template(ctx, node) {

@@ -1,7 +1,7 @@
 // Private ABI shared by the runtime compiler and generated ES modules.
 export * from "./rendering/template_helpers";
 export { cloneTemplate, dynamicTemplate } from "./blockdom/template";
-export { createEventHandler } from "./blockdom/events";
+export { createElementHandler, createSyntheticHandler } from "./blockdom/events";
 export { bind, bindGroup, attribute, output } from "./rendering/bindings";
 export { bindRef, insert } from "./rendering/content";
 export {

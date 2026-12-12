@@ -4,6 +4,7 @@ import {
   immediateEffect,
   proxy,
   shallowEqual,
+  snapshotArray,
   signal,
   toRaw,
   type Signal,
@@ -789,4 +790,21 @@ describe("equals option", () => {
     await waitScheduler();
     expectSpy(e.spy, 1);
   });
+});
+
+test("array snapshots preserve receiver, shallow identity, and frozen entries", () => {
+  const item = { id: 1 };
+  const raw = [item, item];
+  const deep = proxy(raw);
+  const shallow = signal.Array(raw)();
+  Object.defineProperty(raw, 0, {
+    get() {
+      expect(this === deep || this === shallow).toBe(true);
+      return item;
+    },
+  });
+  Object.defineProperty(raw, 1, { value: item, writable: false, configurable: false });
+  expect(snapshotArray(deep)![0]).toBe(deep[0]);
+  expect(snapshotArray(deep)![1]).toBe(item);
+  expect(snapshotArray(shallow)![0]).toBe(item);
 });

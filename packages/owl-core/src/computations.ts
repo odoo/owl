@@ -381,7 +381,7 @@ function runRenderEffects() {
   return failure;
 }
 
-const batchProcessEffects = batched(processEffects);
+const batchProcessEffects = /* @__PURE__ */ batched(processEffects);
 export function processEffects() {
   let failure = runRenderEffects();
   const pending = observers;

@@ -62,7 +62,10 @@ function template(ctx, node) {
 The readers and setters are shared by all instances. Each effect keeps the
 target, context and previous value for its own instance. Toggling `todo.done`
 updates the class without reading the label. Event handlers and refs are
-installed once.
+installed once. The compiler selects native or delegated listeners for
+element events and passes the capture and passive options directly. A
+precompiled element with a native listener can omit the delegation code.
+Component and slot event catchers resolve event names at runtime.
 
 [bindings.ts](bindings.ts) provides `bind` for one binding and `bindGroup`
 for several. Attributes and properties share one effect. Text bindings share
@@ -150,8 +153,14 @@ continues driving it from the same effect. Replacing a body disposes its branch.
 
 ## Lists
 
-The list effect reads the collection and its keys. Each row is a `Branch`
-and an atom holding the loop item. This gives bindings a lifetime even
+The list effect reads the collection and its keys. For a proxied array it
+tracks one snapshot of all positions. Writes to indices and length invalidate
+that snapshot. Ordinary reads of individual indices still track those indices.
+Key expressions run under tracking so a change to a record's key still
+updates the list. A deep proxy exposes wrapped records and `signal.Array`
+keeps the original records.
+
+Each row is a `Branch` and an atom holding the loop item. This gives bindings a lifetime even
 when a plain text expression acquires resources. Child sets, pending ref
 callbacks and extra loop variables get storage on demand. `_first` shares
 `_index`.
@@ -163,11 +172,13 @@ The list inserts all new rows before publishing refs. Clearing drops both
 contexts, removes the DOM and disposes every row. If the list occupies the
 whole parent, it clears the parent in one operation and restores the anchor.
 
-An unchanged sequence of keys only updates the row inputs. If the keys
-change between two populated lists, a temporary map holds the previous rows.
-Matching a row removes it from the map. Any remaining rows must be removed
-from the DOM and disposed. Placement starts at the end and leaves rows at
-unchanged indices in place, including the rows between two swapped keys.
+An unchanged sequence of keys only updates the row inputs. Otherwise the
+list keeps its common prefix and suffix. Within the changed interval, rows
+at the same index remain in place. A temporary map indexes only the other
+old rows. Matching a key removes it from the map. Any remaining rows are
+removed from the DOM and disposed. Placement runs backwards from the start
+of the retained suffix. All retained rows receive updated inputs, including
+the indices of rows shifted by an insertion or deletion.
 
 ## Components
 

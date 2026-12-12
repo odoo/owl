@@ -482,9 +482,16 @@ export class CodeGenerator {
       else dynamic(expr, "createAttrUpdater", name);
     };
     const listen = (event: string, data: string) => {
-      this.helpers.add("createEventHandler");
+      const [name, ...modifiers] = event.split(".");
+      const helper = modifiers.includes("synthetic")
+        ? "createSyntheticHandler"
+        : "createElementHandler";
+      this.helpers.add(helper);
       const id = generateId("event");
-      this.staticDefs.push({ id, expr: `createEventHandler(${JSON.stringify(event)})` });
+      const capture = modifiers.includes("capture");
+      const passive = modifiers.includes("passive");
+      const options = capture || passive ? `, ${capture}, ${passive}` : "";
+      this.staticDefs.push({ id, expr: `${helper}(${JSON.stringify(name)}${options})` });
       this.addLine(`${id}.setup.call(${el.ref}, ${data});`);
     };
     const nameSpace = ast.ns || this.state.nameSpace;

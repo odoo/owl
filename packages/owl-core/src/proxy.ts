@@ -10,6 +10,7 @@ import {
 
 // Special key to subscribe to, to be notified of key creation/deletion
 const KEYCHANGES = Symbol("Key changes");
+const ARRAY_VALUES = Symbol("Array values");
 
 type Collection = Set<any> | Map<any, any> | WeakMap<object, any>;
 
@@ -78,7 +79,7 @@ function onWriteDroppedIndices(target: object, newLength: number): void {
     return;
   }
   const droppedKeys = [...keyToAtomItem.keys()].filter(
-    (key) => typeof key === "string" && Number(key) >= newLength && String(Number(key)) === key
+    (key) => isArrayIndex(key) && Number(key) >= newLength
   );
   for (const key of droppedKeys) {
     onWriteTargetKey(target, key);
@@ -100,13 +101,17 @@ export function shallowProxy<T extends object>(target: T): T {
   return wrap(target, true);
 }
 
-function wrap<T extends object>(target: T, shallow: boolean): T {
-  if (!canBeMadeReactive(target)) throw new OwlError("Cannot make the given value reactive");
-  if (skipped.has(target) || targets.has(target)) return target;
+function wrap<T extends object>(target: T, shallow: boolean, nested = false): T {
+  if (targets.has(target)) return target;
   const cache = shallow ? shallowCache : proxyCache;
   const reactive = cache.get(target);
-  if (reactive) return reactive as T;
+  if (reactive) return skipped.has(target) ? target : (reactive as T);
+  if (!canBeMadeReactive(target)) {
+    if (nested) return target;
+    throw new OwlError("Cannot make the given value reactive");
+  }
 
+  if (skipped.has(target)) return target;
   const result =
     target instanceof Map || target instanceof Set || target instanceof WeakMap
       ? (wrapCollection(target, shallow) as T)
@@ -141,28 +146,55 @@ export function proxy<T extends object>(target: T): T {
   return wrap(target, false);
 }
 
+function readNested(target: object, key: PropertyKey, value: any) {
+  if (typeof value !== "object" || value === null) return value;
+  // A frozen data property must return its actual value.
+  const desc = Object.getOwnPropertyDescriptor(target, key);
+  if (desc && !desc.writable && !desc.configurable) return value;
+  return wrap(value, false, true);
+}
+
+/** A list reads every position together. Track that read once, keeping the
+ * proxy as the receiver for accessors and preserving shallow array entries. */
+export function snapshotArray(array: any[]): any[] | undefined {
+  const target = targets.get(array) as any[] | undefined;
+  if (target) onReadTargetKey(target, ARRAY_VALUES);
+  const n = (target ?? array).length;
+  if (!n) return;
+  const copy = new Array(n);
+  if (!target) {
+    for (let i = 0; i < n; i++) copy[i] = array[i];
+  } else {
+    const shallow = shallowCache.get(target) === array;
+    for (let i = 0; i < n; i++) {
+      const value = Reflect.get(target, i, array);
+      copy[i] = shallow ? value : readNested(target, i, value);
+    }
+  }
+  return copy;
+}
+
+// Array indices are canonical unsigned integers below 2^32 - 1.
+function isArrayIndex(key: PropertyKey) {
+  return typeof key === "string" && String(Number(key) >>> 0) === key && key !== "4294967295";
+}
+
+function notifyArray(target: object, key: PropertyKey) {
+  if (Array.isArray(target) && (key === "length" || isArrayIndex(key))) {
+    onWriteTargetKey(target, ARRAY_VALUES);
+  }
+}
+
 // Ordinary objects and arrays need no per-instance handler state.
-const deepHandler = basicProxyHandler(false);
-const shallowHandler = basicProxyHandler(true);
+const deepHandler = /* @__PURE__ */ basicProxyHandler(false);
+const shallowHandler = /* @__PURE__ */ basicProxyHandler(true);
 
 function basicProxyHandler(shallow: boolean): ProxyHandler<object> {
   return {
     get(target, key, receiver) {
       onReadTargetKey(target, key);
       const value = Reflect.get(target, key, receiver);
-      // Fast path: signal-based proxies and primitive values don't need wrapping
-      if (shallow || typeof value !== "object" || value === null) {
-        return value;
-      }
-      if (!canBeMadeReactive(value)) {
-        return value;
-      }
-      // non-writable non-configurable properties cannot be made proxy
-      const desc = Object.getOwnPropertyDescriptor(target, key);
-      if (desc && !desc.writable && !desc.configurable) {
-        return value;
-      }
-      return proxy(value);
+      return shallow ? value : readNested(target, key, value);
     },
     set(target, key, value, receiver) {
       const hadKey = Object.hasOwn(target, key);
@@ -171,6 +203,7 @@ function basicProxyHandler(shallow: boolean): ProxyHandler<object> {
       const ret = Reflect.set(target, key, toRaw(value), receiver);
       const keyCreated = !hadKey && Object.hasOwn(target, key);
       const valueChanged = originalValue !== Reflect.get(target, key, receiver);
+      if (keyCreated || valueChanged) notifyArray(target, key);
       if (keyCreated) {
         onWriteTargetKey(target, KEYCHANGES);
         // notify length on growth, as an index write past the end calls no trap for length
@@ -195,6 +228,7 @@ function basicProxyHandler(shallow: boolean): ProxyHandler<object> {
       const hadKey = Object.hasOwn(target, key);
       const deleted = Reflect.deleteProperty(target, key);
       if (hadKey && deleted) {
+        notifyArray(target, key);
         onWriteTargetKey(target, KEYCHANGES);
         onWriteTargetKey(target, key);
       }

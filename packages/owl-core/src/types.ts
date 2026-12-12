@@ -457,15 +457,15 @@ function validateObject(context: ValidationContext, schema: any, isStrict: boole
   }
 }
 
-function objectType(): ShapeType<Record<string, any>, Record<string, any>>;
-function objectType<const Keys extends string[]>(
+export function objectType(): ShapeType<Record<string, any>, Record<string, any>>;
+export function objectType<const Keys extends string[]>(
   keys: Keys
 ): ShapeType<Keys, ResolveOptionalEntries<KeyedObject<Keys>>>;
-function objectType<Shape extends {}>(): ShapeType<Shape, ResolveOptionalEntries<Shape>>;
-function objectType<Shape extends {}>(
+export function objectType<Shape extends {}>(): ShapeType<Shape, ResolveOptionalEntries<Shape>>;
+export function objectType<Shape extends {}>(
   shape: Shape
 ): ShapeType<Shape, ResolveOptionalEntries<Shape>>;
-function objectType(schema = {}): any {
+export function objectType(schema = {}): any {
   const validate = makeType(function validateLooseObject(context: ValidationContext) {
     validateObject(context, schema, false);
   });

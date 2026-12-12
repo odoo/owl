@@ -3,9 +3,9 @@
 exports[`t-set > a callback stored in a local runs only when invoked 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, cloneTemplate, callHandler, createEventHandler, output, bind } = helpers;
+  const { tset, cloneTemplate, callHandler, createElementHandler, output, bind } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['inc'], ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,[""]]);
   const binding1 = output((ctx1) => (ctx1['this'].count()));
   return function template(ctx, node) {

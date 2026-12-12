@@ -167,9 +167,9 @@ exports[`t-call > handlers are properly bound through a dynamic t-call 1`] = `
 exports[`t-call > handlers are properly bound through a dynamic t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createEventHandler } = helpers;
+  const { cloneTemplate, createElementHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].update();
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["p",null,["lucas"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -199,9 +199,9 @@ exports[`t-call > handlers are properly bound through a t-call 1`] = `
 exports[`t-call > handlers are properly bound through a t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createEventHandler } = helpers;
+  const { cloneTemplate, callHandler, createElementHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].update, ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["p",null,["lucas"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -228,9 +228,9 @@ exports[`t-call > handlers with arguments are properly bound through a t-call 1`
 exports[`t-call > handlers with arguments are properly bound through a t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createEventHandler } = helpers;
+  const { cloneTemplate, createElementHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].update(ctx['this'].a);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["p",null,["lucas"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -328,9 +328,9 @@ exports[`t-call > recursive t-call binding this -- static t-call 1`] = `
 exports[`t-call > recursive t-call binding this -- static t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createEventHandler, output, bind, callCtx, callTemplate, multi, toggle } = helpers;
+  const { cloneTemplate, callHandler, createElementHandler, output, bind, callCtx, callTemplate, multi, toggle } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onClicked.bind(ctx['this']), ctx, ev);
-  const event1 = createEventHandler("click.stop");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",null,[""]]);
   const binding1 = output((ctx) => (ctx['level']));
   return function template(ctx, node) {

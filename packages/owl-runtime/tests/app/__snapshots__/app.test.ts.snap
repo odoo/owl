@@ -24,8 +24,8 @@ exports[`app > a second update scheduled during a flush reaches the DOM 1`] = `
 exports[`app > can add functions to the bdom 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createEventHandler } = helpers;
-  const event1 = createEventHandler("click");
+  const { cloneTemplate, createElementHandler } = helpers;
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
     const __globals__ = node.app.globalValues;

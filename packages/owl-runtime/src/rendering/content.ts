@@ -11,6 +11,7 @@ import {
   isSuspension,
   OwlError,
   signal,
+  snapshotArray,
   type Atom,
   createAtom,
   readAtom,
@@ -633,11 +634,8 @@ function prepareList(collection: unknown): [unknown[], unknown[]] | undefined {
 
   if (Array.isArray(collection)) {
     // Snapshot reactive arrays while tracking, before building any rows.
-    const n = collection.length;
-    if (!n) return;
-    keys = new Array(n);
-    for (let i = 0; i < n; i++) keys[i] = collection[i];
-    values = keys;
+    const items = snapshotArray(collection);
+    return items && [items, items];
   } else if (collection instanceof Map) {
     keys = [...collection.keys()];
     values = [...collection.values()];
@@ -764,10 +762,10 @@ class List implements ContentRange {
       const seen = dev ? new Set<string>() : null;
       for (let i = 0; i < n; i++) {
         keyCtx[elem] = keys[i];
-        keyCtx[indexName] = i;
-        keyCtx[valueName] = values[i];
-        keyCtx[firstName] = i === 0;
-        keyCtx[lastName] = i === n - 1;
+        if (!(noFlags & NO_INDEX)) keyCtx[indexName] = i;
+        if (!(noFlags & NO_VALUE)) keyCtx[valueName] = values[i];
+        if (!(noFlags & NO_FIRST)) keyCtx[firstName] = i === 0;
+        if (!(noFlags & NO_LAST)) keyCtx[lastName] = i === n - 1;
         rowKeys[i] = keyFn(keyCtx);
         if (seen) {
           const key = String(rowKeys[i]);
@@ -802,7 +800,9 @@ class List implements ContentRange {
   update(keys: any[], values: any[], rowKeys: any[]) {
     const n = rowKeys.length;
     const previous = this.rows;
-    if (n === previous.length && rowKeys.every((key, i) => key === previous[i].key)) {
+    let start = 0;
+    while (start < n && start < previous.length && rowKeys[start] === previous[start].key) start++;
+    if (start === n && n === previous.length) {
       for (let i = 0; i < n; i++) previous[i].update(keys[i], values[i], i, n);
       return;
     }
@@ -821,15 +821,26 @@ class List implements ContentRange {
       return;
     }
 
-    // Only a change of keys needs an index. What remains after matching
-    // the new order is exactly the set of rows to remove.
-    const unmatched = new Map<any, Row>();
-    for (const row of previous) unmatched.set(row.key, row);
-    for (let i = 0; i < n; i++) {
+    // Keep the common ends. A deletion indexes only removed rows. A
+    // distant swap indexes only the two displaced rows.
+    for (let i = 0; i < start; i++) rows[i] = previous[i];
+    let end = n;
+    let oldEnd = previous.length;
+    while (end > start && oldEnd > start && rowKeys[end - 1] === previous[oldEnd - 1].key) {
+      rows[--end] = previous[--oldEnd];
+    }
+    let unmatched: Map<any, Row> | undefined;
+    for (let i = start; i < oldEnd; i++) {
+      const row = previous[i];
+      if (i < end && row.key === rowKeys[i]) rows[i] = row;
+      else (unmatched ??= new Map()).set(row.key, row);
+    }
+    for (let i = start; i < end; i++) {
+      if (rows[i]) continue;
       const key = rowKeys[i];
-      const row = unmatched.get(key);
+      const row = unmatched?.get(key);
       if (row) {
-        unmatched.delete(key);
+        unmatched!.delete(key);
         rows[i] = row;
       } else {
         const created = this.createRow(key, keys[i], values[i], i, n);
@@ -840,15 +851,17 @@ class List implements ContentRange {
     for (let i = 0; i < n; i++) {
       if (!rows[i].isNew) rows[i].update(keys[i], values[i], i, n);
     }
-    for (const row of unmatched.values()) remove(row.content);
-    for (const row of unmatched.values()) disposeTree(row);
+    if (unmatched) {
+      for (const row of unmatched.values()) remove(row.content);
+      for (const row of unmatched.values()) disposeTree(row);
+    }
     this.rows = rows;
 
     if (parent) {
       // Rows at unchanged indices are already in relative order. Leave them
       // in place even if a row that still needs to move separates them.
-      let next: Node = this.anchor;
-      for (let i = n - 1; i >= 0; i--) {
+      let next: Node = end < n ? firstNode(rows[end].content) : this.anchor;
+      for (let i = end - 1; i >= start; i--) {
         const row = rows[i];
         if (row !== previous[i] && (row.isNew || lastNode(row.content).nextSibling !== next)) {
           insert(row.content, parent, next);
@@ -856,7 +869,8 @@ class List implements ContentRange {
         next = firstNode(row.content);
       }
     }
-    for (const row of rows) {
+    for (let i = start; i < end; i++) {
+      const row = rows[i];
       if (row.isNew) {
         row.isNew = false;
         if (parent) {

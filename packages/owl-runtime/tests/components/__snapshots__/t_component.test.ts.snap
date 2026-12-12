@@ -131,9 +131,9 @@ exports[`t-component > modifying a sub widget 1`] = `
 exports[`t-component > modifying a sub widget 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createEventHandler, output, bind } = helpers;
+  const { cloneTemplate, createElementHandler, output, bind } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",null,["",["button",null,["Inc"]]]]);
   const binding1 = output((ctx) => (ctx['this'].state.counter));
   return function template(ctx, node) {

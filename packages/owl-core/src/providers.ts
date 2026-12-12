@@ -1,7 +1,7 @@
 import { effect } from "./effect";
 import type { Resource } from "./resource";
 import { Provider, useScope } from "./scope";
-import { getDefault, types, type Optional, type StripBrands, type WithDefault } from "./types";
+import { getDefault, objectType, type Optional, type StripBrands, type WithDefault } from "./types";
 import { assertType } from "./validation";
 
 export type Providers = readonly Provider[] | Resource<Provider>;
@@ -41,7 +41,7 @@ export function useConfig<T>(key: string, type: T): StripBrands<T>;
 export function useConfig(key: string, type?: any): any {
   const scope = useScope();
   if (scope.app.dev && type) {
-    assertType(scope.config, types.object({ [key]: type }), "Config does not match the type");
+    assertType(scope.config, objectType({ [key]: type }), "Config does not match the type");
   }
   const configValue = scope.config[key];
   return configValue === undefined ? getDefault(type)?.() : configValue;

@@ -18,14 +18,13 @@ export class ComponentNode extends Scope {
   componentName: string;
   readonly props: Record<string, any>;
   parent: ComponentNode | null;
-  root: ComponentNode;
-  children?: RenderOwner | Set<RenderOwner>;
+  declare children?: RenderOwner | Set<RenderOwner>;
   depth = 0;
   mounted = false;
   boundary?: LoadingRegion;
   template!: Function;
   content: Content | null = null;
-  pending?: (() => void)[];
+  declare pending?: (() => void)[];
 
   constructor(
     C: ComponentConstructor,
@@ -35,13 +34,17 @@ export class ComponentNode extends Scope {
     parentOwner: RenderOwner | null = null
   ) {
     super(app, outer);
-    const parent = parentOwner?.node ?? null;
-    this.parent = parent;
-    this.root = parent ? parent.root : this;
+    this.parent = parentOwner?.node ?? null;
     this.componentName = C.name;
     this.props = props;
     this.initialize(C);
     if (parentOwner) attach(parentOwner, this);
+  }
+
+  get root(): ComponentNode {
+    let node: ComponentNode = this;
+    while (node.parent) node = node.parent;
+    return node;
   }
 
   // The host of a component's own template is the component itself.
@@ -60,8 +63,8 @@ export class ComponentNode extends Scope {
   }
 
   protected setupInstance(instance: object, C: ComponentConstructor) {
-    this.template =
-      C.template === undefined ? defaultSlot : this.app.getTemplate(C.template, C.name);
+    const template = C.template;
+    this.template = template === undefined ? defaultSlot : this.app.getTemplate(template, C.name);
     super.setupInstance(instance, C);
   }
 

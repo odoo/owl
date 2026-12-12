@@ -130,9 +130,9 @@ function signalSet<T>(
   return collectionSignal(initialValue, options.equals);
 }
 
-export function signal<T>(value: T, options?: { equals?: Equals<T> }): Signal<T>;
-export function signal<T>(value: NoInfer<T>, options: SignalOptions<T>): Signal<T>;
-export function signal<T>(value: T, options: SignalOptions<T> = {}): Signal<T> {
+function signal<T>(value: T, options?: { equals?: Equals<T> }): Signal<T>;
+function signal<T>(value: NoInfer<T>, options: SignalOptions<T>): Signal<T>;
+function signal<T>(value: T, options: SignalOptions<T> = {}): Signal<T> {
   const atom = createAtom(value);
   const equals = toEqualsFn(options.equals);
   const read = () => readAtom(atom);
@@ -141,9 +141,15 @@ export function signal<T>(value: T, options: SignalOptions<T> = {}): Signal<T> {
   read.set = (next: T) => writeAtom(atom, next, equals);
   return read;
 }
-signal.trigger = triggerSignal;
-signal.ref = signalRef;
-signal.Array = signalArray;
-signal.Map = signalMap;
-signal.Object = signalObject;
-signal.Set = signalSet;
+
+// Keep the factories on the public function without rooting them in
+// applications that import only other reactive primitives.
+const api = /* @__PURE__ */ Object.assign(signal, {
+  trigger: triggerSignal,
+  ref: signalRef,
+  Array: signalArray,
+  Map: signalMap,
+  Object: signalObject,
+  Set: signalSet,
+});
+export { api as signal };

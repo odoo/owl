@@ -166,9 +166,9 @@ exports[`hooks > useListener 2`] = `
 exports[`hooks > useListener ignores the event that created its component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createEventHandler, component, toggle, multi } = helpers;
+  const { cloneTemplate, createElementHandler, component, toggle, multi } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].show.set(true);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["open"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -236,9 +236,9 @@ exports[`hooks > useListener keeps the event target as \`this\` 1`] = `
 exports[`hooks > useListener still receives an event dispatched while it is being attached 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createEventHandler, component, toggle, multi } = helpers;
+  const { cloneTemplate, createElementHandler, component, toggle, multi } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].show.set(true);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["open"]]);
   return function template(ctx, node) {
     const el1 = clone1();

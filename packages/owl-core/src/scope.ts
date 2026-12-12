@@ -32,8 +32,8 @@ export interface ScopeApp {
 export class Scope {
   // A registered class starts undefined. Null marks a constructor on the stack.
   instance?: object | null;
-  private providers?: Map<Provider, Scope>;
-  private _controller: AbortController | null = null;
+  declare private providers?: Map<Provider, Scope>;
+  declare private _controller?: AbortController;
   cleanups?: Owner["cleanups"];
   // Closing blocks new work immediately. Destruction completes after cleanup.
   private closing = false;
@@ -54,13 +54,13 @@ export class Scope {
   protected initialize(C: Provider) {
     this.instance = null;
     try {
-      untrack(() =>
-        this.run(() => {
-          // Publish before setup so a dependency can refer back to this instance.
-          this.instance = new C();
-          this.setupInstance(this.instance, C);
-        })
-      );
+      // Construction is synchronous. Only public run() needs to guard promises.
+      getOwner();
+      withOwner(this, untrack, () => {
+        // Publish before setup so a dependency can refer back to this instance.
+        this.instance = new C();
+        this.setupInstance(this.instance, C);
+      });
     } catch (error) {
       this.finalize((e) => console.error(e));
       throw error;
@@ -210,7 +210,7 @@ export class Scope {
     } catch (e) {
       reportError(e);
     } finally {
-      this.providers = undefined;
+      if (this.providers) this.providers = undefined;
       this.destroyed = true;
     }
   }

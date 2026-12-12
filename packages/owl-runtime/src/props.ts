@@ -1,12 +1,12 @@
 import {
   assertType,
   getDefault,
+  objectType,
   GetDefaultedKeys,
   ResolveObjectType,
   ResolveReaderObjectType,
 } from "@odoo/owl-core";
 import { getComponentScope } from "./component_node";
-import { types } from "./types";
 
 export declare const isProps: unique symbol;
 
@@ -40,8 +40,9 @@ export function useProps(type?: any): Props<{}> {
   const result = Object.create(null);
   if (!type) return Object.freeze(Object.assign(result, props));
 
-  for (const key of Array.isArray(type) ? type : Object.keys(type)) {
-    const fallback = getDefault(type[key])?.();
+  const names = Array.isArray(type);
+  for (const key of names ? type : Object.keys(type)) {
+    const fallback = names ? undefined : getDefault(type[key])?.();
     if (node.app.dev && fallback !== undefined) {
       assertType(fallback, type[key], `Invalid component default props (${node.componentName})`);
     }
@@ -49,7 +50,7 @@ export function useProps(type?: any): Props<{}> {
     result[key] = value === undefined ? fallback : value;
   }
   if (node.app.dev) {
-    assertType(props, types.object(type), `Invalid component props (${node.componentName})`);
+    assertType(props, objectType(type), `Invalid component props (${node.componentName})`);
   }
   return Object.freeze(result);
 }

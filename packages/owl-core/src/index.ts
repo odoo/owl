@@ -10,7 +10,7 @@ export { Scope, type ScopeApp, getScope, useScope, isAbortError, makeAbortError 
 export { type Owner, getOwner, withOwner, addCleanup, runCleanups, onCleanup } from "./ownership";
 
 // Reactivity: proxy
-export { proxy, markRaw, toRaw, proxifyTarget } from "./proxy";
+export { proxy, markRaw, toRaw, proxifyTarget, snapshotArray } from "./proxy";
 
 // Reactivity: computations (core tracking primitives)
 export {
@@ -56,6 +56,7 @@ export {
   types,
   types as t,
   constructorType,
+  objectType,
   applyDefaults,
   getDefault,
   type Constructor,

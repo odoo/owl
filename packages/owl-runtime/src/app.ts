@@ -43,7 +43,7 @@ export interface AppConfig extends TemplateSetConfig {
 let hasBeenLogged = false;
 
 const apps = new Set<App>();
-const prepared = Promise.resolve();
+const prepared = /* @__PURE__ */ Promise.resolve();
 
 declare global {
   interface Window {
@@ -65,10 +65,6 @@ interface Root<T extends ComponentConstructor> {
   destroy(): void;
 }
 
-if (typeof window !== "undefined") {
-  window.__OWL_DEVTOOLS__ ||= { apps, toRaw, proxy };
-}
-
 export class App extends TemplateSet {
   static validateTarget = validateTarget;
   static apps = apps;
@@ -81,6 +77,9 @@ export class App extends TemplateSet {
 
   constructor(config: AppConfig = {}) {
     super(config);
+    if (typeof window !== "undefined") {
+      window.__OWL_DEVTOOLS__ ||= { apps, toRaw, proxy };
+    }
     this.name = config.name || "";
     if (config.test) this.dev = true;
     this.scope = new Scope(this, undefined, config.config);

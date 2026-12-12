@@ -1,15 +1,13 @@
 import { catcher } from "../../src/rendering/content";
-import { config, mount } from "../../src/blockdom";
+import { mount } from "../../src/blockdom";
 import { cloneTemplate } from "../../src/blockdom/template";
 import { makeTestFixture } from "./helpers";
-import { mainEventHandler } from "../../src/event_handling";
 
 //------------------------------------------------------------------------------
 // Setup and helpers
 //------------------------------------------------------------------------------
 
 let fixture: HTMLElement;
-config.mainEventHandler = mainEventHandler;
 
 beforeEach(() => {
   fixture = makeTestFixture();

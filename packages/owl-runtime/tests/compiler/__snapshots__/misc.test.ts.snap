@@ -176,10 +176,10 @@ exports[`misc > global 4`] = `
 exports[`misc > other complex template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createAttrUpdater, output, bind, insert, callHandler, createEventHandler, list, attribute, multi, toggle, bindGroup, makePropSetter, createRef, bindRef, callTemplate, component } = helpers;
+  const { cloneTemplate, createAttrUpdater, output, bind, insert, callHandler, createElementHandler, list, attribute, multi, toggle, bindGroup, makePropSetter, createRef, bindRef, callTemplate, component } = helpers;
   const binding1 = output((ctx) => (ctx['project'].name));
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['selectProject'](ctx['project']), ctx, ev);
-  const event1 = createEventHandler("click");
+  const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["li",["class","nav-item"],[["a",["class","nav-link","href","#"],[""]]]]);
   const binding2 = output((ctx1) => (ctx1['project'].name));
   const clone3 = cloneTemplate(["li",["class","nav-item dropdown"],[["b",null,[["a",["class","nav-link"],["Login"]]]]]]);
@@ -194,32 +194,32 @@ exports[`misc > other complex template 1`] = `
   const binding6 = output((ctx) => (ctx['user'].name.length>25?ctx['user'].namesubstring(0,23)+'...':ctx['user'].name));
   const binding7 = [attribute((ctx) => (\`/web/session/logout?redirect=/\`), createAttrUpdater("href")), attribute((ctx) => (\`/web\`), createAttrUpdater("href"))];
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
-  const event2 = createEventHandler("click");
+  const event2 = createElementHandler("click");
   const hdlr_fn3 = (ctx, ev) => callHandler(ctx['toggleMore'], ctx, ev);
-  const event3 = createEventHandler("click");
+  const event3 = createElementHandler("click");
   const clone10 = cloneTemplate(["option",null,[""]]);
   const binding8 = output((ctx2) => (ctx2['category'].name));
   const binding9 = [attribute((ctx2) => (ctx2['category'].id), createAttrUpdater("value")), attribute((ctx2) => (new Boolean(ctx2['category'].id==ctx2['options'].active_category_id)), makePropSetter("selected"))];
   const clone9 = cloneTemplate(["select",["class","custom-select","name","category","id","category"]]);
   const hdlr_fn4 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
-  const event4 = createEventHandler("keyup");
+  const event4 = createElementHandler("keyup");
   const hdlr_fn5 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
-  const event5 = createEventHandler("change");
+  const event5 = createElementHandler("change");
   const hdlr_fn6 = (ctx, ev) => callHandler(ctx['clearSearch'], ctx, ev);
-  const event6 = createEventHandler("click");
+  const event6 = createElementHandler("click");
   const hdlr_fn7 = (ctx, ev) => callHandler(ctx['updateTriggerDisplay'], ctx, ev);
-  const event7 = createEventHandler("change");
+  const event7 = createElementHandler("change");
   const clone11 = cloneTemplate(["div",["class","form-check"],[["input",["class","form-check-input","type","checkbox"]],["label",["class","form-check-label"],[""]]]]);
   const binding10 = output((ctx3) => (ctx3['trigger'].name));
   const binding11 = [attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("name")), attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("id")), attribute((ctx3) => (new Boolean(ctx3['options'].trigger_display[ctx3['trigger'].id])), makePropSetter("checked")), attribute((ctx3) => (ctx3['trigger'].id), createAttrUpdater("data-trigger_id")), attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("for"))];
   const hdlr_fn8 = (ctx, ev) => callHandler(ctx['triggerAll'], ctx, ev);
-  const event8 = createEventHandler("click");
+  const event8 = createElementHandler("click");
   const hdlr_fn9 = (ctx, ev) => callHandler(ctx['triggerNone'], ctx, ev);
-  const event9 = createEventHandler("click");
+  const event9 = createElementHandler("click");
   const hdlr_fn10 = (ctx, ev) => callHandler(ctx['triggerDefault'], ctx, ev);
-  const event10 = createEventHandler("click");
+  const event10 = createElementHandler("click");
   const hdlr_fn11 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
-  const event11 = createEventHandler("click");
+  const event11 = createElementHandler("click");
   const clone12 = cloneTemplate(["div",null,[["button",["class","btn btn-sm btn-default"],["All"]],["button",["class","btn btn-sm btn-default"],["None"]],["button",["class","btn btn-sm btn-info"],["Default"]],["button",["class","btn btn-sm btn-default"],["Close"]]]]);
   const clone13 = cloneTemplate(["div",["class","alert alert-warning","role","alert"],[""," "]]);
   const binding12 = output((ctx) => (ctx['message']));

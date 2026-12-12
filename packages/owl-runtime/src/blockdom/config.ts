@@ -1,24 +1,3 @@
-export function filterOutModifiersFromData(dataList: any[]): { modifiers: string[]; data: any[] } {
-  dataList = dataList.slice();
-  const modifiers = [];
-  let elm;
-  while ((elm = dataList[0]) && typeof elm === "string") {
-    modifiers.push(dataList.shift());
-  }
-  return { modifiers, data: dataList };
-}
+import { mainEventHandler } from "../event_handling";
 
-export const config = {
-  // this is the main event handler. Every event handler registered with blockdom
-  // will go through this function, giving it the data registered in the block
-  // and the event
-  mainEventHandler: (data: any, ev: Event, currentTarget?: EventTarget | null): boolean => {
-    if (typeof data === "function") {
-      data(ev);
-    } else if (Array.isArray(data)) {
-      data = filterOutModifiersFromData(data).data;
-      data[0](data[1], ev);
-    }
-    return false;
-  },
-};
+export const config = { mainEventHandler };

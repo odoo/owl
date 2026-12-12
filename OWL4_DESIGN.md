@@ -352,7 +352,14 @@ Use `@odoo/owl-runtime` for the app. Generated modules import the helpers
 they use from `@odoo/owl-runtime/internal`. The two entries share a runtime.
 The module exports a `templates` map for named lookup and individual functions
 for identifier names other than `templates`. Import individual functions
-when the bundler should discard other views. Regenerate old factory files.
+when the bundler should discard other views. Recompile existing templates
+when upgrading the runtime. In particular, the compiler now selects native
+or synthetic element handlers at build time.
+
+Importing a runtime utility alone leaves the app registry untouched. Owl
+publishes the DevTools hook when the first app is constructed. Individual
+reactive primitives can be imported without bringing in `App`. The signal
+function keeps its collection factories, including `signal.Array`.
 
 Translations and custom directives are compile-time choices for precompiled
 templates. `compileModule(sources, options)` accepts them at build time.

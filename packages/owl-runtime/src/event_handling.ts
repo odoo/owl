@@ -1,42 +1,36 @@
-import { filterOutModifiersFromData } from "./blockdom/config";
 import { invokeEvent, OwlError, setCurrentEvent } from "@odoo/owl-core";
 
 // A slot retains the caller's expressions but belongs to its insertion site.
 export const eventHost = Symbol("event host");
 
 export const mainEventHandler = (data: any, ev: Event, currentTarget?: EventTarget | null) => {
+  if (typeof data === "function") {
+    data(ev);
+    return false;
+  }
   // lets `useListener` skip an event older than the listener
   setCurrentEvent(ev);
-  const { data: _data, modifiers } = filterOutModifiersFromData(data);
-  data = _data;
+  // The compiler stores modifiers before the handler and its context.
   let stopped = false;
-  if (modifiers.length) {
-    let selfMode = false;
-    const isSelf = ev.target === currentTarget;
-    for (const mod of modifiers) {
-      switch (mod) {
-        case "self":
-          selfMode = true;
-          if (isSelf) {
-            continue;
-          } else {
-            return stopped;
-          }
-        case "prevent":
-          if ((selfMode && isSelf) || !selfMode) ev.preventDefault();
-          continue;
-        case "stop":
-          if ((selfMode && isSelf) || !selfMode) ev.stopPropagation();
-          stopped = true;
-          continue;
-      }
+  let i = 0;
+  while (typeof data[i] === "string") {
+    switch (data[i++]) {
+      case "self":
+        if (ev.target !== currentTarget) return stopped;
+        break;
+      case "prevent":
+        ev.preventDefault();
+        break;
+      case "stop":
+        ev.stopPropagation();
+        stopped = true;
+        break;
     }
   }
-  // If handler is empty, the array slot 0 will also be empty, and data will not have the property 0
-  // We check this rather than data[0] being truthy (or typeof function) so that it crashes
-  // as expected when there is a handler expression that evaluates to a falsy value
-  if (Object.hasOwnProperty.call(data, 0)) {
-    const [handler, ctx] = data;
+  // An empty handler leaves a hole. An explicitly falsy value is an error.
+  if (Object.hasOwn(data, i)) {
+    const handler = data[i];
+    const ctx = data[i + 1];
     const node = ctx?.[eventHost] ?? ctx?.__owl__;
     if (!node || node.mounted) {
       invokeEvent(node, () => {

@@ -1,10 +1,6 @@
 /// <reference path="./build-env.d.ts" />
-import { App } from "./app";
-import { config } from "./blockdom";
-import { mainEventHandler } from "./event_handling";
+import { version } from "./version";
 export { Resource, Registry } from "@odoo/owl-core";
-
-config.mainEventHandler = mainEventHandler;
 
 export { App, mount } from "./app";
 export { xml, TemplateSet, globalTemplates } from "./template_set";
@@ -58,7 +54,7 @@ export { provide, use, useConfig, type Provider, type Providers } from "@odoo/ow
 export { getScope, Scope, useScope } from "@odoo/owl-core";
 
 export const __info__: Record<string, string> = {
-  version: App.version,
+  version,
   date: __BUILD_DATE__,
   hash: __BUILD_HASH__,
   url: "https://github.com/odoo/owl",

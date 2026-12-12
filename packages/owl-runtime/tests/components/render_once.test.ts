@@ -781,3 +781,81 @@ test("empty nested lists can shadow an outer key and update retained map entries
   expect(fixture.querySelector("i")).not.toBe(a);
   expect(fixture.textContent).toBe("outera:5:0:true");
 });
+
+test("list snapshots track positions, reactive keys and empty transitions", async () => {
+  class Root {
+    static template = xml`<i t-foreach="this.rows" t-as="r" t-key="this.key(r, r_index)" t-out="r?.name ?? '-'"/>`;
+    rows = proxy<{ id: number; name: string }[]>([]);
+    reads = 0;
+    key(row: { id: number } | undefined, index: number) {
+      this.reads++;
+      return row?.id ?? -index - 1;
+    }
+  }
+  const root = await mount(Root, fixture);
+  const rows = root.rows;
+  rows.push({ id: 1, name: "A" });
+  await nextTick();
+  const first = fixture.firstChild;
+  rows[0].name = "B";
+  Object.assign(rows, { "01": 3, "4294967295": 4 });
+  await nextTick();
+  expect(fixture.textContent).toBe("B");
+  expect(root.reads).toBe(1);
+  rows[0] = { id: 1, name: "C" };
+  await nextTick();
+  expect(fixture.textContent).toBe("C");
+  expect(fixture.firstChild).toBe(first);
+  rows[0].id = 2;
+  await nextTick();
+  expect(fixture.firstChild).not.toBe(first);
+  rows.length = 3;
+  await nextTick();
+  expect(fixture.textContent).toBe("C--");
+  delete rows[0];
+  await nextTick();
+  expect(fixture.textContent).toBe("---");
+  rows.length = 0;
+  await nextTick();
+  expect(fixture.textContent).toBe("");
+  rows.push({ id: 3, name: "D" });
+  await nextTick();
+  expect(fixture.textContent).toBe("D");
+});
+
+test("keyed edits preserve both ends and update all row variables and ranges", async () => {
+  class Root {
+    static template = xml`<t t-foreach="this.rows()" t-as="r" t-key="r.id">
+      <b t-out="r.label"/><i t-out="r_index + (r_first ? 'F' : '') + (r_last ? 'L' : '')"/>
+    </t>`;
+    rows = signal.Array<{ id: number; label: string }>();
+  }
+  const root = await mount(Root, fixture);
+  let before = new Map<number, Node>();
+  for (const ids of [
+    [1, 2, 3, 4, 5],
+    [1, 3, 4, 5],
+    [1, 6, 3, 7, 4, 5],
+    [1, 4, 3, 6, 5],
+    [5, 6, 3, 4, 1],
+    [6],
+    [],
+  ]) {
+    const records = ids.map((id) => ({ id, label: id + "/" + ids.length }));
+    root.rows().splice(0, root.rows().length, ...records);
+    await nextTick();
+    const nodes = fixture.querySelectorAll("b");
+    expect(nodes).toHaveLength(ids.length);
+    const after = new Map<number, Node>();
+    ids.forEach((id, i) => {
+      expect(root.rows()[i]).toBe(records[i]);
+      if (before.has(id)) expect(nodes[i]).toBe(before.get(id));
+      expect(nodes[i].textContent).toBe(records[i].label);
+      expect(nodes[i].nextSibling!.textContent).toBe(
+        i + (i === 0 ? "F" : "") + (i === ids.length - 1 ? "L" : "")
+      );
+      after.set(id, nodes[i]);
+    });
+    before = after;
+  }
+});

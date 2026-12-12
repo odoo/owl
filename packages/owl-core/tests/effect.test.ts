@@ -260,7 +260,7 @@ describe("effect", () => {
     test("B re-running unsubscribes nested A, which prevents C from re-running", async () => {
       // Three effects shaped like a component render pipeline:
       //   A (compute) — nested inside B (sort) — nested inside C (template render)
-      //   When B re-runs, unsubscribeEffect(B) iterates B.observers and removes A's
+      //   When B re-runs, disposal of its previous run removes A's
       //   sources. If A is not recreated by B's second run (e.g. guarded creation),
       //   A is silently dead — later source changes no longer propagate to C.
       const source = signal(1); // raw data A reads
@@ -300,7 +300,7 @@ describe("effect", () => {
       expectSpy(spyA, 2, { args: [2] });
       expectSpy(spyC, 3, { args: [20] });
 
-      // Sort key changes: B re-runs. unsubscribeEffect(B) silently kills A.
+      // Sort key changes: B re-runs. B releases A.
       sortKey.set("desc");
       await waitScheduler();
       // A is not recreated (the guard blocks it).
@@ -313,60 +313,35 @@ describe("effect", () => {
       expectSpy(spyC, 3, { args: [20] });
     });
 
-    test("wrapping A creation in untrack escapes B's ownership", async () => {
-      // Same shape as the previous test, but A is created inside untrack(...)
-      // so currentComputation is undefined when A attaches — A is NOT added to
-      // B.observers, so B re-running does not dispose A.
-      const source = signal(1);
-      const sortKey = signal("asc");
-      const result = signal(0);
-
-      const spyA = vi.fn();
-      const spyC = vi.fn();
-
-      effect(() => {
-        spyC(result());
+    test("untrack skips dependencies but preserves ownership", async () => {
+      const ignored = signal(0);
+      const key = signal(0);
+      const source = signal(0);
+      const child = vi.fn();
+      const parent = vi.fn();
+      const stop = effect(() => {
+        parent(key());
+        untrack(() => {
+          ignored();
+          if (!key()) effect(() => child(source()));
+        });
       });
-
-      let aCreated = false;
-      effect(() => {
-        sortKey();
-        if (!aCreated) {
-          aCreated = true;
-          untrack(() => {
-            effect(() => {
-              const v = source();
-              spyA(v);
-              result.set(v * 10);
-            });
-          });
-        }
-      });
-
+      ignored.set(1);
+      source.set(1);
       await waitScheduler();
-      expectSpy(spyA, 1, { args: [1] });
-      expectSpy(spyC, 2, { args: [10] });
+      expectSpy(parent, 1);
+      expectSpy(child, 2, { args: [1] });
 
+      key.set(1);
+      await waitScheduler();
       source.set(2);
       await waitScheduler();
-      expectSpy(spyA, 2, { args: [2] });
-      expectSpy(spyC, 3, { args: [20] });
-
-      // B re-runs — but A is not its child anymore, so A survives.
-      sortKey.set("desc");
-      await waitScheduler();
-
-      source.set(3);
-      await waitScheduler();
-      // A is still alive and subscribed to `source`.
-      expectSpy(spyA, 3, { args: [3] });
-      expectSpy(spyC, 4, { args: [30] });
+      expectSpy(parent, 2);
+      expectSpy(child, 2);
+      stop();
     });
 
     test("disposing a parent effect removes child effect's sources", async () => {
-      // If effect A is created inside effect B, A is a child of B (A is in B.observers).
-      // Disposing B then calls unsubscribeEffect(B), which iterates B.observers and
-      // calls removeSources(A). So A is silently unsubscribed from all its atoms.
       const a = signal(1);
       const b = signal(10);
       const spyA = vi.fn();
@@ -384,8 +359,6 @@ describe("effect", () => {
       expectSpy(spyA, 1, { args: [10] });
       expect(cleanupA).toHaveBeenCalledTimes(0);
 
-      // Dispose B. Since A is a child of B (A ∈ B.observers),
-      // unsubscribeEffect(B) cascades: removeSources(A) is called and A's cleanup runs.
       disposeB();
       expect(cleanupA).toHaveBeenCalledTimes(1);
 

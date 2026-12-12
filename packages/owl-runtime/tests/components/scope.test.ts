@@ -1,6 +1,10 @@
 import {
   App,
   Component,
+  effect,
+  mount,
+  signal,
+  useListener,
   onWillDestroy,
   onWillStart,
   Plugin,
@@ -314,4 +318,36 @@ describe("plugin scope", () => {
     app.destroy();
     expect(pluginSignal!.aborted).toBe(true);
   });
+});
+
+test.each(["constructor", "setup"])("failed %s releases the partial instance", async (phase) => {
+  const size = App.apps.size;
+  const value = signal(0);
+  const target = new EventTarget();
+  const handler = vi.fn();
+  const run = vi.fn();
+  const cleanup = vi.fn();
+  class Broken extends Component {
+    static template = xml``;
+    constructor(...args: ConstructorParameters<typeof Component>) {
+      super(...args);
+      useListener(target, "event", handler);
+      effect(() => {
+        run(value());
+        return cleanup;
+      });
+      if (phase === "constructor") throw new Error(phase);
+    }
+    setup() {
+      throw new Error(phase);
+    }
+  }
+  await expect(mount(Broken, fixture)).rejects.toThrow(phase);
+  target.dispatchEvent(new Event("event"));
+  value.set(1);
+  await Promise.resolve();
+  expect(handler).not.toHaveBeenCalled();
+  expect(run).toHaveBeenCalledTimes(1);
+  expect(cleanup).toHaveBeenCalledTimes(1);
+  expect(App.apps.size).toBe(size);
 });

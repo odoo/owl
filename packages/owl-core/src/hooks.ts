@@ -1,43 +1,12 @@
 import { computed } from "./computed";
 import { untrack } from "./computations";
 import { effect, immediateEffect } from "./effect";
-import { onWillDestroy } from "./lifecycle_hooks";
+import { onCleanup } from "./ownership";
 import { ScopeApp, useScope } from "./scope";
 import { Signal } from "./signal";
 import { shallowEqual } from "./utils";
 
-// -----------------------------------------------------------------------------
-// useEffect
-// -----------------------------------------------------------------------------
-
-/**
- * Creates a reactive effect bound to the surrounding component or plugin.
- * Equivalent to `onWillDestroy(effect(fn))`: the effect runs once immediately,
- * re-runs whenever any reactive value (signal, computed, proxy property) read
- * during its execution changes, and is disposed when the owning scope is
- * destroyed. If the callback returns a function, that function is called as
- * cleanup before each re-run and on disposal.
- */
-export function useEffect(fn: Parameters<typeof effect>[0]): void {
-  onWillDestroy(effect(fn));
-}
-
-// -----------------------------------------------------------------------------
-// useImmediateEffect
-// -----------------------------------------------------------------------------
-
-/**
- * Same as `useEffect`, but creates an immediate effect: it re-runs
- * synchronously, as part of the write that invalidated it, instead of being
- * batched in a microtask. Equivalent to `onWillDestroy(immediateEffect(fn))`.
- */
-export function useImmediateEffect(fn: Parameters<typeof immediateEffect>[0]): void {
-  onWillDestroy(immediateEffect(fn));
-}
-
-// -----------------------------------------------------------------------------
-// useOnChange
-// -----------------------------------------------------------------------------
+export { effect as useEffect, immediateEffect as useImmediateEffect };
 
 type Cleanup = (() => void) | void;
 
@@ -89,7 +58,7 @@ export function useOnChange<T extends unknown[]>(
   const deps = computed(dependencies, { equals: shallowEqual });
   const scope = useScope();
   let skipRun = !initialRun;
-  useEffect(() => {
+  effect(() => {
     // Reading the dependencies is the only tracked part of this effect.
     const args = deps();
     if (skipRun) {
@@ -142,7 +111,7 @@ export function useListener(
 ): void {
   if (typeof target === "function") {
     // this is a ref
-    useEffect(() => {
+    effect(() => {
       const el = target();
       if (el) {
         const listener = makeListener(handler);
@@ -153,8 +122,8 @@ export function useListener(
     });
   } else {
     const listener = makeListener(handler);
+    onCleanup(() => target.removeEventListener(eventName, listener, eventParams));
     target.addEventListener(eventName, listener, eventParams);
-    onWillDestroy(() => target.removeEventListener(eventName, listener, eventParams));
   }
 }
 

@@ -26,6 +26,7 @@ export {
   computed,
   effect,
   immediateEffect,
+  onCleanup,
   markRaw,
   proxy,
   signal,

@@ -1,7 +1,7 @@
 import { effect } from "./effect";
 import { OwlError } from "./owl_error";
 import { Resource } from "./resource";
-import { Scope, ScopeApp, scopeStack } from "./scope";
+import { Scope, ScopeApp } from "./scope";
 import { STATUS } from "./status";
 import { untrack } from "./computations";
 
@@ -187,16 +187,14 @@ export class PluginManager extends Scope {
       }
     }
 
-    // Instantiate one batch synchronously (its own scopeStack push/pop, never
-    // spanning an await) and return its pending willStart promise, if any.
     const startBatch = (batch: PluginConstructor[]): Promise<unknown> | null => {
-      scopeStack.push(this);
       try {
-        for (const ctor of batch) {
-          this.startPlugin(ctor);
-        }
-      } finally {
-        scopeStack.pop();
+        this.run(() => {
+          for (const ctor of batch) this.startPlugin(ctor);
+        });
+      } catch (error) {
+        this.destroy();
+        throw error;
       }
       const pending = this.willStart.splice(0);
       return pending.length ? Promise.all(pending.map((fn) => fn())) : null;

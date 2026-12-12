@@ -4,7 +4,7 @@ import {
   OwlError,
   PluginManager,
   Scope,
-  scopeStack,
+  untrack,
   setComputation,
   STATUS,
   useScope,
@@ -84,16 +84,17 @@ export class ComponentNode extends Scope implements Content {
     this.pluginManager = pluginManager;
     this.componentName = C.name;
     this.props = props;
-    const previousComputation = getCurrentComputation();
-    setComputation(undefined);
-    scopeStack.push(this);
     try {
-      this.component = new C(this);
-      this.template = app.getTemplate(C.template);
-      this.component.setup();
-    } finally {
-      scopeStack.pop();
-      setComputation(previousComputation);
+      untrack(() =>
+        this.run(() => {
+          this.component = new C(this);
+          this.template = app.getTemplate(C.template);
+          this.component.setup();
+        })
+      );
+    } catch (error) {
+      this.finalize((e) => console.error(e));
+      throw error;
     }
     this.owner = new Owner(this, parentOwner, false);
     parent?.children.add(this);

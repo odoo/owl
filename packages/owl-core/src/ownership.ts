@@ -1,0 +1,89 @@
+import { untrack } from "./computations";
+import { OwlError } from "./owl_error";
+
+type Cleanup = () => void;
+
+export interface Owner {
+  cleanups?: Cleanup | Cleanup[];
+}
+
+// undefined allows standalone effects. null marks a pure getter, even in untrack().
+export let currentOwner: Owner | null | undefined;
+
+export function getOwner() {
+  if (currentOwner === null) {
+    throw new OwlError("Cannot create effects or acquire resources inside a computed getter");
+  }
+  return currentOwner;
+}
+
+export function withOwner<T, Args extends any[]>(
+  owner: Owner | null | undefined,
+  fn: (...args: Args) => T,
+  ...args: Args
+): T {
+  const previous = currentOwner;
+  currentOwner = owner;
+  try {
+    return fn(...args);
+  } finally {
+    currentOwner = previous;
+  }
+}
+
+/** Release a resource when this effect runs again or its owner is destroyed. */
+export function onCleanup(fn: Cleanup) {
+  const owner = getOwner();
+  if (!owner) {
+    throw new OwlError("No active scope");
+  }
+  addCleanup(owner, fn);
+}
+
+export function addCleanup(owner: Owner, fn: Cleanup) {
+  const previous = owner.cleanups;
+  if (!previous) {
+    owner.cleanups = fn;
+  } else if (typeof previous === "function") {
+    owner.cleanups = [previous, fn];
+  } else {
+    previous.push(fn);
+  }
+}
+
+export function removeCleanup(owner: Owner, fn: Cleanup) {
+  const previous = owner.cleanups;
+  if (previous === fn) {
+    owner.cleanups = undefined;
+  } else if (Array.isArray(previous)) {
+    const index = previous.indexOf(fn);
+    if (index >= 0) previous.splice(index, 1);
+  }
+}
+
+// Detach before calling user code. A cleanup may itself dispose its owner.
+export function runCleanups(owner: Owner) {
+  const callbacks = owner.cleanups;
+  if (!callbacks) return;
+  owner.cleanups = undefined;
+  untrack(() => withOwner(undefined, release, callbacks));
+}
+
+function release(callbacks: Cleanup | Cleanup[]) {
+  if (typeof callbacks === "function") {
+    callbacks();
+  } else {
+    let errors: unknown[] | undefined;
+    for (let i = callbacks.length - 1; i >= 0; i--) {
+      try {
+        const cleanup = callbacks[i];
+        cleanup();
+      } catch (e) {
+        (errors ??= []).push(e);
+      }
+    }
+    if (errors) {
+      throw errors.length === 1 ? errors[0] : new AggregateError(errors);
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import type { Owner } from "./ownership";
 import { batched } from "./batched";
 
 export interface ReactiveValue<TRead, TWrite = TRead> {
@@ -88,7 +89,7 @@ export interface Atom<T = any> {
   value: T;
 }
 
-export interface ComputationAtom<T = any> extends Atom<T> {
+export interface ComputationAtom<T = any> extends Atom<T>, Owner {
   compute: () => T;
   sources: Set<Atom>;
   // a combination of ComputationFlags

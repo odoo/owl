@@ -88,13 +88,13 @@ export class App extends TemplateSet {
   constructor(config: AppConfig = {}) {
     super(config);
     this.name = config.name || "";
-    apps.add(this);
     this.pluginManager = new PluginManager(this, { config: config.config });
     if (config.plugins) {
       startPlugins(this.pluginManager, config.plugins);
     } else {
       this.pluginManager.status = STATUS.MOUNTED;
     }
+    apps.add(this);
     if (config.test) {
       this.dev = true;
     }
@@ -264,9 +264,14 @@ export async function mount<T extends ComponentConstructor>(
   config: AppConfig & RootConfig<GetProps<ComponentInstance<T>>> & MountOptions = {}
 ): Promise<ComponentInstance<T>> {
   const app = new App(config);
-  if (app.pluginManager.status < STATUS.MOUNTED) {
-    await app.pluginManager.ready;
+  try {
+    if (app.pluginManager.status < STATUS.MOUNTED) {
+      await app.pluginManager.ready;
+    }
+    const root = app.createRoot(C, config);
+    return await root.mount(target, config);
+  } catch (error) {
+    app.destroy();
+    throw error;
   }
-  const root = app.createRoot(C, config);
-  return root.mount(target, config) as any;
 }

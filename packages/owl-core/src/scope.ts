@@ -1,41 +1,21 @@
 import { OwlError } from "./owl_error";
+import { addCleanup, currentOwner, getOwner, Owner, runCleanups, withOwner } from "./ownership";
 import { ComputationAtom, disposeComputation } from "./computations";
 import { STATUS, StatusValue } from "./status";
 import type { PluginManager } from "./plugin_manager";
 
-// -----------------------------------------------------------------------------
-// Scope
-// -----------------------------------------------------------------------------
-//
-// A Scope is the shared lifetime machinery used by every entity that outlives a
-// single synchronous call: components and plugin managers. It unifies:
-//   - "who is currently constructing?" (via the global scopeStack)
-//   - "is this still alive?" (status + AbortSignal)
-//   - "run this when I'm destroyed" (onDestroy callbacks)
-//   - "dispose these computations on destroy" (computations list)
-//
-// Scope is `abstract`: the only concrete scopes in the runtime are
-// `ComponentNode` and `PluginManager`, each of which extends Scope directly
-// (rather than composing a separate scope object).
-//
-// `app` is the application the scope belongs to. Its concrete type lives in
-// owl-runtime: core only carries it (so that plugins and components can reach
-// it, e.g. to create new roots) and reads what `ScopeApp` describes. Subclasses
-// in owl-runtime narrow the field to their App type.
-//
-// The AbortController/signal and destroy-callback list are created lazily so
-// that scopes which never use them pay nothing beyond a null pointer.
-// -----------------------------------------------------------------------------
-
-export const scopeStack: Scope[] = [];
+/** An instance lifetime is also an owner for effects created during setup. */
+export function getScope(): Scope | null {
+  return currentOwner instanceof Scope ? currentOwner : null;
+}
 
 /**
  * Returns the active scope. Throws if no scope is active — use this inside
  * hooks and setup functions where the caller is expected to be in a scope.
  */
 export function useScope(): Scope {
-  const scope = getScope();
-  if (!scope) {
+  const scope = getOwner();
+  if (!(scope instanceof Scope)) {
     throw new OwlError("No active scope");
   }
   return scope;
@@ -55,10 +35,11 @@ export abstract class Scope {
   app: ScopeApp;
   pluginManager: PluginManager;
   status: StatusValue = STATUS.NEW;
-  computations: ComputationAtom[] = [];
+  computations?: ComputationAtom[];
   willStart: Array<() => any> = [];
   private _controller: AbortController | null = null;
-  private _destroyCbs: Array<() => void> | null = null;
+  cleanups?: Owner["cleanups"];
+  private finalizing = false;
 
   constructor(app: ScopeApp) {
     this.app = app;
@@ -66,7 +47,7 @@ export abstract class Scope {
   }
 
   /**
-   * Pushes this scope on the stack for the duration of `fn`, invoking it with
+   * Activates this scope for the duration of `fn`, invoking it with
    * the given arguments. Any code executed synchronously inside `fn` can reach
    * this scope via `useScope()`.
    *
@@ -81,16 +62,11 @@ export abstract class Scope {
    * AbortController — status checks are sufficient for guarding between awaits.
    */
   run<Args extends any[], T>(fn: (...args: Args) => T, ...args: Args): T {
-    if (this.status > STATUS.MOUNTED) {
+    if (this.finalizing || this.status > STATUS.MOUNTED) {
       throw new OwlError("Cannot run a callback in a destroyed scope");
     }
-    scopeStack.push(this);
-    let result: T;
-    try {
-      result = fn(...args);
-    } finally {
-      scopeStack.pop();
-    }
+    getOwner(); // A computed getter cannot enter a resource-owning scope.
+    const result = withOwner(this, fn, ...args);
     if (result !== null && typeof (result as any)?.then === "function") {
       return this._guard(result as any) as T;
     }
@@ -135,43 +111,32 @@ export abstract class Scope {
    * already destroyed, the callback is invoked immediately.
    */
   onDestroy(cb: () => void): void {
-    if (this.status >= STATUS.DESTROYED) {
+    if (this.finalizing || this.isDestroyed()) {
       cb();
       return;
     }
-    (this._destroyCbs ??= []).push(cb);
+    getOwner();
+    addCleanup(this, cb);
   }
 
-  /**
-   * Aborts the scope's signal, runs all registered onDestroy callbacks in
-   * reverse registration order, disposes any computations attached to this
-   * scope, and transitions status to DESTROYED. Callbacks run *before* the
-   * status transition so they can still observe the pre-destroyed state
-   * (matching the prior onWillDestroy contract). Errors in callbacks are
-   * routed to `reportError`.
-   */
   finalize(reportError: (e: unknown) => void): void {
-    if (this.status >= STATUS.DESTROYED) {
-      return;
-    }
-    if (this._controller && !this._controller.signal.aborted) {
-      this._controller.abort();
-    }
-    const cbs = this._destroyCbs;
-    if (cbs) {
-      this._destroyCbs = null;
-      for (let i = cbs.length - 1; i >= 0; i--) {
-        try {
-          cbs[i]();
-        } catch (e) {
-          reportError(e);
+    if (this.finalizing || this.isDestroyed()) return;
+    // onWillDestroy still sees the previous status. Guard reentrant disposal.
+    this.finalizing = true;
+    this._controller?.abort();
+    try {
+      runCleanups(this);
+    } catch (e) {
+      reportError(e);
+    } finally {
+      this.status = STATUS.DESTROYED;
+      if (this.computations) {
+        for (const computation of this.computations) {
+          if (!computation.observers.size) disposeComputation(computation);
         }
+        this.computations = undefined;
       }
     }
-    for (const computation of this.computations) {
-      disposeComputation(computation);
-    }
-    this.status = STATUS.DESTROYED;
   }
 
   /**
@@ -185,16 +150,6 @@ export abstract class Scope {
   decorate(fn: Function, _hookName: string): Function {
     return fn.bind(undefined, this);
   }
-}
-
-/**
- * Returns the scope currently active on the stack, or null if none. Prefer
- * `useScope()` in hook-like code that expects to be called inside a scope;
- * reach for `getScope()` only when the absence of a scope is meaningful.
- */
-export function getScope(): Scope | null {
-  const len = scopeStack.length;
-  return len ? scopeStack[len - 1] : null;
 }
 
 export function isAbortError(e: unknown): boolean {

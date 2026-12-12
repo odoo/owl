@@ -10,6 +10,7 @@ import {
   createComputation,
 } from "./computations";
 import { OwlError } from "./owl_error";
+import { withOwner } from "./ownership";
 import { getScope } from "./scope";
 
 interface ComputedOptions<TRead, TWrite = TRead> {
@@ -42,7 +43,7 @@ export function computed<TRead, TWrite = TRead>(
   const computation = createComputation(() => {
     let newValue: TRead;
     try {
-      newValue = getter();
+      newValue = withOwner(null, getter);
       if (!hasError && hasValue && equalsFn(computation.value, newValue)) {
         // discard the equal result: readers keep a stable identity, like a
         // signal write that compares equal
@@ -85,7 +86,8 @@ export function computed<TRead, TWrite = TRead>(
   readComputed.peek = peekComputed;
   readComputed.set = options.set ?? readonlySetter;
 
-  getScope()?.computations.push(computation);
+  const scope = getScope();
+  if (scope) (scope.computations ??= []).push(computation);
 
   return readComputed;
 }

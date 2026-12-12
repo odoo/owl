@@ -1,3 +1,4 @@
+import { untrack } from "@odoo/owl-core";
 import type { ComponentNode } from "../component_node";
 
 export const nodeErrorHandlers: WeakMap<
@@ -39,7 +40,7 @@ export function handleError(params: { node: ComponentNode | null; error: any }) 
     if (handlers) {
       for (let i = handlers.length - 1; i >= 0; i--) {
         try {
-          handlers[i](error, finalize);
+          untrack(() => handlers[i](error, finalize));
           return;
         } catch (e) {
           error = e;

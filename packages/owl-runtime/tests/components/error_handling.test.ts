@@ -9,6 +9,7 @@ import {
   onCleanup,
   onWillPatch,
   proxy,
+  signal,
   types,
   useProps,
   xml,
@@ -621,15 +622,16 @@ describe("can catch errors", () => {
     }
     class Main {
       static template = xml`Main<t t-if="this.state.ok" t-component="this.component"/>`;
-      component: any;
+      current = signal<typeof ErrorComponent | typeof PerfectComponent>(ErrorComponent);
+      get component() {
+        return this.current();
+      }
       state: any;
       setup() {
         this.state = proxy({ ok: false });
         useLogLifecycle();
-        this.component = ErrorComponent;
         onError(() => {
-          this.component = PerfectComponent;
-          render(this);
+          this.current.set(PerfectComponent);
         });
       }
     }
@@ -644,24 +646,13 @@ describe("can catch errors", () => {
     expect(fixture.innerHTML).toBe("Main");
     (app as any).state.ok = true;
     await nextTick();
-    expect(fixture.innerHTML).toBe("Main<div>Error!!!</div>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "ErrorComponent:setup",
-        "Main:willPatch",
-        "ErrorComponent:mounted",
-        "PerfectComponent:setup",
-      ]
-    `);
-    await nextTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Main:willPatch",
-        "ErrorComponent:willDestroy",
-        "PerfectComponent:mounted",
-        "Main:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toEqual([
+      "ErrorComponent:setup",
+      "ErrorComponent:mounted",
+      "PerfectComponent:setup",
+      "ErrorComponent:willDestroy",
+      "PerfectComponent:mounted",
+    ]);
     expect(fixture.innerHTML).toBe("Main<div>perfect</div>");
   });
 
@@ -1674,15 +1665,17 @@ describe("can catch errors", () => {
     class Root {
       static template = xml`R<t t-if="this.state.gogogo" t-component="this.component"/>`;
 
-      component: any = Parent;
+      current = signal<typeof Parent | typeof OtherChild>(Parent);
+      get component() {
+        return this.current();
+      }
       state = proxy({ gogogo: false });
 
       setup() {
         useLogLifecycle();
         onError(() => {
           logStep("error");
-          this.component = OtherChild;
-          render(this);
+          this.current.set(OtherChild);
         });
       }
     }
@@ -1701,33 +1694,21 @@ describe("can catch errors", () => {
     root.state.gogogo = true;
     await nextTick();
 
-    expect(fixture.innerHTML).toBe("Rparentabcboom");
-    // rerender, root creates sub components, it crashes, tries to recover
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:setup",
-        "Child:setup",
-        "Boom:setup",
-        "Root:willPatch",
-        "Boom:mounted",
-        "error",
-        "OtherChild:setup",
-      ]
-    `);
-
-    await nextTick();
     expect(fixture.innerHTML).toBe("Rdef");
-
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Root:willPatch",
-        "Child:willDestroy",
-        "Boom:willDestroy",
-        "Parent:willDestroy",
-        "OtherChild:mounted",
-        "Root:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toEqual([
+      "Parent:setup",
+      "Child:setup",
+      "Boom:setup",
+      "Child:mounted",
+      "Boom:mounted",
+      "error",
+      "Parent:mounted",
+      "OtherChild:setup",
+      "Child:willDestroy",
+      "Boom:willDestroy",
+      "Parent:willDestroy",
+      "OtherChild:mounted",
+    ]);
   });
 });
 

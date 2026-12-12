@@ -1,10 +1,10 @@
 import { computed } from "./computed";
 import { untrack } from "./computations";
 import { effect } from "./effect";
-import { onCleanup } from "./ownership";
+import { getOwner, onCleanup, type Owner, withOwner } from "./ownership";
 import { ScopeApp, useScope } from "./scope";
 import { Signal } from "./signal";
-import { shallowEqual } from "./utils";
+import { isPromise, shallowEqual } from "./utils";
 
 type Cleanup = (() => void) | void;
 
@@ -136,7 +136,24 @@ export function setCurrentEvent(ev: Event): void {
   }
 }
 
+// A dispatch, including one triggered inside an effect, is never a tracked
+// read. A pending value must fail the action instead of retrying it.
+export function invokeEvent(target: Owner["errorTarget"], action: () => unknown) {
+  try {
+    const result = withOwner(undefined, untrack, action);
+    if (target && isPromise(result)) {
+      Promise.resolve(result).catch((error) => {
+        if (!target.isDestroyed()) target.reportError(error);
+      });
+    }
+  } catch (error) {
+    if (!target) throw error;
+    target.reportError(error);
+  }
+}
+
 function makeListener(handler: EventListener): EventListener {
+  const target = getOwner()?.errorTarget;
   // Kept weakly: the event keeps its target, and the listener may outlive it.
   const attachedDuring = currentEvent;
   return function (this: EventTarget, ev: Event) {
@@ -144,7 +161,7 @@ function makeListener(handler: EventListener): EventListener {
       return;
     }
     setCurrentEvent(ev);
-    handler.call(this, ev);
+    invokeEvent(target, () => handler.call(this, ev));
   };
 }
 

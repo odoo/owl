@@ -6,6 +6,11 @@ type Cleanup = (() => void) | ComputationAtom;
 
 export interface Owner {
   cleanups?: Cleanup | Cleanup[];
+  // A rendered scope supplies the destination for failures after setup.
+  errorTarget?: {
+    reportError(error: unknown): void;
+    isDestroyed(): boolean;
+  };
 }
 
 // undefined allows standalone effects. null marks a pure getter, even in untrack().

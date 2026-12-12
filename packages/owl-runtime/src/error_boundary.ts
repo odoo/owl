@@ -6,7 +6,7 @@ import { types as t } from "./types";
 
 export class ErrorBoundary {
   static template = xml`
-    <t t-if="this.props.error()">
+    <t t-if="this.showFallback()">
       <t t-call-slot="fallback"/>
     </t>
     <t t-else="">
@@ -16,7 +16,19 @@ export class ErrorBoundary {
 
   props = useProps({ error: t.signal().optional(() => signal<any>(null)) });
 
+  // The signal may already hold an error while the default slot is still
+  // active. Only failures in the fallback should escape this boundary.
+  private inFallback = false;
+
+  showFallback() {
+    this.inFallback = this.props.error() != null;
+    return this.inFallback;
+  }
+
   setup() {
-    onError((e) => this.props.error.set(e));
+    onError((error) => {
+      if (this.inFallback) throw error;
+      if (this.props.error() == null) this.props.error.set(error);
+    });
   }
 }

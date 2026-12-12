@@ -417,6 +417,38 @@ handler could repeat a mutation. Once ready, the same read returns the value.
 Keep the suspension token internal. A broad catch in a getter cannot publish a
 placeholder as if the pending dependency had been resolved.
 
+### Error handling
+
+An instance can register a synchronous `onError` handler during setup.
+Returning handles the failure. Throwing passes the error to the next handler
+outwards. Reads in the handler do not subscribe the failing computation.
+Construction failures release the partial instance and unwind to its host.
+An unhandled error rejects the initial mount or tears down a mounted app.
+
+A computed reports a failure when read. Render bindings, effects and their
+cleanup report failures to the owning component. Nested effects and locally
+provided services inherit that destination. A rejected promise returned by
+an effect belongs to that run. A subsequent run or disposal ends its lifetime.
+
+Template events and `useListener` run outside tracking, once per dispatch.
+A thrown error or rejected promise returned by the handler follows the same
+route. Return or await asynchronous work inside the handler so Owl can observe
+failures. A late rejection after the host is destroyed is ignored. A slot
+retains the caller's `this` and uses the insertion site's error boundary.
+
+```xml
+<ErrorBoundary error="this.error">
+  <t t-set-slot="fallback">
+    <button t-on-click="() => this.error.set(null)">Back to form</button>
+  </t>
+  <button t-on-click="this.save">Save</button>
+</ErrorBoundary>
+```
+
+With `error = signal(null)`, the first failure selects the fallback.
+Resetting the signal recreates the default content without repeating
+`save`. Errors in the fallback go to the enclosing boundary.
+
 ### Invalidation and cancellation
 
 Invalidate an obsolete run immediately. Ignore both fulfillment and rejection

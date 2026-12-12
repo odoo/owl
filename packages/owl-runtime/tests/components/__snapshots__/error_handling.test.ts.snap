@@ -624,6 +624,20 @@ exports[`can catch errors > can catch an error in onmounted 3`] = `
 }"
 `;
 
+exports[`can catch errors > can catch an error in onmounted 4`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  
+  let block1 = createBlock(\`<div>perfect</div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
 exports[`can catch errors > can catch an error in the constructor call of a component render function 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -1514,6 +1528,19 @@ exports[`can catch errors > error in onMounted, graceful recovery, variation 5`]
   
   return function template(ctx, node) {
     const c1 = text(\`boom\`);
+    return c1;
+  }
+}"
+`;
+
+exports[`can catch errors > error in onMounted, graceful recovery, variation 6`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { text } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = text(\`def\`);
     return c1;
   }
 }"

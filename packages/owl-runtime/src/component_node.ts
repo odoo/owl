@@ -1,6 +1,7 @@
 import { OwlError, Scope, useScope } from "@odoo/owl-core";
 import type { App } from "./app";
 import type { ComponentConstructor } from "./component";
+import { handleError } from "./rendering/error_handling";
 import { defaultSlot } from "./rendering/template_helpers";
 import {
   attach,
@@ -46,6 +47,16 @@ export class ComponentNode extends Scope {
   // The host of a component's own template is the component itself.
   get node() {
     return this;
+  }
+
+  get errorTarget() {
+    return this;
+  }
+
+  reportError(error: unknown) {
+    // Construction failures unwind through initialize() to release the partial instance.
+    if (!this.content) throw error;
+    handleError({ node: this, error });
   }
 
   protected setupInstance(instance: object, C: ComponentConstructor) {

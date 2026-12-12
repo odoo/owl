@@ -45,6 +45,11 @@ export class Scope {
     readonly config: Record<string, any> = outer?.config ?? {}
   ) {}
 
+  // Provided instances inherit the scope that created them.
+  get errorTarget(): Owner["errorTarget"] {
+    return this.outer?.errorTarget;
+  }
+
   /** One construction path for rendered instances and explicitly provided ones. */
   protected initialize(C: Provider) {
     this.instance = null;
@@ -121,7 +126,10 @@ export class Scope {
   }
 
   destroy() {
-    this.finalize((e) => console.error(e));
+    this.finalize((error) => {
+      if (this.errorTarget) this.errorTarget.reportError(error);
+      else console.error(error);
+    });
   }
 
   /**

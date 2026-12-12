@@ -1,5 +1,5 @@
 import { App, mount, proxy, signal, useProps, xml } from "../../src";
-import { isDirectChildOf, makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
+import { isDirectChildOf, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
 
@@ -65,12 +65,14 @@ describe("t-call", () => {
     class Parent {
       static template = xml`
         <div><t t-call="${subTemplate}"/><t t-out="this.counter"/></div>`;
-      counter = 0;
+      count = signal(0);
+      get counter() {
+        return this.count();
+      }
 
       update() {
         expect(this).toBe(parent);
-        this.counter++;
-        render(this);
+        this.count.set(this.counter + 1);
       }
     }
     parent = await mount(Parent, fixture);
@@ -88,12 +90,14 @@ describe("t-call", () => {
     class Parent {
       static template = xml`
         <div><t t-call="{{'${subTemplate}'}}"/><t t-out="this.counter"/></div>`;
-      counter = 0;
+      count = signal(0);
+      get counter() {
+        return this.count();
+      }
 
       update() {
         expect(this).toBe(parent);
-        this.counter++;
-        render(this);
+        this.count.set(this.counter + 1);
       }
     }
     parent = await mount(Parent, fixture);

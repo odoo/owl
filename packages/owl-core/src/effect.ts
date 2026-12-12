@@ -5,6 +5,7 @@ import {
   createComputation,
   suspended,
 } from "./computations";
+import { isPromise } from "./utils";
 import {
   type Owner,
   addCleanup,
@@ -45,19 +46,37 @@ export function createOwnedEffect<O extends Owner | undefined>(
       const result = withOwner(computation, fn);
       if (typeof result === "function" && !(computation.flags & ComputationFlags.RENDER)) {
         addCleanup(computation, result as () => void);
+      } else if (computation.errorTarget && isPromise(result)) {
+        const target = computation.errorTarget;
+        // A later run or disposal ends this run's responsibility for the promise.
+        let active = true;
+        addCleanup(computation, () => {
+          active = false;
+        });
+        Promise.resolve(result).catch((error) => {
+          if (active && error !== suspended) target.reportError(error);
+        });
       }
     } catch (error) {
       // A suspended run keeps its dependency edges for the retry.
       if (error === suspended) runCleanups(computation);
       if (onError) onError(parent, computation, error);
-      else if (error !== suspended) throw error;
+      else if (error !== suspended) reportError(computation, error);
     } finally {
       // A callback can dispose its own scope, then acquire more resources.
       if (computation.flags & ComputationFlags.DISPOSED) disposeEffect(computation);
     }
   }, flags | ComputationFlags.STALE);
-  if (parent) addCleanup(parent, computation);
+  if (parent) {
+    addCleanup(parent, computation);
+    if (!onError && parent.errorTarget) computation.errorTarget = parent.errorTarget;
+  }
   return computation;
+}
+
+function reportError(effect: ComputationAtom, error: unknown) {
+  if (!effect.errorTarget) throw error;
+  effect.errorTarget.reportError(error);
 }
 
 function createEffect<T>(fn: () => T, immediate: boolean) {
@@ -72,6 +91,10 @@ function createEffect<T>(fn: () => T, immediate: boolean) {
   }
   return () => {
     if (parent) removeCleanup(parent, computation);
-    disposeEffect(computation);
+    try {
+      disposeEffect(computation);
+    } catch (error) {
+      reportError(computation, error);
+    }
   };
 }

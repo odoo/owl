@@ -17,5 +17,5 @@ export function onError(callback: OnErrorCallback) {
     handlers = [];
     nodeErrorHandlers.set(scope, handlers);
   }
-  handlers.push(callback.bind(scope.instance));
+  handlers.push((error) => callback.call(scope.instance, error));
 }

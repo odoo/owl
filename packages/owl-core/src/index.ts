@@ -90,6 +90,6 @@ export { Resource, type ResourceAddOptions } from "./resource";
 export type { Provider } from "./scope";
 export { provide, use, useConfig, type Providers } from "./providers";
 
-export { setCurrentEvent, useApp, useListener, useOnChange } from "./hooks";
+export { invokeEvent, setCurrentEvent, useApp, useListener, useOnChange } from "./hooks";
 
 export { EventBus, htmlEscape, Markup, markup, shallowEqual } from "./utils";

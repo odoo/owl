@@ -71,6 +71,9 @@ export class Branch implements Owner {
   children?: Set<RenderOwner>;
   cleanups?: Owner["cleanups"];
   pending?: (() => void)[];
+  get errorTarget() {
+    return this.node ?? undefined;
+  }
   // A portal is outside the DOM range removed by its parent.
   declare remote?: Content;
 

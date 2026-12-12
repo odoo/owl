@@ -1,4 +1,5 @@
 import { atomSymbol, computed, markRaw, OwlError, untrack } from "@odoo/owl-core";
+import { eventHost } from "../event_handling";
 import type { App } from "../app";
 import { ComponentNode } from "../component_node";
 import {
@@ -117,6 +118,7 @@ function callSlot(
   const slot = (ctx[viewArgs] ?? ctx.__owl__.props).slots?.[name];
   if (slot && slot.__render) {
     const slotCtx = Object.create(slot.__ctx || {});
+    slotCtx[eventHost] = node;
     if (slot.__scope) {
       const slotScope = dynScope ? Object.assign({}, dynScope()) : {};
       for (const key in scope) {
@@ -193,7 +195,7 @@ function component(
     { this: instance, __owl__: node },
     {
       get(target: any, key) {
-        if (key === "this" || key === "__owl__") return target[key];
+        if (key === "this" || key === "__owl__" || key === eventHost) return target[key];
         return key === viewArgs ? args() : args()[key];
       },
     }
@@ -255,7 +257,7 @@ function callHandler(fn: any, ctx: any, ev: Event) {
         `Did you mean to use an arrow function? (e.g. \`t-on-click="() => expr"\`)`
     );
   }
-  fn.call(ctx["this"], ev);
+  return fn.call(ctx["this"], ev);
 }
 
 function modelExpr(value: any) {

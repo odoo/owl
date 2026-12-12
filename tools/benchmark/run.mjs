@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
 // Runs list.html in headless Chrome for each given owl build (an owl.iife.js
-// file), and prints the median time of each operation, in ms.
+// file). By default it reports median time in ms. --heap measures live components in KiB.
 //
-//   node tools/benchmark/run.mjs [label=]path/to/owl.iife.js ...
+//   node tools/benchmark/run.mjs [--heap] [label=]path/to/owl.iife.js ...
 //
 // Chrome is driven through the DevTools protocol (fetch + WebSocket, Node 22),
 // so there is no dependency. The CHROME environment variable overrides the
@@ -19,12 +19,15 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = 9333;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const builds = process.argv.slice(2).map((arg) => {
+const args = process.argv.slice(2);
+const heap = args[0] === "--heap";
+if (heap) args.shift();
+const builds = args.map((arg) => {
   const [label, file] = arg.includes("=") ? arg.split("=") : [path.basename(arg), arg];
   return { label, url: pathToFileURL(path.resolve(file)).href };
 });
 if (!builds.length) {
-  console.log("usage: node tools/benchmark/run.mjs [label=]path/to/owl.iife.js ...");
+  console.log("usage: node tools/benchmark/run.mjs [--heap] [label=]path/to/owl.iife.js ...");
   process.exit(1);
 }
 
@@ -74,6 +77,7 @@ const chrome = spawn(
   process.env.CHROME || "google-chrome",
   [
     "--headless=new",
+    ...(heap ? ["--enable-precise-memory-info", "--js-flags=--expose-gc"] : []),
     `--remote-debugging-port=${PORT}`,
     `--user-data-dir=${profile}`,
     "--no-first-run",
@@ -107,12 +111,12 @@ try {
     results[label] = await evaluate(
       target.webSocketDebuggerUrl,
       `new Promise((r) => document.readyState === "complete" ? r() : addEventListener("load", r))
-        .then(() => runBenchmark())`
+        .then(() => ${heap ? "measureHeap" : "runBenchmark"}())`
     );
     await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`);
   }
   const labels = builds.map((b) => b.label);
-  console.log(`| operation (median ms) | ${labels.join(" | ")} |`);
+  console.log(`| ${heap ? "JS heap delta (KiB)" : "operation (median ms)"} | ${labels.join(" | ")} |`);
   console.log(`|---|${labels.map(() => "---").join("|")}|`);
   for (const operation of Object.keys(results[labels[0]])) {
     console.log(`| ${operation} | ${labels.map((l) => results[l][operation]).join(" | ")} |`);

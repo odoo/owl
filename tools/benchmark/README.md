@@ -34,6 +34,22 @@ A vdom build commits its renderings on animation frames: the benchmark makes it
 commit in a microtask instead, so that the comparison is about the work done,
 not the time spent waiting for a frame.
 
+## Component memory
+
+Use `--heap` with Owl 4 builds to measure the JavaScript heap used by a keyed
+list with one component and one prop per row.
+
+```sh
+node tools/benchmark/run.mjs --heap before=/tmp/before.js after=packages/owl/dist/owl.iife.js
+```
+
+The runner enables precise heap reporting and explicit garbage collection
+in its temporary Chrome profile. After warming up with 100 components, it
+measures the change from an empty list to 5,000 components, then measures
+again after clearing the list. Values include row data and reactive state.
+They exclude native DOM memory. Compare builds in the same browser and repeat
+in reverse order to check for noise.
+
 ## Results
 
 2026-11-26, headless Chrome 158, Linux, median ms (the numbers vary by about

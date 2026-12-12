@@ -129,6 +129,42 @@
         }
         return result;
       }
+
+      async function measureHeap() {
+        class Item {
+          static template = xml`<li t-out="this.props.label"/>`;
+          props = owl.useProps(["label"]);
+        }
+        class List {
+          static template = xml`
+            <ul>
+              <Item t-foreach="this.rows()" t-as="row" t-key="row.id" label="row.label"/>
+            </ul>`;
+          static components = { Item };
+          rows = signal([]);
+        }
+        const target = document.getElementById("app");
+        const app = new owl.App();
+        const list = await app.createRoot(List).mount(target);
+        async function sample(count) {
+          list.rows.set(buildData(count));
+          await waitFor(() => target.firstElementChild.childElementCount === count);
+          // Let queued effects drain and release transient references.
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          gc();
+          gc();
+          return performance.memory.usedJSHeapSize;
+        }
+        await sample(100);
+        const base = await sample(0);
+        const loaded = await sample(5000);
+        const cleared = await sample(0);
+        app.destroy();
+        return {
+          "5000 live components": Math.round((loaded - base) / 1024),
+          "after clear": Math.round((cleared - base) / 1024),
+        };
+      }
     </script>
   </body>
 </html>

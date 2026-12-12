@@ -105,6 +105,9 @@ for (const [label, dir] of [
   const runtime = 'export * from "@odoo/owl-runtime";';
   await measure(label + "-runtime", runtime, alias);
   if (compileModule) {
+    for (const name of ["signal", "computed", "effect", "onCleanup", "useProps", "toRaw"]) {
+      await measure(label + "-" + name, `export { ${name} } from "@odoo/owl-runtime";`, alias);
+    }
     await measure(
       label + "-runtime-all",
       runtime + 'export * from "@odoo/owl-runtime/internal";',

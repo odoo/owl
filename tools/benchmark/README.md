@@ -1,8 +1,9 @@
 # List benchmark
 
-See the [construction-only arguments comparison](ARGUMENTS.md) for the latest
-Owl 3, Owl 4 and SolidJS results, including bundle sizes, heap usage, form
-edits, component creation and record replacement under stable keys.
+See [construction, list updates and tree shaking](OPTIMIZATIONS.md) for the
+latest Owl 3, Owl 4 and SolidJS results. The
+[construction-only arguments comparison](ARGUMENTS.md) measures the earlier
+change to explicit readers.
 The [earlier comparison](COMPARISON.md) covers the original Owl 4 prototype.
 
 The runner detects Owl 3 automatically. When comparing against an older
@@ -43,6 +44,11 @@ the dom reflects it.
 A vdom build commits its renderings on animation frames: the benchmark makes it
 commit in a microtask instead, so that the comparison is about the work done,
 not the time spent waiting for a frame.
+
+The plain list controls use prepared arrays with the same object identities.
+One swaps two distant records ten times, and the other removes and restores a
+middle record five times. Each change waits for the DOM. The harness verifies
+the order and identity of retained elements outside the measured interval.
 
 ## Heap measurements
 

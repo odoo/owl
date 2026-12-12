@@ -307,6 +307,48 @@
           );
         }
         destroy();
+
+        // Isolate reconciliation from proxy traps and the cost of mutating the array.
+        const plain = await mountList("plain");
+        const ul = target.querySelector("ul");
+        plain.setRows(rows);
+        await waitFor(() => ul.childElementCount === rows.length);
+        const original = Array.from(ul.children);
+        const swapped = rows.slice();
+        [swapped[1], swapped[998]] = [rows[998], rows[1]];
+        const shorter = rows.slice();
+        shorter.splice(500, 1);
+        for (const [name, next] of [
+          ["10 swaps in plain list", swapped],
+          ["5 remove and restore pairs in plain list", shorter],
+        ]) {
+          await time(
+            name,
+            async () => {
+              for (let i = 0; i < 5; i++) {
+                plain.setRows(next);
+                await waitFor(() =>
+                  next === shorter
+                    ? ul.childElementCount === shorter.length
+                    : ul.children[1] === original[998]
+                );
+                plain.setRows(rows);
+                await waitFor(() =>
+                  next === shorter
+                    ? ul.childElementCount === rows.length
+                    : ul.children[1] === original[1]
+                );
+              }
+            },
+            () =>
+              Array.from(ul.children).every(
+                (li, i) =>
+                  li.firstChild.textContent === String(rows[i].id) &&
+                  (li === original[i] || (next === shorter && i === 500))
+              )
+          );
+        }
+        plain.destroy();
       }
 
       function heapSize() {

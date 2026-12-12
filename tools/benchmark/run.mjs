@@ -116,9 +116,12 @@ try {
     await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`);
   }
   const labels = builds.map((b) => b.label);
-  console.log(`| ${heap ? "JS heap delta (KiB)" : "operation (median ms)"} | ${labels.join(" | ")} |`);
+  console.log(
+    `| ${heap ? "JS heap delta (KiB)" : "operation (median ms)"} | ${labels.join(" | ")} |`
+  );
   console.log(`|---|${labels.map(() => "---").join("|")}|`);
   for (const operation of Object.keys(results[labels[0]])) {
+    if (!labels.every((label) => operation in results[label])) continue;
     console.log(`| ${operation} | ${labels.map((l) => results[l][operation]).join(" | ")} |`);
   }
 } finally {

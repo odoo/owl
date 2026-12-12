@@ -1,5 +1,8 @@
 # List benchmark
 
+See the [Owl 3, Owl 4 and SolidJS comparison](COMPARISON.md) for bundle
+sizes, heap usage, list timings, form edits and updates to child props.
+
 Measures common list operations on a table of 1000 keyed rows, in headless
 Chrome, for one or more Owl builds:
 
@@ -36,10 +39,12 @@ not the time spent waiting for a frame.
 
 ## Heap measurements
 
-Use `--heap` with Owl 4 builds to measure three keyed lists. The first uses one
+Use `--heap` with Owl 3 or Owl 4 builds to measure four keyed lists. The first uses one
 component and one prop per row. The second uses plain DOM with two text
 bindings per row, one for the id and one for the label. The third gives
-each row an empty nested loop over a shared array. The benchmark also
+each row an empty nested loop over a shared array. The fourth uses the
+interactive table from the timing benchmark and repeats the fill and clear
+cycle five times. The benchmark also
 measures 10,000 unobserved numeric signals and three graphs with 10,000
 subscriptions each. The graph measurements start with the signals already
 allocated and include the immediate effects and their disposers.

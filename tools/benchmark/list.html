@@ -12,7 +12,22 @@
       document.write(`<script src="${build}"><\/script>`);
     </script>
     <script>
-      const { Component, mount, proxy, signal, xml } = owl;
+      const { Component = class {}, proxy, signal, computed, xml } = window.owl ?? {};
+      const solid = window.solidBench;
+      const target = document.getElementById("app");
+
+      async function mountOwl(View) {
+        const app = new owl.App();
+        // Compare work without waiting for Owl 3's next animation frame.
+        if (app.scheduler) {
+          app.scheduler.requestAnimationFrame = (cb) => {
+            queueMicrotask(cb);
+            return 1;
+          };
+        }
+        const view = await app.createRoot(View).mount(target);
+        return { view, destroy: () => app.destroy() };
+      }
 
       let nextId = 1;
       const adjectives = ["pretty", "large", "big", "small", "tall", "short", "long", "handsome"];
@@ -28,21 +43,26 @@
         return data;
       }
 
-      class Bench extends (Component ?? class {}) {
-        static template = xml`
-          <table><tbody>
-            <t t-foreach="this.rows" t-as="row" t-key="row.id">
-              <tr t-att-class="row.id === this.selected() ? 'danger' : ''">
-                <td t-out="row.id"/>
-                <td><a t-on-click="() => this.select(row.id)"><t t-out="row.label"/></a></td>
-              </tr>
-            </t>
-          </tbody></table>`;
-        rows = proxy([]);
-        selected = signal(0);
-        select(id) {
-          this.selected.set(id);
+      async function mountTable() {
+        if (solid) return solid.table(target);
+        class Bench extends Component {
+          static template = xml`
+            <table><tbody>
+              <t t-foreach="this.rows" t-as="row" t-key="row.id">
+                <tr t-att-class="row.id === this.selected() ? 'danger' : ''">
+                  <td t-out="row.id"/>
+                  <td><a t-on-click="() => this.select(row.id)"><t t-out="row.label"/></a></td>
+                </tr>
+              </t>
+            </tbody></table>`;
+          rows = proxy([]);
+          selected = signal(0);
+          select(id) {
+            this.selected.set(id);
+          }
         }
+        const { view, destroy } = await mountOwl(Bench);
+        return { rows: view.rows, select: (id) => view.select(id), destroy };
       }
 
       async function waitFor(cond) {
@@ -59,17 +79,7 @@
        * returns the median time (ms) of each operation.
        */
       async function runBenchmark({ warmup = 5, runs = 15 } = {}) {
-        const comp = await mount(Bench, document.getElementById("app"));
-        // A vdom build commits on animation frames: commit in a microtask
-        // instead, to compare the work done, not the time spent waiting for a
-        // frame.
-        const scheduler = comp.__owl__?.app.scheduler;
-        if (scheduler) {
-          scheduler.requestAnimationFrame = (cb) => {
-            Promise.resolve().then(cb);
-            return 1;
-          };
-        }
+        const comp = await mountTable();
         const tbody = () => document.querySelector("tbody");
         const rows = comp.rows;
         const firstId = () => tbody().children[0].firstElementChild.textContent;
@@ -112,22 +122,125 @@
         ];
         const times = {};
         for (let run = 0; run < warmup + runs; run++) {
+          let second, penultimate;
           for (const [name, op, done] of ops) {
             const t0 = performance.now();
-            op();
+            if (solid) solid.batch(op);
+            else op();
             await waitFor(done);
             const t1 = performance.now();
+            if (name === "select row") {
+              second = tbody().children[1];
+              penultimate = tbody().children[998];
+            } else if (name === "swap rows") {
+              if (second !== tbody().children[998] || penultimate !== tbody().children[1]) {
+                throw new Error("Row identity lost during swap");
+              }
+            }
             if (run >= warmup) {
               (times[name] ||= []).push(t1 - t0);
             }
           }
         }
+        comp.destroy();
         const result = {};
         for (const name in times) {
           const sorted = times[name].sort((a, b) => a - b);
           result[name] = Math.round(sorted[Math.floor(sorted.length / 2)] * 100) / 100;
         }
+        await measureUpdates(result, warmup, runs);
         return result;
+      }
+
+      async function mountForm(n) {
+        if (solid) return solid.form(target, n);
+        class Form extends Component {
+          static template = xml`<form>
+            <div t-foreach="this.fields" t-as="field" t-key="field.id">
+              <label t-out="field.id"/>
+              <input t-att-value="field.value()" t-on-input="(ev) => field.value.set(ev.target.value)"/>
+              <output t-out="field.upper()"/>
+            </div>
+          </form>`;
+          fields = Array.from({ length: n }, (_, id) => {
+            const value = signal("field" + id);
+            return { id, value, upper: computed(() => value().toUpperCase()) };
+          });
+        }
+        return (await mountOwl(Form)).destroy;
+      }
+
+      async function mountChildren(n) {
+        if (solid) return solid.children(target, n);
+        class Cell extends Component {
+          static template = xml`<i t-out="this.props.v"/>`;
+          props = owl.useProps(["v"]);
+        }
+        class Table extends Component {
+          static components = { Cell };
+          static template = xml`<div>
+            <Cell t-foreach="this.ids" t-as="id" t-key="id" v="this.value()"/>
+          </div>`;
+          ids = Array.from({ length: n }, (_, i) => i);
+          value = signal(0);
+        }
+        const { view, destroy } = await mountOwl(Table);
+        return { set: (v) => view.value.set(v), destroy };
+      }
+
+      async function measureUpdates(results, warmup, runs) {
+        async function time(name, update, check) {
+          const samples = [];
+          for (let i = 1; i <= warmup + runs; i++) {
+            const start = performance.now();
+            await update(i);
+            const elapsed = performance.now() - start;
+            if (!check(i)) throw new Error("Invalid output for " + name);
+            if (i > warmup) samples.push(elapsed);
+          }
+          results[name] = +samples.sort((a, b) => a - b)[Math.floor(runs / 2)].toFixed(2);
+        }
+        for (const n of [50, 300]) {
+          const destroy = await mountForm(n);
+          const inputs = [...target.querySelectorAll("input")];
+          const outputs = [...target.querySelectorAll("output")];
+          await time(
+            "50 edits in " + n + " fields",
+            async (i) => {
+              for (let j = 0; j < 50; j++) {
+                const k = (j * 17 + i) % n;
+                const text = "row" + i + "-" + j;
+                const expected = text.toUpperCase();
+                inputs[k].value = text;
+                inputs[k].dispatchEvent(new Event("input", { bubbles: true }));
+                await waitFor(() => outputs[k].textContent === expected);
+              }
+            },
+            () =>
+              inputs.length === n &&
+              inputs.every((input, k) => input.value.toUpperCase() === outputs[k].textContent)
+          );
+          destroy();
+        }
+        for (const n of [100, 1000, 2000]) {
+          const { set, destroy } = await mountChildren(n);
+          const cells = target.querySelectorAll("i");
+          await time(
+            "10 updates to " + n + " child props",
+            async (i) => {
+              // Batch the timings to resolve small updates on Chrome's 0.1 ms clock.
+              for (let j = 0; j < 10; j++) {
+                const next = i * 10 + j;
+                set(next);
+                await waitFor(() => cells[n - 1].textContent === String(next));
+              }
+            },
+            (i) =>
+              cells.length === n &&
+              Array.from(cells).every((cell) => cell.textContent === String(i * 10 + 9))
+          );
+          destroy();
+        }
       }
 
       function heapSize() {
@@ -138,10 +251,12 @@
 
       function measureSignals() {
         const base = heapSize();
-        const signals = Array.from({ length: 10000 }, (_, i) => signal(i));
+        const create = solid ? solid.createSignal : signal;
+        const signals = Array.from({ length: 10000 }, (_, i) => create(i));
         const loaded = heapSize();
         // Keep the entire array live through collection without subscribing.
-        if (signals.some((read, i) => read() !== i)) throw new Error("Incorrect signal value");
+        if (signals.some((read, i) => (solid ? read[0]() : read()) !== i))
+          throw new Error("Incorrect signal value");
         return Math.round((loaded - base) / 1024);
       }
 
@@ -170,27 +285,15 @@
       }
 
       async function measureHeap() {
-        const components = await measureList(xml`
-          <ul>
-            <Item t-foreach="this.rows()" t-as="row" t-key="row.id" label="row.label"/>
-          </ul>`);
-        const plain = await measureList(xml`
-          <ul>
-            <li t-foreach="this.rows()" t-as="row" t-key="row.id">
-              <b t-out="row.id"/><span t-out="row.label"/>
-            </li>
-          </ul>`);
-        const empty = await measureList(xml`
-          <ul>
-            <li t-foreach="this.rows()" t-as="row" t-key="row.id">
-              <i t-foreach="this.empty" t-as="child" t-key="child.id" t-out="child.label"/>
-            </li>
-          </ul>`);
+        const components = await measureList("components");
+        const plain = await measureList("plain");
+        const empty = await measureList("empty");
+        const table = await measureList("table");
         const signals = measureSignals();
-        const wide = await measureGraph(10000, 1);
-        const shared = await measureGraph(1, 10000);
-        const dense = await measureGraph(100, 100);
-        return {
+        const results = {
+          "5000 interactive table rows": table.live,
+          "after clearing table": table.cleared,
+          "after clearing table 5 times": table.repeated,
           "5000 live components": components.live,
           "after clearing components": components.cleared,
           "5000 plain rows": plain.live,
@@ -198,6 +301,15 @@
           "5000 rows with empty child lists": empty.live,
           "after clearing empty child lists": empty.cleared,
           "10000 unobserved signals": signals,
+        };
+        // Owl exposes a disposer per immediate effect. Solid groups disposal
+        // by root, so keep the subscription benchmarks specific to Owl.
+        if (solid) return results;
+        const wide = await measureGraph(10000, 1);
+        const shared = await measureGraph(1, 10000);
+        const dense = await measureGraph(100, 100);
+        return {
+          ...results,
           "10000 signals, 1 effect": wide.live,
           "after disposing the effect": wide.cleared,
           "1 signal, 10000 effects": shared.live,
@@ -207,23 +319,50 @@
         };
       }
 
-      async function measureList(template) {
-        class Item {
+      async function mountList(kind) {
+        if (kind === "table") {
+          const { rows, destroy } = await mountTable();
+          return { setRows: (data) => rows.splice(0, rows.length, ...data), destroy };
+        }
+        if (solid) return solid.list(target, kind);
+        const templates = {
+          components: xml`
+          <ul>
+            <Item t-foreach="this.rows()" t-as="row" t-key="row.id" label="row.label"/>
+          </ul>`,
+          plain: xml`
+          <ul>
+            <li t-foreach="this.rows()" t-as="row" t-key="row.id">
+              <b t-out="row.id"/><span t-out="row.label"/>
+            </li>
+          </ul>`,
+          empty: xml`
+          <ul>
+            <li t-foreach="this.rows()" t-as="row" t-key="row.id">
+              <i t-foreach="this.empty" t-as="child" t-key="child.id" t-out="child.label"/>
+            </li>
+          </ul>`,
+        };
+        class Item extends Component {
           static template = xml`<li t-out="this.props.label"/>`;
           props = owl.useProps(["label"]);
         }
-        class List {
-          static template = template;
+        class List extends Component {
+          static template = templates[kind];
           static components = { Item };
           rows = signal([]);
           empty = [];
         }
-        const target = document.getElementById("app");
-        const app = new owl.App();
-        const list = await app.createRoot(List).mount(target);
+        const { view, destroy } = await mountOwl(List);
+        return { setRows: (rows) => view.rows.set(rows), destroy };
+      }
+
+      async function measureList(kind) {
+        const { setRows, destroy } = await mountList(kind);
+        const parent = target.querySelector(kind === "table" ? "tbody" : "ul");
         async function sample(count) {
-          list.rows.set(buildData(count));
-          await waitFor(() => target.firstElementChild.childElementCount === count);
+          setRows(buildData(count));
+          await waitFor(() => parent.childElementCount === count);
           // Let queued effects drain and release transient references.
           await new Promise((resolve) => setTimeout(resolve, 30));
           return heapSize();
@@ -232,8 +371,16 @@
         const base = await sample(0);
         const loaded = await sample(5000);
         const cleared = await sample(0);
-        app.destroy();
+        let repeated;
+        if (kind === "table") {
+          for (let i = 1; i < 5; i++) {
+            await sample(5000);
+            repeated = Math.round(((await sample(0)) - base) / 1024);
+          }
+        }
+        destroy();
         return {
+          repeated,
           live: Math.round((loaded - base) / 1024),
           cleared: Math.round((cleared - base) / 1024),
         };

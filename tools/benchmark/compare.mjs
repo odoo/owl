@@ -1,0 +1,120 @@
+// Generate a SolidJS adapter and measure the same export sets with one bundler.
+import { transformSync } from "@babel/core";
+import preset from "babel-preset-solid";
+import { build } from "esbuild";
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { gzipSync } from "node:zlib";
+import { JSDOM } from "jsdom";
+import { pathToFileURL } from "node:url";
+
+const [owl3, owl4, output] = process.argv.slice(2);
+if (!output) throw Error("usage: node compare.mjs owl3-dir owl4-dir solid.js");
+const common = {
+  bundle: true,
+  minify: true,
+  write: false,
+  target: "es2022",
+  define: { "process.env.NODE_ENV": '"production"' },
+};
+function jsx(source) {
+  return transformSync(source, {
+    presets: [[preset, { generate: "dom", hydratable: false }]],
+    babelrc: false,
+    configFile: false,
+  }).code;
+}
+const code = jsx(readFileSync(new URL("./solid.jsx", import.meta.url), "utf8"));
+const stdin = (contents) => ({ contents, resolveDir: import.meta.dirname });
+const solid = await build({
+  ...common,
+  stdin: stdin(code),
+  format: "iife",
+  globalName: "solidBench",
+});
+writeFileSync(output, solid.outputFiles[0].contents);
+
+function size(label, contents) {
+  console.log(label, contents.length, gzipSync(contents, { level: 9 }).length);
+}
+async function measure(label, source, alias) {
+  const result = await build({ ...common, stdin: stdin(source), alias, format: "esm" });
+  const bundle = result.outputFiles[0];
+  if (label.endsWith("-counter")) {
+    const { window } = new JSDOM("", { pretendToBeVisual: true, runScripts: "outside-only" });
+    try {
+      window.eval(bundle.text);
+      const frame = () => new Promise((resolve) => window.requestAnimationFrame(resolve));
+      await frame();
+      await frame();
+      const button = window.document.querySelector("button");
+      if (button?.textContent !== "0") throw Error(label + " failed to mount");
+      button.click();
+      await frame();
+      await frame();
+      if (button.textContent !== "1") throw Error(label + " failed to update");
+    } finally {
+      window.close();
+    }
+  }
+  size(label, bundle.contents);
+}
+// Compare the cost of a small working application after tree shaking.
+const { window } = new JSDOM();
+for (const name of ["window", "document", "DOMParser", "Element", "Node"]) {
+  globalThis[name] = window[name];
+}
+for (const [label, dir] of [
+  ["owl3", owl3],
+  ["owl4", owl4],
+]) {
+  const alias = Object.fromEntries(
+    ["owl-core", "owl-runtime", "owl-blockdom"].map((name) => [
+      "@odoo/" + name,
+      path.resolve(dir, "packages", name, "dist", name + ".es.js"),
+    ])
+  );
+  const dist = path.resolve(dir, "packages/owl/dist");
+  size(label + "-iife", readFileSync(path.join(dist, "owl.iife.min.js")));
+  await measure(label + "-runtime", 'export * from "@odoo/owl-runtime"', alias);
+  await measure(
+    label + "-primitives",
+    'export {signal,computed,effect} from "@odoo/owl-core"',
+    alias
+  );
+  const compiler = path.resolve(dir, "packages/owl-compiler/dist/owl-compiler.es.js");
+  const { compile } = await import(pathToFileURL(compiler));
+  const template = compile(
+    '<button t-on-click="() => this.n.set(this.n() + 1)" t-out="this.n()"/>'
+  );
+  const base = label === "owl3" ? "Component" : "";
+  await measure(
+    label + "-counter",
+    `
+    import { mount, signal, ${base} } from "@odoo/owl-runtime";
+    class Counter ${base && "extends Component"} {
+      static template = "Counter";
+      n = signal(0);
+    }
+    mount(Counter, document.body, { templates: { Counter: ${template} } });
+  `,
+    alias
+  );
+}
+await measure(
+  "solid-runtime",
+  'export * from "solid-js"; export * from "solid-js/web"; export * from "solid-js/store"'
+);
+await measure("solid-primitives", 'export {createSignal,createMemo,createEffect} from "solid-js"');
+await measure(
+  "solid-counter",
+  jsx(`
+  import { createSignal } from "solid-js";
+  import { render } from "solid-js/web";
+  function Counter() {
+    const [n, set] = createSignal(0);
+    return <button onClick={() => set(n() + 1)}>{n()}</button>;
+  }
+  render(() => <Counter/>, document.body);
+`)
+);

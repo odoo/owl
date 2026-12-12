@@ -5,9 +5,10 @@ import {
   Component,
   computed,
   effect,
-  mount,
   onWillDestroy,
-  onWillStart,
+  getAbortSignal,
+  Loading,
+  use,
   Plugin,
   PluginInstance,
   providePlugins,
@@ -791,193 +792,60 @@ test("destroying a plugin with computed cleans up signal observers", () => {
   expect(selectedIdAtom.observers.size).toBe(0);
 });
 
-describe("onWillStart in plugins", () => {
-  test("plugin onWillStart delays app mount", async () => {
-    const rpc = makeDeferred<string>();
+test("independent plugin reads start together and only delay their consumers", async () => {
+  const first = makeDeferred<string>();
+  const second = makeDeferred<string>();
+  const loadFirst = vi.fn(() => first);
+  const loadSecond = vi.fn(() => second);
+  class A {
+    static sequence = 10;
+    value = computed(loadFirst);
+  }
+  class B {
+    value = computed(loadSecond);
+  }
+  class Root {
+    static components = { Loading };
+    static template = xml`app<Loading>
+      <t t-set-slot="fallback">...</t>
+      <i t-out="this.a.value()"/><i t-out="this.b.value()"/>
+    </Loading>`;
+    a = use(A);
+    b = use(B);
+  }
+  const fixture = makeTestFixture();
+  const app = new App({ plugins: [B, A] });
+  expect(loadFirst).not.toHaveBeenCalled();
+  await app.createRoot(Root).mount(fixture);
+  expect(loadFirst).toHaveBeenCalledTimes(1);
+  expect(loadSecond).toHaveBeenCalledTimes(1);
+  first.resolve("a");
+  await nextTick();
+  expect(fixture.innerHTML).toBe("app...");
+  second.resolve("b");
+  await nextTick();
+  expect(fixture.innerHTML).toBe("app<i>a</i><i>b</i>");
+  app.destroy();
+});
 
-    class AsyncPlugin extends Plugin {
-      static id = "async";
-      data: string | null = null;
-      setup() {
-        onWillStart(async () => {
-          this.data = await rpc;
-        });
-      }
-    }
-
-    class Root extends Component {
-      static template = xml`<span>ok</span>`;
-      p = usePlugin(AsyncPlugin);
-    }
-
-    const fixture = makeTestFixture();
-    const app = new App({ plugins: [AsyncPlugin] });
-    const mounted = app.createRoot(Root).mount(fixture);
-    await nextTick();
-    expect(fixture.innerHTML).toBe("");
-
-    rpc.resolve("hello");
-    const instance = await mounted;
-    expect(instance.p.data).toBe("hello");
-    expect(fixture.innerHTML).toBe("<span>ok</span>");
-    app.destroy();
-  });
-
-  test("mount waits for a plugin that only starts in a later sequence batch", async () => {
-    // The root reads state from a plugin (OtherPlugin) that only starts after
-    // an async foundational plugin (DataPlugin, lower sequence). mount() must
-    // wait for every configured plugin before building the root, otherwise
-    // `usePlugin(OtherPlugin)` in the root's field initializer throws.
-    const rpc = makeDeferred<void>();
-
-    class DataPlugin extends Plugin {
-      static sequence = 10;
-      state = signal<string | null>(null);
-      setup() {
-        onWillStart(() => rpc.then(() => this.state.set("some state")));
-      }
-    }
-
-    class OtherPlugin extends Plugin {
-      data = usePlugin(DataPlugin);
-    }
-
-    class Root extends Component {
-      static template = xml`<t t-out="this.other.data.state().length"/>`;
-      other = usePlugin(OtherPlugin);
-    }
-
-    const fixture = makeTestFixture();
-    const mounted = mount(Root, fixture, { plugins: [DataPlugin, OtherPlugin] });
-    await nextTick();
-    expect(fixture.innerHTML).toBe("");
-
-    rpc.resolve();
-    const instance = await mounted;
-    expect(instance.other.data.state()).toBe("some state");
-    expect(fixture.innerHTML).toBe("10");
-  });
-
-  test("multiple plugin willStarts run in parallel", async () => {
-    const rpc1 = makeDeferred<number>();
-    const rpc2 = makeDeferred<number>();
-    const started: string[] = [];
-
-    class A extends Plugin {
-      static id = "a";
-      setup() {
-        onWillStart(async () => {
-          started.push("a:start");
-          await rpc1;
-        });
-      }
-    }
-    class B extends Plugin {
-      static id = "b";
-      setup() {
-        onWillStart(async () => {
-          started.push("b:start");
-          await rpc2;
-        });
-      }
-    }
-
-    const app = new App({ plugins: [A, B] });
-    expect(started).toEqual(["a:start", "b:start"]);
-
-    rpc1.resolve(1);
-    rpc2.resolve(2);
-    await app.pluginManager.ready;
-    expect(app.pluginManager.status).toBe(STATUS.MOUNTED);
-    app.destroy();
-  });
-
-  test("plugin onWillStart rejection rejects mount", async () => {
-    class Broken extends Plugin {
-      setup() {
-        onWillStart(async () => {
-          throw new Error("boom");
-        });
-      }
-    }
-
-    class Root extends Component {
-      static template = xml``;
-    }
-
-    const fixture = makeTestFixture();
-    const app = new App({ plugins: [Broken] });
-    await expect(app.createRoot(Root).mount(fixture)).rejects.toMatchObject({
-      message: "boom",
+test("destroying the app aborts a pending plugin read", async () => {
+  let request!: AbortSignal;
+  class Data {
+    value = computed(() => {
+      request = getAbortSignal();
+      return makeDeferred<string>();
     });
-    app.destroy();
-  });
-
-  test("abortSignal passed to plugin willStart aborts on destroy", async () => {
-    let captured: AbortSignal | undefined;
-    const rpc = makeDeferred<number>();
-
-    class SlowPlugin extends Plugin {
-      setup() {
-        onWillStart(async ({ abortSignal }) => {
-          captured = abortSignal;
-          await rpc;
-        });
-      }
-    }
-
-    const app = new App({ plugins: [SlowPlugin] });
-    expect(captured!.aborted).toBe(false);
-
-    app.destroy();
-    expect(captured!.aborted).toBe(true);
-    // Let the pending willStart resolve to avoid leaking its promise.
-    rpc.resolve(0);
-  });
-
-  test("providePlugins defers owning component render", async () => {
-    const rpc = makeDeferred<number>();
-    let valueAtChildSetup = -1;
-
-    class AsyncPlugin extends Plugin {
-      static id = "async";
-      value = 0;
-      setup() {
-        onWillStart(async () => {
-          this.value = await rpc;
-        });
-      }
-    }
-
-    class Child extends Component {
-      static template = xml`<span>child</span>`;
-      p = usePlugin(AsyncPlugin);
-      setup() {
-        valueAtChildSetup = this.p.value;
-      }
-    }
-
-    class Parent extends Component {
-      static template = xml`<Child/>`;
-      static components = { Child };
-      setup() {
-        providePlugins([AsyncPlugin]);
-      }
-    }
-
-    const fixture = makeTestFixture();
-    const app = new App();
-    const mounted = app.createRoot(Parent).mount(fixture);
-    await nextTick();
-    expect(valueAtChildSetup).toBe(-1);
-    expect(fixture.innerHTML).toBe("");
-
-    rpc.resolve(42);
-    await mounted;
-    expect(valueAtChildSetup).toBe(42);
-    expect(fixture.innerHTML).toBe("<span>child</span>");
-    app.destroy();
-  });
+  }
+  class Root {
+    static components = { Loading };
+    static template = xml`<Loading><i t-out="this.data.value()"/></Loading>`;
+    data = use(Data);
+  }
+  const app = new App({ plugins: [Data] });
+  await app.createRoot(Root).mount(makeTestFixture());
+  expect(request.aborted).toBe(false);
+  app.destroy();
+  expect(request.aborted).toBe(true);
 });
 
 describe("plugin sequence", () => {
@@ -990,7 +858,7 @@ describe("plugin sequence", () => {
     expect(Q.sequence).toBe(10);
   });
 
-  test("plugins start in ascending sequence order, array order within a batch", () => {
+  test("plugins start in ascending sequence order, preserving order for ties", () => {
     const steps: string[] = [];
 
     class A extends Plugin {
@@ -1021,7 +889,7 @@ describe("plugin sequence", () => {
     expect(steps).toEqual(["A", "C", "B", "D"]);
   });
 
-  test("all-synchronous batches start synchronously and mount immediately", () => {
+  test("all sequences start synchronously", () => {
     const steps: string[] = [];
 
     class A extends Plugin {
@@ -1038,125 +906,8 @@ describe("plugin sequence", () => {
 
     const manager = new PluginManager(new App());
     manager.startPlugins([B, A]);
-    // no async init: both batches start synchronously, fast path preserved
     expect(steps).toEqual(["A", "B"]);
     expect(manager.status).toBe(STATUS.MOUNTED);
-  });
-
-  test("lower-sequence batch fully resolves before next batch starts", async () => {
-    const rpc = makeDeferred<string>();
-    const steps: string[] = [];
-
-    class Foundation extends Plugin {
-      static id = "foundation";
-      static sequence = 10;
-      data: string | null = null;
-      setup() {
-        steps.push("foundation:setup");
-        onWillStart(async () => {
-          steps.push("foundation:willStart");
-          this.data = await rpc;
-        });
-      }
-    }
-
-    class Feature extends Plugin {
-      foundation = usePlugin(Foundation);
-      setup() {
-        steps.push(`feature:setup (data=${this.foundation.data})`);
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([Feature, Foundation]);
-    expect(steps.splice(0)).toEqual(["foundation:setup", "foundation:willStart"]);
-    expect(manager.getPlugin(Feature)).toBe(null);
-
-    rpc.resolve("hello");
-    await manager.ready;
-    // Feature's setup only ran once Foundation was fully loaded
-    expect(steps.splice(0)).toEqual(["feature:setup (data=hello)"]);
-    expect(manager.status).toBe(STATUS.MOUNTED);
-    manager.destroy();
-  });
-
-  test("plugins started synchronously see the ready promise of all batches", async () => {
-    const rpc = makeDeferred<string>();
-    const steps: string[] = [];
-    let readyInSetup: Promise<void> | null = null;
-
-    class Foundation extends Plugin {
-      static sequence = 10;
-      setup() {
-        readyInSetup = manager.ready;
-        readyInSetup.then(() => steps.push("ready"));
-        onWillStart(() => rpc);
-      }
-    }
-    class Feature extends Plugin {
-      setup() {
-        steps.push("feature:setup");
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([Feature, Foundation]);
-    expect(readyInSetup).toBe(manager.ready);
-
-    rpc.resolve("hello");
-    await manager.ready;
-    expect(steps).toEqual(["feature:setup", "ready"]);
-    manager.destroy();
-  });
-
-  test("ready is resolved when all plugins start synchronously", async () => {
-    let readyInSetup: Promise<void> | null = null;
-
-    class A extends Plugin {
-      setup() {
-        readyInSetup = manager.ready;
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([A]);
-    expect(manager.status).toBe(STATUS.MOUNTED);
-    expect(readyInSetup).toBe(manager.ready);
-    await readyInSetup;
-    manager.destroy();
-  });
-
-  test("same-sequence plugins run their willStarts in parallel", async () => {
-    const rpc1 = makeDeferred<number>();
-    const rpc2 = makeDeferred<number>();
-    const started: string[] = [];
-
-    class A extends Plugin {
-      setup() {
-        onWillStart(async () => {
-          started.push("a:start");
-          await rpc1;
-        });
-      }
-    }
-    class B extends Plugin {
-      setup() {
-        onWillStart(async () => {
-          started.push("b:start");
-          await rpc2;
-        });
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([A, B]);
-    expect(started).toEqual(["a:start", "b:start"]);
-
-    rpc1.resolve(1);
-    rpc2.resolve(2);
-    await manager.ready;
-    expect(manager.status).toBe(STATUS.MOUNTED);
-    manager.destroy();
   });
 
   test("explicit usePlugin() dependency starts immediately regardless of sequence", () => {
@@ -1182,51 +933,23 @@ describe("plugin sequence", () => {
     expect(manager.status).toBe(STATUS.MOUNTED);
   });
 
-  test("rejection in an early batch skips later batches", async () => {
-    const steps: string[] = [];
-
-    class Broken extends Plugin {
-      static sequence = 10;
+  test("a promise returned by setup stops startup and releases resources", () => {
+    const cleanup = vi.fn();
+    const later = vi.fn();
+    class Invalid {
       setup() {
-        onWillStart(async () => {
-          throw new Error("boom");
-        });
+        onWillDestroy(cleanup);
+        return Promise.reject(new Error("late rejection"));
       }
     }
-    class Feature extends Plugin {
-      setup() {
-        steps.push("feature:setup");
-      }
+    class Later {
+      setup = later;
     }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([Broken, Feature]);
-    await expect(manager.ready).rejects.toMatchObject({ message: "boom" });
-    expect(steps).toEqual([]);
-    expect(manager.getPlugin(Feature)).toBe(null);
-    expect(manager.status).not.toBe(STATUS.MOUNTED);
-    manager.destroy();
-  });
-
-  test("status flips to MOUNTED only after the last batch", async () => {
-    const rpc = makeDeferred<number>();
-
-    class A extends Plugin {
-      static sequence = 10;
-      setup() {
-        onWillStart(() => rpc);
-      }
-    }
-    class B extends Plugin {}
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([A, B]);
-    expect(manager.status).toBe(STATUS.NEW);
-
-    rpc.resolve(1);
-    await manager.ready;
-    expect(manager.status).toBe(STATUS.MOUNTED);
-    manager.destroy();
+    expect(() => new App({ plugins: [Invalid, Later] })).toThrow(
+      "Invalid.setup() must be synchronous"
+    );
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(later).not.toHaveBeenCalled();
   });
 
   test("destroy order is reverse of sequence order", () => {
@@ -1248,72 +971,6 @@ describe("plugin sequence", () => {
     manager.startPlugins([B, A]);
     manager.destroy();
     expect(steps).toEqual(["destroy B", "destroy A"]);
-  });
-
-  test("plugin added to resource while startup is pending waits for previous batches", async () => {
-    const rpc = makeDeferred<string>();
-    const steps: string[] = [];
-
-    class A extends Plugin {
-      setup() {
-        steps.push("A:setup");
-        onWillStart(() => rpc);
-      }
-    }
-    class B extends Plugin {
-      setup() {
-        steps.push("B:setup");
-      }
-    }
-
-    const plugins = new Resource({ validation: t.constructor(Plugin) }).add(A);
-    const app = new App({ plugins });
-    expect(steps.splice(0)).toEqual(["A:setup"]);
-
-    plugins.add(B);
-    await nextMicroTick();
-    // A's willStart is still pending: B must wait for it
-    expect(steps.splice(0)).toEqual([]);
-
-    rpc.resolve("done");
-    await app.pluginManager.ready;
-    expect(steps.splice(0)).toEqual(["B:setup"]);
-    expect(app.pluginManager.status).toBe(STATUS.MOUNTED);
-    app.destroy();
-  });
-
-  test("sequence works with plugins given to the App", async () => {
-    const rpc = makeDeferred<string>();
-    const steps: string[] = [];
-
-    class Foundation extends Plugin {
-      static sequence = 10;
-      setup() {
-        onWillStart(() => rpc);
-      }
-    }
-    class Feature extends Plugin {
-      setup() {
-        steps.push("feature:setup");
-      }
-    }
-
-    class Root extends Component {
-      static template = xml`<span>ok</span>`;
-    }
-
-    const fixture = makeTestFixture();
-    const app = new App({ plugins: [Feature, Foundation] });
-    const mounted = app.createRoot(Root).mount(fixture);
-    await nextTick();
-    expect(steps.splice(0)).toEqual([]);
-    expect(fixture.innerHTML).toBe("");
-
-    rpc.resolve("ok");
-    await mounted;
-    expect(steps.splice(0)).toEqual(["feature:setup"]);
-    expect(fixture.innerHTML).toBe("<span>ok</span>");
-    app.destroy();
   });
 });
 

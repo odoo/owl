@@ -60,10 +60,6 @@ function makeProps(type?: any): Props<{}> {
       }
     }
   }
-  if (defaults) {
-    node.defaultProps = Object.assign(node.defaultProps || {}, defaults);
-  }
-
   function resolveValue(props: Record<string, any>, key: string) {
     if (props[key] === undefined && defaults && key in defaults) {
       return defaults[key];
@@ -116,7 +112,7 @@ function makeProps(type?: any): Props<{}> {
 
       const validation = types.object(type);
       assertType(node.props, validation, `Invalid component props (${componentName})`);
-      node.willUpdateProps.push((np: Record<string, any>) => {
+      (node.validateProps ??= []).push((np: Record<string, any>) => {
         assertType(np, validation, `Invalid component props (${componentName})`);
       });
     }

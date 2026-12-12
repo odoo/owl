@@ -11,7 +11,7 @@ import {
   STATUS,
   toRaw,
 } from "@odoo/owl-core";
-import { inTransition, mountTree, Transition } from "./rendering/content";
+import { mountTree } from "./rendering/content";
 import { nodeErrorHandlers } from "./rendering/error_handling";
 import { TemplateSet, TemplateSetConfig } from "./template_set";
 import { validateTarget } from "./utils";
@@ -51,6 +51,7 @@ export interface AppConfig extends TemplateSetConfig {
 let hasBeenLogged = false;
 
 const apps = new Set<App>();
+const prepared = Promise.resolve();
 
 declare global {
   interface Window {
@@ -117,24 +118,18 @@ export class App extends TemplateSet {
     });
     const subConfig = config as SubRootConfig<any>;
     let node: ComponentNode | null = null;
-    let error: any = null;
-    // the initial mount: it commits when the root is inserted in its target
-    const transition = new Transition();
+    let failed = false;
     try {
-      node = inTransition(
-        transition,
-        () =>
-          new ComponentNode(
-            Root,
-            props,
-            this,
-            subConfig.pluginManager || this.pluginManager,
-            null,
-            null
-          )
+      node = new ComponentNode(
+        Root,
+        props,
+        this,
+        subConfig.pluginManager || this.pluginManager,
+        null,
+        null
       );
     } catch (e) {
-      error = e;
+      failed = true;
       reject(e);
     }
 
@@ -161,51 +156,33 @@ export class App extends TemplateSet {
           handlers.splice(index, 1);
         }
       });
-      if (this.pluginManager.status < STATUS.MOUNTED) {
-        n.willStart.unshift(() => this.pluginManager.ready);
-      }
     }
 
-    let started = false;
     let destroyed = false;
-    let preparedPromise: Promise<void> | null = null;
-
     const prepare = (): Promise<void> => {
-      if (preparedPromise) {
-        return preparedPromise;
+      if (failed) return promise;
+      if (!destroyed && !node!.content) {
+        try {
+          node!.renderContent();
+        } catch (e) {
+          failed = true;
+          reject(e);
+          return promise;
+        }
       }
-      if (error) {
-        return Promise.reject(error);
-      }
-      if (destroyed) {
-        return (preparedPromise = Promise.resolve());
-      }
-      started = true;
-      try {
-        node!.start();
-      } catch (e) {
-        reject(e);
-        return (preparedPromise = Promise.reject(e));
-      }
-      return (preparedPromise = new Promise((resolve) => transition.onReady(resolve)));
+      return prepared;
     };
 
     const mount = (target: MountTarget, options: MountOptions = {}): Promise<any> => {
-      if (destroyed || error) {
+      if (destroyed || failed) {
         return promise;
       }
       App.validateTarget(target);
       const insert = () => {
         const n = node!;
-        if (destroyed || this.destroyed || n.status !== STATUS.NEW || transition.committed) {
+        if (destroyed || this.destroyed || n.status !== STATUS.NEW) {
           return;
         }
-        if (transition.count) {
-          // a component of the initial tree started waiting in the meantime
-          transition.onReady(insert);
-          return;
-        }
-        // the target may have been detached while waiting for onWillStart
         App.validateTarget(target);
         let ref: Node | null = null;
         if (options.afterNode !== undefined) {
@@ -213,17 +190,16 @@ export class App extends TemplateSet {
         } else if (options.position === "first-child") {
           ref = target.firstChild;
         }
-        n.mount(target, ref);
-        transition.committed = true;
+        n.content!.mount(target, ref);
         mountTree(n);
       };
-      prepare().then(insert, reject);
+      prepare().then(insert).catch(reject);
       return promise;
     };
 
     const root = {
       get prepared() {
-        return started && !!node && transition.count === 0;
+        return !!node?.content;
       },
       get destroyed() {
         return destroyed;
@@ -265,9 +241,6 @@ export async function mount<T extends ComponentConstructor>(
 ): Promise<ComponentInstance<T>> {
   const app = new App(config);
   try {
-    if (app.pluginManager.status < STATUS.MOUNTED) {
-      await app.pluginManager.ready;
-    }
     const root = app.createRoot(C, config);
     return await root.mount(target, config);
   } catch (error) {

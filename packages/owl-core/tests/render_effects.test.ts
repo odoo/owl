@@ -1,7 +1,7 @@
 import {
   ComputationFlags,
   createComputation,
-  flushRenderEffects,
+  processEffects,
   invalidateComputation,
 } from "../src/computations";
 
@@ -28,7 +28,7 @@ test("new render work runs by depth and keeps insertion order within each depth"
   firstLeaf();
   props();
   otherProps();
-  flushRenderEffects();
+  processEffects();
   expect(steps).toEqual(["props", "parent", "other props", "sibling", "first leaf", "second leaf"]);
 });
 
@@ -46,6 +46,6 @@ test("a failed render still drains newly queued work before reporting the first 
 
   leaf();
   parent();
-  expect(flushRenderEffects).toThrow("first failure");
+  expect(processEffects).toThrow("first failure");
   expect(steps).toEqual(["props", "leaf"]);
 });

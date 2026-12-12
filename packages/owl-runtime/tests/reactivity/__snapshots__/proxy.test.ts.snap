@@ -1,20 +1,54 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`Reactivity: proxy > a child's new props select the live record before its next read 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({id: ctx['this'].context.key}));
+    return c1;
+  }
+}"
+`;
+
+exports[`Reactivity: proxy > a child's new props select the live record before its next read 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].value()));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
 exports[`Reactivity: proxy > destroyed component before being mounted is inactive 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component, toggle } = helpers;
+  let { component, toggle, makeSlots } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    return c1;
-  }]);
-    b1.insert(0, c2);
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c2 = toggle(() => (ctx1['this'].state.flag) ? 0 : -1, [() => {
+      const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+      return c1;
+    }]);
+    return c2;
+  }, __ctx: ctx}});
+    const c3 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    b1.insert(0, c3);
     return b1;
   }
 }"
@@ -24,14 +58,13 @@ exports[`Reactivity: proxy > destroyed component before being mounted is inactiv
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out } = helpers;
+  let { out } = helpers;
   
   let block1 = createBlock(\`<span><block-child-0/></span>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, true, () => (ctx['this'].notify()));
     const b1 = block1();
-    const c1 = out(() => (ctx1['this'].contextObj.a));
+    const c1 = out(() => (ctx['this'].value()));
     b1.insert(0, c1);
     return b1;
   }

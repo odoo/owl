@@ -21,7 +21,7 @@ export function staticProp(key: string, type?: any): any {
     if (type !== undefined && (!defaultFactory || propValue !== undefined)) {
       assertType(propValue, type, `Invalid prop '${key}' in '${node.componentName}'`);
     }
-    node.willUpdateProps.push((nextProps: Record<string, any>) => {
+    (node.validateProps ??= []).push((nextProps: Record<string, any>) => {
       if (nextProps[key] !== node.props[key]) {
         throw new OwlError(
           `Prop '${key}' changed in component '${node.componentName}'. ` +

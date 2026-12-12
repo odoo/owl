@@ -1,4 +1,13 @@
-import { App, Component, onMounted, onWillDestroy, onWillStart, xml } from "../../src";
+import {
+  App,
+  Component,
+  computed,
+  getAbortSignal,
+  Loading,
+  onMounted,
+  onWillDestroy,
+  xml,
+} from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -7,43 +16,32 @@ beforeEach(() => {
   fixture = makeTestFixture();
 });
 
-test("prepare() kicks off willStart before mount is called", async () => {
-  const steps: string[] = [];
-  const rpc = makeDeferred<string>();
-
-  class Root extends Component {
-    static template = xml`<span t-out="this.data"/>`;
-    data = "";
+test("prepare starts the first data read without inserting the tree", async () => {
+  const request = makeDeferred<string>();
+  const load = vi.fn(() => request);
+  const mounted = vi.fn();
+  class Root {
+    static components = { Loading };
+    static template = xml`<Loading><span t-out="this.data()"/></Loading>`;
+    data = computed(load);
     setup() {
-      onWillStart(async () => {
-        steps.push("willStart:start");
-        this.data = await rpc;
-        steps.push("willStart:end");
-      });
-      onMounted(() => steps.push("mounted"));
+      onMounted(mounted);
     }
   }
-
   const app = new App();
   const root = app.createRoot(Root);
-  const prepared = root.prepare();
-
-  // willStart fires immediately, before any mount.
+  expect(load).not.toHaveBeenCalled();
+  await root.prepare();
+  expect(root.prepared).toBe(true);
+  expect(load).toHaveBeenCalledTimes(1);
+  request.resolve("hello");
   await nextTick();
-  expect(steps).toEqual(["willStart:start"]);
   expect(fixture.innerHTML).toBe("");
-
-  // Resolve RPC — render phase finishes.
-  rpc.resolve("hello");
-  await prepared;
-  expect(steps).toEqual(["willStart:start", "willStart:end"]);
-  // Still not mounted — mount has not been called.
-  expect(fixture.innerHTML).toBe("");
-
-  // Mount now attaches to the DOM and fires onMounted.
+  expect(mounted).not.toHaveBeenCalled();
   await root.mount(fixture);
-  expect(steps).toEqual(["willStart:start", "willStart:end", "mounted"]);
   expect(fixture.innerHTML).toBe("<span>hello</span>");
+  expect(mounted).toHaveBeenCalledTimes(1);
+  expect(load).toHaveBeenCalledTimes(1);
   app.destroy();
 });
 
@@ -76,7 +74,7 @@ test("mount() without prior prepare() prepares internally", async () => {
   app.destroy();
 });
 
-test("destroy() without mount() cleans up the prepared fiber", async () => {
+test("destroy() without mount() cleans up the prepared tree", async () => {
   let destroyed = false;
 
   class Root extends Component {
@@ -112,52 +110,26 @@ test("mount() validates the target, prepare() does not", async () => {
   app.destroy();
 });
 
-test("prepare-then-mount renders in parallel with another root", async () => {
-  const order: string[] = [];
-  const aRpc = makeDeferred<string>();
-  const bRpc = makeDeferred<string>();
-
-  class A extends Component {
-    static template = xml`<span class="a"/>`;
-    setup() {
-      onWillStart(async () => {
-        order.push("a:start");
-        await aRpc;
-        order.push("a:end");
-      });
-    }
+test("prepared roots reveal data independently", async () => {
+  const requests = [makeDeferred<string>(), makeDeferred<string>()];
+  let index = 0;
+  class Root {
+    static components = { Loading };
+    static template = xml`<Loading><t t-set-slot="fallback">...</t><b t-out="this.data()"/></Loading>`;
+    data = computed(() => requests[index++]);
   }
-
-  class B extends Component {
-    static template = xml`<span class="b"/>`;
-    setup() {
-      onWillStart(async () => {
-        order.push("b:start");
-        await bRpc;
-        order.push("b:end");
-      });
-    }
-  }
-
   const app = new App();
-  const rootA = app.createRoot(A);
-  const rootB = app.createRoot(B);
-  // Both prepare in parallel — willStarts fire immediately.
-  rootA.prepare();
-  rootB.prepare();
+  const a = app.createRoot(Root);
+  const b = app.createRoot(Root);
+  await Promise.all([a.prepare(), b.prepare()]);
+  expect(index).toBe(2);
+  await Promise.all([a.mount(fixture), b.mount(fixture)]);
+  requests[1].resolve("B");
   await nextTick();
-  expect(order).toEqual(["a:start", "b:start"]);
-
-  // Resolve in reverse order; both complete independently.
-  bRpc.resolve("b");
+  expect(fixture.innerHTML).toBe("...<b>B</b>");
+  requests[0].resolve("A");
   await nextTick();
-  await nextTick();
-  expect(order).toContain("b:end");
-
-  aRpc.resolve("a");
-  await nextTick();
-  await nextTick();
-  expect(order).toContain("a:end");
+  expect(fixture.innerHTML).toBe("<b>A</b><b>B</b>");
   app.destroy();
 });
 
@@ -206,36 +178,25 @@ test("mount() after destroy() does not validate the target", async () => {
   app.destroy();
 });
 
-test("destroy() while the render phase is pending resolves prepare()", async () => {
-  const steps: string[] = [];
+test("destroying a prepared tree aborts its pending read", async () => {
   const rpc = makeDeferred<string>();
-
-  class Root extends Component {
-    static template = xml`<span t-out="this.data"/>`;
-    data = "";
-    setup() {
-      onWillStart(async () => {
-        this.data = await rpc;
-        steps.push("willStart:end");
-      });
-      onMounted(() => steps.push("mounted"));
-    }
+  let request!: AbortSignal;
+  class Root {
+    static components = { Loading };
+    static template = xml`<Loading><span t-out="this.data()"/></Loading>`;
+    data = computed(() => {
+      request = getAbortSignal();
+      return rpc;
+    });
   }
-
   const app = new App();
   const root = app.createRoot(Root);
-  const prepared = root.prepare();
-  await nextTick();
-
-  // Destroyed mid-render: the scheduler will drop the fiber, so complete()
-  // never runs and prepare() would otherwise hang forever.
+  await root.prepare();
+  expect(request.aborted).toBe(false);
   root.destroy();
-  rpc.resolve("hello");
-  await prepared;
-
-  root.mount(fixture);
+  expect(request.aborted).toBe(true);
+  rpc.resolve("late");
   await nextTick();
-  expect(steps).toEqual(["willStart:end"]);
   expect(fixture.innerHTML).toBe("");
   app.destroy();
 });
@@ -244,10 +205,8 @@ test("prepare() after destroy() does not start a render", async () => {
   const steps: string[] = [];
 
   class Root extends Component {
-    static template = xml`<span>ok</span>`;
-    setup() {
-      onWillStart(() => steps.push("willStart"));
-    }
+    static template = xml`<span t-out="this.read()"/>`;
+    read = () => steps.push("render");
   }
 
   const app = new App();

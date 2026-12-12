@@ -43,28 +43,69 @@ exports[`basics > a sync re-render error deep in the tree is only wrapped once 3
 }"
 `;
 
-exports[`basics > currentComputation does not leak when a willStart promise rejects after await 1`] = `
+exports[`basics > async computed errors keep their identity and restore tracking (dev=false) 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component } = helpers;
+  let { component, makeSlots } = helpers;
   
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
     return c1;
+  }, __ctx: ctx}});
+    const c2 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    return c2;
   }
 }"
 `;
 
-exports[`basics > currentComputation does not leak when a willStart promise rejects after await 2`] = `
+exports[`basics > async computed errors keep their identity and restore tracking (dev=false) 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  let { out } = helpers;
   
-  let block1 = createBlock(\`<div/>\`);
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
+    const c1 = out(() => (ctx['this'].data()));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`basics > async computed errors keep their identity and restore tracking (dev=true) 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component, makeSlots } = helpers;
+  
+  return function template(ctx, node) {
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+    return c1;
+  }, __ctx: ctx}});
+    const c2 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    return c2;
+  }
+}"
+`;
+
+exports[`basics > async computed errors keep their identity and restore tracking (dev=true) 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].data()));
+    b1.insert(0, c1);
     return b1;
   }
 }"
@@ -296,33 +337,7 @@ exports[`basics > simple catchError 2`] = `
 }"
 `;
 
-exports[`can catch errors > Errors thrown from user hooks surface as-is (async) 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].state.value));
-    return c1;
-  }
-}"
-`;
-
 exports[`can catch errors > Errors thrown from user hooks surface as-is (sync) 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].state.value));
-    return c1;
-  }
-}"
-`;
-
-exports[`can catch errors > Errors thrown outside dev mode also surface as-is (async) 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -447,6 +462,71 @@ exports[`can catch errors > calling a hook outside setup should crash 1`] = `
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].state.value));
     return c1;
+  }
+}"
+`;
+
+exports[`can catch errors > can catch an error from an async computed 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component, makeSlots } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const slots2 = makeSlots({'default': {__render: (ctx1, node) => {
+    const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
+      const c1 = component(this, ctx2, node, \`ErrorComponent\`, () => ({}));
+      return c1;
+    }, __ctx: ctx1}});
+    const c2 = component(this, ctx1, node, \`Loading\`, () => ({slots: slots1}));
+    return c2;
+  }, __ctx: ctx}});
+    const c3 = component(this, ctx, node, \`ErrorBoundary\`, () => ({slots: slots2}));
+    b1.insert(0, c3);
+    return b1;
+  }
+}"
+`;
+
+exports[`can catch errors > can catch an error from an async computed 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { text, callSlot, toggle } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
+    const c1 = text(\`Error handled\`);
+    return c1;
+  }, () => {
+    const c2 = callSlot(ctx, node, 'default', null, null, null);
+    return c2;
+  }]);
+    b1.insert(0, c3);
+    return b1;
+  }
+}"
+`;
+
+exports[`can catch errors > can catch an error from an async computed 3`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].data()));
+    b1.insert(0, c1);
+    return b1;
   }
 }"
 `;
@@ -1026,65 +1106,7 @@ exports[`can catch errors > can catch an error in the willPatch call 3`] = `
 }"
 `;
 
-exports[`can catch errors > can catch an error in the willStart call 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, makeSlots } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const c1 = component(this, ctx1, node, \`ErrorComponent\`, () => ({}));
-    return c1;
-  }, __ctx: ctx}});
-    const c2 = component(this, ctx, node, \`ErrorBoundary\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`can catch errors > can catch an error in the willStart call 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, callSlot, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
-    const c1 = text(\`Error handled\`);
-    return c1;
-  }, () => {
-    const c2 = callSlot(ctx, node, 'default', null, null, null);
-    return c2;
-  }]);
-    b1.insert(0, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`can catch errors > can catch an error in the willStart call 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>Some text</div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`can catch errors > can catch an error origination from a child's willStart function 1`] = `
+exports[`can catch errors > can catch an error thrown by a child's setup 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1107,7 +1129,7 @@ exports[`can catch errors > can catch an error origination from a child's willSt
 }"
 `;
 
-exports[`can catch errors > can catch an error origination from a child's willStart function 2`] = `
+exports[`can catch errors > can catch an error thrown by a child's setup 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1130,7 +1152,7 @@ exports[`can catch errors > can catch an error origination from a child's willSt
 }"
 `;
 
-exports[`can catch errors > can catch an error origination from a child's willStart function 3`] = `
+exports[`can catch errors > can catch an error thrown by a child's setup 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1144,7 +1166,7 @@ exports[`can catch errors > can catch an error origination from a child's willSt
 }"
 `;
 
-exports[`can catch errors > can catch an error origination from a child's willStart function 4`] = `
+exports[`can catch errors > can catch an error thrown by a child's setup 4`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1735,6 +1757,19 @@ exports[`errors and promises > an error in willPatch call will reject the render
 }"
 `;
 
+exports[`errors and promises > async setup in a child rejects mount 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Invalid\`, () => ({}));
+    return c1;
+  }
+}"
+`;
+
 exports[`errors and promises > errors in mounted and in willUnmount 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -1766,96 +1801,103 @@ exports[`errors and promises > errors in rerender 1`] = `
 }"
 `;
 
-exports[`errors and promises > errors thrown from async hooks propagate through the mount rejection 1`] = `
+exports[`errors while deriving data from new props > async error reaches the closest handler 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  let { component, makeSlots } = helpers;
   
-  let block1 = createBlock(\`<div>abc</div>\`);
+  return function template(ctx, node) {
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c1 = component(this, ctx1, node, \`Child\`, () => ({val: ctx1['this'].state.val}));
+    return c1;
+  }, __ctx: ctx}});
+    const c2 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    return c2;
+  }
+}"
+`;
+
+exports[`errors while deriving data from new props > async error reaches the closest handler 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
+    const c1 = out(() => (ctx['this'].value()));
+    b1.insert(0, c1);
     return b1;
   }
 }"
 `;
 
-exports[`errors in onWillUpdateProps > async error in onWillUpdateProps is caught by child's own onError 1`] = `
+exports[`errors while deriving data from new props > local error reaches the closest handler 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component } = helpers;
+  let { component, makeSlots } = helpers;
   
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val}));
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c1 = component(this, ctx1, node, \`Child\`, () => ({val: ctx1['this'].state.val}));
     return c1;
+  }, __ctx: ctx}});
+    const c2 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    return c2;
   }
 }"
 `;
 
-exports[`errors in onWillUpdateProps > async error in onWillUpdateProps is caught by child's own onError 2`] = `
+exports[`errors while deriving data from new props > local error reaches the closest handler 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  let { out } = helpers;
   
-  let block1 = createBlock(\`<div/>\`);
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
+    const c1 = out(() => (ctx['this'].value()));
+    b1.insert(0, c1);
     return b1;
   }
 }"
 `;
 
-exports[`errors in onWillUpdateProps > async error in onWillUpdateProps is caught by parent onError 1`] = `
+exports[`errors while deriving data from new props > sync error reaches the closest handler 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component } = helpers;
+  let { component, makeSlots } = helpers;
   
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val}));
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c1 = component(this, ctx1, node, \`Child\`, () => ({val: ctx1['this'].state.val}));
     return c1;
+  }, __ctx: ctx}});
+    const c2 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    return c2;
   }
 }"
 `;
 
-exports[`errors in onWillUpdateProps > async error in onWillUpdateProps is caught by parent onError 2`] = `
+exports[`errors while deriving data from new props > sync error reaches the closest handler 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  let { out } = helpers;
   
-  let block1 = createBlock(\`<div/>\`);
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`errors in onWillUpdateProps > sync error in onWillUpdateProps is caught by parent onError 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val}));
-    return c1;
-  }
-}"
-`;
-
-exports[`errors in onWillUpdateProps > sync error in onWillUpdateProps is caught by parent onError 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
+    const c1 = out(() => (ctx['this'].value()));
+    b1.insert(0, c1);
     return b1;
   }
 }"

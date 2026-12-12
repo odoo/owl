@@ -15,6 +15,7 @@ import {
 } from "./computations";
 import { OwlError } from "./owl_error";
 import { addCleanup, currentOwner, withOwner } from "./ownership";
+import { isPromise } from "./utils";
 
 interface ComputedOptions<TRead, TWrite = TRead> {
   set?(value: TWrite): void;
@@ -41,10 +42,6 @@ export function getAbortSignal(): AbortSignal {
   }
   const request = (computation.request ??= {});
   return (request.controller ??= new AbortController()).signal;
-}
-
-function isPromise<T>(value: T | PromiseLike<T>): value is PromiseLike<T> {
-  return value != null && typeof (value as PromiseLike<T>).then === "function";
 }
 
 export function computed<TRead, TWrite = TRead>(

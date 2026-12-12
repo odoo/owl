@@ -266,7 +266,7 @@ exports[`dev mode > does not throw if signal reference is stable across re-rende
   let { component } = helpers;
   
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({todo: ctx['this'].todoSig}));
+    const c1 = component(this, ctx, node, \`Child\`, () => ({todo: ctx['this'].todoSig, tick: ctx['this'].tick()}));
     return c1;
   }
 }"
@@ -293,7 +293,7 @@ exports[`dev mode > omitted prop with default does not trigger static-prop error
   let { component } = helpers;
   
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, ctx, node, \`Child\`, () => ({tick: ctx['this'].state.tick}));
     return c1;
   }
 }"

@@ -4,7 +4,6 @@ import {
   makeTestFixture,
   nextAppError,
   nextTick,
-  render,
   snapshotEverything,
 } from "../helpers";
 
@@ -183,9 +182,8 @@ describe("dev mode", () => {
       state = proxy({ todo: new Todo() });
     }
 
-    const parent = await mount(Parent, fixture, { dev: true });
+    const parent = await mount(Parent, fixture, { test: true });
     parent.state.todo = new Todo(); // different reference
-    render(parent);
     const error = await nextAppError(parent.__owl__.app);
     expect(error.message).toMatch("Prop 'todo' changed in component 'Child'");
   });
@@ -199,16 +197,17 @@ describe("dev mode", () => {
       todo = useProps.static("todo", t.signal());
     }
     class Parent extends Component {
-      static template = xml`<Child todo="this.todoSig"/>`;
+      static template = xml`<Child todo="this.todoSig" tick="this.tick()"/>`;
+      tick = signal(0);
       static components = { Child };
       get todoSig() {
         return todoSig;
       }
     }
 
-    const parent = await mount(Parent, fixture, { dev: true });
+    const parent = await mount(Parent, fixture, { test: true });
+    parent.tick.set(1);
     todoSig.set(new Todo()); // inner value changes, signal reference stays the same
-    render(parent, true); // deep re-render → triggers willUpdateProps
     await nextTick();
     // no error: same signal reference, so the static-prop check passes
     expect(fixture.innerHTML).toBe("<div></div>");
@@ -243,7 +242,6 @@ describe("dev mode", () => {
 
     const parent = await mount(Parent, fixture);
     parent.state.todo = new Todo(); // different reference
-    render(parent);
     await nextTick();
     // no error in prod mode
     expect(fixture.innerHTML).toBe("<div></div>");
@@ -266,15 +264,14 @@ describe("dev mode", () => {
       label = useProps.static("label", t.string().optional("fallback"));
     }
     class Parent extends Component {
-      static template = xml`<Child/>`;
+      static template = xml`<Child tick="this.state.tick"/>`;
       static components = { Child };
       state = proxy({ tick: 0 });
     }
 
-    const parent = await mount(Parent, fixture, { dev: true });
+    const parent = await mount(Parent, fixture, { test: true });
     expect(fixture.innerHTML).toBe("<div>fallback</div>");
     parent.state.tick = 1;
-    render(parent, true); // deep re-render → triggers willUpdateProps on Child
     await nextTick();
     // no error: the raw prop stayed undefined, so the static-prop check passes
     expect(fixture.innerHTML).toBe("<div>fallback</div>");

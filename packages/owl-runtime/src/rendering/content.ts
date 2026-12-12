@@ -2,16 +2,13 @@ import {
   ComputationAtom,
   ComputationFlags,
   createComputation,
-  flushRenderEffects,
-  getCurrentComputation,
-  invalidateComputation,
   isSuspension,
   OwlError,
   disposeComputation,
-  setComputation,
   signal,
   Signal,
   STATUS,
+  untrack,
   updateComputation,
 } from "@odoo/owl-core";
 import type { ComponentNode } from "../component_node";
@@ -52,398 +49,7 @@ export interface Content {
 }
 
 // -----------------------------------------------------------------------------
-// Transitions
-// -----------------------------------------------------------------------------
-//
-// As with the vdom runtime, new content is inserted in the dom only once the
-// onWillStart hooks of all the components it contains are resolved, and an
-// update waits for the async onWillUpdateProps of the components it updates.
-// Until then, the dom of the components involved does not change.
-//
-// A transition counts what it waits for: the components created in it waiting
-// for onWillStart (such a component renders its content in the same
-// transition once its hooks resolve, so its own children are waited for too),
-// and the components waiting for onWillUpdateProps. When the count drops to
-// zero, the transition commits: the regions and lists holding new content for
-// it insert it, and the render effects it deferred run.
-//
-// - The initial mount of a root is a transition, committed when the root is
-//   inserted in its target.
-// - A region (or list) builds a new content in a transition. If nothing waits,
-//   it inserts it right away. Otherwise it holds it, and its component waits
-//   for the transition (`pendingTransition`): its other regions changing in
-//   the meantime join it, so that all its new content appears at once.
-// - A region whose own content is not inserted yet (it was created in a
-//   transition that did not commit) does not hold anything: it replaces its
-//   content right away, in the transition it was created in.
-// - While a component waits for a transition, its dom does not change: its
-//   render effects are deferred until the commit, except the ones of its
-//   regions and lists (which decide what to hold) and the ones computing the
-//   props of its children (which get their new props, and wait for the
-//   transition too). The render effects of a content to remove at the commit
-//   are all deferred (they are disposed with it), and so are the ones of its
-//   descendants that do not wait for the transition (as the vdom runtime
-//   delayed a rendering while an ancestor was rendering).
-// - At the commit, the whole update is applied before the new components are
-//   mounted.
-// - A transition started in a component whose props were updated in the
-//   current flush is the one of the component that updated them (and so on):
-//   the components in between wait for it too, so that an update appears at
-//   once, as with the vdom runtime.
-// - Two transitions that a component would wait for are merged.
-// -----------------------------------------------------------------------------
-
-interface Holder {
-  /** Inserts the content held for the transition. */
-  commit(): void;
-}
-
-export class Transition {
-  // what this transition waits for
-  count = 0;
-  // whether the content created in this transition is in the dom
-  committed = false;
-  // the component that waits for this transition, and the other ones (see
-  // join)
-  host: ComponentNode | null;
-  joined: ComponentNode[] | null = null;
-  holders: Set<Holder> | null = null;
-  // render effects deferred until the commit
-  deferred: ComputationAtom[] | null = null;
-  callbacks: (() => void)[] | null = null;
-  // the transition this one was merged into (which does its work), and the
-  // ones merged into this one
-  target: Transition | null = null;
-  merged: Transition[] | null = null;
-
-  constructor(host: ComponentNode | null = null) {
-    this.host = host;
-  }
-
-  /** The transition doing the work of this one: itself, unless merged. */
-  resolve(): Transition {
-    let transition: Transition = this;
-    while (transition.target) {
-      transition = transition.target;
-    }
-    return transition;
-  }
-
-  add() {
-    this.resolve().count++;
-  }
-
-  decrement() {
-    const transition = this.resolve();
-    if (--transition.count === 0) {
-      if (transition.host || transition.holders) {
-        transition.commit();
-      }
-      const callbacks = transition.callbacks;
-      if (callbacks) {
-        transition.callbacks = null;
-        for (const cb of callbacks) {
-          cb();
-        }
-      }
-    }
-  }
-
-  /** Calls `cb` once nothing waits anymore (right away if nothing waits). */
-  onReady(cb: () => void) {
-    if (this.count) {
-      (this.callbacks ||= []).push(cb);
-    } else {
-      cb();
-    }
-  }
-
-  /** `holder`, a region or list of `node`, holds content for this transition. */
-  hold(holder: Holder, node: ComponentNode | null) {
-    const transition = this.resolve();
-    (transition.holders ||= new Set()).add(holder);
-    if (node) {
-      transition.waitFrom(node);
-    }
-  }
-
-  /**
-   * `node` waits for this transition, and so do the components that updated
-   * its props in the current flush (and so on, up to the host).
-   */
-  waitFrom(node: ComponentNode) {
-    for (let n: ComponentNode | null = node; n; n = n.parent) {
-      this.join(n);
-      if (n === this.host || !updatedInFlush || !updatedInFlush.has(n)) {
-        break;
-      }
-    }
-  }
-
-  /** The dom of `node` waits for this transition. */
-  join(node: ComponentNode) {
-    const transition = this.resolve();
-    const other = node.pendingTransition && node.pendingTransition.resolve();
-    if (other === transition) {
-      return;
-    }
-    if (other) {
-      transition.merge(other);
-    } else {
-      node.pendingTransition = transition;
-      waitingNodes++;
-      (transition.joined ||= []).push(node);
-    }
-  }
-
-  /** `other` becomes part of this transition. */
-  merge(other: Transition) {
-    other.target = this;
-    this.count += other.count;
-    other.count = 0;
-    if (other.holders) {
-      for (const holder of other.holders) {
-        (this.holders ||= new Set()).add(holder);
-      }
-    }
-    const nodes = other.joined ? other.joined.slice() : [];
-    if (other.host) {
-      nodes.push(other.host);
-    }
-    for (const node of nodes) {
-      if (node.pendingTransition && node.pendingTransition.resolve() === this) {
-        node.pendingTransition = this;
-        (this.joined ||= []).push(node);
-      }
-    }
-    if (other.deferred) {
-      this.deferred = (this.deferred || []).concat(other.deferred);
-    }
-    (this.merged ||= []).push(other);
-    if (other.merged) {
-      this.merged.push(...other.merged);
-    }
-    other.holders = other.joined = other.deferred = other.merged = null;
-  }
-
-  commit() {
-    this.committed = true;
-    if (this.merged) {
-      for (const transition of this.merged) {
-        transition.committed = true;
-      }
-    }
-    const nodes = this.joined || [];
-    if (this.host) {
-      nodes.push(this.host);
-    }
-    this.joined = null;
-    for (const node of nodes) {
-      if (node.pendingTransition && node.pendingTransition.resolve() === this) {
-        node.pendingTransition = null;
-        waitingNodes--;
-      }
-    }
-    // the whole update is applied (new contents inserted, deferred render
-    // effects and the ones they cause run), then the new components are mounted
-    const previousBatch = mountBatch;
-    const batch: Owner[] = (mountBatch = []);
-    try {
-      const holders = this.holders;
-      if (holders) {
-        this.holders = null;
-        for (const holder of holders) {
-          holder.commit();
-        }
-      }
-      const deferred = this.deferred;
-      if (deferred) {
-        this.deferred = null;
-        for (const effect of deferred) {
-          // the ones of a removed content are disposed
-          if (!(effect.flags & ComputationFlags.DISPOSED)) {
-            invalidateComputation(effect);
-          }
-        }
-      }
-      flushRenderEffects();
-    } finally {
-      mountBatch = previousBatch;
-    }
-    for (const owner of batch) {
-      if (!owner.disposed) {
-        mountOwner(owner);
-      }
-    }
-  }
-}
-
-// owners whose content was inserted during a commit, mounted at its end
-let mountBatch: Owner[] | null = null;
-
-// components whose props were updated in the current flush
-let updatedInFlush: Set<ComponentNode> | null = null;
-
-export function markPropsUpdated(node: ComponentNode) {
-  if (!updatedInFlush) {
-    updatedInFlush = new Set();
-    // after the flush
-    Promise.resolve().then(() => (updatedInFlush = null));
-  }
-  updatedInFlush.add(node);
-}
-
-/**
- * The component an update of `node` belongs to: `node`, or if its props were
- * updated in the current flush, the component that updated them (and so on),
- * unless one of them already waits for a transition.
- */
-function updateRoot(node: ComponentNode): ComponentNode {
-  while (!node.pendingTransition && node.parent && updatedInFlush && updatedInFlush.has(node)) {
-    node = node.parent;
-  }
-  return node;
-}
-
-/**
- * The transition an update of `node` waits for (created if needed), see
- * updateRoot.
- */
-export function transitionForUpdate(node: ComponentNode): Transition {
-  const root = updateRoot(node);
-  if (root.pendingTransition) {
-    return root.pendingTransition.resolve();
-  }
-  waitingNodes++;
-  return (root.pendingTransition = new Transition(root));
-}
-
-// number of components waiting for a transition
-let waitingNodes = 0;
-
-/**
- * The transition for which a render effect of `kind`, created in `owner`, is
- * deferred (null if it can run):
- * - if its component waits for a transition, its LEAF effects, and all the
- *   effects of a content to remove;
- * - otherwise, if an ancestor waits for a transition, all its effects (as the
- *   vdom runtime delayed a rendering while an ancestor was rendering).
- */
-function deferringTransition(owner: Owner, kind: EffectKind): Transition | null {
-  const node = owner.node;
-  if (!node || !isCommitted(owner)) {
-    return null;
-  }
-  const pending = node.pendingTransition;
-  if (pending) {
-    return kind === EffectKind.LEAF || isDoomed(owner) ? pending.resolve() : null;
-  }
-  for (let parent = node.parent; parent; parent = parent.parent) {
-    if (parent.pendingTransition) {
-      return parent.pendingTransition.resolve();
-    }
-  }
-  return null;
-}
-
-/** Whether the content of `owner` is in the dom (or not held by anything). */
-export function isCommitted(owner: Owner): boolean {
-  const transition = owner.transition;
-  return !transition || transition.committed;
-}
-
-/**
- * Marks the content of `owner` as to be removed when the transition commits:
- * the components in it waiting for onWillUpdateProps no longer delay anything.
- */
-function doom(owner: Owner) {
-  owner.doomed = true;
-  releaseWaits(owner);
-}
-
-function releaseWaits(owner: Owner) {
-  for (const component of owner.components) {
-    component.propsWait?.();
-    if (component.owner) {
-      releaseWaits(component.owner);
-    }
-  }
-  if (owner.children) {
-    for (const child of owner.children) {
-      releaseWaits(child);
-    }
-  }
-}
-
-/** Whether the content of `owner` is in a content to remove (in its component). */
-function isDoomed(owner: Owner | null): boolean {
-  for (; owner; owner = owner.parent) {
-    if (owner.doomed) {
-      return true;
-    }
-  }
-  return false;
-}
-
-// the transition in which contents are being created
-let currentTransition: Transition | null = null;
-
-export function getCurrentTransition(): Transition | null {
-  return currentTransition;
-}
-
-/** Runs `fn` with `transition` as the current transition. */
-export function inTransition<T>(transition: Transition | null, fn: () => T): T {
-  const previous = currentTransition;
-  currentTransition = transition;
-  try {
-    return fn();
-  } finally {
-    currentTransition = previous;
-  }
-}
-
-/**
- * Starts replacing the content of a holder (a region or a list, created in
- * `owner`). Returns the transition in which to build the new content, and
- * whether to insert it right away: when the holder's own content is not in the
- * dom yet. Otherwise, the transition cannot commit until `canInsertNow` or
- * `transition.decrement()` is called (so that the holder can drop the content
- * it held before building the new one).
- */
-function beginReplace(owner: Owner): [Transition | null, boolean] {
-  const outer = owner.transition;
-  if (outer && !outer.committed) {
-    return [outer, true];
-  }
-  const host = owner.node;
-  let transition: Transition;
-  if (host) {
-    const root = updateRoot(host);
-    transition = root.pendingTransition ? root.pendingTransition.resolve() : new Transition(root);
-  } else {
-    transition = new Transition();
-  }
-  transition.count++;
-  return [transition, false];
-}
-
-/**
- * Whether the content just built in `transition` (see beginReplace) can be
- * inserted right away: nothing waits, and its host holds nothing else.
- */
-function canInsertNow(transition: Transition): boolean {
-  const host = transition.host;
-  if (transition.count === 1 && !(host && host.pendingTransition === transition)) {
-    transition.count = 0;
-    transition.committed = true;
-    return true;
-  }
-  return false;
-}
-
-// -----------------------------------------------------------------------------
-// Owner
+// Ownership
 // -----------------------------------------------------------------------------
 
 export class Owner {
@@ -458,10 +64,6 @@ export class Owner {
   children: Set<Owner> | null = null;
   cleanups: (() => void)[] | null = null;
   disposed = false;
-  // the transition in which this owner was created
-  transition: Transition | null = currentTransition;
-  // whether its content is to be removed when a transition commits
-  doomed = false;
 
   /**
    * `register` is false for the owner of a component's content: it gets its
@@ -536,24 +138,11 @@ export function getCurrentOwner(): Owner {
  */
 export function create<T>(owner: Owner, fn: () => T): T {
   const previousOwner = currentOwner;
-  const previousComputation = getCurrentComputation();
   currentOwner = owner;
-  setComputation(undefined);
   try {
-    return fn();
+    return untrack(fn);
   } finally {
     currentOwner = previousOwner;
-    setComputation(previousComputation);
-  }
-}
-
-function untracked<T>(fn: () => T): T {
-  const previousComputation = getCurrentComputation();
-  setComputation(undefined);
-  try {
-    return fn();
-  } finally {
-    setComputation(previousComputation);
   }
 }
 
@@ -562,18 +151,8 @@ export function addCleanup(fn: () => void) {
   (getCurrentOwner().cleanups ||= []).push(fn);
 }
 
-/**
- * The kinds of render effects:
- * - LEAF: updates the dom of a block (or a text). Deferred while the component
- *   holds new content (see Transitions).
- * - STRUCTURAL: the effect of a region or a list, which decides which contents
- *   exist (and holds new ones). Runs before the other kinds in a flush, so
- *   that they know whether the component holds new content.
- * - PROPS: computes the props of a child component (whose updateProps waits
- *   for the transition of its parent). Runs before the LEAF ones, as an async
- *   onWillUpdateProps starts a transition.
- * These run parents first. BOUNDARY effects decide visibility last, inside out.
- */
+// Structural changes run before props and leaf bindings. Boundaries decide
+// visibility last, inside out, after every binding has had a chance to suspend.
 export const enum EffectKind {
   LEAF = 0,
   STRUCTURAL = 1,
@@ -592,15 +171,7 @@ const kindDepth = [2 * KIND_DEPTH, 0, KIND_DEPTH];
  */
 export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF) {
   const owner = getCurrentOwner();
-  let created = false;
   const effect = createComputation(() => {
-    if (created && waitingNodes) {
-      const transition = deferringTransition(owner, kind);
-      if (transition) {
-        (transition.deferred ||= []).push(effect);
-        return;
-      }
-    }
     try {
       fn();
     } catch (error) {
@@ -620,7 +191,6 @@ export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF)
     kind === EffectKind.BOUNDARY ? 4 * KIND_DEPTH - owner.depth : owner.depth + kindDepth[kind];
   owner.effects.push(effect);
   updateComputation(effect);
-  created = true;
 }
 
 // -----------------------------------------------------------------------------
@@ -635,7 +205,6 @@ export function mountTree(node: ComponentNode, reveal = false) {
   if (
     node.status === STATUS.DESTROYED ||
     (node.status === STATUS.MOUNTED && !reveal) ||
-    node.pending ||
     node.owner.boundary?.hidden
   ) {
     return;
@@ -670,18 +239,9 @@ function mountOwnerComponents(owner: Owner) {
   }
 }
 
-/**
- * Called once the content of `owner` is inserted in its parent: its components
- * are mounted if their host is, and if that content is in the dom (it is not
- * if it belongs to a transition that did not commit, which mounts it later).
- * Otherwise, the host mounts them when it is mounted itself.
- */
+/** Mount newly inserted content. A detached host mounts its own children later. */
 export function mountOwner(owner: Owner) {
-  if (mountBatch) {
-    mountBatch.push(owner);
-    return;
-  }
-  if (owner.node && owner.node.status === STATUS.MOUNTED && isCommitted(owner)) {
+  if (owner.node?.status === STATUS.MOUNTED) {
     mountOwnerComponents(owner);
   }
 }
@@ -812,30 +372,12 @@ export class LazyValue {
 
 const NO_KEY = {};
 
-interface PendingContent {
-  key: any;
-  content: Content;
-  owner: Owner | null;
-}
-
-/**
- * A region holds one sub-content (an empty text when there is nothing to
- * show), owned by a dedicated owner so that it can be disposed independently.
- * It has no anchor: a new sub-content is inserted before the current one.
- *
- * Each sub-content has a key, which identifies what it shows. A new
- * sub-content may have to wait for a transition (see Transitions above): it is
- * then `pending`, and the current one stays in place until it commits.
- */
-abstract class Region implements Content, Holder {
+/** A region replaces its current DOM range in place, without a separate anchor. */
+export abstract class Region implements Content {
   owner: Owner;
   content: Content = null as any;
   contentOwner: Owner | null = null;
-  // key of the content shown
-  shownKey: any = NO_KEY;
-  // key of the content to show: the pending one if any, or the shown one
   key: any = NO_KEY;
-  pending: PendingContent | null = null;
 
   constructor() {
     this.owner = getCurrentOwner();
@@ -844,7 +386,7 @@ abstract class Region implements Content, Holder {
   /** Runs the render effect of the region (which sets its content). */
   init(fn: () => void, kind = EffectKind.STRUCTURAL) {
     renderEffect(fn, kind);
-    // the first run failed (and the error was handled): show nothing
+    // A suspended or failed first read still needs a position in the DOM.
     this.content ||= new TextContent("");
   }
 
@@ -864,86 +406,29 @@ abstract class Region implements Content, Holder {
     return this.content.lastNode();
   }
 
-  /**
-   * Shows the sub-content `build` creates for `key` (in a new owner, unless
-   * `withOwner` is false: for a content that owns nothing). The new content is
-   * created first, then inserted in place of the current one, right away or
-   * when its transition commits.
-   */
   replace(key: any, build: (() => Content) | null, withOwner = true) {
-    this.key = key;
-    untracked(() => {
-      if (this.content && key === this.shownKey) {
-        // back to the content shown: the pending one is dropped
-        if (this.contentOwner) {
-          this.contentOwner.doomed = false;
-        }
-        this.dropPending();
+    untrack(() => {
+      if (!build || !withOwner) {
+        this.show(key, build ? build() : text(""), null);
         return;
       }
-      let transition: Transition | null;
-      let now: boolean;
-      if (this.content) {
-        [transition, now] = beginReplace(this.owner);
-        this.dropPending();
-      } else {
-        // first content: it is part of the content being created
-        transition = this.owner.transition;
-        now = true;
-      }
-      let owner: Owner | null = null;
+      const owner = new Owner(this.owner.node, this.owner);
       let content: Content;
       try {
-        if (!build) {
-          content = new TextContent("");
-        } else if (withOwner) {
-          content = inTransition(transition, () => {
-            owner = new Owner(this.owner.node, this.owner);
-            return create(owner, build);
-          });
-        } else {
-          content = build();
-        }
+        content = create(owner, build);
       } catch (error) {
-        if (!now) {
-          transition!.decrement();
-        }
+        owner.dispose();
         throw error;
       }
-      if (now || canInsertNow(transition!)) {
-        this.show(key, content, owner);
-      } else {
-        this.pending = { key, content, owner };
-        if (this.contentOwner) {
-          doom(this.contentOwner);
-        }
-        transition!.hold(this, this.owner.node);
-        transition!.decrement();
-      }
+      this.show(key, content, owner);
     });
-  }
-
-  dropPending() {
-    const pending = this.pending;
-    if (pending) {
-      this.pending = null;
-      pending.owner?.dispose();
-    }
-  }
-
-  commit() {
-    const pending = this.pending;
-    if (pending && !this.owner.disposed) {
-      this.pending = null;
-      this.show(pending.key, pending.content, pending.owner);
-    }
   }
 
   /** Replaces the current sub-content by `content`. */
   show(key: any, content: Content, owner: Owner | null) {
     const previous = this.content;
     const previousOwner = this.contentOwner;
-    this.shownKey = key;
+    this.key = key;
     this.content = content;
     this.contentOwner = owner;
     if (previous) {
@@ -985,7 +470,7 @@ export class LoadingRegion extends Region {
   }
 
   get hidden(): boolean {
-    return this.shownKey === true || this.readers > 0 || !!this.owner.boundary?.hidden;
+    return this.key === true || this.readers > 0 || !!this.owner.boundary?.hidden;
   }
 
   // A portal lives outside the default slot's DOM range. Its render effect
@@ -1089,14 +574,6 @@ class Out extends Region {
       } else {
         const str = toText(value);
         if (this.key === OUT_TEXT) {
-          // a text is shown or pending: it is updated in place
-          if (this.text !== str) {
-            this.text = str;
-            ((this.pending || this).content as TextContent).node.data = str;
-          }
-        } else if (this.shownKey === OUT_TEXT) {
-          // back to the text shown
-          this.replace(OUT_TEXT, null);
           if (this.text !== str) {
             this.text = str;
             (this.content as TextContent).node.data = str;
@@ -1106,7 +583,6 @@ class Out extends Region {
           this.replace(OUT_TEXT, () => new TextContent(str), false);
         }
       }
-      // mostly updates a text, which a transition defers
     }, EffectKind.LEAF);
   }
 }
@@ -1142,7 +618,6 @@ export function prepareList(collection: unknown): [unknown[], unknown[], number]
 }
 
 interface Row {
-  key: any;
   owner: Owner;
   content: Content;
   item: Signal<any>;
@@ -1166,23 +641,12 @@ const NO_LAST = 2;
 const NO_INDEX = 4;
 const NO_VALUE = 8;
 
-/** The rows a list shows (or will show, once its transition commits). */
-interface ListState {
-  rows: Row[];
-  map: Map<any, Row>;
-  keys: any[];
-  values: any[];
-}
-
 /**
  * A keyed list. Its render effect reads the collection and the keys only:
  * rows are created once, and their loop variables are signals, so a kept row
  * only updates what depends on a changed variable.
- *
- * When new rows wait for a transition, the whole update is held (kept rows
- * get their new values when it commits).
  */
-class List implements Content, Holder {
+class List implements Content {
   anchor: Text = document.createTextNode("");
   owner: Owner;
   ctx: any;
@@ -1191,8 +655,6 @@ class List implements Content, Holder {
   rowFn: (ctx: any) => Content;
   rows: Row[] = [];
   map: Map<any, Row> = new Map();
-  pending: ListState | null = null;
-  initialized = false;
 
   constructor(
     collectionFn: () => any,
@@ -1259,16 +721,14 @@ class List implements Content, Holder {
           rowKeys[i] = i;
         }
       }
-      untracked(() => this.update(keys, values, rowKeys));
+      untrack(() => this.update(keys, values, rowKeys));
     }, EffectKind.STRUCTURAL);
-    this.initialized = true;
   }
 
-  createRow(item: any, value: any, index: number, n: number, key: any): Row {
+  createRow(item: any, value: any, index: number, n: number): Row {
     const owner = new Owner(this.owner.node, this.owner);
     const noFlags = this.noFlags;
     const row: Row = {
-      key,
       owner,
       content: null as any,
       item: signal(item),
@@ -1301,85 +761,14 @@ class List implements Content, Holder {
 
   update(keys: any[], values: any[], rowKeys: any[]) {
     const n = rowKeys.length;
-    let transition: Transition | null;
-    let now: boolean;
-    if (this.initialized) {
-      [transition, now] = beginReplace(this.owner);
-    } else {
-      // first rows: they are part of the content being created
-      transition = this.owner.transition;
-      now = true;
-    }
-    const shown = this.map;
-    const previous = this.pending;
-    const map = new Map();
-    const rows: Row[] = new Array(n);
+    const rows = new Array<Row>(n);
+    const map = new Map<any, Row>();
     for (let i = 0; i < n; i++) {
       const key = rowKeys[i];
-      const row = shown.get(key) || (previous && previous.map.get(key));
-      if (row) {
-        map.set(key, row);
-        rows[i] = row;
-      }
+      const row = this.map.get(key) ?? this.createRow(keys[i], values[i], i, n);
+      rows[i] = row;
+      map.set(key, row);
     }
-    if (previous) {
-      // rows created for the previous held update, and no longer needed
-      this.pending = null;
-      for (const row of previous.rows) {
-        if (row.isNew && map.get(row.key) !== row) {
-          row.owner.dispose();
-        }
-      }
-    }
-    try {
-      inTransition(transition, () => {
-        for (let i = 0; i < n; i++) {
-          let row = rows[i];
-          if (!row) {
-            const key = rowKeys[i];
-            row = this.createRow(keys[i], values[i], i, n, key);
-            map.set(key, row);
-            rows[i] = row;
-          } else if (row.isNew) {
-            // created for a held update: not in the dom, updated right away
-            setRow(row, keys[i], values[i], i, n);
-          }
-        }
-      });
-    } catch (error) {
-      if (!now) {
-        transition!.decrement();
-      }
-      throw error;
-    }
-    const state: ListState = { rows, map, keys, values };
-    if (now || canInsertNow(transition!)) {
-      this.show(state);
-    } else {
-      this.pending = state;
-      for (const [key, row] of shown) {
-        if (map.get(key) === row) {
-          row.owner.doomed = false;
-        } else {
-          doom(row.owner);
-        }
-      }
-      transition!.hold(this, this.owner.node);
-      transition!.decrement();
-    }
-  }
-
-  commit() {
-    const pending = this.pending;
-    if (pending && !this.owner.disposed) {
-      this.pending = null;
-      this.show(pending);
-    }
-  }
-
-  show(state: ListState) {
-    const { rows, map, keys, values } = state;
-    const n = rows.length;
     const oldMap = this.map;
     let removed: Row[] | null = null;
     for (const [key, row] of oldMap) {

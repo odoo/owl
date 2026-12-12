@@ -214,6 +214,37 @@ exports[`lifecycle hooks > destroy new children before being mountged 3`] = `
 }"
 `;
 
+exports[`lifecycle hooks > effect sees the updated prop 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state.a}));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`lifecycle hooks > effect sees the updated prop 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  
+  let block1 = createBlock(\`<div/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
 exports[`lifecycle hooks > hooks are called in proper order in widget creation/destruction 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -365,14 +396,18 @@ exports[`lifecycle hooks > lifecycle semantics, part 4 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component, toggle } = helpers;
+  let { component, toggle, makeSlots } = helpers;
   
   return function template(ctx, node) {
-    const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    return c1;
-  }]);
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c2 = toggle(() => (ctx1['this'].state.hasChild) ? 0 : -1, [() => {
+      const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+      return c1;
+    }]);
     return c2;
+  }, __ctx: ctx}});
+    const c3 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    return c3;
   }
 }"
 `;
@@ -394,11 +429,14 @@ exports[`lifecycle hooks > lifecycle semantics, part 4 4`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  let { out } = helpers;
   
-  let block1 = createBlock(\`<div/>\`);
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
+    const c1 = out(() => (ctx['this'].data()));
+    b1.insert(0, c1);
     return b1;
   }
 }"
@@ -550,37 +588,6 @@ exports[`lifecycle hooks > mounted, willunmount, willdestroy hook, same componen
 }"
 `;
 
-exports[`lifecycle hooks > patched hook is called after updateProps 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state.a}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > patched hook is called after updateProps 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
 exports[`lifecycle hooks > patched hook is called after updating State 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -649,6 +656,44 @@ exports[`lifecycle hooks > render in willPatch 1`] = `
 }"
 `;
 
+exports[`lifecycle hooks > setup and mount on subwidget rendered after main is mounted in some other position 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component, toggle } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block2 = createBlock(\`<div/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c2 = toggle(() => (ctx['this'].state.ok) ? 0 : 1, [() => {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    return c1;
+  }, () => {
+    const b2 = block2();
+    return b2;
+  }]);
+    b1.insert(0, c2);
+    return b1;
+  }
+}"
+`;
+
+exports[`lifecycle hooks > setup and mount on subwidget rendered after main is mounted in some other position 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  
+  let block1 = createBlock(\`<div/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
 exports[`lifecycle hooks > sub widget (inside sub node): hooks are correctly called 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -671,20 +716,6 @@ exports[`lifecycle hooks > sub widget (inside sub node): hooks are correctly cal
   let { createBlock } = bdom;
   
   let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > timeout in onWillStart doesn't emit a console log if app is destroyed 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span/>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
@@ -755,129 +786,6 @@ exports[`lifecycle hooks > willPatch, patched hook are called on subsubcomponent
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].state.n}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > willStart hook is called on sub component 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    return c1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > willStart hook is called on sub component 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > willStart is called 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>simple vnode</span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > willStart is called with component as this 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>simple vnode</span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > willStart, mounted on subwidget rendered after main is mounted in some other position 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c2 = toggle(() => (ctx['this'].state.ok) ? 0 : 1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    return c1;
-  }, () => {
-    const b2 = block2();
-    return b2;
-  }]);
-    b1.insert(0, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > willStart, mounted on subwidget rendered after main is mounted in some other position 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > willUpdateProps hook is called 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].state.n}));
-    return c1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > willUpdateProps hook is called 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.n));
     b1.insert(0, c1);
     return b1;
   }

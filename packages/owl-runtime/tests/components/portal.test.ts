@@ -2,7 +2,8 @@ import {
   App,
   Component,
   onError,
-  onWillStart,
+  computed,
+  Loading,
   Plugin,
   Portal,
   providePlugins,
@@ -334,19 +335,17 @@ test("error in portaled content propagates to outer onError", async () => {
   let caught: any = null;
 
   class Broken extends Component {
-    static template = xml`<span>ok</span>`;
-    setup() {
-      onWillStart(async () => {
-        throw new Error("boom");
-      });
-    }
+    static template = xml`<span t-out="this.value()"/>`;
+    value = computed(async () => {
+      throw new Error("boom");
+    });
   }
 
   class Root extends Component {
-    static components = { Portal, Broken };
+    static components = { Portal, Broken, Loading };
     static template = xml`
       <Portal target="this.target">
-        <Broken/>
+        <Loading><Broken/></Loading>
       </Portal>
     `;
     target = target;
@@ -367,26 +366,21 @@ test("error in portaled content propagates to outer onError", async () => {
   app.destroy();
 });
 
-test("waits for descendant onWillStart before mounting", async () => {
+test("a loading boundary inside a portal reveals its content when ready", async () => {
   const target = makeOutside("portal-target-10");
   target.dataset.testPortal = "1";
   const rpc = makeDeferred<string>();
 
   class AsyncChild extends Component {
-    static template = xml`<span class="payload" t-out="this.data"/>`;
-    data = "";
-    setup() {
-      onWillStart(async () => {
-        this.data = await rpc;
-      });
-    }
+    static template = xml`<span class="payload" t-out="this.data()"/>`;
+    data = computed(() => rpc);
   }
 
   class Root extends Component {
-    static components = { Portal, AsyncChild };
+    static components = { Portal, AsyncChild, Loading };
     static template = xml`
       <Portal target="this.target">
-        <AsyncChild/>
+        <Loading><AsyncChild/></Loading>
       </Portal>
     `;
     target = target;
@@ -421,16 +415,17 @@ test("position: content is placed in position order, not in mount order", async 
 
   class Slow extends Component {
     static template = xml`<span class="payload">A</span>`;
-    setup() {
-      onWillStart(() => def);
-    }
   }
 
   class Root extends Component {
-    static components = { Portal, Slow };
+    static components = { Portal, Slow, Loading };
+    ready = computed(async () => {
+      await def;
+      return true;
+    });
     static template = xml`
       <div class="src">
-        <Portal target="this.target" position="0"><Slow/></Portal>
+        <Loading><Portal t-if="this.ready()" target="this.target" position="0"><Slow/></Portal></Loading>
         <Portal target="this.target" position="1"><span class="payload">B</span></Portal>
       </div>
     `;
@@ -441,7 +436,7 @@ test("position: content is placed in position order, not in mount order", async 
   await app.createRoot(Root).mount(fixture);
   await nextTick();
 
-  // "A" is still held back by its onWillStart, so only "B" has mounted.
+  // Only B has mounted while A is loading.
   expect(orderIn(target)).toBe("B");
 
   def.resolve();
@@ -594,16 +589,17 @@ test("position: multi-root content is placed as a unit", async () => {
       <span class="payload">A1</span>
       <span class="payload">A2</span>
     `;
-    setup() {
-      onWillStart(() => def);
-    }
   }
 
   class Root extends Component {
-    static components = { Portal, Slow };
+    static components = { Portal, Slow, Loading };
+    ready = computed(async () => {
+      await def;
+      return true;
+    });
     static template = xml`
       <div class="src">
-        <Portal target="this.target" position="0"><Slow/></Portal>
+        <Loading><Portal t-if="this.ready()" target="this.target" position="0"><Slow/></Portal></Loading>
         <Portal target="this.target" position="1">
           <span class="payload">B1</span>
           <span class="payload">B2</span>
@@ -747,16 +743,17 @@ test("portals without a position keep appending in mount order", async () => {
 
   class Slow extends Component {
     static template = xml`<span class="payload">A</span>`;
-    setup() {
-      onWillStart(() => def);
-    }
   }
 
   class Root extends Component {
-    static components = { Portal, Slow };
+    static components = { Portal, Slow, Loading };
+    ready = computed(async () => {
+      await def;
+      return true;
+    });
     static template = xml`
       <div class="src">
-        <Portal target="this.target"><Slow/></Portal>
+        <Loading><Portal t-if="this.ready()" target="this.target"><Slow/></Portal></Loading>
         <Portal target="this.target"><span class="payload">B</span></Portal>
       </div>
     `;

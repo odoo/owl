@@ -32,7 +32,7 @@ The kinds of content:
 - a **region**: a structural node (`t-if`, `t-out`, `t-key`, dynamic tags,
   dynamic `t-call` and slots, dynamic components) holding one sub-content;
 - a **list** (`t-foreach`), holding one sub-content per row;
-- a **component** (`ComponentNode` is a content);
+- a component site that holds the range rendered by its child,
 - an event catcher (`t-on` on a component or a slot).
 
 ## Blocks
@@ -130,13 +130,10 @@ queued run is then skipped), instead of the span reading `null.name`. The order
 in which effects subscribe to a signal is not enough: an effect re-subscribes
 when it re-runs, which moves it after the others.
 
-Render effects are of three kinds, run in this order (each one parents first):
-the effects of regions and lists (structural), then the ones computing the
-props of child components, then the other ones (attributes, texts). The kind
-is added to the depth (`kindDepth` in `content.ts`), and an effect queued
-during the flush is merged into the rest of the queue: the next effect to run
-is always the one with the lowest depth. This lets the effects that may start
-a transition (see Transitions) run before the ones it would defer.
+The queue orders structural work first, then child props, then leaf bindings.
+Each group runs parents first. A newly queued effect joins the remaining
+work at its depth. Loading boundaries run last, inside out, so an inner
+fallback can itself suspend before the outer boundary decides what to show.
 
 A render effect may cause a write to a value it just read, during its own run:
 for instance, a component it creates writes it in `setup`, or an error it
@@ -172,93 +169,35 @@ getters on per-row signals. When the collection changes:
 
 ## Components
 
-A component is created by a render effect of its parent, which computes its
-props: the first run creates the component, the next ones call `updateProps`.
-The component is not re-rendered: `onWillUpdateProps` hooks run, then the new
-props are applied, and the props signals (see `useProps`) notify the render
-effects that read them. The keys of `useProps()` without a schema are reactive
-too. A component that is not mounted yet gets no new props: it is destroyed
-and created again with them (as with the vdom runtime, its `onWillStart`
-hooks run again).
+A props effect creates its child on the first successful read. If a prop is
+pending, the site holds an empty text node until that read succeeds. Later
+updates apply props to the same instance, including while its DOM is detached.
+Development mode validates the incoming values first. Each `useProps` applies
+its own defaults and updates its signals.
 
-Slots are created once (their attributes are getters, computed when read), and
-instantiated where the child calls them, with the parent's context and the
-child as host (components in a slot are children of the host).
+Construction and `setup()` are synchronous. A slot uses the caller's context
+and the child as host. Components in the slot are children of that host.
+`onMounted` runs on first visible insertion, children before parents. Unmount
+and disposal happen when the content leaves the tree.
 
-`onWillStart` hooks that return no promise do not delay the rendering. When
-one returns a promise, the component renders once it resolves, and the content
-containing it is inserted in the dom only then (see Transitions). An async
-`onWillUpdateProps` delays the update of the parent in the same way.
+## Loading
 
-`onMounted` hooks run once a component's content is in the dom: when the root
-is inserted, when a region inserts a new sub-content under a mounted host, or
-at the end of the commit of a transition (once all its updates are applied).
-They run in reverse creation order (children before their parent, last
-sibling first).
+An async computed starts when read. If its result is pending, the render
+effect stays subscribed and registers with the closest `Loading` boundary.
+Resolution retries the binding. A successful retry or disposal releases the
+reader. A retry that suspends again still counts as a single reader.
 
-Errors in a render effect, in a component's creation or in its hooks go to the
-`onError` handlers of the component, then of its parents. An unhandled error
-destroys the app (or rejects the mount promise).
+The boundary owns the default slot for its whole lifetime. While readers are
+waiting, it detaches that range and creates the fallback in a separate owner.
+Bindings keep updating the detached DOM. When all readers are ready, the
+boundary disposes the fallback, restores the range and mounts any new children.
+Portals follow the same visibility decision. Siblings outside the boundary
+can update independently.
 
-## Transitions
-
-As with the vdom runtime, an update appears in the dom at once, only when all
-the `onWillStart` hooks of the components it creates, and all the async
-`onWillUpdateProps` hooks of the components it updates, are resolved. Until
-then, the dom of the components involved does not change.
-
-A **transition** counts what it waits for: the components created in it
-waiting for `onWillStart` (such a component renders its content in the same
-transition once its hooks resolve, so its own children are waited for too),
-and the components waiting for `onWillUpdateProps`. When the count drops to
-zero, the transition commits: the regions and lists holding new content for it
-insert it, the render effects it deferred run (and the ones they cause, right
-away), then the new components are mounted.
-
-- The initial mount of a root is a transition, committed when the root is
-  inserted in its target.
-- A region builds a new sub-content in a transition. If nothing waits, it
-  inserts it right away (the common case: the transition is then just one
-  allocation). Otherwise it holds it as `pending`, and its component waits for
-  the transition (its `pendingTransition`).
-- A region changing again while it holds a content destroys the held one, then
-  builds the new one. Going back to the content shown just destroys it.
-- A list holds its whole update: kept rows get their new values, removed rows
-  are removed and new rows are inserted when the transition commits. An update
-  made in the meantime reuses the rows created for the held one.
-- A region whose own content is not in the dom yet (it was created in a
-  transition that did not commit) does not hold anything: it replaces its
-  content right away, in that transition.
-- While a component waits for a transition, its dom does not change: its
-  render effects are deferred until the commit, except the ones of its regions
-  and lists (which decide what to hold, so its other regions changing in the
-  meantime join the transition) and the ones computing props. A child getting
-  new props waits for the transition too (`join`): its props are applied, its
-  own children get theirs, but its dom does not change either.
-- The render effects of a content to remove at the commit (the current content
-  of a region holding a new one, the removed rows of a list) are all deferred,
-  and disposed with it. Its components waiting for `onWillUpdateProps` no
-  longer delay the transition.
-- While a component waits for a transition, the render effects of its
-  descendants that do not wait for it are deferred too (the vdom runtime
-  delayed a rendering while an ancestor was rendering).
-- A transition started in a component whose props were updated in the current
-  flush is the one of the component that updated them (and so on up): they all
-  wait for it, so an update coming from a component appears at once. For
-  instance, an async `onWillUpdateProps` in a grandchild delays the dom of the
-  component whose state changed.
-- Two transitions that a component would wait for are merged (the one merged
-  forwards its count to the other).
-- A Portal creates its content once mounted, in a transition of its own, and
-  inserts it when it commits.
-
-Differences with the vdom runtime remain where it re-rendered whole
-components: it destroyed and re-created a component waiting for `onWillStart`
-when its parent rendered again for any reason (here, only if its props
-change), and called `onWillUpdateProps` again with the same props in that
-case. And a render effect written to during the creation of a content (e.g. a
-child writing the state of its parent in `setup`) runs again after that
-content is inserted.
+A root can be prepared offscreen. Mount inserts its current content, including
+any fallback. Errors during setup, rendering and lifecycle hooks go to the
+nearest `onError` handler. A pending read with no boundary is an `OwlError`.
+See [the initialization examples](../../../../OWL4_DESIGN.md#synchronous-initialization).
 
 ## Compiled templates
 
@@ -283,8 +222,6 @@ are created once and run later. So the rendering context is never reassigned:
   inserted.
 - Components are created depth first (the vdom runtime created the children
   of a component before its grandchildren).
-- A component waiting for `onWillStart` is re-created only if its props change
-  (see Transitions).
 - Not implemented: Portal `position`, `t-call-block`.
 
 ## Next steps
@@ -293,6 +230,3 @@ are created once and run later. So the rendering context is never reassigned:
   effect of the block, instead of a region with its own effect.
 - Creating and disposing rows costs more than with the vdom (an owner, signals
   and render effects per row): see `tools/benchmark`.
-- Async: suspending render effects on not-ready values (see the Owl 4 design).
-  A boundary showing a fallback instead of holding the current content would
-  be a transition committed right away.

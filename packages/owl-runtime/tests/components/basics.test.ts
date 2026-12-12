@@ -898,7 +898,6 @@ describe("basics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
       ]
     `);
@@ -934,7 +933,6 @@ describe("basics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
       ]
     `);
@@ -946,7 +944,6 @@ describe("basics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willStart",
         "Child:willUnmount",
         "Child:willDestroy",
         "Child:mounted",
@@ -979,7 +976,6 @@ describe("basics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "GrandChild:setup",
-        "GrandChild:willStart",
         "GrandChild:mounted",
       ]
     `);

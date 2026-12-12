@@ -1,36 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`app > app: clear scheduler tasks on destroy 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, toggle, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`A\`);
-    const c3 = toggle(() => (ctx['this'].state.value) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`B\`, () => ({}));
-    return c2;
-  }]);
-    const c4 = multi([c1, c3]);
-    return c4;
-  }
-}"
-`;
-
-exports[`app > app: clear scheduler tasks on destroy 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`B\`);
-    return c1;
-  }
-}"
-`;
-
 exports[`app > can add functions to the bdom 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -131,6 +100,45 @@ exports[`app > can mount app in an iframe 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
+exports[`app > destroy aborts a pending child and drops its queued updates 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { text, component, toggle, makeSlots, multi } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = text(\`A\`);
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c3 = toggle(() => (ctx1['this'].state.value) ? 0 : -1, [() => {
+      const c2 = component(this, ctx1, node, \`B\`, () => ({}));
+      return c2;
+    }]);
+    return c3;
+  }, __ctx: ctx}});
+    const c4 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    const c5 = multi([c1, c4]);
+    return c5;
+  }
+}"
+`;
+
+exports[`app > destroy aborts a pending child and drops its queued updates 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<b><block-child-0/></b>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].value()));
+    b1.insert(0, c1);
     return b1;
   }
 }"

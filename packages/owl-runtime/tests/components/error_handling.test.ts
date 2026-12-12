@@ -2,15 +2,15 @@ import { getCurrentComputation, useScope } from "@odoo/owl-core";
 import {
   App,
   Component,
+  computed,
+  Loading,
   mount,
   onError,
   onMounted,
   onPatched,
   onWillDestroy,
   onWillPatch,
-  onWillStart,
   onWillUnmount,
-  onWillUpdateProps,
   proxy,
   types,
   useProps,
@@ -186,35 +186,32 @@ describe("basics", () => {
     expect(getCurrentComputation()).toBeUndefined();
   });
 
-  test("currentComputation does not leak when a willStart promise rejects after await", async () => {
-    // initiateRender captures the parent's signalComputation as `prev` before
-    // running willStart. If the willStart promise rejects post-await, the
-    // catch must NOT restore currentComputation to `prev` — by then we are in
-    // a fresh microtask and `prev` is stale; pinning currentComputation to it
-    // leaks the parent signalComputation forever.
-    class Child extends Component {
-      static template = xml`<div/>`;
-      setup() {
-        onWillStart(async () => {
+  test.each([true, false])(
+    "async computed errors keep their identity and restore tracking (dev=%s)",
+    async (dev) => {
+      const failure = new Error("failed");
+      const caught = vi.fn();
+      class Child {
+        static template = xml`<div t-out="this.data()"/>`;
+        data = computed(async () => {
           await Promise.resolve();
-          throw new Error("boom");
+          throw failure;
         });
       }
+      class Parent {
+        static template = xml`<Loading><Child/></Loading>`;
+        static components = { Child, Loading };
+        setup() {
+          onError(caught);
+        }
+      }
+      await mount(Parent, fixture, { test: dev });
+      await nextTick();
+      expect(caught).toHaveBeenCalledTimes(1);
+      expect(caught.mock.calls[0][0]).toBe(failure);
+      expect(getCurrentComputation()).toBeUndefined();
     }
-    class Parent extends Component {
-      static template = xml`<Child/>`;
-      static components = { Child };
-    }
-
-    let error: any;
-    try {
-      await mount(Parent, fixture);
-    } catch (e) {
-      error = e;
-    }
-    expect(error).toBeDefined();
-    expect(getCurrentComputation()).toBeUndefined();
-  });
+  );
 
   test("display a nice error if the root component template fails to compile", async () => {
     // This is a special case: mount throws synchronously and we don't have any
@@ -409,25 +406,15 @@ describe("errors and promises", () => {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("errors thrown from async hooks propagate through the mount rejection", async () => {
-    class Root extends Component {
-      static template = xml`<div>abc</div>`;
-      setup() {
-        onWillStart(async () => {
-          await Promise.resolve();
-          throw new Error("boom in onWillStart");
-        });
-      }
+  test("async setup in a child rejects mount", async () => {
+    class Invalid {
+      async setup() {}
     }
-
-    let error: any;
-    try {
-      await mount(Root, fixture, { test: true });
-    } catch (e) {
-      error = e;
+    class Root {
+      static components = { Invalid };
+      static template = xml`<Invalid/>`;
     }
-    expect(error).toBeDefined();
-    expect(error.message).toBe("boom in onWillStart");
+    await expect(mount(Root, fixture)).rejects.toThrow("Invalid.setup() must be synchronous");
   });
 
   test("an error in willPatch call will reject the render promise", async () => {
@@ -652,7 +639,6 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Main:setup",
-        "Main:willStart",
         "Main:mounted",
       ]
     `);
@@ -663,11 +649,9 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "ErrorComponent:setup",
-        "ErrorComponent:willStart",
         "Main:willPatch",
         "ErrorComponent:mounted",
         "PerfectComponent:setup",
-        "PerfectComponent:willStart",
       ]
     `);
     await nextTick();
@@ -689,7 +673,7 @@ describe("can catch errors", () => {
       state = proxy({ value: 1 });
 
       setup() {
-        onWillStart(() => {
+        onMounted(() => {
           useScope();
         });
       }
@@ -724,28 +708,6 @@ describe("can catch errors", () => {
     expect(error).toBe(err);
   });
 
-  test("Errors thrown from user hooks surface as-is (async)", async () => {
-    const err = new Error("test error");
-    class Root extends Component {
-      static template = xml`<t t-out="this.state.value"/>`;
-      state = proxy({ value: 1 });
-
-      setup() {
-        onWillStart(async () => {
-          await nextMicroTick();
-          throw err;
-        });
-      }
-    }
-    let error: any;
-    try {
-      await mount(Root, fixture, { test: true });
-    } catch (e) {
-      error = e;
-    }
-    expect(error).toBe(err);
-  });
-
   test("Errors thrown outside dev mode also surface as-is (sync)", async () => {
     const err = new Error("test error");
     class Root extends Component {
@@ -754,28 +716,6 @@ describe("can catch errors", () => {
 
       setup() {
         onMounted(() => {
-          throw err;
-        });
-      }
-    }
-    let error: any;
-    try {
-      await mount(Root, fixture);
-    } catch (e) {
-      error = e;
-    }
-    expect(error).toBe(err);
-  });
-
-  test("Errors thrown outside dev mode also surface as-is (async)", async () => {
-    const err = new Error("test error");
-    class Root extends Component {
-      static template = xml`<t t-out="this.state.value"/>`;
-      state = proxy({ value: 1 });
-
-      setup() {
-        onWillStart(async () => {
-          await nextMicroTick();
           throw err;
         });
       }
@@ -956,16 +896,12 @@ describe("can catch errors", () => {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("can catch an error in the willStart call", async () => {
+  test("can catch an error from an async computed", async () => {
     class ErrorComponent extends Component {
-      static template = xml`<div>Some text</div>`;
-      setup() {
-        onWillStart(async () => {
-          // we wait a little bit to be in a different stack frame
-          await nextTick();
-          throw new Error("NOOOOO");
-        });
-      }
+      static template = xml`<div t-out="this.data()"/>`;
+      data = computed(async () => {
+        throw new Error("NOOOOO");
+      });
     }
     class ErrorBoundary extends Component {
       static template = xml`
@@ -981,15 +917,16 @@ describe("can catch errors", () => {
       }
     }
     class App extends Component {
-      static template = xml`<div><ErrorBoundary><ErrorComponent /></ErrorBoundary></div>`;
-      static components = { ErrorBoundary, ErrorComponent };
+      static template = xml`<div><ErrorBoundary><Loading><ErrorComponent /></Loading></ErrorBoundary></div>`;
+      static components = { ErrorBoundary, ErrorComponent, Loading };
     }
     await mount(App, fixture);
+    await nextTick();
     expect(fixture.innerHTML).toBe("<div><div>Error handled</div></div>");
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("can catch an error origination from a child's willStart function", async () => {
+  test("can catch an error thrown by a child's setup", async () => {
     class ClassicCompoent extends Component {
       static template = xml`<div>classic</div>`;
     }
@@ -997,9 +934,7 @@ describe("can catch errors", () => {
     class ErrorComponent extends Component {
       static template = xml`<div>Some text</div>`;
       setup() {
-        onWillStart(() => {
-          throw new Error("NOOOOO");
-        });
+        throw new Error("NOOOOO");
       }
     }
     class ErrorBoundary extends Component {
@@ -1063,11 +998,8 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Root:setup",
-        "Root:willStart",
         "ErrorBoundary:setup",
-        "ErrorBoundary:willStart",
         "ErrorComponent:setup",
-        "ErrorComponent:willStart",
         "ErrorComponent:mounted",
         "boom",
         "ErrorBoundary:mounted",
@@ -1106,9 +1038,7 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Root:setup",
-        "Root:willStart",
         "ErrorComponent:setup",
-        "ErrorComponent:willStart",
         "ErrorComponent:mounted",
         "boom",
         "Root:mounted",
@@ -1162,13 +1092,9 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "A:setup",
-        "A:willStart",
         "B:setup",
-        "B:willStart",
         "C:setup",
-        "C:willStart",
         "Boom:setup",
-        "Boom:willStart",
         "Boom:mounted",
         "boom",
         "C:mounted",
@@ -1225,13 +1151,9 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Root:setup",
-        "Root:willStart",
         "OK:setup",
-        "OK:willStart",
         "ErrorBoundary:setup",
-        "ErrorBoundary:willStart",
         "ErrorComponent:setup",
-        "ErrorComponent:willStart",
         "ErrorComponent:mounted",
         "boom",
         "ErrorBoundary:mounted",
@@ -1572,9 +1494,7 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -1629,7 +1549,6 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Parent:mounted",
       ]
     `);
@@ -1643,7 +1562,6 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willStart",
       ]
     `);
     parent.state.hasChild = false;
@@ -1711,17 +1629,12 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Root:setup",
-        "Root:willStart",
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Boom:setup",
-        "Boom:willStart",
         "Boom:mounted",
         "error",
         "OtherChild:setup",
-        "OtherChild:willStart",
         "OtherChild:mounted",
         "Root:mounted",
       ]
@@ -1784,7 +1697,6 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Root:setup",
-        "Root:willStart",
         "Root:mounted",
       ]
     `);
@@ -1797,16 +1709,12 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Boom:setup",
-        "Boom:willStart",
         "Root:willPatch",
         "Boom:mounted",
         "error",
         "OtherChild:setup",
-        "OtherChild:willStart",
       ]
     `);
 
@@ -1827,90 +1735,38 @@ describe("can catch errors", () => {
   });
 });
 
-describe("errors in onWillUpdateProps", () => {
-  test("sync error in onWillUpdateProps is caught by parent onError", async () => {
-    let error: any;
-    class Child extends Component {
-      static template = xml`<div/>`;
-      props = useProps();
+describe("errors while deriving data from new props", () => {
+  test.each(["sync", "async", "local"])("%s error reaches the closest handler", async (mode) => {
+    const error = new Error("invalid value");
+    const parentHandler = vi.fn();
+    const childHandler = vi.fn();
+    class Child {
+      static template = xml`<div t-out="this.value()"/>`;
+      props = useProps(["val"]);
+      value = computed(() => {
+        if (!this.props.val) return "ready";
+        if (mode === "sync") throw error;
+        return Promise.reject(error);
+      });
       setup() {
-        onWillUpdateProps(() => {
-          throw new Error("sync boom");
-        });
+        if (mode === "local") onError(childHandler);
       }
     }
-    class Parent extends Component {
-      static template = xml`<Child val="this.state.val"/>`;
-      static components = { Child };
+    class Parent {
+      static template = xml`<Loading><Child val="this.state.val"/></Loading>`;
+      static components = { Child, Loading };
       state = proxy({ val: 0 });
       setup() {
-        onError((e) => (error = e));
+        onError(parentHandler);
       }
     }
-
-    const parent = await mount(Parent, fixture, { test: true });
-    parent.state.val = 1; // triggers child re-render → onWillUpdateProps throws
-    render(parent);
-    await nextTick();
-    expect(error).toBeDefined();
-    expect(error.message).toBe("sync boom");
-  });
-
-  test("async error in onWillUpdateProps is caught by parent onError", async () => {
-    let error: any;
-    class Child extends Component {
-      static template = xml`<div/>`;
-      props = useProps();
-      setup() {
-        onWillUpdateProps(async () => {
-          await Promise.resolve();
-          throw new Error("async boom");
-        });
-      }
-    }
-    class Parent extends Component {
-      static template = xml`<Child val="this.state.val"/>`;
-      static components = { Child };
-      state = proxy({ val: 0 });
-      setup() {
-        onError((e) => (error = e));
-      }
-    }
-
-    const parent = await mount(Parent, fixture, { test: true });
+    const parent = await mount(Parent, fixture);
     parent.state.val = 1;
-    render(parent);
     await nextTick();
-    await nextTick();
-    expect(error).toBeDefined();
-    expect(error.message).toBe("async boom");
-  });
-
-  test("async error in onWillUpdateProps is caught by child's own onError", async () => {
-    let error: any;
-    class Child extends Component {
-      static template = xml`<div/>`;
-      props = useProps();
-      setup() {
-        onError((e) => (error = e));
-        onWillUpdateProps(async () => {
-          await Promise.resolve();
-          throw new Error("async boom from child");
-        });
-      }
-    }
-    class Parent extends Component {
-      static template = xml`<Child val="this.state.val"/>`;
-      static components = { Child };
-      state = proxy({ val: 0 });
-    }
-
-    const parent = await mount(Parent, fixture, { test: true });
-    parent.state.val = 1;
-    render(parent);
-    await nextTick();
-    await nextTick();
-    expect(error).toBeDefined();
-    expect(error.message).toBe("async boom from child");
+    const [handler, other] =
+      mode === "local" ? [childHandler, parentHandler] : [parentHandler, childHandler];
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][0]).toBe(error);
+    expect(other).not.toHaveBeenCalled();
   });
 });

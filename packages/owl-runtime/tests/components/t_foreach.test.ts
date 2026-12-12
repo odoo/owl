@@ -89,11 +89,8 @@ describe("list of components", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Child:mounted",
         "Parent:mounted",

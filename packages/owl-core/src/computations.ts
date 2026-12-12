@@ -237,18 +237,6 @@ export function invalidateComputation(computation: ComputationAtom) {
 }
 
 /**
- * Runs the render effects queued so far (and the ones they queue) right away,
- * instead of in the next flush. Used by owl-runtime to apply a whole update
- * before calling the onMounted hooks of the components it inserts.
- */
-export function flushRenderEffects() {
-  const [hasError, error] = runRenderEffects();
-  if (hasError) {
-    throw error;
-  }
-}
-
-/**
  * Runs the queued render effects, in ascending `depth` order. Running one may
  * queue others (e.g. a component's props effect notifies its child's render
  * effects): they are merged into the rest of the queue, so that the next
@@ -302,7 +290,7 @@ function runRenderEffects(): [boolean, unknown] {
 }
 
 const batchProcessEffects = batched(processEffects);
-function processEffects() {
+export function processEffects() {
   // render effects first
   let [hasError, error] = runRenderEffects();
   const pending = observers;

@@ -1,11 +1,9 @@
 import {
   onWillDestroy,
-  onWillStart,
   PluginConstructor,
   PluginManager,
   Resource,
   startPlugins,
-  STATUS,
 } from "@odoo/owl-core";
 import { getComponentScope } from "./component_node";
 
@@ -22,10 +20,4 @@ export function providePlugins(
   onWillDestroy(() => manager.destroy());
 
   startPlugins(manager, pluginConstructors);
-
-  if (manager.status < STATUS.MOUNTED) {
-    // Provided plugins registered onWillStart — defer the owning component's
-    // first render until they resolve.
-    onWillStart(() => manager.ready);
-  }
 }

@@ -1,15 +1,11 @@
+import { Component, effect, mount, proxy, signal, types as t, useProps, xml } from "../../src";
 import {
-  Component,
-  effect,
-  mount,
-  onWillUpdateProps,
-  proxy,
-  signal,
-  types as t,
-  useProps,
-  xml,
-} from "../../src";
-import { makeTestFixture, nextTick, snapshotEverything, steps, useLogLifecycle } from "../helpers";
+  makeTestFixture,
+  nextTick,
+  snapshotEverything,
+  steps,
+  useLogLifecycle,
+} from "../helpers";
 
 let fixture: HTMLElement;
 
@@ -270,13 +266,14 @@ test("do not crash when binding anonymous function prop with bind suffix", async
 });
 
 test("bound functions is not referentially equal after update", async () => {
-  let isEqual = false;
+  let isEqual: boolean | undefined;
   class Child extends Component {
     static template = xml`<t t-out="this.props.val"/>`;
     props = useProps();
     setup() {
-      onWillUpdateProps((nextProps: any) => {
-        isEqual = nextProps.fn === this.props.fn;
+      const initial = this.props.fn;
+      effect(() => {
+        isEqual = initial === this.props.fn;
       });
     }
   }
@@ -320,9 +317,7 @@ test("bound functions are considered 'alike'", async () => {
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Parent:setup",
-      "Parent:willStart",
       "Child:setup",
-      "Child:willStart",
       "Child:mounted",
       "Parent:mounted",
     ]
@@ -408,9 +403,7 @@ test(".alike suffix in a simple case", async () => {
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Parent:setup",
-      "Parent:willStart",
       "Child:setup",
-      "Child:willStart",
       "Child:mounted",
       "Parent:mounted",
     ]
@@ -465,11 +458,8 @@ test(".alike suffix in a list", async () => {
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Parent:setup",
-      "Parent:willStart",
       "Todo:setup",
-      "Todo:willStart",
       "Todo:setup",
-      "Todo:willStart",
       "Todo:mounted",
       "Todo:mounted",
       "Parent:mounted",
@@ -512,9 +502,7 @@ test("arrow function props auto-skip re-render when captured variables don't cha
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Parent:setup",
-      "Parent:willStart",
       "Child:setup",
-      "Child:willStart",
       "Child:mounted",
       "Parent:mounted",
     ]
@@ -570,11 +558,8 @@ test("arrow function props re-render when captured variable changes", async () =
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Parent:setup",
-      "Parent:willStart",
       "Todo:setup",
-      "Todo:willStart",
       "Todo:setup",
-      "Todo:willStart",
       "Todo:mounted",
       "Todo:mounted",
       "Parent:mounted",
@@ -588,7 +573,6 @@ test("arrow function props re-render when captured variable changes", async () =
   // elem changed (replaced object), so the child with that elem re-renders
   expect(steps.splice(0)).toMatchInlineSnapshot(`
    [
-     "Todo:willUpdateProps",
      "Parent:willPatch",
      "Todo:willPatch",
      "Todo:patched",
@@ -639,7 +623,7 @@ test("default props don't cause spurious updates with t-props", async () => {
     static template = xml`<t t-out="this.props.b"/>`;
     props = useProps({ a: t.string().optional("default value"), b: t.number() });
     setup() {
-      onWillUpdateProps(() => {
+      effect(() => {
         updates.push(this.props.b);
       });
     }
@@ -669,16 +653,16 @@ test("default props don't cause spurious updates with t-props", async () => {
   // First click: b changes 1 -> 2 → child should update once.
   fixture.querySelector("div")!.click();
   await nextTick();
-  expect(updates).toEqual([1]);
+  expect(updates).toEqual([1, 2]);
 
   // Subsequent clicks: only v changes; b is stable, child must NOT update.
   fixture.querySelector("div")!.click();
   await nextTick();
-  expect(updates).toEqual([1]);
+  expect(updates).toEqual([1, 2]);
 
   fixture.querySelector("div")!.click();
   await nextTick();
-  expect(updates).toEqual([1]);
+  expect(updates).toEqual([1, 2]);
 });
 
 test(".signal suffix promotes a plain value to a signal", async () => {
@@ -723,8 +707,9 @@ test(".signal suffix: signal reference is stable across updates", async () => {
     static template = xml`<t t-out="this.props.count()"/><t t-out="this.props.tick"/>`;
     props = useProps();
     setup() {
-      onWillUpdateProps((nextProps: any) => {
-        sameRef = nextProps.count === this.props.count;
+      const initial = this.props.count;
+      effect(() => {
+        if (this.props.tick) sameRef = this.props.count === initial;
       });
     }
   }
@@ -965,14 +950,14 @@ describe("reactive props (issue #1908)", () => {
     expect(fixture.innerHTML).toBe("<span>b:b</span>");
   });
 
-  test("this.props still reflects the old value inside onWillUpdateProps", async () => {
-    const seen: { next: number; current: number }[] = [];
+  test("effects observe applied prop values", async () => {
+    const seen: number[] = [];
     class Child extends Component {
       static template = xml`<span t-out="this.props.value"/>`;
       props = useProps(["value"]);
       setup() {
-        onWillUpdateProps((nextProps) => {
-          seen.push({ next: nextProps.value, current: this.props.value });
+        effect(() => {
+          seen.push(this.props.value);
         });
       }
     }
@@ -985,7 +970,7 @@ describe("reactive props (issue #1908)", () => {
     const parent = await mount(Parent, fixture);
     parent.state.value = 2;
     await nextTick();
-    expect(seen).toEqual([{ next: 2, current: 1 }]);
+    expect(seen).toEqual([1, 2]);
     expect(fixture.innerHTML).toBe("<span>2</span>");
   });
 });

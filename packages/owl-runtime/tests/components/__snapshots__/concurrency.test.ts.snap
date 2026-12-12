@@ -48,83 +48,16 @@ exports[`Cascading renders after microtaskTick 3`] = `
 }"
 `;
 
-exports[`another scenario with delayed rendering 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, toggle, out, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`A\`);
-    const c3 = toggle(() => (ctx['this'].state.value<15) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`B\`, () => ({value: ctx['this'].state.value}));
-    return c2;
-  }]);
-    const c4 = out(() => (ctx['this'].notify(ctx['this'].state.value)));
-    const c5 = multi([c1, c3, c4]);
-    return c5;
-  }
-}"
-`;
-
-exports[`another scenario with delayed rendering 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, component, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value));
-    const c2 = component(this, ctx, node, \`C\`, () => ({}));
-    const c3 = multi([c1, c2]);
-    return c3;
-  }
-}"
-`;
-
-exports[`another scenario with delayed rendering 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { callHandler, out } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  
-  let block1 = createBlock(\`<button block-handler-0="click"><block-child-0/></button>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`async rendering > destroying a widget before start is over 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`cancelled components are destroyed immediately 1`] = `
+exports[`a child can change its own input during setup without being recreated 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
   let { text, component, toggle, multi } = helpers;
   
   return function template(ctx, node) {
-    const c1 = text(\`A\`);
-    const c3 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`B\`, () => ({n: ctx['this'].state.n}));
+    const c1 = text(\`parent\`);
+    const c3 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
+    const c2 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].state.n}));
     return c2;
   }]);
     const c4 = multi([c1, c3]);
@@ -133,82 +66,47 @@ exports[`cancelled components are destroyed immediately 1`] = `
 }"
 `;
 
-exports[`cancelled components are destroyed immediately 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`B\`);
-    const c2 = component(this, ctx, node, \`C\`, () => ({}));
-    const c3 = multi([c1, c2]);
-    return c3;
-  }
-}"
-`;
-
-exports[`cancelled components are destroyed immediately 5`] = `
+exports[`a child can change its own input during setup without being recreated 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
   let { text } = helpers;
   
   return function template(ctx, node) {
-    const c1 = text(\`C\`);
+    const c1 = text(\`child\`);
     return c1;
   }
 }"
 `;
 
-exports[`changing state before first render does not trigger a render (with parent) 1`] = `
+exports[`child props change at each microtask 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component, toggle } = helpers;
+  let { component } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`TestW\`, () => ({}));
-    return c1;
-  }]);
-    b1.insert(0, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`changing state before first render does not trigger a render (with parent) 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].value));
+    const c1 = component(this, ctx, node, \`ChildA\`, () => ({val: ctx['this'].state.valA}));
     b1.insert(0, c1);
     return b1;
   }
 }"
 `;
 
-exports[`changing state before first render does not trigger a render 1`] = `
+exports[`child props change at each microtask 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
   let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<span><block-child-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value));
+    const c1 = out(() => (ctx['this'].val()));
     b1.insert(0, c1);
     return b1;
   }
@@ -239,994 +137,6 @@ exports[`component destroyed just after render 2`] = `
     const c2 = out(() => (ctx['this'].state.value));
     const c3 = multi([c1, c2]);
     return c3;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 1 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 1 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentC\`, () => ({fromA: ctx['this'].props.fromA, fromB: ctx['this'].state.fromB}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 1 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].someValue()));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 2 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.fromA));
-    b1.insert(0, c1);
-    const c2 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 2 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentC\`, () => ({fromA: ctx['this'].props.fromA, fromB: ctx['this'].state.fromB}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 2 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].props.fromB));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 2bis 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 2bis 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentC\`, () => ({fromA: ctx['this'].props.fromA, fromB: ctx['this'].state.fromB}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 2bis 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].props.fromB));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 3 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 3 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentC\`, () => ({fromA: ctx['this'].props.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 3 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentD\`, () => ({fromA: ctx['this'].props.fromA, fromC: ctx['this'].state.fromC}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 3 4`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<i><block-child-0/><block-child-1/></i>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].someValue()));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 4 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 4 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentC\`, () => ({fromA: ctx['this'].props.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 4 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentD\`, () => ({fromA: ctx['this'].props.fromA, fromC: ctx['this'].state.fromC}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 4 4`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<i><block-child-0/><block-child-1/></i>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].someValue()));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 5 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 5 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].someValue()));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 6 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 6 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].someValue()));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 7 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 7 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/><block-child-1/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].someValue()));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 8 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 8 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/><block-child-1/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].state.fromB));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 9 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/><block-child-2/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.fromA));
-    b1.insert(0, c1);
-    const c2 = component(this, ctx, node, \`ComponentB\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(1, c2);
-    const c3 = component(this, ctx, node, \`ComponentC\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(2, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 9 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<b><block-child-0/></b>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 9 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentD\`, () => ({fromA: ctx['this'].props.fromA, fromC: ctx['this'].state.fromC}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 9 4`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].props.fromC));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 10 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({value: ctx['this'].state.value}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 10 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`ComponentC\`, () => ({value: ctx['this'].props.value}));
-    return c1;
-  }]);
-    b1.insert(0, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 10 4`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].value));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 11 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.valA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 11 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/>|<block-child-1/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].state.val));
-    b1.insert(1, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 12 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].val}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 12 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 13 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    b1.insert(0, c1);
-    const c3 = toggle(() => (ctx['this'].state.bool) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
-    return c2;
-  }]);
-    b1.insert(1, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 13 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 14 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`B\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 14 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`C\`, () => ({fromB: ctx['this'].state.fromB, fromA: ctx['this'].props.fromA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 14 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<p><span><block-child-0/></span><span><block-child-1/></span><span><block-child-2/></span></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].props.fromB));
-    b1.insert(1, c2);
-    const c3 = out(() => (ctx['this'].state.fromC));
-    b1.insert(2, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 16 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`B\`, () => ({fromA: ctx['this'].state.fromA}));
-    return c1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 16 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`C\`, () => ({fromB: ctx['this'].state.fromB, fromA: ctx['this'].props.fromA}));
-    return c1;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 16 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, text, component, toggle, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.fromA));
-    const c2 = text(\`:\`);
-    const c3 = out(() => (ctx['this'].props.fromB));
-    const c4 = text(\`:\`);
-    const c5 = out(() => (ctx['this'].state.fromC));
-    const c6 = text(\`: \`);
-    const c8 = toggle(() => (ctx['this'].state.fromC===13) ? 0 : -1, [() => {
-    const c7 = component(this, ctx, node, \`D\`, () => ({}));
-    return c7;
-  }]);
-    const c9 = multi([c1, c2, c3, c4, c5, c6, c8]);
-    return c9;
-  }
-}"
-`;
-
-exports[`concurrent renderings scenario 16 6`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`D\`);
-    return c1;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 1 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, toggle, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c2 = toggle(() => (ctx['this'].state.flagA) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`ChildA\`, () => ({}));
-    return c1;
-  }]);
-    const c4 = toggle(() => (ctx['this'].state.flagB) ? 0 : -1, [() => {
-    const c3 = component(this, ctx, node, \`ChildB\`, () => ({}));
-    return c3;
-  }]);
-    const c5 = multi([c2, c4]);
-    return c5;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 1 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].getValue()));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 1 5`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>b</span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 2 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ChildA\`, () => ({val: ctx['this'].state.valA}));
-    b1.insert(0, c1);
-    const c3 = toggle(() => (ctx['this'].state.flagB) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`ChildB\`, () => ({val: ctx['this'].state.valB}));
-    return c2;
-  }]);
-    b1.insert(1, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 2 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span>a<block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 2 5`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span>b<block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 3 (patching in the same frame) 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ChildA\`, () => ({val: ctx['this'].state.valA}));
-    b1.insert(0, c1);
-    const c3 = toggle(() => (ctx['this'].state.flagB) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`ChildB\`, () => ({val: ctx['this'].state.valB}));
-    return c2;
-  }]);
-    b1.insert(1, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 3 (patching in the same frame) 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span>a<block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`creating two async components, scenario 3 (patching in the same frame) 5`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span>b<block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`delay willUpdateProps 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
-    return c1;
-  }
-}"
-`;
-
-exports[`delay willUpdateProps 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, text, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value));
-    const c2 = text(\`_\`);
-    const c3 = out(() => (ctx['this'].state.int));
-    const c4 = multi([c1, c2, c3]);
-    return c4;
   }
 }"
 `;
@@ -1274,295 +184,7 @@ exports[`delayed render does not go through when t-component value changed 4`] =
 }"
 `;
 
-exports[`delayed rendering, but then initial rendering is cancelled by yet another render 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`B\`, () => ({value: ctx['this'].state.value}));
-    return c1;
-  }
-}"
-`;
-
-exports[`delayed rendering, but then initial rendering is cancelled by yet another render 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`C\`, () => ({value: ctx['this'].state.someValue+ctx['this'].props.value}));
-    return c1;
-  }
-}"
-`;
-
-exports[`delayed rendering, but then initial rendering is cancelled by yet another render 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, out, multi } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`D\`, () => ({}));
-    const b1 = block1();
-    const c2 = out(() => (ctx['this'].props.value));
-    b1.insert(0, c2);
-    const c3 = multi([c1, b1]);
-    return c3;
-  }
-}"
-`;
-
-exports[`delayed rendering, but then initial rendering is cancelled by yet another render 4`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { callHandler, out } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  
-  let block1 = createBlock(\`<button block-handler-0="click"><block-child-0/></button>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`delayed rendering, destruction, stuff happens 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`A\`);
-    const c2 = component(this, ctx, node, \`B\`, () => ({value: ctx['this'].state.value}));
-    const c3 = multi([c1, c2]);
-    return c3;
-  }
-}"
-`;
-
-exports[`delayed rendering, destruction, stuff happens 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, toggle, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`B\`);
-    const c3 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`C\`, () => ({value: ctx['this'].state.someValue+ctx['this'].props.value}));
-    return c2;
-  }]);
-    const c4 = multi([c1, c3]);
-    return c4;
-  }
-}"
-`;
-
-exports[`delayed rendering, destruction, stuff happens 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, out, multi } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const c1 = text(\`C\`);
-    const c2 = component(this, ctx, node, \`D\`, () => ({}));
-    const b1 = block1();
-    const c3 = out(() => (ctx['this'].props.value));
-    b1.insert(0, c3);
-    const c4 = multi([c1, c2, b1]);
-    return c4;
-  }
-}"
-`;
-
-exports[`delayed rendering, destruction, stuff happens 4`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, callHandler, out, multi } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  
-  let block1 = createBlock(\`<button block-handler-0="click"><block-child-0/></button>\`);
-  
-  return function template(ctx, node) {
-    const c1 = text(\`D\`);
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    const c2 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c2);
-    const c3 = multi([c1, b1]);
-    return c3;
-  }
-}"
-`;
-
-exports[`delayed rendering, reusing fiber and stuff 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`B\`, () => ({value: ctx['this'].state.value}));
-    return c1;
-  }
-}"
-`;
-
-exports[`delayed rendering, reusing fiber and stuff 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, component, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value));
-    const c2 = component(this, ctx, node, \`C\`, () => ({}));
-    const c3 = out(() => (ctx['this'].notify(ctx['this'].props.value)));
-    const c4 = multi([c1, c2, c3]);
-    return c4;
-  }
-}"
-`;
-
-exports[`delayed rendering, reusing fiber and stuff 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { callHandler, out } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  
-  let block1 = createBlock(\`<button block-handler-0="click"><block-child-0/></button>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`delayed rendering, reusing fiber then component is destroyed and  stuff 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, toggle, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`A\`);
-    const c3 = toggle(() => (ctx['this'].state.value<15) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`B\`, () => ({value: ctx['this'].state.value}));
-    return c2;
-  }]);
-    const c4 = multi([c1, c3]);
-    return c4;
-  }
-}"
-`;
-
-exports[`delayed rendering, reusing fiber then component is destroyed and  stuff 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, component, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value));
-    const c2 = component(this, ctx, node, \`C\`, () => ({}));
-    const c3 = multi([c1, c2]);
-    return c3;
-  }
-}"
-`;
-
-exports[`delayed rendering, reusing fiber then component is destroyed and  stuff 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { callHandler, out } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  
-  let block1 = createBlock(\`<button block-handler-0="click"><block-child-0/></button>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`delayed rendering, then component is destroyed and  stuff 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`B\`, () => ({value: ctx['this'].state.value}));
-    return c1;
-  }
-}"
-`;
-
-exports[`delayed rendering, then component is destroyed and  stuff 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, component, toggle, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value));
-    const c3 = toggle(() => (ctx['this'].props.value<10) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`C\`, () => ({}));
-    return c2;
-  }]);
-    const c4 = multi([c1, c3]);
-    return c4;
-  }
-}"
-`;
-
-exports[`delayed rendering, then component is destroyed and  stuff 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { callHandler, out } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  
-  let block1 = createBlock(\`<button block-handler-0="click"><block-child-0/></button>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`destroyed component causes other soon to be destroyed component to rerender, weird stuff happens 1`] = `
+exports[`destroying a child can invalidate a sibling in the same removed branch 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1582,7 +204,7 @@ exports[`destroyed component causes other soon to be destroyed component to rere
 }"
 `;
 
-exports[`destroyed component causes other soon to be destroyed component to rerender, weird stuff happens 3`] = `
+exports[`destroying a child can invalidate a sibling in the same removed branch 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1597,7 +219,7 @@ exports[`destroyed component causes other soon to be destroyed component to rere
 }"
 `;
 
-exports[`destroyed component causes other soon to be destroyed component to rerender, weird stuff happens 4`] = `
+exports[`destroying a child can invalidate a sibling in the same removed branch 4`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1610,255 +232,101 @@ exports[`destroyed component causes other soon to be destroyed component to rere
 }"
 `;
 
-exports[`destroying/recreating a subcomponent, other scenario 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, toggle, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`parent\`);
-    const c3 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].state.n}));
-    return c2;
-  }]);
-    const c4 = multi([c1, c3]);
-    return c4;
-  }
-}"
-`;
-
-exports[`destroying/recreating a subcomponent, other scenario 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`child\`);
-    return c1;
-  }
-}"
-`;
-
-exports[`destroying/recreating a subwidget with different props (if start is not over) 1`] = `
+exports[`mounted children can update a sibling 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
   let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c2 = toggle(() => (ctx['this'].state.val>1) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val}));
-    return c1;
-  }]);
-    b1.insert(0, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`destroying/recreating a subwidget with different props (if start is not over) 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span>child:<block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`properly behave when destroyed/unmounted while rendering  1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val}));
-    return c1;
-  }]);
-    b1.insert(0, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`properly behave when destroyed/unmounted while rendering  2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`SubChild\`, () => ({val: ctx['this'].props.val}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`properly behave when destroyed/unmounted while rendering  3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`renderings, destruction, patch, stuff, ... yet another variation 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`A\`);
-    const c2 = component(this, ctx, node, \`B\`, () => ({value: ctx['this'].state.value}));
-    const c3 = component(this, ctx, node, \`D\`, () => ({}));
-    const c4 = multi([c1, c2, c3]);
-    return c4;
-  }
-}"
-`;
-
-exports[`renderings, destruction, patch, stuff, ... yet another variation 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, toggle, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`B\`);
-    const c3 = toggle(() => (ctx['this'].props.value===33) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`C\`, () => ({}));
-    return c2;
-  }]);
-    const c4 = multi([c1, c3]);
-    return c4;
-  }
-}"
-`;
-
-exports[`renderings, destruction, patch, stuff, ... yet another variation 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, callHandler, out, multi } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  
-  let block1 = createBlock(\`<span block-handler-0="click"><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const c1 = text(\`C\`);
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    const c2 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c2);
-    const c3 = multi([c1, b1]);
-    return c3;
-  }
-}"
-`;
-
-exports[`renderings, destruction, patch, stuff, ... yet another variation 4`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, callHandler, out, multi } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
-  
-  let block1 = createBlock(\`<p block-handler-0="click"><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const c1 = text(\`D\`);
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    const c2 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c2);
-    const c3 = multi([c1, b1]);
-    return c3;
-  }
-}"
-`;
-
-exports[`sibling rendering: child without willStart renders before async sibling 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = component(this, ctx, node, \`ChildA\`, () => ({}));
+    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     b1.insert(0, c1);
-    const c2 = component(this, ctx, node, \`ChildB\`, () => ({}));
+    const c3 = toggle(() => (ctx['this'].state.bool) ? 0 : -1, [() => {
+    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    return c2;
+  }]);
+    b1.insert(1, c3);
+    return b1;
+  }
+}"
+`;
+
+exports[`mounted children can update a sibling 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].state.val));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`parent and child changes reach the grandchild in one flush 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  let block1 = createBlock(\`<p><block-child-0/></p>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = component(this, ctx, node, \`B\`, () => ({fromA: ctx['this'].state.fromA}));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`parent and child changes reach the grandchild in one flush 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  let block1 = createBlock(\`<p><block-child-0/></p>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = component(this, ctx, node, \`C\`, () => ({fromB: ctx['this'].state.fromB, fromA: ctx['this'].props.fromA}));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`parent and child changes reach the grandchild in one flush 3`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<p><span><block-child-0/></span><span><block-child-1/></span><span><block-child-2/></span></p>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].props.fromA));
+    b1.insert(0, c1);
+    const c2 = out(() => (ctx['this'].props.fromB));
     b1.insert(1, c2);
+    const c3 = out(() => (ctx['this'].state.fromC));
+    b1.insert(2, c3);
     return b1;
   }
 }"
 `;
 
-exports[`sibling rendering: child without willStart renders before async sibling 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].log()));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`sibling rendering: child without willStart renders before async sibling 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].log()));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`slot content renders after microtick when child has willStart 1`] = `
+exports[`slot content renders synchronously 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1884,7 +352,7 @@ exports[`slot content renders after microtick when child has willStart 1`] = `
 }"
 `;
 
-exports[`slot content renders after microtick when child has willStart 2`] = `
+exports[`slot content renders synchronously 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1901,7 +369,7 @@ exports[`slot content renders after microtick when child has willStart 2`] = `
 }"
 `;
 
-exports[`slot content renders after microtick when child has willStart 3`] = `
+exports[`slot content renders synchronously 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -1918,169 +386,7 @@ exports[`slot content renders after microtick when child has willStart 3`] = `
 }"
 `;
 
-exports[`slot content renders synchronously when child has no willStart 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, makeSlots, component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  let block2 = createBlock(\`<p><block-child-0/></p>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b2 = block2();
-    const c1 = out(() => (ctx1['this'].log()));
-    b2.insert(0, c1);
-    return b2;
-  }, __ctx: ctx}});
-    const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    const c3 = component(this, ctx, node, \`Sibling\`, () => ({}));
-    b1.insert(1, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`slot content renders synchronously when child has no willStart 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`slot content renders synchronously when child has no willStart 3`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].log()));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-foreach with dynamic async component 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { dynamicComponent, toggle, list } = helpers;
-  
-  return function template(ctx, node) {
-    const c3 = list(() => (ctx['this'].state.list), ctx, \`arr\`, (ctx1) => (ctx1['arr_index']), 11, (ctx1) => {
-    const c2 = toggle(() => (ctx1['arr']) ? 0 : -1, [() => {
-      const c1 = dynamicComponent(this, ctx1, node, () => (ctx1['this'].myComp), () => ({key: ctx1['arr'][0]}));
-      return c1;
-    }]);
-    return c2;
-  }, false);
-    return c3;
-  }
-}"
-`;
-
-exports[`t-foreach with dynamic async component 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.key));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-key on dom node having a component 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { keyed, dynamicComponent } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['this'].state.key), () => {
-    const b1 = block1();
-    const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].myComp), () => ({key: ctx['this'].state.key}));
-    b1.insert(0, c1);
-    return b1;
-  });
-    return c2;
-  }
-}"
-`;
-
-exports[`t-key on dom node having a component 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.key));
-    return c1;
-  }
-}"
-`;
-
-exports[`t-key on dynamic async component (toggler is never patched) 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { keyed, dynamicComponent } = helpers;
-  
-  return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['this'].state.key), () => {
-    const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].myComp), () => ({key: ctx['this'].state.key}));
-    return c1;
-  });
-    return c2;
-  }
-}"
-`;
-
-exports[`t-key on dynamic async component (toggler is never patched) 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.key));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`two sequential renderings before an animation frame 1`] = `
+exports[`two writes in one turn update child props once 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -2093,7 +399,7 @@ exports[`two sequential renderings before an animation frame 1`] = `
 }"
 `;
 
-exports[`two sequential renderings before an animation frame 2`] = `
+exports[`two writes in one turn update child props once 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -2106,70 +412,30 @@ exports[`two sequential renderings before an animation frame 2`] = `
 }"
 `;
 
-exports[`update a sub-component twice in the same frame 1`] = `
+exports[`updates to a nested proxy and its parent prop survive the same flush 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
   let { component } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
   return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ChildA\`, () => ({val: ctx['this'].state.valA}));
-    b1.insert(0, c1);
-    return b1;
+    const c1 = component(this, ctx, node, \`B\`, () => ({state: ctx['this'].state, isEmpty: ctx['this'].state.groups.length===0}));
+    return c1;
   }
 }"
 `;
 
-exports[`update a sub-component twice in the same frame 2`] = `
+exports[`updates to a nested proxy and its parent prop survive the same flush 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let { out, multi } = helpers;
   
   return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`update a sub-component twice in the same frame, 2 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = component(this, ctx, node, \`ChildA\`, () => ({val: ctx['this'].state.valA}));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`update a sub-component twice in the same frame, 2 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].val()));
-    b1.insert(0, c1);
-    return b1;
+    const c1 = out(() => (ctx['this'].props.state.groups.length));
+    const c2 = out(() => (ctx['this'].props.state.config.test));
+    const c3 = multi([c1, c2]);
+    return c3;
   }
 }"
 `;

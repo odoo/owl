@@ -45,12 +45,7 @@ export class Plugin {
     this._shadowId = shadowId;
   }
 
-  // Plugins passed to `startPlugins` are started in batches of equal sequence,
-  // ascending (lower first), like Resource/Registry. Each batch's onWillStart
-  // callbacks fully settle before the next batch is instantiated, so
-  // foundational plugins (low sequence) are ready before later plugins even
-  // run their setup. Explicit `usePlugin(X)` dependencies bypass batching and
-  // start immediately.
+  // Lower sequences start first. Explicit dependencies start on demand.
   static sequence = 50;
 
   setup() {}
@@ -66,14 +61,6 @@ export class PluginManager extends Scope {
   private plugins = new Map<string | PluginConstructor, object>();
   private parent?: PluginManager | null;
   private starting?: Set<PluginConstructor>;
-
-  // Resolves once all batches of plugins have started and their willStart
-  // callbacks have settled. The scope transitions to MOUNTED as the last step
-  // of this chain. Consumers (the root's mount(), providePlugins) await this
-  // before treating the manager as ready. `willStart` itself is inherited
-  // from Scope.
-  ready: Promise<void> = Promise.resolve();
-  private hasPendingReady = false;
 
   constructor(app: ScopeApp, options: PluginManagerOptions = {}) {
     super(app);
@@ -134,102 +121,27 @@ export class PluginManager extends Scope {
     this.starting?.delete(pluginConstructor);
     const plugin = new pluginConstructor();
     this.plugins.set(id, plugin);
-    (plugin as { setup?(): void }).setup?.();
+    this.setupInstance(plugin);
     return plugin as InstanceType<T>;
   }
 
   startPlugins(pluginConstructors: PluginConstructor[]): void {
-    const fresh = pluginConstructors.filter((ctor) => {
-      const id = ctor.id ?? ctor;
-      if (!id || this.plugins.has(id)) {
-        // already started (or invalid): startPlugin throws on missing ids and
-        // id conflicts, and is a no-op otherwise
-        this.startPlugin(ctor);
-        return false;
-      }
-      return true;
-    });
-    if (!fresh.length) {
-      return;
+    const previous = this.starting;
+    const ordered = pluginConstructors
+      .slice()
+      .sort((a, b) => (a.sequence ?? 50) - (b.sequence ?? 50));
+    this.starting = new Set(ordered);
+    try {
+      this.run(() => {
+        for (const ctor of ordered) this.startPlugin(ctor);
+      });
+      if (this.status === STATUS.NEW) this.status = STATUS.MOUNTED;
+    } catch (error) {
+      this.destroy();
+      throw error;
+    } finally {
+      this.starting = previous;
     }
-    // Sort ascending by sequence and group plugins of equal sequence into
-    // batches. A batch's willStart callbacks all settle before the next batch
-    // is even instantiated, so foundational (low sequence) plugins are fully
-    // ready before later plugins run their setup.
-    fresh.sort((p1, p2) => (p1.sequence ?? 50) - (p2.sequence ?? 50));
-    const batches: PluginConstructor[][] = [];
-    for (const ctor of fresh) {
-      const batch = batches[batches.length - 1];
-      if (batch && (batch[0].sequence ?? 50) === (ctor.sequence ?? 50)) {
-        batch.push(ctor);
-      } else {
-        batches.push([ctor]);
-      }
-    }
-
-    const startBatch = (batch: PluginConstructor[]): Promise<unknown> | null => {
-      const previous = this.starting;
-      this.starting = new Set(batch);
-      try {
-        this.run(() => {
-          for (const ctor of batch) this.startPlugin(ctor);
-        });
-      } catch (error) {
-        this.destroy();
-        throw error;
-      } finally {
-        this.starting = previous;
-      }
-      const pending = this.willStart.splice(0);
-      return pending.length ? Promise.all(pending.map((fn) => fn())) : null;
-    };
-
-    // Chain onto a still-pending `ready` (re-entrant call, e.g. a plugin added
-    // to a Resource while startup is in flight) so new plugins wait for the
-    // previous batches.
-    let chain: Promise<unknown> | null = this.hasPendingReady ? this.ready : null;
-    // Publish `ready` before starting anything: the first batch may start
-    // synchronously, and its plugins must already see the promise covering all
-    // the batches of this call (not a stale, already resolved one).
-    let resolveReady!: (value: void | PromiseLike<void>) => void;
-    const ready = (this.ready = new Promise<void>((resolve) => (resolveReady = resolve)));
-    for (const batch of batches) {
-      if (chain) {
-        // Later batches are instantiated inside the previous batch's `then` so
-        // that a rejection skips them entirely.
-        chain = chain.then(() => startBatch(batch));
-      } else {
-        // No async work pending so far: start the batch synchronously.
-        chain = startBatch(batch);
-      }
-    }
-    if (!chain) {
-      if (this.status < STATUS.MOUNTED) {
-        // Fast path: no async init, transition synchronously so consumers that
-        // read `status` right after `startPlugins` see MOUNTED immediately.
-        this.status = STATUS.MOUNTED;
-      }
-      resolveReady();
-      return;
-    }
-    // A nested startPlugins call made by a synchronously started plugin may
-    // have replaced `ready`: this call's promise is the one to wait for.
-    this.ready = ready;
-    this.hasPendingReady = true;
-    resolveReady(
-      chain.then(() => {
-        if (this.status < STATUS.MOUNTED) {
-          this.status = STATUS.MOUNTED;
-        }
-        if (this.ready === ready) {
-          this.hasPendingReady = false;
-        }
-        // Note: no rejection handler here. On failure, `ready` stays rejected
-        // and `hasPendingReady` stays true, so later startPlugins calls chain
-        // onto the rejected promise and are skipped, and the error surfaces as
-        // an unhandled rejection when no consumer awaits `ready`.
-      })
-    );
   }
 }
 

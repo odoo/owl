@@ -4,7 +4,8 @@ import {
   ErrorBoundary,
   effect,
   onError,
-  onWillStart,
+  computed,
+  Loading,
   signal,
   xml,
 } from "../../src";
@@ -166,31 +167,29 @@ test("outer onError is not called when inner ErrorBoundary handles", async () =>
   expect(outerCaught).toEqual([]);
 });
 
-test("catches errors thrown in descendant onWillStart during initial mount", async () => {
+test("catches a rejected computed in a loading subtree", async () => {
   const rpc = makeDeferred<void>();
   class AsyncBoom extends Component {
-    static template = xml`<span>unreachable</span>`;
-    setup() {
-      onWillStart(async () => {
-        await rpc;
-        throw new Error("async kaboom");
-      });
-    }
+    static template = xml`<span t-out="this.data()"/>`;
+    data = computed(async () => {
+      await rpc;
+      throw new Error("async kaboom");
+    });
   }
   class Root extends Component {
     static template = xml`
       <ErrorBoundary error="this.error">
         <t t-set-slot="fallback">fb: <t t-out="this.error()?.message"/></t>
-        <AsyncBoom/>
+        <Loading><AsyncBoom/></Loading>
       </ErrorBoundary>`;
-    static components = { ErrorBoundary, AsyncBoom };
+    static components = { ErrorBoundary, Loading, AsyncBoom };
     error = signal<Error | null>(null);
   }
 
   const app = new App({ test: true });
-  const mounted = app.createRoot(Root).mount(fixture);
+  await app.createRoot(Root).mount(fixture);
   rpc.resolve();
-  await mounted;
+  await nextTick();
   expect(fixture.textContent!.replace(/\s+/g, " ").trim()).toBe("fb: async kaboom");
   app.destroy();
 });

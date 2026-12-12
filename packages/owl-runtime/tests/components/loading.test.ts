@@ -354,3 +354,85 @@ test("one binding may suspend repeatedly without recreating the fallback", async
   expect(fixture.innerHTML).toBe("<b>ab</b>");
   expect(cleanup).toHaveBeenCalledTimes(1);
 });
+
+test("reordering and removing pending rows preserves live readers and their DOM", async () => {
+  const requests = [makeDeferred<string>(), makeDeferred<string>(), makeDeferred<string>()];
+  const signals: AbortSignal[] = [];
+  const mounted: number[] = [];
+  const destroyed: number[] = [];
+  class Row {
+    static template = xml`<li t-out="this.data()"/>`;
+    props = useProps(["id"]);
+    data = computed(() => {
+      const id = this.props.id;
+      signals[id] = getAbortSignal();
+      return requests[id];
+    });
+    setup() {
+      const id = this.props.id;
+      onMounted(() => mounted.push(id));
+      onCleanup(() => destroyed.push(id));
+    }
+  }
+  class Root {
+    static components = { Loading, Row };
+    static template = xml`<Loading>
+      <t t-set-slot="fallback">waiting</t>
+      <ul><Row t-foreach="this.ids()" t-as="id" t-key="id" id="id"/></ul>
+    </Loading>`;
+    ids = signal([0]);
+  }
+  const root = await mount(Root, fixture);
+  requests[0].resolve("first");
+  await nextTick();
+  const first = fixture.querySelector("li")!;
+  root.ids.set([1, 0, 2]);
+  await nextTick();
+  expect(fixture.textContent).toBe("waiting");
+  root.ids.set([2, 0]);
+  await nextTick();
+  expect(signals[1].aborted).toBe(true);
+  expect(signals[2].aborted).toBe(false);
+  expect(destroyed).toEqual([1]);
+  expect(mounted).toEqual([0]);
+  requests[2].resolve("last");
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<ul><li>last</li><li>first</li></ul>");
+  expect(fixture.querySelector("li:last-child")).toBe(first);
+  expect(mounted).toEqual([0, 2]);
+  requests[1].reject(new Error("obsolete"));
+  await nextTick();
+  expect(fixture.textContent).toBe("lastfirst");
+});
+
+test("replacing a suspended dynamic component releases the boundary immediately", async () => {
+  const request = makeDeferred<string>();
+  const cleanup = vi.fn();
+  class Slow {
+    static template = xml`<b t-out="this.value()"/>`;
+    value = computed(() => request);
+    setup() {
+      onCleanup(cleanup);
+    }
+  }
+  class Fast {
+    static template = xml`<i>ready</i>`;
+  }
+  class Root {
+    static components = { Loading };
+    static template = xml`<Loading>
+      <t t-set-slot="fallback">waiting</t>
+      <t t-component="this.current()"/>
+    </Loading>`;
+    current = signal<typeof Slow | typeof Fast>(Slow);
+  }
+  const root = await mount(Root, fixture);
+  expect(fixture.textContent).toBe("waiting");
+  root.current.set(Fast);
+  await nextTick();
+  expect(cleanup).toHaveBeenCalledTimes(1);
+  expect(fixture.innerHTML).toBe("<i>ready</i>");
+  request.resolve("late");
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<i>ready</i>");
+});

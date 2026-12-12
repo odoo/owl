@@ -1,18 +1,9 @@
-import { Signal, STATUS } from "@odoo/owl-core";
+import { Signal } from "@odoo/owl-core";
 import { Component } from "./component";
 import { useEffect } from "./hooks";
 import { onMounted, onWillDestroy } from "./lifecycle_hooks";
 import { useProps } from "./props";
-import {
-  addCleanup,
-  Content,
-  create,
-  inTransition,
-  mountOwner,
-  Owner,
-  renderEffect,
-  Transition,
-} from "./rendering/content";
+import { addCleanup, Content, create, mountOwner, Owner, renderEffect } from "./rendering/content";
 import { helpers } from "./rendering/template_helpers";
 import { xml } from "./template_set";
 import { types as t } from "./types";
@@ -47,47 +38,31 @@ export class Portal extends Component {
       }
     };
 
-    // the content is created once the portal itself is mounted, so that a
-    // selector target (or a ref) can be resolved, and inserted once the
-    // components it contains are ready
+    // Resolve selector and ref targets after the portal mounts.
     let isMounted = false;
     const render = () => {
       const target = resolveTarget(this.props.target);
       if (!target) {
         return;
       }
-      const transition = new Transition();
       const ctx = { this: this, __owl__: node };
-      const entry = inTransition(transition, () => {
-        const owner = new Owner(node, node.owner);
-        const content = create(owner, () =>
-          helpers.callSlot(ctx, node, "default", null, null, null)
-        );
-        return { owner, content };
-      });
-      const { owner, content } = entry;
-      current = entry;
-      transition.onReady(() => {
-        if (current === entry) {
-          transition.committed = true;
-          const boundary = owner.boundary;
-          if (boundary) {
-            create(owner, () => {
-              const anchor = target.appendChild(document.createTextNode(""));
-              addCleanup(() => anchor.remove());
-              renderEffect(() => {
-                if (boundary.isLoading()) content.remove();
-                else content.mount(target, anchor);
-              });
-            });
-          } else {
-            content.mount(target, null);
-          }
-          if (node.status === STATUS.MOUNTED) {
-            mountOwner(owner);
-          }
-        }
-      });
+      const owner = new Owner(node, node.owner);
+      const content = create(owner, () => helpers.callSlot(ctx, node, "default", null, null, null));
+      current = { owner, content };
+      const boundary = owner.boundary;
+      if (boundary) {
+        create(owner, () => {
+          const anchor = target.appendChild(document.createTextNode(""));
+          addCleanup(() => anchor.remove());
+          renderEffect(() => {
+            if (boundary.isLoading()) content.remove();
+            else content.mount(target, anchor);
+          });
+        });
+      } else {
+        content.mount(target, null);
+      }
+      mountOwner(owner);
     };
 
     onMounted(() => {

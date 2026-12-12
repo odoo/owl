@@ -5,23 +5,20 @@ import {
   OwlError,
   ReactiveValue,
   signal,
-  STATUS,
   untrack,
 } from "@odoo/owl-core";
 import type { App } from "../app";
-import { ComponentNode, propsChanged, resolveInstance } from "../component_node";
+import { ComponentNode, resolveInstance } from "../component_node";
 import {
   catcher,
   Content,
   EffectKind,
-  getCurrentOwner,
-  inTransition,
   keyed,
   LazyValue,
   list,
   multi,
   out,
-  Owner,
+  Region,
   renderEffect,
   text,
   toggle,
@@ -159,126 +156,29 @@ function resolveComponent(parent: any, name: string): any {
   return C;
 }
 
-/**
- * A child component. Its props are computed by a render effect in the parent:
- * the first run creates the component, the next ones update its props. A
- * component that is not mounted yet (waiting for onWillStart, or in a content
- * waiting for a transition) is re-created instead, as with the vdom runtime:
- * its onWillStart hooks run again, with the new props.
- */
-class ComponentSite implements Content {
-  C: any;
-  node: ComponentNode;
-  owner: Owner;
-  child: ComponentNode | null = null;
-  // if the component could not be created
-  empty: Content | null = null;
-
+/** The first successful props read creates the child. Subsequent reads
+ * update the same instance, even while its loading boundary is hidden. */
+class ComponentSite extends Region {
   constructor(C: any, node: ComponentNode, propsFn: () => any) {
-    this.C = C;
-    this.node = node;
-    this.owner = getCurrentOwner();
-    let failed = false;
-    renderEffect(() => {
+    super();
+    let child: ComponentNode | undefined;
+    this.init(() => {
       const props = propsFn();
-      const child = this.child;
-      if (child) {
-        untrack(() =>
-          child.status === STATUS.NEW && (child.pending || !child.owner.boundary?.hidden)
-            ? this.recreate(props)
-            : child.updateProps(props)
-        );
-        return;
-      }
-      if (failed) {
-        return;
-      }
       untrack(() => {
+        if (child) {
+          child.updateProps(props);
+          return;
+        }
+        child = new ComponentNode(C, props, node.app, node.pluginManager, node, this.owner);
+        this.owner.components.push(child);
         try {
-          const child = this.create(props, null);
-          // The props themselves may have suspended on the first read.
-          if (this.empty) {
-            const placeholder = this.empty.firstNode();
-            if (placeholder.parentNode) child.mount(placeholder.parentNode, placeholder);
-            this.empty.remove();
-            this.empty = null;
-          }
-        } catch (e) {
-          failed = true;
-          throw e;
+          this.show(C, child.renderContent(), null);
+        } catch (error) {
+          handleError({ node: child, error });
         }
       });
     }, EffectKind.PROPS);
-    if (!this.child) {
-      this.empty = text("");
-    }
   }
-
-  create(props: any, previous: ComponentNode | null): ComponentNode {
-    const node = this.node;
-    const child = new ComponentNode(this.C, props, node.app, node.pluginManager, node, this.owner);
-    this.child = child;
-    const components = this.owner.components;
-    const index = previous ? components.indexOf(previous) : -1;
-    if (index >= 0) {
-      components[index] = child;
-    } else {
-      components.push(child);
-    }
-    try {
-      child.start();
-    } catch (error) {
-      handleError({ node: child, error });
-    }
-    return child;
-  }
-
-  recreate(props: any) {
-    const previous = this.child!;
-    if (!propsChanged(previous.props, props)) {
-      return;
-    }
-    // its transition cannot commit while the component is replaced
-    const transition =
-      previous.transition && !previous.transition.committed ? previous.transition : null;
-    transition?.add();
-    try {
-      const first = previous.firstNode();
-      const parent = first.parentNode;
-      const next = previous.lastNode().nextSibling;
-      previous.destroy();
-      const child = inTransition(transition, () => this.create(props, previous));
-      if (parent) {
-        child.mount(parent, next);
-      }
-    } finally {
-      transition?.decrement();
-    }
-  }
-
-  current(): Content {
-    return this.child || this.empty!;
-  }
-
-  mount(parent: Node, ref: Node | null) {
-    this.current().mount(parent, ref);
-  }
-
-  remove() {
-    this.current().remove();
-  }
-
-  firstNode(): Node {
-    return this.current().firstNode();
-  }
-
-  lastNode(): Node {
-    return this.current().lastNode();
-  }
-}
-
-function createComponent(C: any, node: ComponentNode, propsFn: () => any): Content {
-  return new ComponentSite(C, node, propsFn);
 }
 
 function component(
@@ -289,7 +189,7 @@ function component(
   propsFn: () => any
 ): Content {
   const dot = name.indexOf(".");
-  if (dot === -1) return createComponent(resolveComponent(parent, name), node, propsFn);
+  if (dot === -1) return new ComponentSite(resolveComponent(parent, name), node, propsFn);
 
   // The provider supplies only `this`. The current owner keeps all DOM,
   // subscriptions and child instances created by this occurrence of the view.
@@ -317,7 +217,7 @@ function dynamicComponent(
   classFn: () => any,
   propsFn: () => any
 ): Content {
-  return keyed(classFn, (C) => (C ? createComponent(C, node, propsFn) : text("")));
+  return keyed(classFn, (C) => (C ? new ComponentSite(C, node, propsFn) : text("")));
 }
 
 /** a .signal prop: one signal per component site, set by the props effect */

@@ -1,14 +1,15 @@
 import {
   App,
   Component,
+  computed,
+  effect,
+  Loading,
   mount,
   onMounted,
   onPatched,
   onWillDestroy,
   onWillPatch,
-  onWillStart,
   onWillUnmount,
-  onWillUpdateProps,
   proxy,
   STATUS,
   useProps,
@@ -59,90 +60,6 @@ describe("lifecycle hooks", () => {
 
     expect(fixture.innerHTML).toBe("");
     expect(component.scope.status).toBe(STATUS.DESTROYED);
-  });
-
-  test("willStart is called", async () => {
-    let willstart = false;
-    class Test extends Component {
-      static template = xml`<span>simple vnode</span>`;
-      setup() {
-        onWillStart(() => {
-          willstart = true;
-        });
-      }
-    }
-
-    await mount(Test, fixture);
-    expect(willstart).toBe(true);
-  });
-
-  test("willStart hook is called on sub component", async () => {
-    let ok = false;
-    class Child extends Component {
-      static template = xml`<div/>`;
-      setup() {
-        onWillStart(() => {
-          ok = true;
-        });
-      }
-    }
-
-    class Parent extends Component {
-      static template = xml`<Child />`;
-      static components = { Child };
-    }
-    await mount(Parent, fixture);
-    expect(ok).toBe(true);
-  });
-
-  test("willStart is called with component as this", async () => {
-    expect.assertions(3);
-    let comp: any;
-
-    class Test extends Component {
-      static template = xml`<span>simple vnode</span>`;
-      setup() {
-        comp = this;
-        onWillStart(this.willStart);
-      }
-
-      willStart() {
-        expect(this).toBeInstanceOf(Test);
-        expect(this).toBe(comp);
-      }
-    }
-
-    await mount(Test, fixture);
-  });
-
-  test("timeout in onWillStart doesn't emit a console log if app is destroyed", async () => {
-    const { setTimeout } = window;
-    let timeoutCbs: any = {};
-    let timeoutId = 0;
-    window.setTimeout = ((cb: any) => {
-      timeoutCbs[++timeoutId] = cb;
-      return timeoutId;
-    }) as any;
-    try {
-      class Test extends Component {
-        static template = xml`<span/>`;
-        setup() {
-          onWillStart(() => new Promise(() => {}));
-        }
-      }
-      const app = new App({ test: true });
-      app.createRoot(Test).mount(fixture);
-      app.destroy();
-      for (const id in timeoutCbs) {
-        timeoutCbs[id]();
-        delete timeoutCbs[id];
-      }
-      await nextMicroTick();
-      await nextMicroTick();
-      expect(getConsoleOutput()).toEqual([]);
-    } finally {
-      window.setTimeout = setTimeout;
-    }
   });
 
   test("mounted hook is called if mounted in DOM", async () => {
@@ -370,16 +287,14 @@ describe("lifecycle hooks", () => {
     Object.freeze(steps);
   });
 
-  test("willStart, mounted on subwidget rendered after main is mounted in some other position", async () => {
+  test("setup and mount on subwidget rendered after main is mounted in some other position", async () => {
     const steps: string[] = [];
 
     class Child extends Component {
       static template = xml`<div/>`;
 
       setup() {
-        onWillStart(() => {
-          steps.push("child:willStart");
-        });
+        steps.push("child:setup");
         onMounted(() => {
           steps.push("child:mounted");
         });
@@ -407,7 +322,7 @@ describe("lifecycle hooks", () => {
     expect(steps).toEqual([]);
     parent.state.ok = true;
     await nextTick();
-    expect(steps).toEqual(["child:willStart", "child:mounted"]);
+    expect(steps).toEqual(["child:setup", "child:mounted"]);
     Object.freeze(steps);
     Object.freeze(steps);
   });
@@ -419,9 +334,6 @@ describe("lifecycle hooks", () => {
       static template = xml`<div/>`;
       setup() {
         steps.push("setup");
-        onWillStart(() => {
-          steps.push("willstart");
-        });
         onMounted(() => {
           steps.push("mounted");
         });
@@ -437,10 +349,10 @@ describe("lifecycle hooks", () => {
     }
 
     const parent = await mount(Parent, fixture);
-    expect(steps).toEqual(["setup", "willstart", "mounted"]);
+    expect(steps).toEqual(["setup", "mounted"]);
     parent.state.ok = false;
     await nextTick();
-    expect(steps).toEqual(["setup", "willstart", "mounted", "willunmount"]);
+    expect(steps).toEqual(["setup", "mounted", "willunmount"]);
     Object.freeze(steps);
   });
 
@@ -477,9 +389,7 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -490,7 +400,6 @@ describe("lifecycle hooks", () => {
     expect(fixture.innerHTML).toBe("<div><span>1</span></div>");
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Child:willUpdateProps",
         "Parent:willPatch",
         "Child:willPatch",
         "Child:patched",
@@ -532,9 +441,7 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -549,37 +456,6 @@ describe("lifecycle hooks", () => {
         "Parent:willDestroy",
       ]
     `);
-  });
-
-  test("willUpdateProps hook is called", async () => {
-    let def = makeDeferred();
-
-    class Child extends Component {
-      static template = xml`<span><t t-out="this.props.n"/></span>`;
-      props = useProps();
-
-      setup() {
-        onWillUpdateProps((nextProps) => {
-          expect(nextProps.n).toBe(2);
-          return def;
-        });
-      }
-    }
-
-    class Parent extends Component {
-      static template = xml`<Child n="this.state.n"/>`;
-      static components = { Child };
-      state = proxy({ n: 1 });
-    }
-    const parent = await mount(Parent, fixture);
-
-    expect(fixture.innerHTML).toBe("<span>1</span>");
-    parent.state.n = 2;
-    await nextTick();
-    expect(fixture.innerHTML).toBe("<span>1</span>");
-    def.resolve();
-    await nextTick();
-    expect(fixture.innerHTML).toBe("<span>2</span>");
   });
 
   test("patched hook is called after updating State", async () => {
@@ -605,14 +481,15 @@ describe("lifecycle hooks", () => {
     expect(n).toBe(1);
   });
 
-  test("patched hook is called after updateProps", async () => {
+  test("effect sees the updated prop", async () => {
     let n = 0;
 
     class Child extends Component {
       static template = xml`<div/>`;
+      props = useProps(["a"]);
       setup() {
-        onWillUpdateProps(() => {
-          n++;
+        effect(() => {
+          if (this.props.a === 2) n++;
         });
       }
     }
@@ -651,9 +528,7 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -699,7 +574,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Parent:mounted",
       ]
     `);
@@ -709,9 +583,7 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willStart",
         "GrandChild:setup",
-        "GrandChild:willStart",
         "Parent:willPatch",
         "GrandChild:mounted",
         "Child:mounted",
@@ -761,7 +633,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Parent:mounted",
       ]
     `);
@@ -782,10 +653,10 @@ describe("lifecycle hooks", () => {
     let def = makeDeferred();
 
     class GrandChild extends Component {
-      static template = xml`<div/>`;
+      static template = xml`<div t-out="this.data()"/>`;
+      data = computed(() => def);
       setup() {
         useLogLifecycle();
-        onWillStart(() => def);
       }
     }
     class Child extends Component {
@@ -797,8 +668,8 @@ describe("lifecycle hooks", () => {
     }
 
     class Parent extends Component {
-      static template = xml`<Child t-if="this.state.hasChild"/>`;
-      static components = { Child };
+      static template = xml`<Loading><Child t-if="this.state.hasChild"/></Loading>`;
+      static components = { Child, Loading };
       state = proxy({ hasChild: false });
       setup() {
         useLogLifecycle();
@@ -811,7 +682,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Parent:mounted",
       ]
     `);
@@ -821,9 +691,7 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willStart",
         "GrandChild:setup",
-        "GrandChild:willStart",
       ]
     `);
 
@@ -859,9 +727,7 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -900,9 +766,7 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -912,7 +776,6 @@ describe("lifecycle hooks", () => {
     await nextTick();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Child:willUpdateProps",
         "Parent:willPatch",
         "Child:willPatch",
         "Child:patched",
@@ -1002,15 +865,10 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "A:setup",
-        "A:willStart",
         "B:setup",
-        "B:willStart",
         "C:setup",
-        "C:willStart",
         "D:setup",
-        "D:willStart",
         "E:setup",
-        "E:willStart",
         "E:mounted",
         "D:mounted",
         "C:mounted",
@@ -1025,7 +883,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "F:setup",
-        "F:willStart",
         "C:willPatch",
         "E:willUnmount",
         "E:willDestroy",
@@ -1056,9 +913,7 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -1080,7 +935,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willStart",
         "Parent:willPatch",
         "Child:mounted",
         "Parent:patched",
@@ -1106,7 +960,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Parent:mounted",
       ]
     `);
@@ -1142,7 +995,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Parent:mounted",
       ]
     `);
@@ -1188,7 +1040,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Parent:mounted",
       ]
     `);
@@ -1215,7 +1066,7 @@ describe("lifecycle hooks", () => {
   });
 
   test("lifecycle callbacks are bound to component", async () => {
-    expect.assertions(10);
+    expect.assertions(6);
     let instance: any;
 
     class Test extends Component {
@@ -1223,11 +1074,7 @@ describe("lifecycle hooks", () => {
       props = useProps();
       setup() {
         instance = this;
-        onWillStart(this.logger("onWillStart"));
         onMounted(this.logger("onMounted"));
-        onWillUpdateProps(this.logger("onWillUpdateProps"));
-        onWillPatch(this.logger("onWillPatch"));
-        onPatched(this.logger("onPatched"));
         onWillUnmount(this.logger("onWillUnmount"));
         onWillDestroy(this.logger("onWillDestroy"));
       }
@@ -1246,19 +1093,12 @@ describe("lifecycle hooks", () => {
     }
 
     const app = new App();
-    const comp = await app.createRoot(Parent).mount(fixture);
-    comp.rev++;
-    render(comp);
-    await nextTick();
+    await app.createRoot(Parent).mount(fixture);
     app.destroy();
 
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "onWillStart",
         "onMounted",
-        "onWillUpdateProps",
-        "onWillPatch",
-        "onPatched",
         "onWillUnmount",
         "onWillDestroy",
       ]
@@ -1297,7 +1137,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Parent:mounted",
       ]
     `);
@@ -1309,7 +1148,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willStart",
         "Parent:willUnmount",
         "Child:willDestroy",
         "Parent:willDestroy",

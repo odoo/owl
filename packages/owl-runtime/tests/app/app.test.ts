@@ -4,7 +4,9 @@ import {
   Component,
   onMounted,
   onWillPatch,
-  onWillStart,
+  computed,
+  Loading,
+  getAbortSignal,
   proxy,
   STATUS,
   useProps,
@@ -111,62 +113,39 @@ describe("app", () => {
     app.destroy();
   });
 
-  test("app: clear scheduler tasks on destroy", async () => {
-    let def = makeDeferred();
-    class B extends Component {
-      static template = xml`B`;
+  test("destroy aborts a pending child and drops its queued updates", async () => {
+    const def = makeDeferred<string>();
+    let request!: AbortSignal;
+    class B {
+      static template = xml`<b t-out="this.value()"/>`;
+      value = computed(() => {
+        request = getAbortSignal();
+        return def;
+      });
       setup() {
         useLogLifecycle();
-        onWillStart(() => def);
       }
     }
-    class A extends Component {
-      static template = xml`A<t t-if="this.state.value"><B/></t>`;
-      static components = { B };
+    class A {
+      static template = xml`A<Loading><B t-if="this.state.value"/></Loading>`;
+      static components = { B, Loading };
       state = proxy({ value: false });
       setup() {
         useLogLifecycle();
       }
     }
-
     const app = new App();
     const comp = await app.createRoot(A).mount(fixture);
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "A:setup",
-        "A:willStart",
-        "A:mounted",
-      ]
-    `);
-
     comp.state.value = true;
     await nextTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "B:setup",
-        "B:willStart",
-      ]
-    `);
-
-    // rerender to force the instantiation of a new B component (destroying the first)
-    render(comp);
-    await nextMicroTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "B:willDestroy",
-        "B:setup",
-        "B:willStart",
-      ]
-    `);
-
+    expect(steps.splice(0)).toEqual(["A:setup", "A:mounted", "B:setup"]);
+    comp.state.value = false;
     app.destroy();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "A:willUnmount",
-        "B:willDestroy",
-        "A:willDestroy",
-      ]
-    `);
+    expect(request.aborted).toBe(true);
+    def.resolve("late");
+    await nextTick();
+    expect(steps.splice(0)).toEqual(["A:willUnmount", "B:willDestroy", "A:willDestroy"]);
+    expect(fixture.innerHTML).toBe("");
   });
 
   test("destroying one root does not mount another pending root", async () => {

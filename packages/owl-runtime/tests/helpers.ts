@@ -4,16 +4,7 @@ export function getConsoleOutput(): string[] {
   return (globalThis as any).__owl_console_output.splice(0);
 }
 import { diff } from "@vitest/utils/diff";
-import {
-  Component,
-  onMounted,
-  onWillDestroy,
-  onWillStart,
-  onWillUnmount,
-  onWillUpdateProps,
-  xml,
-  effect,
-} from "../src";
+import { Component, onMounted, onWillDestroy, onWillUnmount, xml, effect } from "../src";
 import { helpers } from "../src/rendering/template_helpers";
 import { Content, create, Owner } from "../src/rendering/content";
 import { TemplateSet, globalTemplates } from "../src/template_set";
@@ -156,7 +147,7 @@ export const steps: string[] = [];
 export function logStep(step: string) {
   steps.push(step);
 }
-export function useLogLifecycle(key?: string, skipAsyncHooks: boolean = false) {
+export function useLogLifecycle(key?: string) {
   const scope = useScope();
   let name = scope.componentName;
   if (key) {
@@ -165,24 +156,10 @@ export function useLogLifecycle(key?: string, skipAsyncHooks: boolean = false) {
   logStep(`${name}:setup`);
   expect(name + ": " + scope.status).toBe(name + ": 0");
 
-  if (!skipAsyncHooks) {
-    onWillStart(() => {
-      expect(name + ": " + scope.status).toBe(name + ": 0");
-      logStep(`${name}:willStart`);
-    });
-  }
-
   onMounted(() => {
     expect(name + ": " + scope.status).toBe(name + ": 1");
     logStep(`${name}:mounted`);
   });
-
-  if (!skipAsyncHooks) {
-    onWillUpdateProps(() => {
-      expect(name + ": " + scope.status).toBe(name + ": 1");
-      logStep(`${name}:willUpdateProps`);
-    });
-  }
 
   onWillUnmount(() => {
     expect(name + ": " + scope.status).toBe(name + ": 1");
@@ -204,7 +181,7 @@ export function isDirectChildOf(child: Component, parent: Component): boolean {
 }
 
 export function elem(component: Component): any {
-  return component.__owl__.firstNode();
+  return component.__owl__.content!.firstNode();
 }
 
 export async function editInput(input: HTMLInputElement | HTMLTextAreaElement, value: string) {

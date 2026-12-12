@@ -40,14 +40,7 @@ export {
 } from "@odoo/owl-core";
 export { useEffect, useImmediateEffect, useListener, useOnChange, useApp } from "./hooks";
 export { batched, EventBus, htmlEscape, shallowEqual, whenReady, markup } from "./utils";
-export {
-  onWillStart,
-  onMounted,
-  onWillUnmount,
-  onWillUpdateProps,
-  onWillDestroy,
-  onError,
-} from "./lifecycle_hooks";
+export { onMounted, onWillUnmount, onWillDestroy, onError } from "./lifecycle_hooks";
 export { applyDefaults, assertType, getDefault, validateType } from "@odoo/owl-core";
 // `t` is the documented short alias of `types`. Both must point to the
 // runtime namespace (which extends the core one with `component`), so do not

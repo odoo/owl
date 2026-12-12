@@ -213,9 +213,53 @@ more work during a flush.
 
 Reserve DOM attachment, focus and measurement for code that needs a live DOM.
 Explore a post-commit effect with cleanup before adding more lifecycle hooks.
-Keep `setup()`. Aim to retire manual rendering, patch hooks and async prop
-coordination. Check concrete Odoo use cases for `onWillStart`, mounting and
-unmounting before deciding which hooks can disappear.
+### Synchronous initialization
+
+Every instance runs `setup()` synchronously, including a plugin supplied by
+the app. Returning a promise raises an `OwlError`. Plugin sequence determines
+construction order. An explicit dependency can start its provider earlier.
+
+Use a computed for the data previously fetched in `onWillStart` or
+`onWillUpdateProps`. The placement of the read determines what can start.
+
+```js
+class Editor {
+  static template = xml`<span t-out="this.record().name"/>`;
+  props = useProps(["library", "id"]);
+  record = computed(() => fetchRecord(this.props.id, getAbortSignal()));
+  setup() {
+    this.editor = new this.props.library.Editor();
+    onCleanup(() => this.editor.destroy());
+  }
+}
+
+class Screen {
+  static components = { Loading, Editor };
+  static template = xml`
+    <Loading>
+      <t t-set-slot="fallback">Loading editor…</t>
+      <Editor library="this.library()" id="this.id()"/>
+    </Loading>`;
+  library = computed(() => loadEditor(getAbortSignal()));
+  id = signal(1);
+}
+```
+
+The library has no reactive inputs. Reading it in the parent delays construction
+of the editor until the library is available. The editor can use it in
+`setup()`. For a loader returning `Promise<void>`, return `true` after the
+await and read it in a `t-if` around the consumer. For an operation that must
+start eagerly, start it once in `setup()` and close over its promise in a
+computed. A computed alone is lazy.
+
+The editor reads its own `record()` in its template. Changing the ID
+invalidates that request. The child keeps its instance and receives the new
+props immediately. An older response cannot overwrite a newer one.
+
+`root.prepare()` builds a detached tree and starts the reads it encounters.
+`mount()` resolves after insertion, possibly with a fallback visible. Only
+the nearest `Loading` waits. Rejections go to normal error handling. There
+is no app-wide readiness promise or implicit wait for descendants.
 
 ## Async as a property of the graph
 

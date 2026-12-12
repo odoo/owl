@@ -4,7 +4,7 @@ import {
   computed,
   mount,
   onWillDestroy,
-  onWillStart,
+  Loading,
   Plugin,
   PluginConstructor,
   PluginInstance,
@@ -506,49 +506,40 @@ test("scoped plugin methods are guarded by the consumer's lifetime", async () =>
   await expect(unguarded).resolves.toBe("data");
 });
 
-test("providePlugins respects plugin sequence", async () => {
+test("provided plugin data can suspend a child while setup stays synchronous", async () => {
   const rpc = makeDeferred<string>();
   const steps: string[] = [];
-
   class Foundation extends Plugin {
     static sequence = 10;
-    data: string | null = null;
+    data = computed(() => rpc);
     setup() {
-      onWillStart(async () => {
-        this.data = await rpc;
-      });
+      steps.push("foundation");
     }
   }
-
   class Feature extends Plugin {
     foundation = usePlugin(Foundation);
+    text = computed(() => this.foundation.data().toUpperCase());
     setup() {
-      steps.push(`feature:setup (data=${this.foundation.data})`);
+      steps.push("feature");
     }
   }
-
-  class Child extends Component {
-    static template = xml`<span>child</span>`;
+  class Child {
+    static template = xml`<span t-out="this.feature.text()"/>`;
+    feature = usePlugin(Feature);
   }
-
-  class Parent extends Component {
-    static template = xml`<Child/>`;
-    static components = { Child };
+  class Parent {
+    static template = xml`<Loading><t t-set-slot="fallback">wait</t><Child/></Loading>`;
+    static components = { Child, Loading };
     setup() {
       providePlugins([Feature, Foundation]);
     }
   }
-
   const app = new App();
-  const mounted = app.createRoot(Parent).mount(fixture);
-  await nextTick();
-  // Feature's setup waits for Foundation, which delays the component render
-  expect(steps.splice(0)).toEqual([]);
-  expect(fixture.innerHTML).toBe("");
-
+  await app.createRoot(Parent).mount(fixture);
+  expect(steps).toEqual(["foundation", "feature"]);
+  expect(fixture.innerHTML).toBe("wait");
   rpc.resolve("hello");
-  await mounted;
-  expect(steps.splice(0)).toEqual(["feature:setup (data=hello)"]);
-  expect(fixture.innerHTML).toBe("<span>child</span>");
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<span>HELLO</span>");
   app.destroy();
 });

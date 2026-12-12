@@ -34,7 +34,6 @@ export {
   disposeComputation,
   invalidateComputation,
   isSuspension,
-  flushRenderEffects,
 } from "./computations";
 
 // Reactivity: signal
@@ -102,7 +101,7 @@ export {
   useOnChange,
 } from "./hooks";
 
-export { onWillDestroy, onWillStart } from "./lifecycle_hooks";
+export { onWillDestroy } from "./lifecycle_hooks";
 
 export { useConfig, usePlugin, type PluginInstance } from "./plugin_hooks";
 

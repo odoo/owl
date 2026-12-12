@@ -1,6 +1,7 @@
 import { OwlError } from "./owl_error";
 import { addCleanup, currentOwner, getOwner, Owner, runCleanups, withOwner } from "./ownership";
 import { STATUS, StatusValue } from "./status";
+import { isPromise } from "./utils";
 import type { PluginManager } from "./plugin_manager";
 
 /** An instance lifetime is also an owner for effects created during setup. */
@@ -34,7 +35,6 @@ export abstract class Scope {
   app: ScopeApp;
   pluginManager: PluginManager;
   status: StatusValue = STATUS.NEW;
-  willStart: Array<() => any> = [];
   private _controller: AbortController | null = null;
   cleanups?: Owner["cleanups"];
   private finalizing = false;
@@ -42,6 +42,17 @@ export abstract class Scope {
   constructor(app: ScopeApp) {
     this.app = app;
     this.pluginManager = app.pluginManager!;
+  }
+
+  protected setupInstance(instance: object) {
+    const result = (instance as { setup?(): unknown }).setup?.();
+    if (isPromise(result)) {
+      // The returned promise may still reject after setup has failed.
+      Promise.resolve(result).catch(() => {});
+      throw new OwlError(
+        `${instance.constructor.name}.setup() must be synchronous. Use an async computed for data loading.`
+      );
+    }
   }
 
   /**
@@ -65,13 +76,13 @@ export abstract class Scope {
     }
     getOwner(); // A computed getter cannot enter a resource-owning scope.
     const result = withOwner(this, fn, ...args);
-    if (result !== null && typeof (result as any)?.then === "function") {
-      return this._guard(result as any) as T;
+    if (isPromise(result)) {
+      return this._guard(result) as T;
     }
     return result;
   }
 
-  private async _guard<T>(p: Promise<T>): Promise<T> {
+  private async _guard<T>(p: PromiseLike<T>): Promise<T> {
     const result = await p;
     if (this.status > STATUS.MOUNTED) {
       throw makeAbortError();

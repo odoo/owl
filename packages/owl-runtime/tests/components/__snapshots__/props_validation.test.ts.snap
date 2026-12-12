@@ -875,6 +875,40 @@ exports[`props validation > props are validated in dev mode (code snapshot) 2`] 
 }"
 `;
 
+exports[`props validation > props are validated whenever component is updated 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = component(this, ctx, node, \`SubComp\`, () => ({p: ctx['this'].state.p}));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`props validation > props are validated whenever component is updated 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].props.p));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
 exports[`props validation > props with type array, and no element 1`] = `
 "function anonymous(app, bdom, helpers
 ) {

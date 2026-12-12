@@ -283,28 +283,38 @@ exports[`plugins added to resource starts automatically 1`] = `
 }"
 `;
 
-exports[`providePlugins respects plugin sequence 1`] = `
+exports[`provided plugin data can suspend a child while setup stays synchronous 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component } = helpers;
+  let { text, component, makeSlots } = helpers;
   
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const slots1 = makeSlots({'fallback': {__render: (ctx1, node) => {
+    const c1 = text(\`wait\`);
     return c1;
+  }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
+    const c2 = component(this, ctx2, node, \`Child\`, () => ({}));
+    return c2;
+  }, __ctx: ctx}});
+    const c3 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+    return c3;
   }
 }"
 `;
 
-exports[`providePlugins respects plugin sequence 2`] = `
+exports[`provided plugin data can suspend a child while setup stays synchronous 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  let { out } = helpers;
   
-  let block1 = createBlock(\`<span>child</span>\`);
+  let block1 = createBlock(\`<span><block-child-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
+    const c1 = out(() => (ctx['this'].feature.text()));
+    b1.insert(0, c1);
     return b1;
   }
 }"

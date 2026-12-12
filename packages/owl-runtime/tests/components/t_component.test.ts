@@ -39,9 +39,7 @@ describe("t-component", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -76,9 +74,7 @@ describe("t-component", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "ChildA:setup",
-        "ChildA:willStart",
         "ChildA:mounted",
         "Parent:mounted",
       ]
@@ -91,7 +87,6 @@ describe("t-component", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "ChildB:setup",
-        "ChildB:willStart",
         "Parent:willPatch",
         "ChildA:willUnmount",
         "ChildA:willDestroy",

@@ -1,19 +1,7 @@
-import {
-  Component,
-  mount,
-  onWillStart,
-  onWillUpdateProps,
-  OwlError,
-  proxy,
-  signal,
-  t,
-  useProps,
-  xml,
-} from "../../src";
+import { Component, mount, OwlError, proxy, signal, t, useProps, xml } from "../../src";
 import { Fiber } from "../../src/rendering/fibers";
 import {
   getConsoleOutput,
-  makeDeferred,
   makeTestFixture,
   nextMicroTick,
   nextTick,
@@ -59,9 +47,7 @@ describe("rendering semantics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -148,9 +134,7 @@ describe("rendering semantics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -165,7 +149,6 @@ describe("rendering semantics", () => {
     await nextMicroTick();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Child:willUpdateProps",
       ]
     `);
 
@@ -176,7 +159,6 @@ describe("rendering semantics", () => {
     expect(fixture.innerHTML).toBe("parentBchild4");
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Child:willUpdateProps",
         "Parent:willPatch",
         "Child:willPatch",
         "Child:patched",
@@ -211,9 +193,7 @@ describe("rendering semantics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -258,9 +238,7 @@ describe("rendering semantics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -308,150 +286,6 @@ describe("rendering semantics", () => {
     await nextTick();
     expect(fixture.innerHTML).toBe("2");
   });
-
-  test("rendering is atomic (for one subtree)", async () => {
-    const def = makeDeferred();
-
-    class C extends Component {
-      static template = xml`<t t-out="this.props.obj.val"/>`;
-      props = useProps();
-
-      setup() {
-        useLogLifecycle();
-      }
-    }
-
-    class B extends Component {
-      static template = xml`<C obj="this.props.obj"/>`;
-      static components = { C };
-      props = useProps();
-
-      setup() {
-        useLogLifecycle();
-        onWillUpdateProps(() => def);
-      }
-    }
-
-    class A extends Component {
-      static template = xml`<t t-out="this.state.obj.val"/><B obj="this.state.obj"/>`;
-      static components = { B };
-
-      state = proxy({ obj: { val: 1 } });
-
-      setup() {
-        useLogLifecycle();
-      }
-    }
-
-    const parent = await mount(A, fixture);
-    expect(fixture.innerHTML).toBe("11");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "A:setup",
-        "A:willStart",
-        "B:setup",
-        "B:willStart",
-        "C:setup",
-        "C:willStart",
-        "C:mounted",
-        "B:mounted",
-        "A:mounted",
-      ]
-    `);
-
-    parent.state.obj.val = 3;
-    await nextTick();
-    expect(fixture.innerHTML).toBe("33");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "A:willPatch",
-        "A:patched",
-        "C:willPatch",
-        "C:patched",
-      ]
-    `);
-
-    def.resolve();
-    await nextTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
-  });
-});
-
-test("force render in case of existing render", async () => {
-  const def = makeDeferred();
-
-  class C extends Component {
-    static template = xml`C`;
-    setup() {
-      useLogLifecycle();
-    }
-  }
-  class B extends Component {
-    static template = xml`<C/><t t-out="this.props.val"/>`;
-    static components = { C };
-    props = useProps();
-    setup() {
-      useLogLifecycle();
-      onWillUpdateProps(() => def);
-    }
-  }
-  class A extends Component {
-    static template = xml`<B val="this.state.val"/>`;
-    static components = { B };
-    state = proxy({ val: 1 });
-    setup() {
-      useLogLifecycle();
-    }
-  }
-  const parent = await mount(A, fixture);
-  expect(fixture.innerHTML).toBe("C1");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "A:setup",
-      "A:willStart",
-      "B:setup",
-      "B:willStart",
-      "C:setup",
-      "C:willStart",
-      "C:mounted",
-      "B:mounted",
-      "A:mounted",
-    ]
-  `);
-
-  // trigger a new rendering, blocked in B
-  parent.state.val = 2;
-  await nextTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "B:willUpdateProps",
-    ]
-  `);
-
-  // initiate a new render with deep=true. it should cancel the current render
-  // and also be blocked in B
-  render(parent, true);
-  await nextTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "B:willUpdateProps",
-    ]
-  `);
-
-  def.resolve();
-  await nextTick();
-  // we check here that the render reaches C (so, that it was properly forced)
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "C:willUpdateProps",
-      "A:willPatch",
-      "B:willPatch",
-      "C:willPatch",
-      "C:patched",
-      "B:patched",
-      "A:patched",
-    ]
-  `);
 });
 
 test("children, default props and renderings", async () => {
@@ -484,9 +318,7 @@ test("children, default props and renderings", async () => {
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Parent:setup",
-      "Parent:willStart",
       "Child:setup",
-      "Child:willStart",
       "Child:mounted",
       "Parent:mounted",
     ]
@@ -541,44 +373,6 @@ describe("render loop detection", () => {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("wide re-render under an uncommitted root is not a render loop", async () => {
-    // More children than the limit, each re-rendering once while the root
-    // fiber is held open by an async sibling. Each child renders only twice:
-    // no loop. A counter
-    // shared at the root level would add up all sibling re-renders and reach
-    // the limit anyway (false positive), so the count must stay per fiber.
-    const shared = signal(0);
-    const def = makeDeferred();
-
-    class Child extends Component {
-      static template = xml`<t t-out="this.shared()"/>`;
-      shared = shared;
-    }
-    class AsyncChild extends Component {
-      static template = xml`async`;
-      setup() {
-        onWillStart(() => def);
-      }
-    }
-    class Root extends Component {
-      static components = { Child, AsyncChild };
-      static template = xml`
-        <t t-foreach="this.ids" t-as="i" t-key="i"><Child/></t>
-        <AsyncChild/>`;
-      ids = [...Array(Fiber.maxRenderIterations + 1).keys()];
-    }
-
-    const promise = mount(Root, fixture, { test: true });
-    await nextTick(); // all Child fibers rendered; root fiber waits on AsyncChild
-    shared.set(1); // every Child re-renders exactly once
-    await nextTick();
-
-    def.resolve();
-    await promise;
-    expect(fixture.textContent).toContain("async");
-    expect(getConsoleOutput()).toEqual([]);
-  });
-
   test("updates from separate tasks while commits are on hold are not a render loop (#2062)", async () => {
     // In a hidden tab, rAF does not run but timers do: each timer update
     // recycles the same uncommitted fiber, possibly more times than the limit
@@ -609,37 +403,6 @@ describe("render loop detection", () => {
     scheduler.requestAnimationFrame = requestAnimationFrame;
     frame();
     expect(fixture.innerHTML).toBe(String(updates));
-    expect(getConsoleOutput()).toEqual([]);
-  });
-
-  test("a render loop going through async code is still detected", async () => {
-    // Same loop as #1968, but each iteration awaits a timer (think of an RPC)
-    // in onWillStart, so the scheduler gets a turn between iterations. The
-    // root fiber is waiting on onWillStart, not on a frame: its recycle count
-    // must not be reset, or the loop runs forever.
-    class Child extends Component {
-      static template = xml`<t t-out="this.props.value"/>`;
-      props = useProps({ value: t.number(), inc: t.function() });
-      setup() {
-        onWillStart(async () => {
-          await new Promise((resolve) => setTimeout(resolve));
-          this.props.inc();
-        });
-      }
-    }
-    class Root extends Component {
-      static components = { Child };
-      static template = xml`<Child value="this.value()" inc="this.inc"/>`;
-      value = signal(1);
-      inc = () => this.value.set(this.value() + 1);
-    }
-
-    let error: any;
-    await mount(Root, fixture, { test: true }).catch((e) => (error = e));
-
-    expect(error).toBeInstanceOf(OwlError);
-    expect(error.message).toMatch(/render loop/);
-    expect(error.message).toContain("Root");
     expect(getConsoleOutput()).toEqual([]);
   });
 });

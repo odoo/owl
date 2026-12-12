@@ -221,9 +221,7 @@ describe("reactivity in lifecycle", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]

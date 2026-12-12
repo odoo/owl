@@ -921,6 +921,36 @@ exports[`reactive props (issue #1908) > effect observing a prop reacts to both i
 }"
 `;
 
+exports[`reactive props (issue #1908) > effects observe applied prop values 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
+    return c1;
+  }
+}"
+`;
+
+exports[`reactive props (issue #1908) > effects observe applied prop values 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].props.value));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
 exports[`reactive props (issue #1908) > making props reactive does not introduce extra renders 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -949,36 +979,6 @@ exports[`reactive props (issue #1908) > making props reactive does not introduce
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = out(() => (ctx['this'].tick()));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`reactive props (issue #1908) > this.props still reflects the old value inside onWillUpdateProps 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
-    return c1;
-  }
-}"
-`;
-
-exports[`reactive props (issue #1908) > this.props still reflects the old value inside onWillUpdateProps 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.value));
     b1.insert(0, c1);
     return b1;
   }

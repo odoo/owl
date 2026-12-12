@@ -1,11 +1,14 @@
-import { applyDefaults, Component, mount, onError, types as t, useProps, xml } from "../../src";
 import {
-  getConsoleOutput,
-  makeTestFixture,
-  nextTick,
-  render,
-  snapshotEverything,
-} from "../helpers";
+  applyDefaults,
+  Component,
+  mount,
+  onError,
+  proxy,
+  types as t,
+  useProps,
+  xml,
+} from "../../src";
+import { getConsoleOutput, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 let fixture: HTMLElement;
 
@@ -667,8 +670,7 @@ describe("props validation", () => {
     expect(error!.message).toMatch("Invalid component props (SubComp)");
   });
 
-  test.skip("props are validated whenever component is updated", async () => {
-    // fixme
+  test("props are validated whenever component is updated", async () => {
     let error: Error;
     class SubComp extends Component {
       static template = xml`<div><t t-out="this.props.p"/></div>`;
@@ -677,22 +679,20 @@ describe("props validation", () => {
     class Parent extends Component {
       static template = xml`<div><SubComp p="this.state.p"/></div>`;
       static components = { SubComp };
-      state: any = { p: 1 };
+      state = proxy<{ p?: number }>({ p: 1 });
       setup() {
         onError((e) => (error = e));
       }
     }
-    const parent = await mount(Parent, fixture, { dev: true });
+    const parent = await mount(Parent, fixture, { test: true });
     expect(fixture.innerHTML).toBe("<div><div>1</div></div>");
     parent.state.p = undefined;
-    render(parent);
     await nextTick();
     expect(error!).toBeDefined();
     expect(error!.message).toMatch("Invalid component props (SubComp)");
   });
 
   test("default values are applied before validating props at update", async () => {
-    // need to do something about errors catched in render
     class SubComp extends Component {
       static template = xml`<div><t t-out="this.props.p"/></div>`;
       props = useProps({ p: t.number().optional(4) });
@@ -700,13 +700,12 @@ describe("props validation", () => {
     class Parent extends Component {
       static template = xml`<div><SubComp p="this.state.p"/></div>`;
       static components = { SubComp };
-      state: any = { p: 1 };
+      state = proxy<{ p?: number }>({ p: 1 });
     }
 
-    const parent = await mount(Parent, fixture, { dev: true });
+    const parent = await mount(Parent, fixture, { test: true });
     expect(fixture.innerHTML).toBe("<div><div>1</div></div>");
     parent.state.p = undefined;
-    render(parent);
     await nextTick();
     expect(fixture.innerHTML).toBe("<div><div>4</div></div>");
   });
@@ -872,12 +871,11 @@ describe("schema defaults", () => {
     class Parent extends Component {
       static template = xml`<div><SubComp p="this.state.p"/></div>`;
       static components = { SubComp };
-      state: any = { p: 1 };
+      state = proxy<{ p?: number }>({ p: 1 });
     }
-    const parent = await mount(Parent, fixture, { dev: true });
+    const parent = await mount(Parent, fixture, { test: true });
     expect(fixture.innerHTML).toBe("<div><div>1</div></div>");
     parent.state.p = undefined;
-    render(parent);
     await nextTick();
     expect(fixture.innerHTML).toBe("<div><div>4</div></div>");
   });

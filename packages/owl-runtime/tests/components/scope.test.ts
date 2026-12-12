@@ -6,7 +6,7 @@ import {
   signal,
   useListener,
   onWillDestroy,
-  onWillStart,
+  onMounted,
   Plugin,
   usePlugin,
   useScope,
@@ -205,13 +205,15 @@ describe("async cancellation via signal", () => {
 
       setup() {
         const scope = useScope();
-        onWillStart(async () => {
+        onMounted(async () => {
           try {
             steps.push("before-rpc1");
             await scope.run(() => rpc1);
             steps.push("between");
             await scope.run(() => rpc2);
             steps.push("after-rpc2");
+          } catch (e) {
+            steps.push((e as Error).name);
           } finally {
             steps.push("finally");
           }
@@ -231,7 +233,7 @@ describe("async cancellation via signal", () => {
     await nextTick();
     await nextTick();
 
-    expect(steps).toEqual(["before-rpc1", "finally"]);
+    expect(steps).toEqual(["before-rpc1", "AbortError", "finally"]);
     expect(rpc2).toBeDefined();
   });
 });
@@ -244,12 +246,14 @@ describe("async cancellation via throwIfAborted", () => {
       static template = xml``;
 
       setup() {
-        onWillStart(async ({ abortSignal }) => {
+        onMounted(async ({ abortSignal }) => {
           try {
             steps.push("start");
             await rpc1;
             abortSignal.throwIfAborted();
             steps.push("after-rpc1");
+          } catch (e) {
+            steps.push((e as Error).name);
           } finally {
             steps.push("finally");
           }
@@ -268,7 +272,7 @@ describe("async cancellation via throwIfAborted", () => {
     await nextTick();
     await nextTick();
 
-    expect(steps).toEqual(["start", "finally"]);
+    expect(steps).toEqual(["start", "AbortError", "finally"]);
   });
 });
 
@@ -286,7 +290,7 @@ describe("nested app mount", () => {
 
       setup() {
         let innerApp: App | null = null;
-        onWillStart(async () => {
+        onMounted(async () => {
           innerApp = new App();
           await innerApp.createRoot(Inner).mount(inner);
         });

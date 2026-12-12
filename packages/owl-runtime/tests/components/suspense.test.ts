@@ -1,4 +1,13 @@
-import { App, Component, onError, onMounted, onWillStart, Suspense, xml } from "../../src";
+import {
+  App,
+  Component,
+  onError,
+  onMounted,
+  computed,
+  getAbortSignal,
+  Loading,
+  xml,
+} from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -7,26 +16,21 @@ beforeEach(() => {
   fixture = makeTestFixture();
 });
 
-test("fallback shows while descendant willStart is pending", async () => {
+test("fallback shows while descendant data read is pending", async () => {
   const rpc = makeDeferred<string>();
 
   class AsyncChild extends Component {
-    static template = xml`<span t-out="this.data"/>`;
-    data = "";
-    setup() {
-      onWillStart(async () => {
-        this.data = await rpc;
-      });
-    }
+    static template = xml`<span t-out="this.data()"/>`;
+    data = computed(() => rpc);
   }
 
   class Root extends Component {
-    static components = { Suspense, AsyncChild };
+    static components = { Loading, AsyncChild };
     static template = xml`
-      <Suspense>
+      <Loading>
         <t t-set-slot="fallback">loading...</t>
         <AsyncChild/>
-      </Suspense>
+      </Loading>
     `;
   }
 
@@ -49,19 +53,17 @@ test("sync subtree shows content with no fallback flash", async () => {
   }
 
   class Root extends Component {
-    static components = { Suspense, SyncChild };
+    static components = { Loading, SyncChild };
     static template = xml`
-      <Suspense>
+      <Loading>
         <t t-set-slot="fallback">loading...</t>
         <SyncChild/>
-      </Suspense>
+      </Loading>
     `;
   }
 
   const app = new App();
   await app.createRoot(Root).mount(fixture);
-  // The sub-root finished its render phase synchronously during Suspense's
-  // setup, so the first render skips the fallback entirely.
   expect(fixture.innerHTML).toContain("<span>sync</span>");
   expect(fixture.innerHTML).not.toContain("loading...");
   await nextTick();
@@ -70,44 +72,34 @@ test("sync subtree shows content with no fallback flash", async () => {
   app.destroy();
 });
 
-test("nested Suspense: each shows its own fallback", async () => {
+test("nested Loading: each shows its own fallback", async () => {
   const outerRpc = makeDeferred<string>();
   const innerRpc = makeDeferred<string>();
 
   class Inner extends Component {
-    static template = xml`<span class="inner" t-out="this.data"/>`;
-    data = "";
-    setup() {
-      onWillStart(async () => {
-        this.data = await innerRpc;
-      });
-    }
+    static template = xml`<span class="inner" t-out="this.data()"/>`;
+    data = computed(() => innerRpc);
   }
 
   class Outer extends Component {
-    static components = { Suspense, Inner };
+    static components = { Loading, Inner };
     static template = xml`
-      <div class="outer" t-out="this.data"/>
-      <Suspense>
+      <div class="outer" t-out="this.data()"/>
+      <Loading>
         <t t-set-slot="fallback">inner-loading</t>
         <Inner/>
-      </Suspense>
+      </Loading>
     `;
-    data = "";
-    setup() {
-      onWillStart(async () => {
-        this.data = await outerRpc;
-      });
-    }
+    data = computed(() => outerRpc);
   }
 
   class Root extends Component {
-    static components = { Suspense, Outer };
+    static components = { Loading, Outer };
     static template = xml`
-      <Suspense>
+      <Loading>
         <t t-set-slot="fallback">outer-loading</t>
         <Outer/>
-      </Suspense>
+      </Loading>
     `;
   }
 
@@ -119,7 +111,7 @@ test("nested Suspense: each shows its own fallback", async () => {
   outerRpc.resolve("o");
   await nextTick();
   await nextTick();
-  // Outer is now committed; inner Suspense shows its own fallback.
+  // Outer is now committed; inner Loading shows its own fallback.
   expect(fixture.innerHTML).toContain("inner-loading");
   expect(fixture.innerHTML).toContain('class="outer"');
 
@@ -131,35 +123,31 @@ test("nested Suspense: each shows its own fallback", async () => {
   app.destroy();
 });
 
-test("unmount during pending aborts descendant willStart", async () => {
+test("unmount during pending aborts descendant data read", async () => {
   const rpc = makeDeferred<string>();
   let capturedSignal: AbortSignal | undefined;
 
   class AsyncChild extends Component {
-    static template = xml`<span t-out="this.data"/>`;
-    data = "";
-    setup() {
-      onWillStart(async ({ abortSignal }) => {
-        capturedSignal = abortSignal;
-        this.data = await rpc;
-      });
-    }
+    static template = xml`<span t-out="this.data()"/>`;
+    data = computed(() => {
+      capturedSignal = getAbortSignal();
+      return rpc;
+    });
   }
 
   class Root extends Component {
-    static components = { Suspense, AsyncChild };
+    static components = { Loading, AsyncChild };
     static template = xml`
-      <Suspense>
+      <Loading>
         <t t-set-slot="fallback">loading...</t>
         <AsyncChild/>
-      </Suspense>
+      </Loading>
     `;
   }
 
   const app = new App();
   await app.createRoot(Root).mount(fixture);
   await nextTick();
-  // AsyncChild willStart has been kicked off; signal exists and is alive.
   expect(capturedSignal).toBeDefined();
   expect(capturedSignal!.aborted).toBe(false);
 
@@ -168,25 +156,23 @@ test("unmount during pending aborts descendant willStart", async () => {
   rpc.resolve("late"); // let the pending promise settle
 });
 
-test("error in descendant willStart propagates to outer onError", async () => {
+test("error in descendant data read propagates to outer onError", async () => {
   let caught: any = null;
 
   class Broken extends Component {
-    static template = xml`<span>ok</span>`;
-    setup() {
-      onWillStart(async () => {
-        throw new Error("boom");
-      });
-    }
+    static template = xml`<span t-out="this.data()"/>`;
+    data = computed(async () => {
+      throw new Error("boom");
+    });
   }
 
   class Root extends Component {
-    static components = { Suspense, Broken };
+    static components = { Loading, Broken };
     static template = xml`
-      <Suspense>
+      <Loading>
         <t t-set-slot="fallback">loading...</t>
         <Broken/>
-      </Suspense>
+      </Loading>
     `;
     setup() {
       onError((e) => {
@@ -209,32 +195,22 @@ test("multiple sibling async descendants share the fallback", async () => {
   const r2 = makeDeferred<string>();
 
   class ChildA extends Component {
-    static template = xml`<span class="a" t-out="this.data"/>`;
-    data = "";
-    setup() {
-      onWillStart(async () => {
-        this.data = await r1;
-      });
-    }
+    static template = xml`<span class="a" t-out="this.data()"/>`;
+    data = computed(() => r1);
   }
   class ChildB extends Component {
-    static template = xml`<span class="b" t-out="this.data"/>`;
-    data = "";
-    setup() {
-      onWillStart(async () => {
-        this.data = await r2;
-      });
-    }
+    static template = xml`<span class="b" t-out="this.data()"/>`;
+    data = computed(() => r2);
   }
 
   class Root extends Component {
-    static components = { Suspense, ChildA, ChildB };
+    static components = { Loading, ChildA, ChildB };
     static template = xml`
-      <Suspense>
+      <Loading>
         <t t-set-slot="fallback">loading...</t>
         <ChildA/>
         <ChildB/>
-      </Suspense>
+      </Loading>
     `;
   }
 
@@ -258,61 +234,58 @@ test("multiple sibling async descendants share the fallback", async () => {
   app.destroy();
 });
 
-test("descendant willStart runs in parallel with async sibling", async () => {
+test("descendant data read runs in parallel with async sibling", async () => {
   const order: string[] = [];
   const siblingRpc = makeDeferred<string>();
   const descendantRpc = makeDeferred<string>();
 
   class AsyncSibling extends Component {
-    static template = xml`<span class="sibling"/>`;
-    setup() {
-      onWillStart(async () => {
-        order.push("sibling:start");
-        await siblingRpc;
-        order.push("sibling:end");
-      });
-    }
+    static template = xml`<span class="sibling" t-out="this.data()"/>`;
+    data = computed(async () => {
+      order.push("sibling:start");
+      const data = await siblingRpc;
+      order.push("sibling:end");
+      return data;
+    });
   }
 
   class Descendant extends Component {
-    static template = xml`<span class="descendant"/>`;
-    setup() {
-      onWillStart(async () => {
-        order.push("descendant:start");
-        await descendantRpc;
-        order.push("descendant:end");
-      });
-    }
+    static template = xml`<span class="descendant" t-out="this.data()"/>`;
+    data = computed(async () => {
+      order.push("descendant:start");
+      const data = await descendantRpc;
+      order.push("descendant:end");
+      return data;
+    });
   }
 
   class Root extends Component {
-    static components = { Suspense, AsyncSibling, Descendant };
+    static components = { Loading, AsyncSibling, Descendant };
     static template = xml`
-      <AsyncSibling/>
-      <Suspense>
-        <t t-set-slot="fallback">loading...</t>
-        <Descendant/>
-      </Suspense>
+      <Loading>
+        <AsyncSibling/>
+        <Loading>
+          <t t-set-slot="fallback">loading...</t>
+          <Descendant/>
+        </Loading>
+      </Loading>
     `;
   }
 
   const app = new App();
   app.createRoot(Root).mount(fixture);
 
-  // Both willStarts kicked off in parallel, before anything mounted.
   await nextTick();
   expect(order).toContain("sibling:start");
   expect(order).toContain("descendant:start");
 
-  // Descendant resolves first; nothing visible yet because Root hasn't mounted.
+  // The outer boundary still waits on the sibling.
   descendantRpc.resolve("d");
   await nextTick();
   await nextTick();
   expect(fixture.innerHTML).toBe("");
   expect(order).toContain("descendant:end");
 
-  // Sibling resolves — Root mounts, Suspense shows content (descendant already
-  // ready), fallback is not observed after mount.
   siblingRpc.resolve("s");
   await nextTick();
   await nextTick();
@@ -326,11 +299,9 @@ test("descendant onMounted sees final DOM (attached, not detached)", async () =>
   let isConnectedAtMount = false;
 
   class AsyncChild extends Component {
-    static template = xml`<span class="child"/>`;
+    static template = xml`<span class="child" t-out="this.data()"/>`;
+    data = computed(() => Promise.resolve("ready"));
     setup() {
-      onWillStart(async () => {
-        await Promise.resolve();
-      });
       onMounted(() => {
         const el = fixture.querySelector(".child") as HTMLElement | null;
         if (el) {
@@ -342,12 +313,12 @@ test("descendant onMounted sees final DOM (attached, not detached)", async () =>
   }
 
   class Root extends Component {
-    static components = { Suspense, AsyncChild };
+    static components = { Loading, AsyncChild };
     static template = xml`
-      <Suspense>
+      <Loading>
         <t t-set-slot="fallback">loading...</t>
         <AsyncChild/>
-      </Suspense>
+      </Loading>
     `;
   }
 
@@ -365,11 +336,11 @@ test("fallback slot is optional", async () => {
     static template = xml`<span>ok</span>`;
   }
   class Root extends Component {
-    static components = { Suspense, SyncChild };
+    static components = { Loading, SyncChild };
     static template = xml`
-      <Suspense>
+      <Loading>
         <SyncChild/>
-      </Suspense>
+      </Loading>
     `;
   }
 

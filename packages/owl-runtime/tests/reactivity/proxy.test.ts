@@ -4,8 +4,8 @@ import {
   effect,
   markRaw,
   mount,
-  onWillStart,
-  onWillUpdateProps,
+  computed,
+  Loading,
   proxy,
   toRaw,
   useProps,
@@ -1821,11 +1821,8 @@ describe("Reactivity: proxy", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Child:mounted",
         "Parent:mounted",
@@ -1869,11 +1866,8 @@ describe("Reactivity: proxy", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Child:mounted",
         "Parent:mounted",
@@ -1932,13 +1926,9 @@ describe("Reactivity: proxy", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "GrandFather:setup",
-        "GrandFather:willStart",
         "Child:setup",
-        "Child:willStart",
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
         "Child:mounted",
@@ -2127,9 +2117,7 @@ describe("Reactivity: proxy", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:setup",
-        "Parent:willStart",
         "Child:setup",
-        "Child:willStart",
         "Child:mounted",
         "Parent:mounted",
       ]
@@ -2162,40 +2150,28 @@ describe("Reactivity: proxy", () => {
   });
 
   test("destroyed component before being mounted is inactive", async () => {
-    const testContext = createProxy({ a: 123 });
-    const steps: string[] = [];
-    class Child extends Component {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><span><t t-out="this.contextObj.a"/></span>`;
-      contextObj = proxy(testContext);
-      setup() {
-        onWillStart(() => {
-          return makeDeferred();
-        });
-      }
-      notify() {
-        steps.push("child");
-      }
+    const state = createProxy({ a: 123 });
+    const read = vi.fn();
+    class Child {
+      static template = xml`<span t-out="this.value()"/>`;
+      value = computed(() => {
+        read(state.a);
+        return makeDeferred<string>();
+      });
     }
-    let parent: any;
-    class Parent extends Component {
-      static template = xml`<div><Child t-if="this.state.flag"/></div>`;
-      static components = { Child };
+    class Parent {
+      static template = xml`<div><Loading><Child t-if="this.state.flag"/></Loading></div>`;
+      static components = { Loading, Child };
       state = proxy({ flag: true });
-      setup() {
-        parent = this;
-      }
     }
-
-    const prom = mount(Parent, fixture); // cannot work
-    await nextTick(); // wait for Child to be instantiated
-    testContext.a = 321;
-    await nextMicroTick();
+    const parent = await mount(Parent, fixture);
+    expect(read).toHaveBeenCalledWith(123);
     parent.state.flag = false;
-    await prom;
+    await nextTick();
     expect(fixture.innerHTML).toBe("<div></div>");
-    testContext.a = 456;
+    state.a = 456;
     await nextMicroTick();
-    expect(steps).toEqual([]);
+    expect(read).toHaveBeenCalledTimes(1);
   });
 
   test("useless atoms should be deleted", async () => {
@@ -2266,68 +2242,24 @@ describe("Reactivity: proxy", () => {
     steps.clear();
   });
 
-  test.skip("concurrent renderings", async () => {
-    /**
-     * Note: this test is interesting, but sadly just an incomplete attempt at
-     * protecting users against themselves.  With the context API, it is not
-     * possible for the framework to protect completely against crashes.  Maybe
-     * like in this case, when a component is in a simple hierarchy where all
-     * renderings come from the context changes, but in a real case, where some
-     * code can trigger a rendering independently, it is insufficient.
-     *
-     * The main problem is that the sub component depends on some external state,
-     * which may be modified, and then incompatible with the component actual
-     * state (for example, if the sub component has an id key related to some
-     * object that has been removed from the context).
-     *
-     * For now, sadly, the only solution is that components that depends on external
-     * state should guarantee their own integrity themselves. Then maybe this
-     * could be solved at the level of a state management solution that has a
-     * more advanced API, to let components determine if they should be updated
-     * or not (so, something slightly more advanced that the useStore hook).
-     */
-    const testContext = createProxy({ x: { n: 1 }, key: "x" });
-    const def = makeDeferred();
-    let stateC: any;
-    class ComponentC extends Component {
-      static template = xml`<span><t t-out="context[this.props.key].n"/><t t-out="state.x"/></span>`;
-      props = useProps();
-      context = proxy(testContext);
-      state = proxy({ x: "a" });
-      setup() {
-        stateC = this.state;
-      }
+  test("a child's new props select the live record before its next read", async () => {
+    const context = createProxy({ x: { n: 1 }, key: "x" } as Record<string, any>);
+    class Child {
+      static template = xml`<span t-out="this.value()"/>`;
+      props = useProps(["id"]);
+      value = computed(() => context[this.props.id].n);
     }
-    class ComponentB extends Component {
-      static components = { ComponentC };
-      static template = xml`<p><ComponentC key="this.props.key"/></p>`;
-      props = useProps();
-      setup() {
-        onWillUpdateProps(() => def);
-      }
+    class Parent {
+      static components = { Child };
+      static template = xml`<Child id="this.context.key"/>`;
+      context = context;
     }
-    class ComponentA extends Component {
-      static components = { ComponentB };
-      static template = xml`<div><ComponentB key="context.key"/></div>`;
-      context = proxy(testContext);
-    }
-
-    await mount(ComponentA, fixture);
-
-    expect(fixture.innerHTML).toBe("<div><p><span>1a</span></p></div>");
-    testContext.key = "y";
-    testContext.y = { n: 2 };
-    delete testContext.x;
+    await mount(Parent, fixture);
+    expect(fixture.innerHTML).toBe("<span>1</span>");
+    context.key = "y";
+    context.y = { n: 2 };
+    delete context.x;
     await nextTick();
-
-    expect(fixture.innerHTML).toBe("<div><p><span>1a</span></p></div>");
-    stateC.x = "b";
-    await nextTick();
-
-    expect(fixture.innerHTML).toBe("<div><p><span>1a</span></p></div>");
-    def.resolve();
-    await nextTick();
-
-    expect(fixture.innerHTML).toBe("<div><p><span>2b</span></p></div>");
+    expect(fixture.innerHTML).toBe("<span>2</span>");
   });
 });

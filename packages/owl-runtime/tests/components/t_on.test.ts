@@ -173,12 +173,12 @@ describe("t-on", () => {
 
   test("t-on on components", async () => {
     class Child {
-      static template = xml`<button t-out="this.props.value"/>`;
+      static template = xml`<button t-out="this.props.value()"/>`;
       props = useProps();
     }
 
     class Parent {
-      static template = xml`<Child t-on-click="this.increment" value="this.state.value"/>`;
+      static template = xml`<Child t-on-click="this.increment" value="() => this.state.value"/>`;
       static components = { Child };
       state = proxy({ value: 1 });
       increment() {
@@ -194,7 +194,7 @@ describe("t-on", () => {
 
   test("t-on on components, variation", async () => {
     class Child {
-      static template = xml`<button t-out="this.props.value"/>`;
+      static template = xml`<button t-out="this.props.value()"/>`;
       props = useProps();
     }
 
@@ -202,7 +202,7 @@ describe("t-on", () => {
       static template = xml`
         <div>
           <span/>
-          <Child t-on-click="this.increment" value="this.state.value"/>
+          <Child t-on-click="this.increment" value="() => this.state.value"/>
           <p/>
         </div>`;
       static components = { Child };
@@ -229,14 +229,14 @@ describe("t-on", () => {
 
   test("t-on on component next to t-on on div", async () => {
     class Child {
-      static template = xml`<button t-out="this.props.value"/>`;
+      static template = xml`<button t-out="this.props.value()"/>`;
       props = useProps();
     }
 
     class Parent {
       static template = xml`
         <div>
-          <Child t-on-click="this.increment" value="this.state.value"/>
+          <Child t-on-click="this.increment" value="() => this.state.value"/>
           <p t-on-click="this.decrement">dec</p>
         </div>`;
       static components = { Child };
@@ -311,12 +311,12 @@ describe("t-on", () => {
   test("t-on on components, with 'prevent' modifier", async () => {
     expect.assertions(4); // 2 snaps and 2 expects
     class Child {
-      static template = xml`<button t-out="this.props.value"/>`;
+      static template = xml`<button t-out="this.props.value()"/>`;
       props = useProps();
     }
 
     class Parent {
-      static template = xml`<Child t-on-click.prevent="this.increment" value="this.state.value"/>`;
+      static template = xml`<Child t-on-click.prevent="this.increment" value="() => this.state.value"/>`;
       static components = { Child };
       state = proxy({ value: 1 });
       increment(ev: MouseEvent) {
@@ -388,14 +388,14 @@ describe("t-on", () => {
 
   test("t-on on components, with a handler update", async () => {
     class Child {
-      static template = xml`<div t-out="this.props.value"/>`;
+      static template = xml`<div t-out="this.props.value()"/>`;
       props = useProps();
     }
 
     class Parent {
       static template = xml`
           <t t-set="name" t-value="this.state.name"/>
-          <Child value="name" t-on-click="() => this.log(name)"
+          <Child value="() => name" t-on-click="() => this.log(name)"
         />`;
       static components = { Child };
       state = proxy({ name: "aaron" });

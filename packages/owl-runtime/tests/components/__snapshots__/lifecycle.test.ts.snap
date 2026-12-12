@@ -36,9 +36,9 @@ exports[`lifecycle hooks > component semantics 1`] = `
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const el1_1 = el1_0.nextSibling;
-    const c1 = component(this, ctx, node, \`B\`, () => ({}));
+    const c1 = component(this, node, "B", {});
     insert(c1, el1, el1_0);
-    const c2 = component(this, ctx, node, \`C\`, () => ({}));
+    const c2 = component(this, node, "C", {});
     insert(c2, el1, el1_1);
     return el1;
   }
@@ -66,13 +66,13 @@ exports[`lifecycle hooks > component semantics 3`] = `
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const el1_1 = el1_0.nextSibling;
-    const c1 = component(this, ctx, node, \`D\`, () => ({}));
+    const c1 = component(this, node, "D", {});
     insert(c1, el1, el1_0);
     const c4 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
-    const c2 = component(this, ctx, node, \`E\`, () => ({}));
+    const c2 = component(this, node, "E", {});
     return c2;
   }, () => {
-    const c3 = component(this, ctx, node, \`F\`, () => ({}));
+    const c3 = component(this, node, "F", {});
     return c3;
   }]);
     insert(c4, el1, el1_1);
@@ -117,7 +117,7 @@ exports[`lifecycle hooks > component semantics 7`] = `
 }"
 `;
 
-exports[`lifecycle hooks > components are unmounted and destroyed if no longer in DOM, even after updateprops 1`] = `
+exports[`lifecycle hooks > components are destroyed on removal after a reader update 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, insert, component, toggle } = helpers;
@@ -125,7 +125,7 @@ exports[`lifecycle hooks > components are unmounted and destroyed if no longer i
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].state.n}));
+    const c1 = component(this, node, "Child", {n: ()=>ctx['this'].state.n});
     insert(c1, el1, el1.firstChild);
     return el1;
   }]);
@@ -134,12 +134,12 @@ exports[`lifecycle hooks > components are unmounted and destroyed if no longer i
 }"
 `;
 
-exports[`lifecycle hooks > components are unmounted and destroyed if no longer in DOM, even after updateprops 2`] = `
+exports[`lifecycle hooks > components are destroyed on removal after a reader update 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.n));
+  const binding1 = output((ctx) => (ctx['this'].props.n()));
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
@@ -155,7 +155,7 @@ exports[`lifecycle hooks > components are unmounted destroyed if no longer in DO
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.ok) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -182,7 +182,7 @@ exports[`lifecycle hooks > destroying a prepared tree disposes new children befo
   return function template(ctx, node) {
     const c1 = text(\`before\`);
     const c3 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     return c2;
   }]);
     const c4 = text(\`after\`);
@@ -203,21 +203,21 @@ exports[`lifecycle hooks > destroying a prepared tree disposes new children befo
 }"
 `;
 
-exports[`lifecycle hooks > effect sees the updated prop 1`] = `
+exports[`lifecycle hooks > effect sees the updated value through a reader 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, insert, component } = helpers;
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state.a}));
+    const c1 = component(this, node, "Child", {a: ()=>ctx['this'].state.a});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
 }"
 `;
 
-exports[`lifecycle hooks > effect sees the updated prop 2`] = `
+exports[`lifecycle hooks > effect sees the updated value through a reader 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate } = helpers;
@@ -236,7 +236,7 @@ exports[`lifecycle hooks > hooks are called in proper order in widget creation/d
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -260,7 +260,7 @@ exports[`lifecycle hooks > insertion and cleanup closures capture the component 
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Test\`, () => ({rev: ctx['this'].rev}));
+    const c1 = component(this, node, "Test", {rev: ctx['this'].rev});
     return c1;
   }
 }"
@@ -284,7 +284,7 @@ exports[`lifecycle hooks > lifecycle semantics 1`] = `
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state.a}));
+    const c1 = component(this, node, "Child", {a: ctx['this'].state.a});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -309,7 +309,7 @@ exports[`lifecycle hooks > lifecycle semantics, part 2 1`] = `
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -322,7 +322,7 @@ exports[`lifecycle hooks > lifecycle semantics, part 2 3`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
+    const c1 = component(this, node, "GrandChild", {});
     return c1;
   }
 }"
@@ -346,7 +346,7 @@ exports[`lifecycle hooks > lifecycle semantics, part 3 1`] = `
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -357,16 +357,15 @@ exports[`lifecycle hooks > lifecycle semantics, part 3 1`] = `
 exports[`lifecycle hooks > lifecycle semantics, part 4 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, makeSlots } = helpers;
+  const { component, toggle, markRaw } = helpers;
   return function template(ctx, node) {
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c3 = component(this, node, "Loading", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const c2 = toggle(() => (ctx1['this'].state.hasChild) ? 0 : -1, [() => {
-      const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+      const c1 = component(this, node, "Child", {});
       return c1;
     }]);
     return c2;
-  }, __ctx: ctx}});
-    const c3 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     return c3;
   }
 }"
@@ -377,7 +376,7 @@ exports[`lifecycle hooks > lifecycle semantics, part 4 3`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
+    const c1 = component(this, node, "GrandChild", {});
     return c1;
   }
 }"
@@ -404,7 +403,7 @@ exports[`lifecycle hooks > lifecycle semantics, part 5 1`] = `
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -429,7 +428,7 @@ exports[`lifecycle hooks > lifecycle semantics, part 6 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
+    const c1 = component(this, node, "Child", {value: ctx['this'].state.value});
     return c1;
   }
 }"
@@ -465,7 +464,7 @@ exports[`lifecycle hooks > mounted hook is called on every mount, not just the f
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -492,7 +491,7 @@ exports[`lifecycle hooks > mounted hook is called on subcomponents, in proper or
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -523,34 +522,34 @@ exports[`lifecycle hooks > mounted, willunmount, willdestroy hook, same componen
 }"
 `;
 
-exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 1`] = `
+exports[`lifecycle hooks > nested effects see the updated DOM through a shared signal 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].n()}));
+    const c1 = component(this, node, "Child", {n: ctx['this'].n});
     return c1;
   }
 }"
 `;
 
-exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 2`] = `
+exports[`lifecycle hooks > nested effects see the updated DOM through a shared signal 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Leaf\`, () => ({n: ctx['this'].props.n}));
+    const c1 = component(this, node, "Leaf", {n: ctx['this'].props.n});
     return c1;
   }
 }"
 `;
 
-exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 3`] = `
+exports[`lifecycle hooks > nested effects see the updated DOM through a shared signal 3`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["b",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.n));
+  const binding1 = output((ctx) => (ctx['this'].props.n()));
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
@@ -584,7 +583,7 @@ exports[`lifecycle hooks > setup and mount on subwidget rendered after main is m
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.ok) ? 0 : 1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }, () => {
     const el2 = clone2();
@@ -614,7 +613,7 @@ exports[`lifecycle hooks > sub widget (inside sub node): hooks are correctly cal
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -642,7 +641,7 @@ exports[`lifecycle hooks > various hooks are called on subsubcomponents, in prop
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -658,7 +657,7 @@ exports[`lifecycle hooks > various hooks are called on subsubcomponents, in prop
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`ChildChild\`, () => ({}));
+    const c1 = component(this, node, "ChildChild", {});
     insert(c1, el1, el1.firstChild);
     return el1;
   }

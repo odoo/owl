@@ -143,18 +143,16 @@ export function create<T>(owner: RenderOwner, fn: () => T): T {
   return withOwner(owner, untrack, fn);
 }
 
-// Structural changes run before props and leaf bindings. Boundaries decide
+// Structural changes run before leaf bindings. Boundaries decide
 // visibility last, inside out, after every binding has had a chance to suspend.
 export const enum EffectKind {
   LEAF = 0,
   STRUCTURAL = 1,
-  PROPS = 2,
   // Decide visibility after all bindings have had a chance to suspend.
-  BOUNDARY = 3,
+  BOUNDARY = 2,
 }
 
 const KIND_DEPTH = 1 << 20;
-const kindDepth = [2 * KIND_DEPTH, 0, KIND_DEPTH];
 
 /**
  * Creates a render effect in the current owner, and runs it. It re-runs (in
@@ -166,7 +164,9 @@ export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF)
   const effect = createOwnedEffect(owner, fn, ComputationFlags.RENDER, renderError);
   // Nested boundaries settle first, since their fallback may suspend too.
   effect.depth =
-    kind === EffectKind.BOUNDARY ? 4 * KIND_DEPTH - owner.depth : owner.depth + kindDepth[kind];
+    kind === EffectKind.BOUNDARY
+      ? 3 * KIND_DEPTH - owner.depth
+      : owner.depth + (kind === EffectKind.LEAF ? KIND_DEPTH : 0);
   updateComputation(effect);
   return effect;
 }

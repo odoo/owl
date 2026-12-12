@@ -5,7 +5,7 @@ exports[`Cascading renders after microtaskTick 1`] = `
 ) {
   const { component, text, out, list, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     const c2 = text(\` _ \`);
     const c4 = list(() => (ctx['this'].state), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, (ctx1) => {
     const c3 = out(() => (ctx1['elem'].id));
@@ -23,7 +23,7 @@ exports[`Cascading renders after microtaskTick 2`] = `
   const { component, list } = helpers;
   return function template(ctx, node) {
     const c2 = list(() => (ctx['this'].state), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, (ctx1) => {
-    const c1 = component(this, ctx1, node, \`Element\`, () => ({id: ctx1['elem'].id}));
+    const c1 = component(this, node, "Element", {id: ctx1['elem'].id});
     return c1;
   }, false);
     return c2;
@@ -49,7 +49,7 @@ exports[`a child can change its own input during setup without being recreated 1
   return function template(ctx, node) {
     const c1 = text(\`parent\`);
     const c3 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].state.n}));
+    const c2 = component(this, node, "Child", {n: ctx['this'].state.n});
     return c2;
   }]);
     const c4 = multi([c1, c3]);
@@ -69,21 +69,21 @@ exports[`a child can change its own input during setup without being recreated 3
 }"
 `;
 
-exports[`child props change at each microtask 1`] = `
+exports[`a child reader updates at each microtask 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, insert, component } = helpers;
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`ChildA\`, () => ({val: ctx['this'].state.valA}));
+    const c1 = component(this, node, "ChildA", {val: ()=>ctx['this'].state.valA});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
 }"
 `;
 
-exports[`child props change at each microtask 2`] = `
+exports[`a child reader updates at each microtask 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, output, bind } = helpers;
@@ -103,7 +103,7 @@ exports[`component destroyed just after render 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`B\`, () => ({}));
+    const c1 = component(this, node, "B", {});
     return c1;
   }
 }"
@@ -128,7 +128,7 @@ exports[`delayed render does not go through when t-component value changed 1`] =
   const { text, dynamicComponent, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`A\`);
-    const c2 = dynamicComponent(this, ctx, node, () => (ctx['this'].state.component), () => ({}));
+    const c2 = dynamicComponent(node, () => (ctx['this'].state.component), () => ({}));
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -166,8 +166,8 @@ exports[`destroying a child can invalidate a sibling in the same removed branch 
   return function template(ctx, node) {
     const c1 = text(\` A \`);
     const c5 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`B\`, () => ({value: ctx['this'].state.valueB}));
-    const c3 = component(this, ctx, node, \`C\`, () => ({value: ctx['this'].state.valueC}));
+    const c2 = component(this, node, "B", {value: ()=>ctx['this'].state.valueB});
+    const c3 = component(this, node, "C", {value: ()=>ctx['this'].state.valueC});
     const c4 = multi([c2, c3]);
     return c4;
   }]);
@@ -183,7 +183,7 @@ exports[`destroying a child can invalidate a sibling in the same removed branch 
   const { out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].notify()));
-    const c2 = out(() => (ctx['this'].props.value));
+    const c2 = out(() => (ctx['this'].props.value()));
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -195,7 +195,7 @@ exports[`destroying a child can invalidate a sibling in the same removed branch 
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].state.val+ctx['this'].props.value));
+    const c1 = out(() => (ctx['this'].state.val+ctx['this'].props.value()));
     return c1;
   }
 }"
@@ -209,10 +209,10 @@ exports[`mounted children can update a sibling 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
     const c3 = toggle(() => (ctx['this'].state.bool) ? 0 : -1, [() => {
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     return c2;
   }]);
     insert(c3, el1, el1_0);
@@ -243,7 +243,7 @@ exports[`parent and child changes reach the grandchild in one flush 1`] = `
   const clone1 = cloneTemplate(["p"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`B\`, () => ({fromA: ctx['this'].state.fromA}));
+    const c1 = component(this, node, "B", {fromA: ()=>ctx['this'].state.fromA});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -257,7 +257,7 @@ exports[`parent and child changes reach the grandchild in one flush 2`] = `
   const clone1 = cloneTemplate(["p"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`C\`, () => ({fromB: ctx['this'].state.fromB, fromA: ctx['this'].props.fromA}));
+    const c1 = component(this, node, "C", {fromB: ()=>ctx['this'].state.fromB, fromA: ctx['this'].props.fromA});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -269,7 +269,7 @@ exports[`parent and child changes reach the grandchild in one flush 3`] = `
 ) {
   const { cloneTemplate, output, bindGroup } = helpers;
   const clone1 = cloneTemplate(["p",null,[["span",null,[""]],["span",null,[""]],["span",null,[""]]]]);
-  const binding1 = [output((ctx) => (ctx['this'].props.fromA)), output((ctx) => (ctx['this'].props.fromB)), output((ctx) => (ctx['this'].state.fromC))];
+  const binding1 = [output((ctx) => (ctx['this'].props.fromA())), output((ctx) => (ctx['this'].props.fromB())), output((ctx) => (ctx['this'].state.fromC))];
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
@@ -287,22 +287,21 @@ exports[`parent and child changes reach the grandchild in one flush 3`] = `
 exports[`slot content renders synchronously 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, makeSlots, component } = helpers;
+  const { cloneTemplate, insert, output, bind, markRaw, component } = helpers;
   const clone2 = cloneTemplate(["p",null,[""]]);
   const binding1 = output((ctx1) => (ctx1['this'].log()));
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c1 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const el2 = clone2();
     const el2_0 = el2.firstChild;
     bind(el2_0, ctx1, binding1);
     return el2;
-  }, __ctx: ctx}});
-    const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     insert(c1, el1, el1.firstChild);
-    const c2 = component(this, ctx, node, \`Sibling\`, () => ({}));
+    const c2 = component(this, node, "Sibling", {});
     insert(c2, el1, el1_0);
     return el1;
   }
@@ -316,7 +315,7 @@ exports[`slot content renders synchronously 2`] = `
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callSlot(ctx, node, 'default', null, null, null);
+    const c1 = callSlot(ctx, node, 'default', null, null);
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -338,23 +337,23 @@ exports[`slot content renders synchronously 3`] = `
 }"
 `;
 
-exports[`two writes in one turn update child props once 1`] = `
+exports[`two writes in one turn update the child binding once 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
+    const c1 = component(this, node, "Child", {value: ()=>ctx['this'].state.value});
     return c1;
   }
 }"
 `;
 
-exports[`two writes in one turn update child props once 2`] = `
+exports[`two writes in one turn update the child binding once 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value));
+    const c1 = out(() => (ctx['this'].props.value()));
     return c1;
   }
 }"
@@ -365,7 +364,7 @@ exports[`updates to a nested proxy and its parent prop survive the same flush 1`
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`B\`, () => ({state: ctx['this'].state, isEmpty: ctx['this'].state.groups.length===0}));
+    const c1 = component(this, node, "B", {state: ctx['this'].state, isEmpty: ctx['this'].state.groups.length===0});
     return c1;
   }
 }"

@@ -115,7 +115,7 @@ exports[`t-on > t-on on component next to t-on on div 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
+    const c1 = component(this, node, "Child", {value: ()=>ctx['this'].state.value});
     const c2 = catcher(c1, {'click': [hdlr_fn1, ctx]});
     insert(c2, el1, el1.firstChild);
     event1.setup.call(el1_0, [hdlr_fn2, ctx]);
@@ -129,7 +129,7 @@ exports[`t-on > t-on on component next to t-on on div 2`] = `
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const binding1 = output((ctx) => (ctx['this'].props.value()));
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
@@ -145,7 +145,7 @@ exports[`t-on > t-on on components 1`] = `
   const { component, catcher, callHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
+    const c1 = component(this, node, "Child", {value: ()=>ctx['this'].state.value});
     const c2 = catcher(c1, {'click': [hdlr_fn1, ctx]});
     return c2;
   }
@@ -157,7 +157,7 @@ exports[`t-on > t-on on components 2`] = `
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const binding1 = output((ctx) => (ctx['this'].props.value()));
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
@@ -174,7 +174,7 @@ exports[`t-on > t-on on components and t-foreach 1`] = `
   const hdlr_fn1 = (ctx)=>ctx['this'].log(ctx['name']);
   return function template(ctx, node) {
     const c3 = list(() => (['John','Raoul','Gérald']), ctx, \`name\`, (ctx1) => (ctx1['name']), 15, (ctx1) => {
-    const c1 = component(this, ctx1, node, \`Child\`, () => ({value: ctx1['name']}));
+    const c1 = component(this, node, "Child", {value: ctx1['name']});
     const c2 = catcher(c1, {'click': [hdlr_fn1, ctx1]});
     return c2;
   }, false);
@@ -207,7 +207,7 @@ exports[`t-on > t-on on components, variation 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
+    const c1 = component(this, node, "Child", {value: ()=>ctx['this'].state.value});
     const c2 = catcher(c1, {'click': [hdlr_fn1, ctx]});
     insert(c2, el1, el1_0);
     return el1;
@@ -220,7 +220,7 @@ exports[`t-on > t-on on components, variation 2`] = `
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const binding1 = output((ctx) => (ctx['this'].props.value()));
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
@@ -236,7 +236,7 @@ exports[`t-on > t-on on components, with 'prevent' modifier 1`] = `
   const { component, catcher, callHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
+    const c1 = component(this, node, "Child", {value: ()=>ctx['this'].state.value});
     const c2 = catcher(c1, {'click.prevent': ["prevent", hdlr_fn1, ctx]});
     return c2;
   }
@@ -248,7 +248,7 @@ exports[`t-on > t-on on components, with 'prevent' modifier 2`] = `
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const binding1 = output((ctx) => (ctx['this'].props.value()));
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
@@ -265,7 +265,7 @@ exports[`t-on > t-on on components, with a handler update 1`] = `
   const hdlr_fn1 = (ctx)=>ctx['this'].log(ctx['name']);
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`name\`, () => (ctx['this'].state.name));
-    const c1 = component(this, ctx1, node, \`Child\`, () => ({value: ctx1['name']}));
+    const c1 = component(this, node, "Child", {value: ()=>ctx1['name']});
     const c2 = catcher(c1, {'click': [hdlr_fn1, ctx1]});
     return c2;
   }
@@ -277,7 +277,7 @@ exports[`t-on > t-on on components, with a handler update 2`] = `
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const binding1 = output((ctx) => (ctx['this'].props.value()));
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
@@ -295,7 +295,7 @@ exports[`t-on > t-on on destroyed components 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -322,14 +322,13 @@ exports[`t-on > t-on on destroyed components 2`] = `
 exports[`t-on > t-on on slot, with 'prevent' modifier 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, makeSlots, component } = helpers;
+  const { cloneTemplate, markRaw, component } = helpers;
   const clone1 = cloneTemplate(["button",null,["button"]]);
   return function template(ctx, node) {
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c1 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const el1 = clone1();
     return el1;
-  }, __ctx: ctx}});
-    const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     return c1;
   }
 }"
@@ -341,7 +340,7 @@ exports[`t-on > t-on on slot, with 'prevent' modifier 2`] = `
   const { callSlot, catcher, callHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].doSomething, ctx, ev);
   return function template(ctx, node) {
-    const c1 = callSlot(ctx, node, 'default', null, null, null);
+    const c1 = callSlot(ctx, node, 'default', null, null);
     const c2 = catcher(c1, {'click.prevent': ["prevent", hdlr_fn1, ctx]});
     return c2;
   }
@@ -351,14 +350,13 @@ exports[`t-on > t-on on slot, with 'prevent' modifier 2`] = `
 exports[`t-on > t-on on t-call-slots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, makeSlots, component } = helpers;
+  const { cloneTemplate, markRaw, component } = helpers;
   const clone1 = cloneTemplate(["p",null,["something"]]);
   return function template(ctx, node) {
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c1 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const el1 = clone1();
     return el1;
-  }, __ctx: ctx}});
-    const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     return c1;
   }
 }"
@@ -373,7 +371,7 @@ exports[`t-on > t-on on t-call-slots 2`] = `
     const c1 = text(\` [\`);
     const c2 = out(() => (ctx['this'].state.count));
     const c3 = text(\`] \`);
-    const c4 = callSlot(ctx, node, 'default', null, null, null);
+    const c4 = callSlot(ctx, node, 'default', null, null);
     const c5 = catcher(c4, {'click': [hdlr_fn1, ctx]});
     const c6 = multi([c1, c2, c3, c5]);
     return c6;
@@ -384,7 +382,7 @@ exports[`t-on > t-on on t-call-slots 2`] = `
 exports[`t-on > t-on on t-set-slots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, out, cloneTemplate, multi, catcher, makeSlots, component } = helpers;
+  const { text, out, cloneTemplate, multi, catcher, markRaw, component } = helpers;
   const clone1 = cloneTemplate(["p",null,["something"]]);
   const clone2 = cloneTemplate(["p",null,["paragraph"]]);
   const hdlr_fn1 = (ctx)=>ctx['this'].state.count++;
@@ -392,14 +390,13 @@ exports[`t-on > t-on on t-set-slots 1`] = `
     const c1 = text(\` [\`);
     const c2 = out(() => (ctx['this'].state.count));
     const c3 = text(\`] \`);
-    const slots1 = makeSlots({'myslot': {__render: (ctx1, node) => {
+    const c6 = component(this, node, "Child", {slots: markRaw({["myslot"]: {__render: (ctx1, node) => {
     const el1 = clone1();
     const el2 = clone2();
     const c4 = multi([el1, el2]);
     const c5 = catcher(c4, {'click': [hdlr_fn1, ctx1]});
     return c5;
-  }, __ctx: ctx}});
-    const c6 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     const c7 = multi([c1, c2, c3, c6]);
     return c7;
   }
@@ -411,7 +408,7 @@ exports[`t-on > t-on on t-set-slots 2`] = `
 ) {
   const { callSlot } = helpers;
   return function template(ctx, node) {
-    const c1 = callSlot(ctx, node, 'myslot', null, null, null);
+    const c1 = callSlot(ctx, node, 'myslot', null, null);
     return c1;
   }
 }"
@@ -428,7 +425,7 @@ exports[`t-on > t-on when first component child is an empty component 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
-    const c1 = component(this, ctx, node, \`Child\`, () => ({list: ctx['this'].list}));
+    const c1 = component(this, node, "Child", {list: ctx['this'].list});
     const c2 = catcher(c1, {'click': [hdlr_fn2, ctx]});
     insert(c2, el1, el1.firstChild);
     return el1;

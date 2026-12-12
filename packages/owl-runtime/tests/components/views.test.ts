@@ -78,17 +78,17 @@ test("views and descendants share a plain instance, each site owns its own conte
   expect(destroyed).toHaveBeenCalledTimes(1);
 });
 
-test("a named view has reactive bare arguments, its own slot and shared instance props", async () => {
+test("a named view has explicit readers as bare arguments, its own slot and shared instance props", async () => {
   class Notebook {
     props = useProps(["index"]);
-    static tab = xml`<p><t t-out="index"/>/<t t-out="this.props.index"/>:<t t-call-slot="default"/></p>`;
+    static tab = xml`<p><t t-out="index()"/>/<t t-out="this.props.index()"/>:<t t-call-slot="default"/></p>`;
   }
   class Root {
     static components = { Notebook };
     static template = xml`
-      <Notebook index="this.parent()">
-        <Notebook.tab index="this.first()">one</Notebook.tab>
-        <Notebook.tab index="2">two</Notebook.tab>
+      <Notebook index="this.parent">
+        <Notebook.tab index="this.first">one</Notebook.tab>
+        <Notebook.tab index="() => 2">two</Notebook.tab>
       </Notebook>`;
     parent = signal(9);
     first = signal(1);
@@ -302,19 +302,19 @@ test("use can bind a service to a consumer while a view borrows the raw instance
   expect(fixture.innerHTML).toBe("<b>42</b>");
 });
 
-test("a view with a slot reads each argument only when needed", async () => {
+test("a view captures values once and calls a computed only when needed", async () => {
   const request = makeDeferred<string>();
   const load = vi.fn(() => request);
   const title = vi.fn(() => "ready");
   class Notebook {
-    static tab = xml`<b t-out="title"/><i t-out="title"/><t t-call-slot="default"/><span t-if="open" t-out="data"/>`;
+    static tab = xml`<b t-out="title"/><i t-out="title"/><t t-call-slot="default"/><span t-if="open()" t-out="data()"/>`;
   }
   class Screen {
     static components = { Notebook, Loading };
     static template = xml`
       <Notebook><Loading>
         <t t-set-slot="fallback">loading</t>
-        <Notebook.tab title="this.title()" open="this.open()" data="this.data()">slot</Notebook.tab>
+        <Notebook.tab title="this.title()" open="this.open" data="this.data">slot</Notebook.tab>
       </Loading></Notebook>`;
     title = title;
     open = signal(false);
@@ -333,17 +333,17 @@ test("a view with a slot reads each argument only when needed", async () => {
   expect(load).toHaveBeenCalledTimes(1);
 });
 
-test("view arguments shadow a lazy spread and preserve the caller's slot and receiver", async () => {
+test("view arguments shadow a captured spread and preserve the caller's slot and receiver", async () => {
   const read = vi.fn();
   class Toolbar {
-    static button = xml`<button t-on-click="save"><t t-out="name"/><i t-if="show" t-out="extra"/></button>`;
+    static button = xml`<button t-on-click="save"><t t-out="name"/><i t-if="show()" t-out="extra"/></button>`;
     static label = xml`<t t-call-slot="default"/>`;
   }
   class Screen {
     static components = { Toolbar };
     static template = xml`
       <Toolbar>
-        <Toolbar.button t-props="this.args()" name="'save'" save.bind="this.save" show="this.show()"/>
+        <Toolbar.button t-props="this.args()" name="'save'" save.bind="this.save" show="this.show"/>
         <Toolbar.label t-props="this.values()"><b t-out="this.text"/></Toolbar.label>
       </Toolbar>`;
     text = "slot";
@@ -360,17 +360,18 @@ test("view arguments shadow a lazy spread and preserve the caller's slot and rec
   const screen = await mount(Screen, fixture);
   const label = fixture.querySelector("b");
   expect(fixture.textContent).toBe("saveslot");
-  expect(read).not.toHaveBeenCalled();
+  expect(read).toHaveBeenCalledTimes(1);
   fixture.querySelector("button")!.click();
   await nextTick();
   expect(fixture.textContent).toBe("save1slot");
   screen.values.set({ name: "ignore again", extra: "2" });
   await nextTick();
-  expect(fixture.textContent).toBe("save2slot");
+  expect(fixture.textContent).toBe("save1slot");
+  expect(read).toHaveBeenCalledTimes(1);
   expect(fixture.querySelector("b")).toBe(label);
 });
 
-test("a dynamic slot source can suspend inside a view", async () => {
+test("a structural read can wait for slots before constructing a view", async () => {
   const request = makeDeferred<{}>();
   class Host {
     static content = xml`<t t-call-slot="default"/>`;
@@ -380,7 +381,7 @@ test("a dynamic slot source can suspend inside a view", async () => {
     static template = xml`
       <Host><Loading>
         <t t-set-slot="fallback">loading</t>
-        <Host.content slots="this.slots()">ready</Host.content>
+        <Host.content t-if="this.slots()" slots="this.slots()">ready</Host.content>
       </Loading></Host>`;
     slots = computed(() => request);
   }

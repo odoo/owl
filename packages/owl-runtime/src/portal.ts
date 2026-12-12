@@ -31,7 +31,7 @@ export class Portal {
   props = useProps({
     slots: t.object(["default"]),
     target: t.or([t.string(), t.signal(t.instanceOf(HTMLElement)), t.instanceOf(HTMLElement)]),
-    position: t.number().optional(),
+    position: t.function<[], number>().optional(),
   });
 
   setup() {
@@ -64,7 +64,7 @@ export class Portal {
             remove(content);
             return;
           }
-          const position = this.props.position;
+          const position = this.props.position?.();
           if (position === undefined) insert(content, target, anchor);
           else PortalGroup.place(target, content, position);
         });

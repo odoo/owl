@@ -291,8 +291,7 @@ exports[`t-foreach > t-call with body in t-foreach in t-foreach 1`] = `
     const el1_3 = el1_2.nextSibling.nextSibling;
     const c4 = list(() => (ctx['numbers']), ctx, \`a\`, (ctx1) => (ctx1['a']), 0, (ctx1) => {
     const c2 = list(() => (ctx1['letters']), ctx1, \`b\`, (ctx2) => (ctx2['b']), 0, (ctx2) => {
-      const ctx3 = callCtx(ctx2, {c: () => ('x'+'_'+ctx2['a']+'_'+ctx2['b'])}, null);
-      const c1 = callTemplate("sub", this, ctx3, node);
+      const c1 = callTemplate("sub", this, callCtx(ctx2, {c: 'x'+'_'+ctx2['a']+'_'+ctx2['b']}, null), node);
       return c1;
     }, false);
     const el2 = clone2();

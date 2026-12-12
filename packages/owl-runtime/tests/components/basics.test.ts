@@ -485,12 +485,12 @@ describe("basics", () => {
 
   test("child can be updated", async () => {
     class Child {
-      static template = xml`<t t-out="this.props.value"/>`;
+      static template = xml`<t t-out="this.props.value()"/>`;
       props = useProps();
     }
 
     class Parent {
-      static template = xml`<Child value="this.state.counter"/>`;
+      static template = xml`<Child value="() => this.state.counter"/>`;
       static components = { Child };
       state = proxy({
         counter: 0,
@@ -513,13 +513,13 @@ describe("basics", () => {
       static template = xml`<span>b</span>`;
     }
     class Child {
-      static template = xml`<ChildA t-if="this.props.child==='a'"/><ChildB t-else=""/>`;
+      static template = xml`<ChildA t-if="this.props.child()==='a'"/><ChildB t-else=""/>`;
       static components = { ChildA, ChildB };
       props = useProps();
     }
 
     class Parent {
-      static template = xml`<Child child="this.state.child" />`;
+      static template = xml`<Child child="() => this.state.child" />`;
       static components = { Child };
 
       state = proxy({ child: "a" });
@@ -801,11 +801,11 @@ describe("basics", () => {
     // interplay between components and vnodes, a sub widget vnode was patched
     // twice.
     class Child {
-      static template = xml`<span>abc<t t-if="this.props.flag">def</t></span>`;
+      static template = xml`<span>abc<t t-if="this.props.flag()">def</t></span>`;
       props = useProps();
     }
     class Parent {
-      static template = xml`<Child flag="this.state.flag"/>`;
+      static template = xml`<Child flag="() => this.state.flag"/>`;
       static components = { Child };
       state = proxy({ flag: false });
     }
@@ -829,7 +829,7 @@ describe("basics", () => {
   });
 
   // Depends on t-props
-  test("update props of component without concrete own node", async () => {
+  test("update a reader on a component without its own element", async () => {
     class Custom {
       static template = xml`
         <div class="widget-subkey">
@@ -841,9 +841,9 @@ describe("basics", () => {
       static components = { Custom };
       static template = xml`
         <Custom
-          t-key="this.props.subKey"
+          t-key="this.props.subKey()"
           key="this.props.key"
-          subKey="this.props.subKey"/>`;
+          subKey="this.props.subKey()"/>`;
       props = useProps();
     }
 
@@ -851,7 +851,7 @@ describe("basics", () => {
       static components = { Child };
       static template = xml`
         <div>
-          <Child t-key="this.childProps.key" t-props="this.childProps"/>
+          <Child t-key="this.childProps.key" key="this.childProps.key" subKey="() => this.childProps.subKey"/>
         </div>`;
       childProps = proxy({
         key: 1,
@@ -954,12 +954,12 @@ describe("basics", () => {
 
     class Child {
       static components = { GrandChild };
-      static template = xml`<GrandChild t-if="this.props.displayGrandChild" />`;
+      static template = xml`<GrandChild t-if="this.props.displayGrandChild()" />`;
       props = useProps();
     }
 
     class Parent {
-      static template = xml`<t t-component="this.myComp" displayGrandChild="this.displayGrandChild()"/>`;
+      static template = xml`<t t-component="this.myComp" displayGrandChild="this.displayGrandChild"/>`;
       myComp = Child;
       displayGrandChild = signal(true);
     }

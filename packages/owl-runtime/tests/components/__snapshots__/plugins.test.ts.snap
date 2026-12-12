@@ -64,7 +64,7 @@ exports[`components can register resources 1`] = `
   const { text, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`1 | \`);
-    const c2 = component(this, ctx, node, \`Level2\`, () => ({}));
+    const c2 = component(this, node, "Level2", {});
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -127,7 +127,7 @@ exports[`components start plugins at their level 1`] = `
   const { text, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`1 | \`);
-    const c2 = component(this, ctx, node, \`Level2\`, () => ({}));
+    const c2 = component(this, node, "Level2", {});
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -142,7 +142,7 @@ exports[`components start plugins at their level 2`] = `
     const c1 = text(\`2: \`);
     const c2 = out(() => (ctx['this'].a.value));
     const c3 = text(\` | \`);
-    const c4 = component(this, ctx, node, \`Level3\`, () => ({}));
+    const c4 = component(this, node, "Level3", {});
     const c5 = multi([c1, c2, c3, c4]);
     return c5;
   }
@@ -235,16 +235,15 @@ exports[`plugins added to resource starts automatically 1`] = `
 exports[`provided plugin data can suspend a child while setup stays synchronous 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, component, makeSlots } = helpers;
+  const { text, component, markRaw } = helpers;
   return function template(ctx, node) {
-    const slots1 = makeSlots({'fallback': {__render: (ctx1, node) => {
+    const c3 = component(this, node, "Loading", {slots: markRaw({["fallback"]: {__render: (ctx1, node) => {
     const c1 = text(\`wait\`);
     return c1;
-  }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
-    const c2 = component(this, ctx2, node, \`Child\`, () => ({}));
+  }, __ctx: ctx}, ["default"]: {__render: (ctx2, node) => {
+    const c2 = component(this, node, "Child", {});
     return c2;
-  }, __ctx: ctx}});
-    const c3 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     return c3;
   }
 }"
@@ -283,7 +282,7 @@ exports[`shadow plugin 1`] = `
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.value));
     const c2 = text(\` | \`);
-    const c3 = component(this, ctx, node, \`Level2\`, () => ({}));
+    const c3 = component(this, node, "Level2", {});
     const c4 = multi([c1, c2, c3]);
     return c4;
   }
@@ -295,7 +294,7 @@ exports[`shadow plugin 2`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Level3\`, () => ({}));
+    const c1 = component(this, node, "Level3", {});
     return c1;
   }
 }"

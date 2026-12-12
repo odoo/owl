@@ -1,17 +1,16 @@
 import type { Template } from "@odoo/owl-compiler";
-import { atomSymbol, computed, markRaw, OwlError, untrack } from "@odoo/owl-core";
+import { atomSymbol, computed, markRaw, OwlError } from "@odoo/owl-core";
 import { eventHost } from "../event_handling";
 import { ComponentNode } from "../component_node";
 import {
   catcher,
   Content,
-  EffectKind,
+  getCurrentOwner,
   keyed,
   LazyValue,
   list,
   multi,
   out,
-  Region,
   text,
   toggle,
 } from "./content";
@@ -34,59 +33,27 @@ function callZero(ctx: any): Content {
   return fn ? fn() : text("");
 }
 
-// Only expressions arrive as functions. A callback expression is itself wrapped
-// in a getter. Define an own property so a local can shadow an inherited getter.
-function defineLocal(target: any, key: string, value: any) {
-  const descriptor: PropertyDescriptor = { enumerable: true, configurable: true };
-  if (typeof value === "function") {
-    descriptor.get = computed(value);
-  } else {
-    descriptor.value = value;
-    descriptor.writable = true;
-  }
-  Object.defineProperty(target, key, descriptor);
-}
-
-function defineLocals(target: any, getters: Record<string, () => any> | null) {
-  for (const key in getters) {
-    defineLocal(target, key, getters[key]);
-  }
-  return target;
-}
-
+// Only t-set wraps expressions in a computed. Arguments, including functions,
+// are ordinary values captured when the template or component is created.
 function tset(ctx: any, name: string, value: any) {
-  const result = Object.create(ctx);
-  defineLocal(result, name, value);
-  return result;
+  const descriptor = typeof value === "function" ? { get: computed(value) } : { value };
+  return Object.defineProperty(Object.create(ctx), name, { ...descriptor, enumerable: true });
 }
 
-/**
- * The slots given to a component, created once. The attributes of a slot
- * (`<t t-set-slot="x" title="..."/>`) are getters, computed when read.
- */
-function makeSlots(slots: Record<string, any>): Record<string, any> {
-  for (const name in slots) {
-    const slot = slots[name];
-    const attrs = slot.__attrs;
-    if (attrs) {
-      delete slot.__attrs;
-      defineLocals(slot, attrs);
-    }
-  }
-  return markRaw(slots);
+function withSlots(args: any, slots: Record<string, any>) {
+  args.slots = markRaw({ ...slots, ...args.slots });
+  return args;
 }
 
 function lazy(fn: () => Content): LazyValue {
   return new LazyValue(fn);
 }
 
-/** the context of a t-call: its attributes are getters on the caller context */
-function callCtx(base: any, getters: Record<string, () => any>, zeroFn: (() => Content) | null) {
-  const result = defineLocals(base ? Object.create(base) : {}, getters);
-  if (zeroFn) {
-    result[zero] = zeroFn;
-  }
-  return result;
+// The compiler passes a fresh object. Its own arguments shadow inherited
+// t-set getters without invoking them.
+function callCtx(base: any, args: any, zeroFn: (() => Content) | null) {
+  if (zeroFn) args[zero] = zeroFn;
+  return Object.setPrototypeOf(args, base);
 }
 
 function callTemplate(
@@ -102,56 +69,27 @@ function callTemplate(
 const viewSlots = Symbol("view slots");
 
 export function defaultSlot(ctx: any, node: ComponentNode): Content {
-  return callSlot(ctx, node, "default", null, null, null);
+  return callSlot(ctx, node, "default", null, null);
 }
 
 function callSlot(
   ctx: any,
   node: ComponentNode,
   name: string,
-  scope: Record<string, () => any> | null,
-  dynScope: (() => any) | null,
+  scope: Record<string, any> | null,
   defaultContent: (() => Content) | null
 ): Content {
-  const slots = ctx[viewSlots];
-  // A dynamic slots argument can itself suspend or change which slot is used.
-  if (typeof slots === "function") {
-    return keyed(
-      () => slots()?.[name],
-      (slot) => renderSlot(slot, node, scope, dynScope, defaultContent)
-    );
-  }
-  return renderSlot(
-    (slots ?? ctx.__owl__.props.slots)?.[name],
-    node,
-    scope,
-    dynScope,
-    defaultContent
-  );
-}
-
-function renderSlot(
-  slot: any,
-  node: ComponentNode,
-  scope: Record<string, () => any> | null,
-  dynScope: (() => any) | null,
-  defaultContent: (() => Content) | null
-): Content {
-  if (slot && slot.__render) {
+  const slots = ctx[viewSlots] ?? ctx.__owl__.props.slots;
+  const slot = slots?.[name];
+  if (slot?.__render) {
     const slotCtx = Object.create(slot.__ctx || {});
     slotCtx[eventHost] = node;
     if (slot.__scope) {
-      const slotScope = dynScope
-        ? () => defineLocals({ ...dynScope() }, scope)
-        : defineLocals({}, scope);
-      defineLocal(slotCtx, slot.__scope, slotScope);
+      Object.defineProperty(slotCtx, slot.__scope, { value: scope ?? {}, enumerable: true });
     }
     return slot.__render(slotCtx, node);
   }
-  if (defaultContent) {
-    return defaultContent();
-  }
-  return text("");
+  return defaultContent ? defaultContent() : text("");
 }
 
 function resolveComponent(parent: any, name: string): any {
@@ -170,91 +108,43 @@ function resolveComponent(parent: any, name: string): any {
   return C;
 }
 
-/** The first successful props read creates the child. Subsequent reads
- * update the same instance, even while its loading boundary is hidden. */
-class ComponentSite extends Region {
-  constructor(C: any, node: ComponentNode, propsFn: () => any) {
-    super();
-    let child: ComponentNode | undefined;
-    this.init(() => {
-      const props = propsFn();
-      untrack(() => {
-        if (child) {
-          child.updateProps(props);
-          return;
-        }
-        child = new ComponentNode(C, props, node.app, node, this.owner);
-        try {
-          this.show(C, child.renderContent(), null);
-        } catch (error) {
-          handleError({ node: child, error });
-        }
-      });
-    }, EffectKind.PROPS);
+function createChild(C: any, node: ComponentNode, props: Record<string, any>): Content {
+  const owner = getCurrentOwner();
+  let child: ComponentNode | undefined;
+  try {
+    child = new ComponentNode(C, props, node.app, node, owner);
+    return child.renderContent();
+  } catch (error) {
+    handleError({ node: child ?? owner.node, error });
+    return text("");
   }
 }
 
 function component(
   parent: any,
-  ctx: any,
   node: ComponentNode,
   name: string,
-  propsFn: () => any
+  props: Record<string, any>
 ): Content {
-  return new ComponentSite(resolveComponent(parent, name), node, propsFn);
+  return createChild(resolveComponent(parent, name), node, props);
 }
 
-// A named view borrows its instance, but owns its locals at the insertion site.
-function view(
-  parent: any,
-  node: ComponentNode,
-  name: string,
-  getters: Record<string, () => any>,
-  spread: (() => any) | null,
-  slots: Record<string, any> | null
-): Content {
+function view(parent: any, node: ComponentNode, name: string, args: Record<string, any>): Content {
   const dot = name.indexOf(".");
   const C = resolveComponent(parent, name.slice(0, dot));
   const instance = node.resolve(C, true);
   const template = instance.constructor[name.slice(dot + 1)];
   if (typeof template !== "string" && typeof template !== "function")
     throw new OwlError(`Unknown view "${name}"`);
-  const dynamic = spread && computed(spread);
-  // Only a spread needs a fallback for names unknown at compile time. Never
-  // consult it for internal symbols, such as a loop's row or an event host.
-  const locals = dynamic
-    ? new Proxy(Object.create(null), {
-        get(target, key) {
-          return typeof key === "string" && !Object.hasOwn(target, key)
-            ? dynamic()?.[key]
-            : target[key];
-        },
-      })
-    : Object.create(null);
-  delete getters.this;
-  delete getters.__owl__;
+  const locals = Object.assign(Object.create(null), args);
   locals.this = instance;
   locals.__owl__ = node;
-  if (getters.slots || dynamic) {
-    const read = getters.slots || (() => dynamic!()?.slots);
-    getters.slots = slots ? () => markRaw(Object.assign({}, slots, read())) : read;
-    locals[viewSlots] = () => locals.slots;
-  } else {
-    locals[viewSlots] = slots ?? {};
-    locals.slots = slots ?? undefined;
-  }
-  defineLocals(locals, getters);
+  locals[viewSlots] = args.slots ?? {};
   return node.app.getTemplate(template).call(instance, locals, node);
 }
 
-function dynamicComponent(
-  parent: any,
-  ctx: any,
-  node: ComponentNode,
-  classFn: () => any,
-  propsFn: () => any
-): Content {
-  return keyed(classFn, (C) => (C ? new ComponentSite(C, node, propsFn) : text("")));
+function dynamicComponent(node: ComponentNode, classFn: () => any, args: () => any): Content {
+  return keyed(classFn, (C) => (C ? createChild(C, node, args()) : text("")));
 }
 
 function createRef(ref: any) {
@@ -330,7 +220,7 @@ export {
   dynamicComponent,
   tset,
   lazy,
-  makeSlots,
+  withSlots,
   withDefault,
   createRef,
   modelExpr,

@@ -40,7 +40,7 @@ exports[`misc > complex template 1`] = `
   }]);
     insert(c2, el1_0, el1_5);
     const c4 = list(() => (ctx['batch'].slot_ids.filter(_slot=>_slot.build_id.id&&!_slot.trigger_id.manual&&(ctx['options'].trigger_display[_slot.trigger_id.id]))), ctx, \`slot\`, (ctx1) => (ctx1['slot'].id), 15, (ctx1) => {
-    const c3 = component(this, ctx1, node, \`SlotButton\`, () => ({class: ctx1['slot_container'], slot: ctx1['slot']}));
+    const c3 = component(this, node, "SlotButton", {class: ctx1['slot_container'], slot: ctx1['slot']});
     return c3;
   }, false);
     insert(c4, el1_6, el1_6.firstChild);
@@ -104,16 +104,14 @@ exports[`misc > global 1`] = `
     const el2 = clone2();
     const el2_0 = el2.firstChild;
     bind(el2_0, ctx1, binding1);
-    const ctx4 = callCtx(ctx1, {}, () => {
-      const ctx2 = callCtx(ctx1, {foo: () => ('aaa')}, null);
-      const c1 = callTemplate("_callee-uses-foo", this, ctx2, node);
+    const c5 = callTemplate("_callee-asc", this, callCtx(ctx1, {}, () => {
+      const c1 = callTemplate("_callee-uses-foo", this, callCtx(ctx1, {foo: 'aaa'}, null), node);
       const c2 = callTemplate("_callee-uses-foo", this, ctx1, node);
-      const ctx3 = tset(ctx1, \`foo\`, () => ('bbb'));
-      const c3 = callTemplate("_callee-uses-foo", this, ctx3, node);
+      const ctx2 = tset(ctx1, \`foo\`, () => ('bbb'));
+      const c3 = callTemplate("_callee-uses-foo", this, ctx2, node);
       const c4 = multi([c1, c2, c3]);
       return c4;
-    });
-    const c5 = callTemplate("_callee-asc", this, ctx4, node);
+    }), node);
     const c6 = multi([el2, c5]);
     return c6;
   }, false);
@@ -371,9 +369,9 @@ exports[`misc > other complex template 1`] = `
   }, () => {
     const el15 = clone15();
     const el15_0 = el15.firstChild.nextSibling;
-    const c17 = component(this, ctx, node, \`BundlesList\`, () => ({bundles: ctx['bundles'].sticky, category_custom_views: ctx['category_custom_views'], search: ctx['search']}));
+    const c17 = component(this, node, "BundlesList", {bundles: ctx['bundles'].sticky, category_custom_views: ctx['category_custom_views'], search: ctx['search']});
     insert(c17, el15, el15.firstChild);
-    const c18 = component(this, ctx, node, \`BundlesList\`, () => ({bundles: ctx['bundles'].dev, search: ctx['search']}));
+    const c18 = component(this, node, "BundlesList", {bundles: ctx['bundles'].dev, search: ctx['search']});
     insert(c18, el15, el15_0);
     return el15;
   }]);

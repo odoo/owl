@@ -5,7 +5,7 @@ exports[`basics > basic use 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({p: 1}));
+    const c1 = component(this, node, "Child", {p: 1});
     return c1;
   }
 }"
@@ -32,11 +32,11 @@ exports[`basics > can select a sub widget  1`] = `
   const { component, toggle, multi } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.options.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     const c4 = toggle(() => (!ctx['this'].state.options.flag) ? 0 : -1, [() => {
-    const c3 = component(this, ctx, node, \`OtherChild\`, () => ({}));
+    const c3 = component(this, node, "OtherChild", {});
     return c3;
   }]);
     const c5 = multi([c2, c4]);
@@ -75,11 +75,11 @@ exports[`basics > can select a sub widget, part 2 1`] = `
   const { component, toggle, multi } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     const c4 = toggle(() => (!ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c3 = component(this, ctx, node, \`OtherChild\`, () => ({}));
+    const c3 = component(this, node, "OtherChild", {});
     return c3;
   }]);
     const c5 = multi([c2, c4]);
@@ -117,7 +117,7 @@ exports[`basics > sub widget is interactive 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({p: 1}));
+    const c1 = component(this, node, "Child", {p: 1});
     return c1;
   }
 }"
@@ -149,7 +149,7 @@ exports[`basics > top level sub widget with a parent 1`] = `
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`ComponentB\`, () => ({}));
+    const c1 = component(this, node, "ComponentB", {});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -161,7 +161,7 @@ exports[`basics > top level sub widget with a parent 2`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`ComponentC\`, () => ({}));
+    const c1 = component(this, node, "ComponentC", {});
     return c1;
   }
 }"

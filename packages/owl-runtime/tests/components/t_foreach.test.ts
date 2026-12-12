@@ -351,7 +351,7 @@ describe("list of components", () => {
       props = useProps();
       get slotNames() {
         return Object.entries(this.props.slots)
-          .filter((entry: any) => entry[1].active)
+          .filter((entry: any) => entry[1].active())
           .map((entry) => entry[0]);
       }
     }
@@ -359,9 +359,9 @@ describe("list of components", () => {
     class Parent {
       static template = xml`
         <Child>
-          <t t-set-slot="a" active="!this.state.active"><div t-if="!this.state.active">A</div></t>
-          <t t-set-slot="b" active="true">B</t>
-          <t t-set-slot="c" active="this.state.active">C</t>
+          <t t-set-slot="a" active="() => !this.state.active"><div t-if="!this.state.active">A</div></t>
+          <t t-set-slot="b" active="() => true">B</t>
+          <t t-set-slot="c" active="() => this.state.active">C</t>
         </Child>
       `;
       static components = { Child };

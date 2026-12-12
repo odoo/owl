@@ -16,7 +16,7 @@ import {
 export class ComponentNode extends Scope {
   declare instance: object;
   componentName: string;
-  props: Record<string, any>;
+  readonly props: Record<string, any>;
   parent: ComponentNode | null;
   root: ComponentNode;
   children?: RenderOwner | Set<RenderOwner>;
@@ -25,8 +25,6 @@ export class ComponentNode extends Scope {
   boundary?: LoadingRegion;
   template!: Function;
   content: Content | null = null;
-  validateProps?: ((props: Record<string, any>) => void)[];
-  propsUpdated?: (() => void) | (() => void)[];
   pending?: (() => void)[];
 
   constructor(
@@ -72,17 +70,6 @@ export class ComponentNode extends Scope {
     const content = create(this, () => this.template.call(this.instance, ctx, this));
     this.content = content;
     return content;
-  }
-
-  /** Validate before publishing. Even synchronous readers see the whole new snapshot. */
-  updateProps(props: Record<string, any>) {
-    if (this.validateProps) {
-      for (const validate of this.validateProps) validate(props);
-    }
-    this.props = props;
-    const updates = this.propsUpdated;
-    if (typeof updates === "function") updates();
-    else if (updates) for (const update of updates) update();
   }
 
   destroy() {

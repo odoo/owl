@@ -6,7 +6,7 @@ exports[`components and computed > Child is not rerender when reactive is comput
   const { out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].c()));
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -67,7 +67,7 @@ exports[`reactive cleanup on component destruction > benchmark-like scenario: si
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const c2 = list(() => (ctx['this'].rows()), ctx, \`row\`, (ctx1) => (ctx1['row'].id), 15, (ctx1) => {
-    const c1 = component(this, ctx1, node, \`TableRow\`, () => ({row: ctx1['row'], selected: ctx1['this'].selectedId}));
+    const c1 = component(this, node, "TableRow", {row: ctx1['row'], selected: ctx1['this'].selectedId});
     return c1;
   }, false);
     insert(c2, el1_0, el1_0.firstChild);
@@ -105,7 +105,7 @@ exports[`reactive cleanup on component destruction > destroying a component with
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({selected: ctx['this'].selectedId}));
+    const c1 = component(this, node, "Child", {selected: ctx['this'].selectedId});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -137,7 +137,7 @@ exports[`reactive cleanup on component destruction > destroying multiple childre
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = list(() => (ctx['this'].rows()), ctx, \`row\`, (ctx1) => (ctx1['row']), 15, (ctx1) => {
-    const c1 = component(this, ctx1, node, \`Row\`, () => ({id: ctx1['row'], selected: ctx1['this'].selectedId}));
+    const c1 = component(this, node, "Row", {id: ctx1['row'], selected: ctx1['this'].selectedId});
     return c1;
   }, false);
     insert(c2, el1, el1.firstChild);
@@ -167,7 +167,7 @@ exports[`reactivity in lifecycle > Child component doesn't render when state the
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.renderChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({state: ctx['this'].state}));
+    const c1 = component(this, node, "Child", {state: ctx['this'].state});
     return c1;
   }]);
     return c2;
@@ -191,7 +191,7 @@ exports[`reactivity in lifecycle > Component is automatically subscribed to prox
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({obj: ctx['this'].read(), proxyObj: ctx['this'].proxyObj}));
+    const c1 = component(this, node, "Child", {obj: ctx['this'].read(), proxyObj: ctx['this'].proxyObj});
     return c1;
   }
 }"
@@ -210,12 +210,12 @@ exports[`reactivity in lifecycle > Component is automatically subscribed to prox
 }"
 `;
 
-exports[`reactivity in lifecycle > a shared signal updates both levels after a prop change in the preceding microtask 1`] = `
+exports[`reactivity in lifecycle > a shared signal updates both levels after a reader update in the preceding microtask 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { component, text, out, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({bv: ctx['this'].b()}));
+    const c1 = component(this, node, "Child", {bv: ctx['this'].b});
     const c2 = text(\`parent:a=\`);
     const c3 = out(() => (ctx['this'].a()));
     const c4 = text(\`:b=\`);
@@ -226,7 +226,7 @@ exports[`reactivity in lifecycle > a shared signal updates both levels after a p
 }"
 `;
 
-exports[`reactivity in lifecycle > a shared signal updates both levels after a prop change in the preceding microtask 2`] = `
+exports[`reactivity in lifecycle > a shared signal updates both levels after a reader update in the preceding microtask 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { out } = helpers;
@@ -248,7 +248,7 @@ exports[`reactivity in lifecycle > an external proxy object should be tracked 1`
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling;
     bind(el1_0, ctx, binding1);
-    const c1 = component(this, ctx, node, \`TestSubComponent\`, () => ({}));
+    const c1 = component(this, node, "TestSubComponent", {});
     insert(c1, el1, el1_1);
     return el1;
   }
@@ -338,7 +338,7 @@ exports[`reactivity in lifecycle > state changes in cleanup do not trigger reren
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val}));
+    const c1 = component(this, node, "Child", {val: ctx['this'].state.val});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -368,7 +368,7 @@ exports[`reading reactive state in setup should work as expected 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`B\`, () => ({}));
+    const c1 = component(this, node, "B", {});
     return c1;
   }
 }"

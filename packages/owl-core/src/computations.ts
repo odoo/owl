@@ -330,8 +330,8 @@ export function invalidateComputation(computation: ComputationAtom) {
 
 /**
  * Runs the queued render effects, in ascending `depth` order. Running one may
- * queue others (e.g. a component's props effect notifies its child's render
- * effects): they are merged into the rest of the queue, so that the next
+ * queue others when, for example, a keyed row receives a new record.
+ * Merge these into the rest of the queue so that the next
  * effect to run is always the one with the lowest depth (owl-runtime uses
  * this to run the effects of some kinds before others).
  */
@@ -343,8 +343,7 @@ function runRenderEffects() {
   const start = nextRunId;
   let retries: Map<ComputationAtom, number> | undefined;
   // Depth includes the render phase. Preserve insertion order at equal depth.
-  // A props effect often queues a leaf. Appending it to its bucket avoids
-  // re-sorting the remaining props and every queued leaf after each update.
+  // Appending newly queued effects to their buckets avoids repeated sorts.
   const buckets = new Map<number, { items: ComputationAtom[]; index: number }>();
   let min = Infinity;
   while (renderObservers.length || buckets.size) {

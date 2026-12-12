@@ -34,7 +34,7 @@ test.each([true, false])(
       props = useProps(["id"]);
       input = signal.ref(HTMLInputElement);
       count = signal(0);
-      name = computed(() => fetch(this.props.id));
+      name = computed(() => fetch(this.props.id()));
       setup() {
         form = this;
         steps.push("setup");
@@ -46,7 +46,7 @@ test.each([true, false])(
       }
     }
     const title = '<h1 t-out="this.id()"/>';
-    const editor = '<Editor id="this.id()"/>';
+    const editor = '<Editor id="this.id"/>';
     class Screen {
       static components = { Editor, Loading };
       static template = xml`
@@ -99,18 +99,18 @@ test.each([true, false])(
   }
 );
 
-test("waits for all live readers, including a suspended prop and nested bindings", async () => {
+test("waits for all live readers, including a computed passed to a child and nested bindings", async () => {
   const a = makeDeferred<string>();
   const b = makeDeferred<string>();
   class Child {
-    static template = xml`<strong t-out="this.props.name"/>`;
+    static template = xml`<strong t-out="this.props.name()"/>`;
     props = useProps(["name"]);
   }
   class Root {
     static components = { Loading, Child };
     static template = xml`<Loading>
       <t t-set-slot="fallback">wait</t>
-      <section><Child name="this.a()"/><i t-out="this.b()"/><b t-out="this.b()"/></section>
+      <section><Child name="this.a"/><i t-out="this.b()"/><b t-out="this.b()"/></section>
     </Loading>`;
     a = computed(() => a);
     b = computed(() => b);
@@ -259,7 +259,7 @@ test("a portal follows the boundary and keeps the same DOM", async () => {
   expect(target.childNodes.length).toBe(0);
 });
 
-test("a second prop change during the initial load keeps the child and ignores old results", async () => {
+test("a second ID change during the initial load keeps the child and ignores old results", async () => {
   const requests = [makeDeferred<string>(), makeDeferred<string>()];
   const setup = vi.fn();
   const mounted = vi.fn();
@@ -267,7 +267,7 @@ test("a second prop change during the initial load keeps the child and ignores o
     static template = xml`<span t-ref="this.el" t-out="this.data()"/>`;
     el = signal.ref();
     props = useProps(["id"]);
-    data = computed(() => requests[this.props.id]);
+    data = computed(() => requests[this.props.id()]);
     setup() {
       setup();
       effect(() => {
@@ -277,7 +277,7 @@ test("a second prop change during the initial load keeps the child and ignores o
   }
   class Root {
     static components = { Loading, Child };
-    static template = xml`<Loading><t t-set-slot="fallback">wait</t><Child id="this.id()"/></Loading>`;
+    static template = xml`<Loading><t t-set-slot="fallback">wait</t><Child id="this.id"/></Loading>`;
     id = signal(0);
   }
   const root = await mount(Root, fixture);

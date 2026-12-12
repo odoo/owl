@@ -140,7 +140,7 @@ exports[`hooks > useListener 1`] = `
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`MyComponent\`, () => ({}));
+    const c1 = component(this, node, "MyComponent", {});
     return c1;
   }]);
     return c2;
@@ -174,7 +174,7 @@ exports[`hooks > useListener ignores the event that created its component 1`] = 
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     const c3 = multi([el1, c2]);
@@ -201,7 +201,7 @@ exports[`hooks > useListener ignores the event that created its component, from 
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -244,7 +244,7 @@ exports[`hooks > useListener still receives an event dispatched while it is bein
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`MyComponent\`, () => ({}));
+    const c1 = component(this, node, "MyComponent", {});
     return c1;
   }]);
     const c3 = multi([el1, c2]);

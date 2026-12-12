@@ -7,16 +7,16 @@
     >
       <div class="text-nowrap" t-attf-style="padding-left: {{this.eventPadding}}rem">
         <i class="fa px-1 pointer-icon caret"
-          t-att-class="{'fa-caret-right': !this.props.event.toggled, 'fa-caret-down': this.props.event.toggled}"
-          t-attf-style="visibility: {{this.props.event.children.length > 0 ? '' : 'hidden'}};"
+          t-att-class="{'fa-caret-right': !this.event.toggled, 'fa-caret-down': this.event.toggled}"
+          t-attf-style="visibility: {{this.event.children.length > 0 ? '' : 'hidden'}};"
         />
         <span>
-          <t t-out="this.props.event.type"/>:
+          <t t-out="this.event.type"/>:
           &lt;<span style="cursor:pointer; color: var(--component-color);"
-                t-on-click.stop="() => this.components.selectComponent(this.props.event.path)"
-                t-on-mouseover.stop="() => this.components.highlightComponent(this.props.event.path)"
+                t-on-click.stop="() => this.components.selectComponent(this.event.path)"
+                t-on-mouseover.stop="() => this.components.highlightComponent(this.event.path)"
                 t-on-contextmenu.stop="this.openComponentMenu"
-                t-out="this.props.event.component"/>
+                t-out="this.event.component"/>
           <t t-if="this.minimizedKey.length > 0">
             <span t-if="this.minimizedKey.length > 0" style="color: var(--key-name);"> key</span>=<span style="color: var(--key-content);">
               <t t-out="this.minimizedKey"/>
@@ -28,9 +28,9 @@
         </span>
       </div>
     </div>
-    <t t-if="this.props.event.toggled">
-      <t t-foreach="this.props.event.children" t-as="child" t-key="child.id">
-        <EventNode event="child"/>
+    <t t-if="this.event.toggled">
+      <t t-foreach="this.event.children" t-as="child" t-key="child.id">
+        <EventNode event="() => child"/>
       </t>
     </t>
   </t>

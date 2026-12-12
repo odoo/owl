@@ -260,7 +260,7 @@ describe("reactivity in lifecycle", () => {
     expect(fixture.innerHTML).toBe("14");
   });
 
-  test("a shared signal updates both levels after a prop change in the preceding microtask", async () => {
+  test("a shared signal updates both levels after a reader update in the preceding microtask", async () => {
     const a = signal(0);
     const b = signal(0);
     let childRenderCount = 0;
@@ -275,7 +275,7 @@ describe("reactivity in lifecycle", () => {
         if (childRenderCount === 2) {
           secondRender.resolve();
         }
-        return `child:bv=${this.props.bv}:a=${this.a()}`;
+        return `child:bv=${this.props.bv()}:a=${this.a()}`;
       }
     }
 
@@ -283,7 +283,7 @@ describe("reactivity in lifecycle", () => {
       static components = { Child };
       // Child is rendered before parent reads `a`, so child.sc ends up first in
       // a.observers — which is required for the bug to trigger.
-      static template = xml`<Child bv="this.b()"/>parent:a=<t t-out="this.a()"/>:b=<t t-out="this.b()"/>`;
+      static template = xml`<Child bv="this.b"/>parent:a=<t t-out="this.a()"/>:b=<t t-out="this.b()"/>`;
       a = a;
       b = b;
     }

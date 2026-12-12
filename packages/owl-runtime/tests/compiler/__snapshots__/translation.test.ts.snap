@@ -21,7 +21,7 @@ exports[`translation context > default slot params and content translated in con
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c2 = callSlot(ctx, node, 'default', {param: () => (\`param\`), title: () => (\`título\`)}, null, () => {
+    const c2 = callSlot(ctx, node, 'default', {param: \`param\`, title: \`título\`}, () => {
     const c1 = text(\` foo \`);
     return c1;
   });
@@ -36,7 +36,7 @@ exports[`translation context > props with modifier .translate are translated in 
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`ChildComponent\`, () => ({text: \`jeu\`}));
+    const c1 = component(this, node, "ChildComponent", {text: \`jeu\`});
     return c1;
   }
 }"
@@ -60,13 +60,12 @@ exports[`translation context > props with modifier .translate are translated in 
 exports[`translation context > slot attrs and text contents are translated in context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, makeSlots, component } = helpers;
+  const { text, markRaw, component } = helpers;
   return function template(ctx, node) {
-    const slots1 = makeSlots({'a': {__render: (ctx1, node) => {
+    const c2 = component(this, node, "ChildComponent", {slots: markRaw({["a"]: {__render: (ctx1, node) => {
     const c1 = text(\`jeu\`);
     return c1;
-  }, __ctx: ctx, __attrs: {title: () => (\`título\`)}}});
-    const c2 = component(this, ctx, node, \`ChildComponent\`, () => ({slots: slots1}));
+  }, __ctx: ctx, title: \`título\`}})});
     return c2;
   }
 }"
@@ -79,7 +78,7 @@ exports[`translation context > slot attrs and text contents are translated in co
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callSlot(ctx, node, 'a', null, null, null);
+    const c1 = callSlot(ctx, node, 'a', null, null);
     insert(c1, el1, el1.firstChild);
     return el1;
   }

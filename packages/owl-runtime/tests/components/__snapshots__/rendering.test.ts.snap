@@ -6,7 +6,7 @@ exports[`children, default props and renderings 1`] = `
   const { out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].state.value));
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -52,7 +52,7 @@ exports[`render loop detection > a child can change its own input during setup w
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].value(), inc: ctx['this'].inc}));
+    const c1 = component(this, node, "Child", {value: ctx['this'].value, inc: ctx['this'].inc});
     return c1;
   }
 }"
@@ -63,7 +63,7 @@ exports[`render loop detection > a child can change its own input during setup w
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value));
+    const c1 = out(() => (ctx['this'].props.value()));
     return c1;
   }
 }"
@@ -91,13 +91,35 @@ exports[`render loop detection > many separate flushes work without an animation
 }"
 `;
 
+exports[`rendering semantics > a spread captures the keys present at construction 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { component } = helpers;
+  return function template(ctx, node) {
+    const c1 = component(this, node, "Child", {...(ctx['this'].state)});
+    return c1;
+  }
+}"
+`;
+
+exports[`rendering semantics > a spread captures the keys present at construction 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { out } = helpers;
+  return function template(ctx, node) {
+    const c1 = out(() => (Object.keys(ctx['this'].props).length));
+    return c1;
+  }
+}"
+`;
+
 exports[`rendering semantics > can render a parent without rendering child 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].state.value));
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -121,7 +143,7 @@ exports[`rendering semantics > explicit invalidation refreshes a nonreactive sou
   const { out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].label()));
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -143,18 +165,18 @@ exports[`rendering semantics > explicit invalidation refreshes a nonreactive sou
 }"
 `;
 
-exports[`rendering semantics > props are proxy (nested prop) 1`] = `
+exports[`rendering semantics > props preserve a passed proxy (nested prop) 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state}));
+    const c1 = component(this, node, "Child", {a: ctx['this'].state});
     return c1;
   }
 }"
 `;
 
-exports[`rendering semantics > props are proxy (nested prop) 2`] = `
+exports[`rendering semantics > props preserve a passed proxy (nested prop) 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { out } = helpers;
@@ -165,45 +187,23 @@ exports[`rendering semantics > props are proxy (nested prop) 2`] = `
 }"
 `;
 
-exports[`rendering semantics > props are proxy 1`] = `
+exports[`rendering semantics > props preserve a passed proxy 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state}));
+    const c1 = component(this, node, "Child", {a: ctx['this'].state});
     return c1;
   }
 }"
 `;
 
-exports[`rendering semantics > props are proxy 2`] = `
+exports[`rendering semantics > props preserve a passed proxy 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].props.a.b));
-    return c1;
-  }
-}"
-`;
-
-exports[`rendering semantics > works as expected for dynamic number of props 1`] = `
-"function anonymous(helpers,refs
-) {
-  const { component } = helpers;
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].state)));
-    return c1;
-  }
-}"
-`;
-
-exports[`rendering semantics > works as expected for dynamic number of props 2`] = `
-"function anonymous(helpers,refs
-) {
-  const { out } = helpers;
-  return function template(ctx, node) {
-    const c1 = out(() => (Object.keys(ctx['this'].props).length));
     return c1;
   }
 }"

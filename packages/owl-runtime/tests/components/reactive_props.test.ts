@@ -1,4 +1,14 @@
-import { App, computed, effect, immediateEffect, signal, t, useProps, xml } from "../../src";
+import {
+  App,
+  Loading,
+  computed,
+  effect,
+  immediateEffect,
+  signal,
+  t,
+  useProps,
+  xml,
+} from "../../src";
 import { makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -6,7 +16,7 @@ beforeEach(() => {
   fixture = makeTestFixture();
 });
 
-test("a missing prop can appear, disappear and return without reading the keys", async () => {
+test("a missing prop stays absent when the parent replaces its spread", async () => {
   const values: unknown[] = [];
   class Child {
     static template = xml`<span t-out="this.label()"/>`;
@@ -26,9 +36,9 @@ test("a missing prop can appear, disappear and return without reading the keys",
   for (const name of ["A", undefined, "B"]) {
     parent.inputs.set(name ? { name } : {});
     await nextTick();
-    expect(fixture.textContent).toBe(name ?? "missing");
+    expect(fixture.textContent).toBe("missing");
   }
-  expect(values).toEqual([undefined, "A", undefined, "B"]);
+  expect(values).toEqual([undefined]);
   app.destroy();
 });
 
@@ -45,7 +55,7 @@ test("key membership and enumeration distinguish absent from explicit undefined"
   }
   class Parent {
     static components = { Child };
-    static template = xml`<Child t-props="this.inputs()"/>`;
+    static template = xml`<Child t-key="this.inputs()" t-props="this.inputs()"/>`;
     inputs = signal<Record<string, unknown>>({});
   }
   const app = new App();
@@ -55,25 +65,26 @@ test("key membership and enumeration distinguish absent from explicit undefined"
     await nextTick();
     expect(keys.at(-1)).toEqual(Object.keys(inputs));
   }
-  expect(keys).toEqual([[], ["name"], []]);
-  expect(present).toEqual([false, true, false]);
+  expect(keys).toEqual([[], ["name"], ["name"], []]);
+  expect(present).toEqual([false, true, true, false]);
   app.destroy();
 });
 
-test("a prop first read during notification follows later updates", async () => {
+test("a destructured reader first called during notification follows later updates", async () => {
   const values: string[] = [];
   class Child {
     static template = xml``;
     props = useProps(["show", "label"]);
     setup() {
+      const { show, label } = this.props;
       immediateEffect(() => {
-        if (this.props.show) values.push(this.props.label);
+        if (show()) values.push(label());
       });
     }
   }
   class Parent {
     static components = { Child };
-    static template = xml`<Child show="this.show()" label="this.label()"/>`;
+    static template = xml`<Child show="this.show" label="this.label"/>`;
     show = signal(false);
     label = signal("hidden");
   }
@@ -84,35 +95,33 @@ test("a prop first read during notification follows later updates", async () => 
   await nextTick();
   parent.label.set("second");
   await nextTick();
-  expect(values).toEqual(["first", "second"]);
+  expect(values).toEqual(["hidden", "first", "second"]);
   app.destroy();
 });
 
-test("an immediate reader sees the entire new snapshot", async () => {
+test("passing the same signal twice only triggers one immediate effect", async () => {
   const values: string[] = [];
   class Child {
     static template = xml``;
     props = useProps(["a", "b"]);
     setup() {
-      immediateEffect(() => values.push(this.props.a + this.props.b));
+      immediateEffect(() => values.push(this.props.a() + this.props.b()));
     }
   }
   class Parent {
     static components = { Child };
-    static template = xml`<Child a="this.value()" b="this.value()"/>`;
+    static template = xml`<Child a="this.value" b="this.value"/>`;
     value = signal("a");
   }
   const app = new App();
   const parent = await app.createRoot(Parent).mount(fixture);
   parent.value.set("b");
   await nextTick();
-  expect(values[0]).toBe("aa");
-  expect(values.slice(1).length).toBeGreaterThan(0);
-  expect(new Set(values.slice(1))).toEqual(new Set(["bb"]));
+  expect(values).toEqual(["aa", "bb"]);
   app.destroy();
 });
 
-test("only changes to the value read by each consumer trigger an effect", async () => {
+test("replacing a spread does not rerun effects or change defaults", async () => {
   const raw: unknown[] = [];
   const resolved: unknown[] = [];
   class Child {
@@ -135,8 +144,8 @@ test("only changes to the value read by each consumer trigger an effect", async 
     parent.inputs.set(inputs);
     await nextTick();
   }
-  expect(raw).toEqual([undefined, "default", "new", undefined]);
-  expect(resolved).toEqual(["default", "new", "default"]);
+  expect(raw).toEqual([undefined]);
+  expect(resolved).toEqual(["default"]);
   app.destroy();
 });
 
@@ -191,20 +200,23 @@ test.each([
   app.destroy();
 });
 
-test("a setup snapshot stays fixed while effects and bindings follow ordinary inputs", async () => {
+test("a call captures a value while a reader follows later writes", async () => {
   const values: number[] = [];
   class Child {
-    static template = xml`<span><t t-out="this.initial"/>/<t t-out="this.props.count"/></span>`;
-    props = useProps({ count: t.number().optional(1) });
+    static template = xml`<span><t t-out="this.initial"/>/<t t-out="this.props.count() ?? 1"/></span>`;
+    props = useProps({
+      initial: t.number().optional(1),
+      count: t.function<[], number | undefined>(),
+    });
     initial!: number;
     setup() {
-      this.initial = this.props.count;
-      effect(() => values.push(this.props.count));
+      this.initial = this.props.initial;
+      effect(() => values.push(this.props.count() ?? 1));
     }
   }
   class Parent {
     static components = { Child };
-    static template = xml`<Child count="this.count()"/>`;
+    static template = xml`<Child initial="this.count()" count="this.count"/>`;
     count = signal<number | undefined>(undefined);
   }
   const app = new App({ test: true });
@@ -245,14 +257,14 @@ test("a parent can still share a writable signal explicitly", async () => {
   app.destroy();
 });
 
-test("each keyed item tracks its own plain prop across moves", async () => {
+test("each keyed item tracks its own reader across moves", async () => {
   class Item {
-    static template = xml`<span t-out="this.props.value"/>`;
-    props = useProps({ value: t.number() });
+    static template = xml`<span t-out="this.props.value()"/>`;
+    props = useProps({ value: t.function<[], number>() });
   }
   class Parent {
     static components = { Item };
-    static template = xml`<Item t-foreach="this.rows()" t-as="row" t-key="row.id" value="row.n"/>`;
+    static template = xml`<Item t-foreach="this.rows()" t-as="row" t-key="row.id" value="() => row.n"/>`;
     rows = signal([
       { id: "a", n: 1 },
       { id: "b", n: 2 },
@@ -269,5 +281,77 @@ test("each keyed item tracks its own plain prop across moves", async () => {
   await nextTick();
   expect(fixture.innerHTML).toBe("<span>2</span><span>11</span>");
   expect(fixture.lastElementChild).toBe(first);
+  app.destroy();
+});
+
+test("dynamic classes capture spreads and slot attributes only when creating an instance", async () => {
+  const snapshot = vi.fn((n: number) => ({ initial: n }));
+  class First {
+    static template = xml`<i><t t-out="this.props.initial"/>/<t t-out="this.props.slots.default.initial"/>/<t t-call-slot="default"/></i>`;
+    props = useProps();
+  }
+  class Second extends First {}
+  class Parent {
+    static template = xml`
+      <t t-component="this.current()" t-props="this.snapshot(this.n())">
+        <t t-set-slot="default" initial="this.n()"><t t-out="this.n()"/></t>
+      </t>`;
+    snapshot = snapshot;
+    current = signal<typeof First | null>(null);
+    n = signal(1);
+  }
+  const app = new App();
+  const parent = await app.createRoot(Parent).mount(fixture);
+  expect(snapshot).not.toHaveBeenCalled();
+  parent.current.set(First);
+  await nextTick();
+  const first = fixture.firstElementChild;
+  expect(fixture.textContent).toBe("1/1/1");
+  parent.n.set(2);
+  await nextTick();
+  expect(fixture.firstElementChild).toBe(first);
+  expect(fixture.textContent).toBe("1/1/2");
+  expect(snapshot).toHaveBeenCalledTimes(1);
+  parent.current.set(Second);
+  await nextTick();
+  expect(fixture.firstElementChild).not.toBe(first);
+  expect(fixture.textContent).toBe("2/2/2");
+  expect(snapshot).toHaveBeenCalledTimes(2);
+  app.destroy();
+});
+
+test("t-call captures arguments, including readers that close over reactive t-set locals", async () => {
+  const body = xml`<t t-out="n"/>/<t t-out="read()"/>`;
+  class Root {
+    static template = xml`
+      <t t-set="n" t-value="this.count() * 2"/>
+      <t t-call="${body}" n="n" read="() => n"/>`;
+    count = signal(1);
+  }
+  const app = new App();
+  const root = await app.createRoot(Root).mount(fixture);
+  expect(fixture.textContent).toBe("2/2");
+  root.count.set(2);
+  await nextTick();
+  expect(fixture.textContent).toBe("2/4");
+  app.destroy();
+});
+
+test("an eager pending argument fails before setup, even inside Loading", async () => {
+  const setup = vi.fn();
+  class Child {
+    static template = xml``;
+    setup = setup;
+  }
+  class Root {
+    static components = { Child, Loading };
+    static template = xml`<Loading><Child value="this.data()"/></Loading>`;
+    data = computed(() => new Promise<string>(() => {}));
+  }
+  const app = new App();
+  await expect(app.createRoot(Root).mount(fixture)).rejects.toThrow(
+    "Cannot read a pending computed outside a tracked computation"
+  );
+  expect(setup).not.toHaveBeenCalled();
   app.destroy();
 });

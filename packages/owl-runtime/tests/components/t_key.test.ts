@@ -157,8 +157,8 @@ describe("t-key", () => {
     class Parent {
       static components = { Child };
       static template = xml`<span>
-        <t t-call="calledTemplate" key="this.key1()" />
-        <t t-call="calledTemplate" key="this.key2()" />
+        <t t-call="calledTemplate" key="this.key1" />
+        <t t-call="calledTemplate" key="this.key2" />
       </span>`;
 
       key1 = signal(1);
@@ -169,7 +169,7 @@ describe("t-key", () => {
       templates: `
         <templates>
           <t t-name="calledTemplate">
-            <Child t-key="key" key="key" />
+            <Child t-key="key()" key="key()" />
           </t>
         </templates>`,
     });
@@ -196,7 +196,7 @@ describe("t-key", () => {
     class Parent {
       static components = { Child };
       static template = xml`<span>
-        <t t-call="calledTemplate" key1="this.key1()" key2="this.key2()" />
+        <t t-call="calledTemplate" key1="this.key1" key2="this.key2" />
       </span>`;
 
       key1 = signal(1);
@@ -207,7 +207,7 @@ describe("t-key", () => {
       templates: `
         <templates>
           <t t-name="calledTemplate">
-          <Child t-key="key1" key="key1" /><Child t-key="key2" key="key2" />
+          <Child t-key="key1()" key="key1()" /><Child t-key="key2()" key="key2()" />
           </t>
         </templates>`,
     });

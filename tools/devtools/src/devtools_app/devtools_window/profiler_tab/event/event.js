@@ -7,7 +7,11 @@ const { use, useProps, types: t } = owl;
 export class Event {
   static template = "devtools.Event";
 
-  props = useProps({ event: t.object() });
+  props = useProps({ event: t.function() });
+
+  get event() {
+    return this.props.event();
+  }
 
   setup() {
     this.store = use(StorePlugin);
@@ -16,34 +20,34 @@ export class Event {
 
   // Formatting for displaying the key of the component
   get minimizedKey() {
-    return minimizeKey(this.props.event.key);
+    return minimizeKey(this.event.key);
   }
 
   // Same for the origin component
   get originMinimizedKey() {
-    return minimizeKey(this.props.event.origin.key);
+    return minimizeKey(this.event.origin.key);
   }
 
   get renderTime() {
-    if (Number.isInteger(this.props.event.time)) {
-      if (this.props.event.time === 0) {
+    if (Number.isInteger(this.event.time)) {
+      if (this.event.time === 0) {
         return "<1";
       } else {
-        return this.props.event.time;
+        return this.event.time;
       }
     } else {
-      if (this.props.event.time < 0.1) {
+      if (this.event.time < 0.1) {
         return "<0.1";
       } else {
-        return this.props.event.time.toFixed(1);
+        return this.event.time.toFixed(1);
       }
     }
   }
 
   // Expand/fold the event
   toggleDisplay() {
-    if (this.props.event.origin) {
-      this.props.event.toggled = !this.props.event.toggled;
+    if (this.event.origin) {
+      this.event.toggled = !this.event.toggled;
     }
   }
 
@@ -52,61 +56,61 @@ export class Event {
       {
         title: "Copy component name",
         show: true,
-        action: () => this.components.copyToClipboard(this.props.event.component),
+        action: () => this.components.copyToClipboard(this.event.component),
       },
       {
         title: "Inspect source code",
         show: true,
-        action: () => this.components.inspectComponent("source", this.props.event.path),
+        action: () => this.components.inspectComponent("source", this.event.path),
       },
       {
         title: "Store as global variable",
-        show: this.props.event.path.length !== 1,
+        show: this.event.path.length !== 1,
         action: () =>
           this.components.logObjectInConsole([
-            ...this.props.event.path,
+            ...this.event.path,
             { type: "item", value: "component" },
           ]),
       },
       {
         title: "Inspect in Elements tab",
-        show: this.props.event.path.length !== 1,
-        action: () => this.components.inspectComponent("DOM", this.props.event.path),
+        show: this.event.path.length !== 1,
+        action: () => this.components.inspectComponent("DOM", this.event.path),
       },
       {
         title: "Force rerender",
-        show: this.props.event.path.length !== 1,
-        action: () => this.components.refreshComponent(this.props.event.path),
+        show: this.event.path.length !== 1,
+        action: () => this.components.refreshComponent(this.event.path),
       },
       {
         title: "Store observed states as global variable",
-        show: this.props.event.path.length !== 1,
+        show: this.event.path.length !== 1,
         action: () =>
           this.components.logObjectInConsole([
-            ...this.props.event.path,
+            ...this.event.path,
             { type: "item", value: "subscriptions" },
           ]),
       },
       {
         title: "Inspect compiled template",
-        show: this.props.event.path.length !== 1,
-        action: () => this.components.inspectComponent("compiled template", this.props.event.path),
+        show: this.event.path.length !== 1,
+        action: () => this.components.inspectComponent("compiled template", this.event.path),
       },
       {
         title: "Log raw template",
-        show: this.props.event.path.length !== 1,
-        action: () => this.components.inspectComponent("raw template", this.props.event.path),
+        show: this.event.path.length !== 1,
+        action: () => this.components.inspectComponent("raw template", this.event.path),
       },
       {
         title: "Store as global variable",
-        show: this.props.event.path.length === 1,
-        action: () => this.components.logObjectInConsole([...this.props.event.path]),
+        show: this.event.path.length === 1,
+        action: () => this.components.logObjectInConsole([...this.event.path]),
       },
     ];
   }
 
   openMenu(ev) {
-    if (this.props.event.type === "destroy") {
+    if (this.event.type === "destroy") {
       return;
     } else {
       ev.preventDefault();

@@ -7,7 +7,7 @@ exports[`t-props > basic use 1`] = `
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].some.obj)));
+    const c1 = component(this, node, "Child", {...(ctx['this'].some.obj)});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -34,7 +34,7 @@ exports[`t-props > child receives a readonly view of t-props 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].childProps)));
+    const c1 = component(this, node, "Child", {...(ctx['this'].childProps)});
     return c1;
   }
 }"
@@ -60,7 +60,7 @@ exports[`t-props > t-props and other props 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
-    const c1 = component(this, ctx, node, \`Comp\`, () => (Object.assign({}, ctx['this'].state1, {a: ctx['this'].a})));
+    const c1 = component(this, node, "Comp", {...(ctx['this'].state1), a: ctx['this'].a});
     insert(c1, el1_0, el1_0.firstChild);
     return el1;
   }
@@ -83,7 +83,7 @@ exports[`t-props > t-props and other props 2`] = `
 }"
 `;
 
-exports[`t-props > t-props only 1`] = `
+exports[`t-props > t-props captures a shallow snapshot 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, insert, component } = helpers;
@@ -91,14 +91,14 @@ exports[`t-props > t-props only 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
-    const c1 = component(this, ctx, node, \`Comp\`, () => (Object.assign({}, ctx['this'].state)));
+    const c1 = component(this, node, "Comp", {...(ctx['this'].state)});
     insert(c1, el1_0, el1_0.firstChild);
     return el1;
   }
 }"
 `;
 
-exports[`t-props > t-props only 2`] = `
+exports[`t-props > t-props captures a shallow snapshot 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, output, bind } = helpers;
@@ -120,7 +120,7 @@ exports[`t-props > t-props with props 1`] = `
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].childProps, {a: 1, b: 2})));
+    const c1 = component(this, node, "Child", {...(ctx['this'].childProps), a: 1, b: 2});
     insert(c1, el1, el1.firstChild);
     return el1;
   }

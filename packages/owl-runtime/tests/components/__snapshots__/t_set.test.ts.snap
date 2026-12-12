@@ -90,7 +90,7 @@ exports[`t-set > each active branch can shadow an outer local 1`] = `
 exports[`t-set > slot setted value (with t-set) not accessible with t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, output, bind, insert, text, makeSlots, component } = helpers;
+  const { cloneTemplate, tset, output, bind, insert, text, markRaw, component } = helpers;
   const binding1 = output((ctx1) => (ctx1['iter']));
   const clone1 = cloneTemplate(["div",null,[["p",null,[""]],"",["p",null,[""]]]]);
   const binding2 = output((ctx1) => (ctx1['iter']));
@@ -103,12 +103,11 @@ exports[`t-set > slot setted value (with t-set) not accessible with t-out 1`] = 
     const el1_4 = el1_3.firstChild;
     const ctx1 = tset(ctx, \`iter\`, () => ('source'));
     bind(el1_1, ctx1, binding1);
-    const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
+    const c2 = component(this, node, "Childcomp", {slots: markRaw({["default"]: {__render: (ctx2, node) => {
     const ctx3 = tset(ctx2, \`iter\`, () => ('inCall'));
     const c1 = text("");
     return c1;
-  }, __ctx: ctx1}});
-    const c2 = component(this, ctx1, node, \`Childcomp\`, () => ({slots: slots1}));
+  }, __ctx: ctx1}})});
     insert(c2, el1, el1_2);
     bind(el1_4, ctx1, binding2);
     return el1;
@@ -136,11 +135,11 @@ exports[`t-set > slot setted value (with t-set) not accessible with t-out 2`] = 
 exports[`t-set > slots with a t-set with a component in body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, component, tset, text, out, multi, makeSlots } = helpers;
+  const { lazy, component, tset, text, out, multi, markRaw } = helpers;
   return function template(ctx, node) {
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c5 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const lazy1 = lazy(() => {
-      const c1 = component(this, ctx1, node, \`C\`, () => ({}));
+      const c1 = component(this, node, "C", {});
       return c1;
     });
     const ctx2 = tset(ctx1, \`v\`, lazy1);
@@ -148,8 +147,7 @@ exports[`t-set > slots with a t-set with a component in body 1`] = `
     const c3 = out(() => (ctx2['v']));
     const c4 = multi([c2, c3]);
     return c4;
-  }, __ctx: ctx}});
-    const c5 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     return c5;
   }
 }"
@@ -161,7 +159,7 @@ exports[`t-set > slots with a t-set with a component in body 2`] = `
   const { text, callSlot, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`Child \`);
-    const c2 = callSlot(ctx, node, 'default', null, null, null);
+    const c2 = callSlot(ctx, node, 'default', null, null);
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -182,12 +180,12 @@ exports[`t-set > slots with a t-set with a component in body 3`] = `
 exports[`t-set > slots with an t-set with a component in body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, component, cloneTemplate, multi, tset, text, out, makeSlots } = helpers;
+  const { lazy, component, cloneTemplate, multi, tset, text, out, markRaw } = helpers;
   const clone1 = cloneTemplate(["div",null,["coffee"]]);
   return function template(ctx, node) {
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c6 = component(this, node, "Blorg", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const lazy1 = lazy(() => {
-      const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+      const c1 = component(this, node, "Child", {});
       const el1 = clone1();
       const c2 = multi([c1, el1]);
       return c2;
@@ -197,8 +195,7 @@ exports[`t-set > slots with an t-set with a component in body 1`] = `
     const c4 = out(() => (ctx2['v']));
     const c5 = multi([c3, c4]);
     return c5;
-  }, __ctx: ctx}});
-    const c6 = component(this, ctx, node, \`Blorg\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     return c6;
   }
 }"
@@ -210,7 +207,7 @@ exports[`t-set > slots with an t-set with a component in body 2`] = `
   const { text, callSlot, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`Blorg \`);
-    const c2 = callSlot(ctx, node, 'default', null, null, null);
+    const c2 = callSlot(ctx, node, 'default', null, null);
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -231,18 +228,17 @@ exports[`t-set > slots with an t-set with a component in body 3`] = `
 exports[`t-set > slots with an unused t-set with a component in body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, component, tset, text, makeSlots } = helpers;
+  const { lazy, component, tset, text, markRaw } = helpers;
   return function template(ctx, node) {
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c3 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const lazy1 = lazy(() => {
-      const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+      const c1 = component(this, node, "Child", {});
       return c1;
     });
     const ctx2 = tset(ctx1, \`v\`, lazy1);
     const c2 = text(\` in slot \`);
     return c2;
-  }, __ctx: ctx}});
-    const c3 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     return c3;
   }
 }"
@@ -254,7 +250,7 @@ exports[`t-set > slots with an unused t-set with a component in body 2`] = `
   const { text, callSlot, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`Child \`);
-    const c2 = callSlot(ctx, node, 'default', null, null, null);
+    const c2 = callSlot(ctx, node, 'default', null, null);
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -319,7 +315,7 @@ exports[`t-set > t-set not altered by child comp 1`] = `
     const el1_4 = el1_3.firstChild;
     const ctx1 = tset(ctx, \`iter\`, () => ('source'));
     bind(el1_1, ctx1, binding1);
-    const c1 = component(this, ctx1, node, \`Childcomp\`, () => ({}));
+    const c1 = component(this, node, "Childcomp", {});
     insert(c1, el1, el1_2);
     bind(el1_4, ctx1, binding2);
     return el1;
@@ -356,7 +352,7 @@ exports[`t-set > t-set with a component in body 1`] = `
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.firstChild;
     const lazy1 = lazy(() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   });
     const ctx1 = tset(ctx, \`v\`, lazy1);

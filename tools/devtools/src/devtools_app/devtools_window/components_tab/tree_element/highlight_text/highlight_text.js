@@ -4,13 +4,13 @@ export class HighlightText {
   static template = "utils.HighlightText";
   static highlightClass = "highlight-search";
 
-  props = useProps({ originalText: t.string, searchValue: t.string });
+  props = useProps({ originalText: t.function(), searchValue: t.function() });
 
   splitText() {
-    const splitText = this.splitFuzzySearch(this.props.originalText, this.props.searchValue);
-    return this.props.searchValue.length && splitText.length > 1
-      ? splitText
-      : [this.props.originalText];
+    const text = this.props.originalText();
+    const search = this.props.searchValue();
+    const splitText = this.splitFuzzySearch(text, search);
+    return search.length && splitText.length > 1 ? splitText : [text];
   }
 
   // Logic to split the text to highlight it according to a fuzzy search pattern

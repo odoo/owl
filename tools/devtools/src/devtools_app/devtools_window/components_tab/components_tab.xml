@@ -15,7 +15,7 @@
           <div class="overflow-auto h-100 font-monospace">
             <div id="tree-wrapper">
               <t t-foreach="this.components.apps()" t-as="app" t-key="app_index">
-                <TreeElement component="app"/>
+                <TreeElement component="() => app"/>
               </t>
             </div>
           </div>

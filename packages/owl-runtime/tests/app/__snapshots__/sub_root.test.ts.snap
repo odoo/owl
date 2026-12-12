@@ -6,10 +6,10 @@ exports[`destroy a subroot while another component is mounted in main app 1`] = 
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c3 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
-    const c1 = component(this, ctx, node, \`ChildB\`, () => ({}));
+    const c1 = component(this, node, "ChildB", {});
     return c1;
   }, () => {
-    const c2 = component(this, ctx, node, \`ChildA\`, () => ({}));
+    const c2 = component(this, node, "ChildA", {});
     return c2;
   }]);
     return c3;

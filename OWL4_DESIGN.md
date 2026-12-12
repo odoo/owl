@@ -77,11 +77,10 @@ reads usually find the current computation at the end of the reader list.
 If another computation subscribed during a nested call, Owl can build a
 temporary set of inputs for this run to check for duplicates.
 
-`signal()` exposes a callable reader and a setter. Props and loop variables
-already have getters, so they use the same operations directly. Props read
-from the current snapshot even during a synchronous update. Proxy keys and
-computed values share the tracking mechanism and decide when to notify
-readers themselves. These are implementation details of the four concepts.
+`signal()` exposes a callable reader and a setter. Loop variables, proxy
+keys and computed values share the tracking mechanism and decide when to
+notify readers. Passing a signal to a child adds no dependency of its own.
+The consumer subscribes when it calls the signal.
 
 ### Two independent relationships
 
@@ -210,8 +209,8 @@ A view borrows the instance as `this`. The insertion site owns its DOM, render
 effects, refs and nested instances. Removing one view leaves the other views
 and the instance intact. Creating a second view never calls `setup()` again.
 
-Instance props are readonly reactive inputs, usable in computed values and
-effects. A named view receives local arguments and slots, much like `t-call`.
+Instance props are readonly arguments captured at construction. A named
+view receives local arguments and slots, much like `t-call`.
 In `<Notebook.tab index="2"/>`, read the bare name `index` inside the tab
 template. Two tabs can pass different values. Both see the same `this.props`
 on the shared notebook. A view needing its own imperative state
@@ -226,40 +225,51 @@ insertion site. A caller-authored slot keeps the caller's template namespace
 and can see the providers around its insertion site. A subclass can override a
 static view.
 
-### Reactive props
+### Arguments are values
+
+Evaluate each argument once when the component, named view, template call
+or slot is created. Pass the result through unchanged. A function stays a
+function, whether it is a signal, a computed, a callback or a reader written
+inline. The consumer decides when to call it.
+
+| Parent | Child | Behavior |
+| --- | --- | --- |
+| `initial="this.count()"` | `this.props.initial` | Captures the current count. |
+| `count="this.count"` | `this.props.count()` | Reads the shared signal. Its setter is available too. |
+| `count="() => this.count()"` | `this.props.count()` | Reads the count without sharing its setter. |
+| `count="() => row.quantity * 2"` | `this.props.count()` | Computes on each call using the current row. |
 
 ```js
 class Total {
   static template = xml`<b t-out="this.total()"/>`;
-  props = useProps();
-  total = computed(() => this.props.price * (this.props.quantity ?? 1));
+  props = useProps(["price", "quantity"]);
+  total = computed(() => this.props.price() * this.props.quantity());
 }
 ```
 
-With `<Total price="this.price()" quantity="this.count()"/>`, either input
-can change the total. `useProps()` tracks a missing key too, so `t-props`
-can supply `quantity` later. Reading a prop in setup gives its current value.
-Keep the read inside a computed, an effect or the template to follow updates.
+With `<Total price="() => row.price" quantity="this.count"/>`, the total
+tracks both reads. Destructuring the readers is safe. Calling one during
+`setup()` gives an initial value. Call it in a template, computed or effect
+to follow changes. For an expensive shared derivation, pass a computed.
 
-Use `useProps(["price", "quantity"])` to select keys, or a schema to add
-types, validation and defaults. Each default factory runs once per declaration
-per instance. Props are shallow and readonly. Objects and signals retain
-their identity.
+`useProps()` returns a shallow, frozen snapshot. Select keys with an array,
+or use a schema for validation and defaults. A default factory runs once per
+declaration per instance. Use `t.function()` for a reader and `t.signal()`
+when the child needs a writable signal. A `t-props` spread captures the keys
+and their values at construction. Explicit attributes take precedence.
+Objects, proxies and signals keep their identity.
 
-- Pass `count="this.count()"` for a reactive value. The child reads
-  `this.props.count` directly. This replaces the `.signal` suffix.
-- Pass `count="this.count"` to share the signal itself. The child can call
-  `this.props.count()` and, for a writable signal, `this.props.count.set(n)`.
-- To keep the initial value, read `const initial = this.props.count` in
-  `setup()`. Owl no longer checks that the parent keeps the same reference
-  as it did with `useProps.static()`.
+A keyed row keeps its child when the record changes under the same key.
+Pass `record="() => row"` to follow replacements. Use `t-key` to request
+a fresh instance when identity changes. A different dynamic class also
+gets fresh arguments. For ordered portals pass `position="() => row_index"`.
 
-Use `save.bind="this.save"` to pass a method with its receiver, or
-`save="(id) => this.save(id)"` to adapt the arguments. Both create a new
-function when the props expression runs again. For stable identity, define
-an arrow field on the parent and pass `save="this.save"`. An unrelated DOM
-binding can update without evaluating the child's props. Drop `.alike` from
-existing templates. Owl 4 accepts only `.bind` and `.translate`, one at a time.
+Use `save.bind="this.save"` to keep the receiver or
+`save="(id) => this.save(id)"` to adapt arguments. Both callbacks keep their
+identity for this invocation. Owl 4 accepts only `.bind` and `.translate`,
+one at a time. Remove `.alike` and `.signal` and recompile templates when
+migrating. Review each expression that used to propagate updates, including
+those in named views and slots.
 
 ### Template locals
 
@@ -272,15 +282,12 @@ For example, `<t t-set="price" t-value="price * this.rate()"/>` derives a
 local price from the outer one. Owl evaluates the expression on demand.
 Use a computed on the instance for a total across rows.
 
-Arguments to `t-call`, named views and slot attributes follow the same lazy
-rule. Reading `title` in `<Notebook.tab title="..." data="this.data()"/>`
-does not start the request for `data`. Each expression is cached independently.
-A view reads `t-props` for names without an explicit argument and for slots
-the spread can supply. A dynamic slot can suspend under `Loading`.
-Component props remain a snapshot so validation and setup see all inputs.
-A `t-slot-scope` can shadow an outer name. When `t-props` supplies the slot
-arguments, replacing the object updates the slot in place. Explicit
-attributes on `t-call-slot` take precedence over keys from `t-props`.
+Pass `<Notebook.tab title="this.title()" data="this.data"/>` to capture
+the title now and let the view call `data()` when needed. The same rule
+applies to `t-call`, metadata on `t-set-slot` and arguments on `t-call-slot`.
+For example, `<t t-call-slot="default" label="() => row.label"/>` lets a
+caller with `t-slot-scope="item"` read `item.label()`. The slot body keeps
+its caller's lexical context. A slot scope can shadow an outer name.
 
 ### Providing an instance without rendering it
 
@@ -387,7 +394,7 @@ A swap leaves rows at unchanged indices in place.
 DOM range. Its owner determines what ends when the range is discarded.
 
 Batch ordinary updates in a microtask. Run structural work before affected
-descendants, and apply prop changes before dependent DOM writes. For
+descendants and leaf bindings. For
 `<t t-if="this.user()"><span t-out="this.user().name"/></t>`, clearing the
 user must dispose the span before it reads the missing user's name. If a
 single binding needs more than 100 retries in one render flush, Owl reports
@@ -452,7 +459,7 @@ Use a computed for the data previously fetched in `onWillStart` or
 class Editor {
   static template = xml`<span t-out="this.record().name"/>`;
   props = useProps(["library", "id"]);
-  record = computed(() => fetchRecord(this.props.id, getAbortSignal()));
+  record = computed(() => fetchRecord(this.props.id(), getAbortSignal()));
   setup() {
     this.editor = new this.props.library.Editor();
     onCleanup(() => this.editor.destroy());
@@ -464,23 +471,25 @@ class Screen {
   static template = xml`
     <Loading>
       <t t-set-slot="fallback">Loading editor…</t>
-      <Editor library="this.library()" id="this.id()"/>
+      <Editor t-if="this.library()" library="this.library()" id="this.id"/>
     </Loading>`;
   library = computed(() => loadEditor(getAbortSignal()));
   id = signal(1);
 }
 ```
 
-The library has no reactive inputs. Reading it in the parent delays construction
-of the editor until the library is available. The editor can use it in
+The library has no reactive inputs. The tracked `t-if` waits for it before
+the editor is constructed. Reading a pending computed directly in an
+argument throws an `OwlError` even inside `Loading`, because construction
+runs outside tracking. The editor can use it in
 `setup()`. For a loader returning `Promise<void>`, return `true` after the
 await and read it in a `t-if` around the consumer. For an operation that must
 start eagerly, start it once in `setup()` and close over its promise in a
 computed. A computed alone is lazy.
 
 The editor reads its own `record()` in its template. Changing the ID
-invalidates that request. The child keeps its instance and receives the new
-props immediately. An older response cannot overwrite a newer one.
+invalidates that request. The same child reads the new ID through the signal.
+An older response cannot overwrite a newer one.
 
 `root.prepare()` builds a detached tree and starts the reads it encounters.
 `mount()` resolves after insertion, possibly with a fallback visible. Only

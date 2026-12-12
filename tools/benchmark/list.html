@@ -14,6 +14,8 @@
     <script>
       const { Component = class {}, proxy, signal, computed, xml } = window.owl ?? {};
       const solid = window.solidBench;
+      const legacyProps =
+        !!window.owl?.Component || new URLSearchParams(location.search).has("legacyProps");
       const target = document.getElementById("app");
 
       async function mountOwl(View) {
@@ -170,15 +172,21 @@
         return (await mountOwl(Form)).destroy;
       }
 
-      async function mountChildren(n) {
+      async function mountChildren(n, reader) {
         if (solid) return solid.children(target, n);
         class Cell extends Component {
-          static template = xml`<i t-out="this.props.v"/>`;
+          static template = reader
+            ? xml`<i t-out="this.props.v()"/>`
+            : xml`<i t-out="this.props.v"/>`;
           props = owl.useProps(["v"]);
         }
         class Table extends Component {
           static components = { Cell };
-          static template = xml`<div>
+          static template = reader
+            ? xml`<div>
+            <Cell t-foreach="this.ids" t-as="id" t-key="id" v="this.value"/>
+          </div>`
+            : xml`<div>
             <Cell t-foreach="this.ids" t-as="id" t-key="id" v="this.value()"/>
           </div>`;
           ids = Array.from({ length: n }, (_, i) => i);
@@ -222,11 +230,11 @@
           );
           destroy();
         }
-        for (const n of [100, 1000, 2000]) {
-          const { set, destroy } = await mountChildren(n);
+        async function fanout(n, reader, name) {
+          const { set, destroy } = await mountChildren(n, reader);
           const cells = target.querySelectorAll("i");
           await time(
-            "10 updates to " + n + " child props",
+            name,
             async (i) => {
               // Batch the timings to resolve small updates on Chrome's 0.1 ms clock.
               for (let j = 0; j < 10; j++) {
@@ -241,6 +249,64 @@
           );
           destroy();
         }
+        for (const n of [100, 1000, 2000]) {
+          await fanout(n, !legacyProps, "10 updates to " + n + " child props");
+        }
+        if (!solid && !window.owl.Component) {
+          await fanout(1000, true, "10 updates to 1000 children, direct signal");
+        }
+
+        const { setRows, destroy } = await mountList("components");
+        const list = target.querySelector("ul");
+        const rows = buildData(1000);
+        const matches = (data, original) => {
+          const nodes = list.querySelectorAll("li");
+          return (
+            nodes.length === data.length &&
+            data.every(
+              (row, i) =>
+                nodes[i].textContent === row.label && (!original || nodes[i] === original[i])
+            )
+          );
+        };
+        // Include teardown in the round trip, and check the rendered labels outside timing.
+        const create = [],
+          clear = [];
+        for (let i = 0; i < warmup + runs; i++) {
+          const start = performance.now();
+          setRows(rows);
+          await waitFor(() => list.childElementCount === rows.length);
+          const created = performance.now() - start;
+          if (!matches(rows)) throw new Error("Incorrect component labels");
+          const beforeClear = performance.now();
+          setRows([]);
+          await waitFor(() => list.childElementCount === 0);
+          if (i >= warmup) {
+            clear.push(performance.now() - beforeClear);
+            create.push(created);
+          }
+        }
+        const median = (data) => +data.sort((a, b) => a - b)[Math.floor(runs / 2)].toFixed(2);
+        results["create 1000 components"] = median(create);
+        results["clear 1000 components"] = median(clear);
+        // Solid's For keys on object identity. Replacing objects there would remount them.
+        if (!solid) {
+          const changed = rows.map(({ id, label }) => ({ id, label: label + "!" }));
+          const data = (i) => (i % 2 ? changed : rows);
+          setRows(rows);
+          await waitFor(() => list.childElementCount === rows.length);
+          const original = list.querySelectorAll("li");
+          await time(
+            "replace 1000 records with same IDs",
+            async (i) => {
+              const next = data(i);
+              setRows(next);
+              await waitFor(() => list.lastElementChild.textContent === next.at(-1).label);
+            },
+            (i) => matches(data(i), original)
+          );
+        }
+        destroy();
       }
 
       function heapSize() {
@@ -326,9 +392,14 @@
         }
         if (solid) return solid.list(target, kind);
         const templates = {
-          components: xml`
+          components: legacyProps
+            ? xml`
           <ul>
             <Item t-foreach="this.rows()" t-as="row" t-key="row.id" label="row.label"/>
+          </ul>`
+            : xml`
+          <ul>
+            <Item t-foreach="this.rows()" t-as="row" t-key="row.id" label="() => row.label"/>
           </ul>`,
           plain: xml`
           <ul>
@@ -344,7 +415,9 @@
           </ul>`,
         };
         class Item extends Component {
-          static template = xml`<li t-out="this.props.label"/>`;
+          static template = legacyProps
+            ? xml`<li t-out="this.props.label"/>`
+            : xml`<li t-out="this.props.label()"/>`;
           props = owl.useProps(["label"]);
         }
         class List extends Component {

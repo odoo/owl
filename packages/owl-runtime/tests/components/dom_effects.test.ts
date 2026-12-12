@@ -191,8 +191,8 @@ test("moving a portal keeps its editor alive until removal from the external tar
   class Root {
     static components = { Portal, Editor };
     static template = xml`
-      <Portal target="this.target" position="this.position()"><Editor/></Portal>
-      <Portal target="this.target" position="1"><b/></Portal>`;
+      <Portal target="this.target" position="this.position"><Editor/></Portal>
+      <Portal target="this.target" position="() => 1"><b/></Portal>`;
     target = target;
     position = signal(0);
   }

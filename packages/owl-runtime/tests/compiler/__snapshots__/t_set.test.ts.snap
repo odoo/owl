@@ -390,12 +390,11 @@ exports[`t-set > t-set can't alter in t-call body 1`] = `
     const el1_4 = el1_3.firstChild;
     const ctx1 = tset(ctx, \`iter\`, () => ('source'));
     bind(el1_1, ctx1, binding1);
-    const ctx3 = callCtx(ctx1, {}, () => {
+    const c2 = callTemplate("sub", this, callCtx(ctx1, {}, () => {
     const ctx2 = tset(ctx1, \`iter\`, () => ('inCall'));
     const c1 = text("");
     return c1;
-  });
-    const c2 = callTemplate("sub", this, ctx3, node);
+  }), node);
     insert(c2, el1, el1_2);
     bind(el1_4, ctx1, binding2);
     return el1;

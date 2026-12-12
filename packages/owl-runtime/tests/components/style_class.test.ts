@@ -151,13 +151,13 @@ describe("style and class handling", () => {
       props = useProps();
     }
     class Child {
-      static template = xml`<ChildA class="this.props.class" t-if="this.props.child==='a'"/><ChildB class="this.props.class" t-else=""/>`;
+      static template = xml`<ChildA class="this.props.class" t-if="this.props.child()==='a'"/><ChildB class="this.props.class" t-else=""/>`;
       static components = { ChildA, ChildB };
       props = useProps();
     }
 
     class Parent {
-      static template = xml`<Child class="'someclass'" child="this.state.child" />`;
+      static template = xml`<Child class="'someclass'" child="() => this.state.child" />`;
       static components = { Child };
 
       state = proxy({ child: "a" });
@@ -218,7 +218,7 @@ describe("style and class handling", () => {
   test("t-att-class is properly added/removed on widget root el (v2)", async () => {
     let child: Child;
     class Child {
-      static template = xml`<span class="c" t-att-class="{ d: this.state.d, ...this.props.class }"/>`;
+      static template = xml`<span class="c" t-att-class="{ d: this.state.d, ...this.props.class() }"/>`;
       props = useProps();
       state = proxy({ d: true });
       setup() {
@@ -229,7 +229,7 @@ describe("style and class handling", () => {
     class Parent {
       static template = xml`
         <div>
-          <Child class="{ b: this.state.b }" />
+          <Child class="() => ({ b: this.state.b })" />
         </div>`;
       static components = { Child };
       state = proxy({ b: true });
@@ -260,7 +260,7 @@ describe("style and class handling", () => {
   test("t-att-class is properly added/removed on widget root el (v3)", async () => {
     let child: Child;
     class Child {
-      static template = xml`<span class="c" t-att-class="{ d: this.state.d, ...this.props.class }"/>`;
+      static template = xml`<span class="c" t-att-class="{ d: this.state.d, ...this.props.class() }"/>`;
       props = useProps();
       state = proxy({ d: true });
       setup() {
@@ -268,7 +268,7 @@ describe("style and class handling", () => {
       }
     }
     class Parent {
-      static template = xml`<Child class="{ a: true, b: this.state.b }"/>`;
+      static template = xml`<Child class="() => ({ a: true, b: this.state.b })"/>`;
       static components = { Child };
       state = proxy({ b: true });
     }
@@ -331,12 +331,12 @@ describe("style and class handling", () => {
 
   test("dynamic t-att-style is properly added and updated on widget root el", async () => {
     class SomeComponent {
-      static template = xml`<div t-att-style="{ 'font-size': '20px', ...this.props.style }"/>`;
+      static template = xml`<div t-att-style="{ 'font-size': '20px', ...this.props.style() }"/>`;
       props = useProps();
     }
 
     class ParentWidget {
-      static template = xml`<Child style="this.state.style"/>`;
+      static template = xml`<Child style="() => this.state.style"/>`;
       static components = { Child: SomeComponent };
       state = proxy({ style: { "font-size": "20px" } });
     }
@@ -368,12 +368,12 @@ describe("style and class handling", () => {
 
   test("static style and dynamic t-att-style with object combine together", async () => {
     class Child {
-      static template = xml`<div style="color: red;" t-att-style="{ fontWeight: 'bold', ...this.props.style }">child</div>`;
+      static template = xml`<div style="color: red;" t-att-style="{ fontWeight: 'bold', ...this.props.style() }">child</div>`;
       props = useProps();
     }
 
     class Parent {
-      static template = xml`<Child style="{ fontSize: this.state.size }" />`;
+      static template = xml`<Child style="() => ({ fontSize: this.state.size })" />`;
       static components = { Child };
       state = proxy({ size: "20px" });
     }

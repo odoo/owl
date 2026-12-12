@@ -2198,16 +2198,16 @@ describe("Reactivity: proxy", () => {
     steps.clear();
   });
 
-  test("a child's new props select the live record before its next read", async () => {
+  test("a child's reader selects the live record before its next read", async () => {
     const context = createProxy({ x: { n: 1 }, key: "x" } as Record<string, any>);
     class Child {
       static template = xml`<span t-out="this.value()"/>`;
       props = useProps(["id"]);
-      value = computed(() => context[this.props.id].n);
+      value = computed(() => context[this.props.id()].n);
     }
     class Parent {
       static components = { Child };
-      static template = xml`<Child id="this.context.key"/>`;
+      static template = xml`<Child id="() => this.context.key"/>`;
       context = context;
     }
     await mount(Parent, fixture);

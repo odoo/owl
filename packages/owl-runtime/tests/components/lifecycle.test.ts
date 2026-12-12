@@ -187,7 +187,7 @@ describe("lifecycle hooks", () => {
     Object.freeze(steps);
   });
 
-  test("nested effects see the updated DOM after prop propagation", async () => {
+  test("nested effects see the updated DOM through a shared signal", async () => {
     const seen: string[] = [];
     function observe(label: string, read: () => number) {
       effect(() => {
@@ -196,10 +196,10 @@ describe("lifecycle hooks", () => {
       });
     }
     class Leaf {
-      static template = xml`<b t-out="this.props.n"/>`;
+      static template = xml`<b t-out="this.props.n()"/>`;
       props = useProps();
       setup() {
-        observe("leaf", () => this.props.n);
+        observe("leaf", () => this.props.n());
       }
     }
     class Child {
@@ -207,12 +207,12 @@ describe("lifecycle hooks", () => {
       static template = xml`<Leaf n="this.props.n"/>`;
       props = useProps();
       setup() {
-        observe("child", () => this.props.n);
+        observe("child", () => this.props.n());
       }
     }
     class Root {
       static components = { Child };
-      static template = xml`<Child n="this.n()"/>`;
+      static template = xml`<Child n="this.n"/>`;
       n = signal(1);
       setup() {
         observe("root", this.n);
@@ -293,9 +293,9 @@ describe("lifecycle hooks", () => {
     Object.freeze(steps);
   });
 
-  test("components are unmounted and destroyed if no longer in DOM, even after updateprops", async () => {
+  test("components are destroyed on removal after a reader update", async () => {
     class Child {
-      static template = xml`<span><t t-out="this.props.n"/></span>`;
+      static template = xml`<span><t t-out="this.props.n()"/></span>`;
       props = useProps();
       setup() {
         useLogLifecycle();
@@ -305,7 +305,7 @@ describe("lifecycle hooks", () => {
     class Parent {
       static template = xml`
           <div t-if="this.state.flag">
-            <Child n="this.state.n"/>
+            <Child n="() => this.state.n"/>
           </div>
       `;
       static components = { Child };
@@ -404,7 +404,7 @@ describe("lifecycle hooks", () => {
     expect(seen).toEqual(["", "<div>3</div>"]);
   });
 
-  test("effect sees the updated prop", async () => {
+  test("effect sees the updated value through a reader", async () => {
     let n = 0;
 
     class Child {
@@ -412,12 +412,12 @@ describe("lifecycle hooks", () => {
       props = useProps(["a"]);
       setup() {
         effect(() => {
-          if (this.props.a === 2) n++;
+          if (this.props.a() === 2) n++;
         });
       }
     }
     class Parent {
-      static template = xml`<div><Child a="this.state.a"/></div>`;
+      static template = xml`<div><Child a="() => this.state.a"/></div>`;
       state = proxy({ a: 1 });
       static components = { Child };
     }

@@ -7,7 +7,7 @@ exports[`components in t-out > simple list 1`] = `
   return function template(ctx, node) {
     const c3 = list(() => ([1,2]), ctx, \`n\`, (ctx1) => (ctx1['n']), 15, (ctx1) => {
     const lazy1 = lazy(() => {
-      const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+      const c1 = component(this, node, "Child", {});
       return c1;
     });
     const ctx2 = tset(ctx1, \`blabla\`, lazy1);

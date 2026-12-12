@@ -98,7 +98,7 @@ describe("rendering semantics", () => {
     expect(setup).toHaveBeenCalledTimes(1);
   });
 
-  test("props are proxy", async () => {
+  test("props preserve a passed proxy", async () => {
     class Child {
       static template = xml`<t t-out="this.props.a.b"/>`;
       props = useProps();
@@ -136,7 +136,7 @@ describe("rendering semantics", () => {
     expect(steps.splice(0)).toEqual([]);
   });
 
-  test("props are proxy (nested prop)", async () => {
+  test("props preserve a passed proxy (nested prop)", async () => {
     class Child {
       static template = xml`<t t-out="this.props.a.b.c"/>`;
       props = useProps();
@@ -181,7 +181,7 @@ describe("rendering semantics", () => {
     expect(steps.splice(0)).toEqual([]);
   });
 
-  test("works as expected for dynamic number of props", async () => {
+  test("a spread captures the keys present at construction", async () => {
     class Child {
       static template = xml`<t t-out="Object.keys(this.props).length"/>`;
       props = useProps();
@@ -200,7 +200,7 @@ describe("rendering semantics", () => {
     expect(fixture.innerHTML).toBe("1");
     parent.state.newkey = 3;
     await nextTick();
-    expect(fixture.innerHTML).toBe("2");
+    expect(fixture.innerHTML).toBe("1");
   });
 });
 
@@ -250,7 +250,7 @@ describe("render loop detection", () => {
   test("a child can change its own input during setup without being recreated", async () => {
     const setup = vi.fn();
     class Child {
-      static template = xml`<t t-out="this.props.value"/>`;
+      static template = xml`<t t-out="this.props.value()"/>`;
       props = useProps();
       setup() {
         setup();
@@ -259,7 +259,7 @@ describe("render loop detection", () => {
     }
     class Root {
       static components = { Child };
-      static template = xml`<Child value="this.value()" inc="this.inc"/>`;
+      static template = xml`<Child value="this.value" inc="this.inc"/>`;
       value = signal(1);
       inc = () => this.value.set(this.value() + 1);
     }

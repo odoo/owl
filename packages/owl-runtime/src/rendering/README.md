@@ -122,7 +122,7 @@ queued run is then skipped), instead of the span reading `null.name`. The order
 in which effects subscribe to a signal is not enough: an effect re-subscribes
 when it re-runs, which moves it after the others.
 
-The queue orders structural work first, then child props, then leaf bindings.
+The queue orders structural work first, then leaf bindings.
 Each group runs parents first. A newly queued effect joins the remaining
 work at its depth. Loading boundaries run last, inside out, so an inner
 fallback can itself suspend before the outer boundary decides what to show.
@@ -171,15 +171,12 @@ unchanged indices in place, including the rows between two swapped keys.
 
 ## Components
 
-A props effect creates its child on the first successful read. If a prop is
-pending, the site holds an empty text node until that read succeeds. Later
-updates apply props to the same instance, including while its DOM is detached.
-Development mode validates incoming props before replacing the snapshot.
-Each `useProps` applies its own defaults. The first tracked read of a key
-allocates its dependency. A component stores one update callback directly
-and allocates an array for the second. Updates compare the values readers actually see.
-An open `useProps()` also tracks missing keys and enumeration, so adding a
-key can update a binding that read it while absent.
+The compiler emits one argument object at the call site. A dynamic class
+builds its arguments when the keyed region creates an instance. `useProps`
+selects keys, applies defaults, validates in development and returns a frozen
+shallow snapshot. A child binding that calls a passed signal or reader tracks
+the source directly. To wait for data before construction, read it in a
+tracked structural binding such as `t-if` under `Loading`.
 
 Construction and `setup()` are synchronous. A slot uses the caller's context
 and the child as host. Components in the slot are children of that host.
@@ -217,13 +214,11 @@ are created once and run later. So the rendering context is never reassigned:
   empty value or a lazy body directly. It wraps every `t-value` expression
   in a function that closes over the preceding context, even when the
   expression returns a callback.
-- `t-set`, `t-call` arguments, named view arguments and slot attributes share the same local
-  binding logic. Each expression becomes a computed getter. An own property
-  can shadow a getter on the parent context. A view evaluates a spread only
-  to look up missing names or supplied slots. Dynamic slots are keyed by
-  slot identity so unrelated argument changes keep their DOM.
-- a slot with `t-props` computes its scope from the current input object.
-  Explicit attributes override spread keys.
+  The runtime exposes this expression as a computed getter.
+- `t-call`, named views and slots capture argument values once per invocation.
+  Own arguments shadow inherited getters. Explicit attributes override
+  spread keys. Dynamic calls and slots are keyed by name. A function passed
+  as an argument runs only when the receiving template calls it.
 - a `t-model` expression is evaluated where it is used (it may designate
   another signal later).
 

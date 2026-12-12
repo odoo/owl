@@ -107,11 +107,10 @@ exports[`t-out > multiple calls to t-out 1`] = `
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const ctx1 = callCtx(ctx, {}, () => {
+    const c1 = callTemplate("sub", this, callCtx(ctx, {}, () => {
     const el2 = clone2();
     return el2;
-  });
-    const c1 = callTemplate("sub", this, ctx1, node);
+  }), node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -188,11 +187,10 @@ exports[`t-out > t-out 0 1`] = `
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const ctx1 = callCtx(ctx, {}, () => {
+    const c1 = callTemplate("_basic-callee", this, callCtx(ctx, {}, () => {
     const el2 = clone2();
     return el2;
-  });
-    const c1 = callTemplate("_basic-callee", this, ctx1, node);
+  }), node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }

@@ -42,7 +42,7 @@ exports[`event handling > handler receive the event as argument 1`] = `
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     event1.setup.call(el1, [hdlr_fn1, ctx]);
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
     bind(el1_0, ctx, binding1);
     return el1;
@@ -85,7 +85,7 @@ exports[`event handling > input blur event is not called if component is destroy
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.cond) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -173,19 +173,18 @@ exports[`event handling > t-on with handler bound to dynamic argument on a t-for
 exports[`event handling > unnamed slot should call the event only once 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, makeSlots, component, catcher, callHandler } = helpers;
+  const { cloneTemplate, markRaw, component, catcher, callHandler } = helpers;
   const clone1 = cloneTemplate(["div",["class","named"]]);
   const clone2 = cloneTemplate(["div",["class","default unnamed"]]);
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   return function template(ctx, node) {
-    const slots1 = makeSlots({'named': {__render: (ctx1, node) => {
+    const c1 = component(this, node, "Child", {slots: markRaw({["named"]: {__render: (ctx1, node) => {
     const el1 = clone1();
     return el1;
-  }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
+  }, __ctx: ctx}, ["default"]: {__render: (ctx2, node) => {
     const el2 = clone2();
     return el2;
-  }, __ctx: ctx}});
-    const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     const c2 = catcher(c1, {'click': [hdlr_fn1, ctx]});
     return c2;
   }
@@ -197,8 +196,8 @@ exports[`event handling > unnamed slot should call the event only once 2`] = `
 ) {
   const { callSlot, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = callSlot(ctx, node, 'named', null, null, null);
-    const c2 = callSlot(ctx, node, 'default', null, null, null);
+    const c1 = callSlot(ctx, node, 'named', null, null);
+    const c2 = callSlot(ctx, node, 'default', null, null);
     const c3 = multi([c1, c2]);
     return c3;
   }

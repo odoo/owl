@@ -96,6 +96,7 @@ function toStringExpression(str: string) {
 }
 
 function propKey(name: string): string {
+  if (name === "__proto__") return '["__proto__"]';
   return /^[a-z_]+$/i.test(name) ? name : `'${name}'`;
 }
 
@@ -801,30 +802,30 @@ export class CodeGenerator {
     throw new OwlError(`Invalid prop suffix: ${suffix}`);
   }
 
-  /** `{ key: () => value, ... }`: values evaluated when read */
-  getterFns(attrs: Attrs, attrsTranslationCtx: Attrs | null): string[] {
-    return Object.entries(attrs).map(([name, value]) => {
-      const [key, expr] = this.formatProp(name, value, attrsTranslationCtx);
-      return `${key}: ${thunk(expr)}`;
-    });
+  // Explicit arguments shadow spread keys. All expressions are evaluated
+  // once, including callbacks, which are passed through as ordinary values.
+  arguments(attrs: Attrs | null, translationCtx: Attrs | null, spread?: string | null): string[] {
+    const args = spread ? [`...(${this.expr(spread)})`] : [];
+    for (const name in attrs) {
+      const [key, expr] = this.formatProp(name, attrs[name], translationCtx);
+      args.push(`${key}: ${expr}`);
+    }
+    return args;
   }
 
   genTCall(ast: ASTTCall): string {
-    const getters = ast.attrs ? this.getterFns(ast.attrs, ast.attrsTranslationCtx) : [];
+    const args = this.arguments(ast.attrs, ast.attrsTranslationCtx);
     let zeroFn = "null";
     if (ast.body) {
       const body = ast.body;
       zeroFn = this.genFunction("", () => this.genContent(body));
     }
-    let base = this.ctxVar;
-    if (ast.context) {
-      base = "null";
-      getters.push(`this: ${thunk(this.expr(ast.context))}`);
-    }
+    const base = ast.context ? "null" : this.ctxVar;
+    if (ast.context) args.push(`this: ${this.expr(ast.context)}`);
     let subCtx = base;
-    if (getters.length || zeroFn !== "null") {
+    if (args.length || zeroFn !== "null") {
       this.helpers.add("callCtx");
-      subCtx = this.define("ctx", `callCtx(${base}, {${getters.join(", ")}}, ${zeroFn})`);
+      subCtx = `callCtx(${base}, {${args.join(", ")}}, ${zeroFn})`;
     }
     this.helpers.add("callTemplate");
     const refs = this.hasReferences ? ", refs" : "";
@@ -851,7 +852,7 @@ export class CodeGenerator {
   }
 
   genComponent(ast: ASTComponent): string {
-    // slots: created once
+    // Slot attributes belong to this instantiation, even for a dynamic class.
     let slots: string | null = null;
     if (ast.slots) {
       const entries: string[] = [];
@@ -871,65 +872,32 @@ export class CodeGenerator {
         if (slot.scope) {
           params.push(`__scope: "${slot.scope}"`);
         }
-        if (slot.attrs) {
-          // getters on the slot object (arrow functions, for `this`)
-          const getters = this.getterFns(slot.attrs, slot.attrsTranslationCtx);
-          params.push(`__attrs: {${getters.join(", ")}}`);
-        }
-        entries.push(`'${slotName}': {${params.join(", ")}}`);
+        params.push(...this.arguments(slot.attrs, slot.attrsTranslationCtx));
+        entries.push(`[${JSON.stringify(slotName)}]: {${params.join(", ")}}`);
       }
-      this.helpers.add("makeSlots");
-      slots = this.define("slots", `makeSlots({${entries.join(", ")}})`);
+      slots = `{${entries.join(", ")}}`;
     }
 
-    if (!ast.isDynamic && ast.name.includes(".")) {
-      this.helpers.add("view");
-      const args = this.getterFns(ast.props || {}, ast.propsTranslationCtx);
-      const spread = ast.dynamicProps ? thunk(this.expr(ast.dynamicProps)) : "null";
-      const content = this.define(
-        "c",
-        `view(this, node, \`${ast.name}\`, {${args.join(", ")}}, ${spread}, ${slots})`
-      );
-      return ast.on ? this.genCatcher(content, ast.on) : content;
-    }
-
-    const props: string[] = [];
-    for (const p in ast.props || {}) {
-      const [key, value] = this.formatProp(p, ast.props![p], ast.propsTranslationCtx);
-      props.push(`${key}: ${value}`);
-    }
-    const hasSlotsProp = "slots" in (ast.props || {});
-    if (slots && !(ast.dynamicProps || hasSlotsProp)) {
-      props.push(`slots: ${slots}`);
-    }
-    let propsExpr = `{${props.join(", ")}}`;
-    if (ast.dynamicProps) {
-      propsExpr = `Object.assign({}, ${this.expr(ast.dynamicProps)}${
-        props.length ? ", " + propsExpr : ""
-      })`;
-    }
-    let propsFn: string;
-    if (slots && (ast.dynamicProps || hasSlotsProp)) {
+    const args = this.arguments(ast.props, ast.propsTranslationCtx, ast.dynamicProps);
+    const merge = slots && (ast.dynamicProps || ast.props?.slots !== undefined);
+    if (slots && !merge) {
       this.helpers.add("markRaw");
-      propsFn = `() => { const p = ${propsExpr}; p.slots = markRaw(Object.assign({}, ${slots}, p.slots)); return p; }`;
-    } else {
-      propsFn = `() => (${propsExpr})`;
+      args.push(`slots: markRaw(${slots})`);
     }
-
+    let props = `{${args.join(", ")}}`;
+    if (merge) {
+      this.helpers.add("withSlots");
+      props = `withSlots(${props}, ${slots})`;
+    }
     let content: string;
     if (ast.isDynamic) {
       this.helpers.add("dynamicComponent");
       const C = this.expr(ast.name);
-      content = this.define(
-        "c",
-        `dynamicComponent(this, ${this.ctxVar}, node, ${thunk(C)}, ${propsFn})`
-      );
+      content = this.define("c", `dynamicComponent(node, ${thunk(C)}, ${thunk(props)})`);
     } else {
-      this.helpers.add("component");
-      content = this.define(
-        "c",
-        `component(this, ${this.ctxVar}, node, \`${ast.name}\`, ${propsFn})`
-      );
+      const helper = ast.name.includes(".") ? "view" : "component";
+      this.helpers.add(helper);
+      content = this.define("c", `${helper}(this, node, ${JSON.stringify(ast.name)}, ${props})`);
     }
     return ast.on ? this.genCatcher(content, ast.on) : content;
   }
@@ -938,9 +906,8 @@ export class CodeGenerator {
     const attrs = { ...ast.attrs };
     const dynProps = attrs["t-props"];
     delete attrs["t-props"];
-    const getters = this.getterFns(attrs, ast.attrsTranslationCtx);
-    const scope = getters.length ? `{${getters.join(", ")}}` : "null";
-    const dynScope = dynProps ? thunk(this.expr(dynProps)) : "null";
+    const args = this.arguments(attrs, ast.attrsTranslationCtx, dynProps);
+    const scope = args.length ? `{${args.join(", ")}}` : "null";
     let defaultContent = "null";
     if (ast.defaultContent) {
       const content = ast.defaultContent;
@@ -953,12 +920,12 @@ export class CodeGenerator {
       const name = this.interp(ast.name);
       result = this.define(
         "c",
-        `keyed(() => ${name}, (name) => callSlot(${this.ctxVar}, node, name, ${scope}, ${dynScope}, ${defaultContent}))`
+        `keyed(() => ${name}, (name) => callSlot(${this.ctxVar}, node, name, ${scope}, ${defaultContent}))`
       );
     } else {
       result = this.define(
         "c",
-        `callSlot(${this.ctxVar}, node, '${ast.name}', ${scope}, ${dynScope}, ${defaultContent})`
+        `callSlot(${this.ctxVar}, node, '${ast.name}', ${scope}, ${defaultContent})`
       );
     }
     return ast.on ? this.genCatcher(result, ast.on) : result;

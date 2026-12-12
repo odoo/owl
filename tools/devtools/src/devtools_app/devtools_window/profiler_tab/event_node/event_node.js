@@ -9,7 +9,11 @@ export class EventNode {
   static template = "devtools.EventNode";
   static components = { EventNode };
 
-  props = useProps({ event: t.object() });
+  props = useProps({ event: t.function() });
+
+  get event() {
+    return this.props.event();
+  }
 
   setup() {
     this.store = use(StorePlugin);
@@ -18,7 +22,7 @@ export class EventNode {
   }
 
   get eventPadding() {
-    return this.props.event.depth * 0.8 + 0.3;
+    return this.event.depth * 0.8 + 0.3;
   }
 
   get nodeContextMenuItems() {
@@ -26,17 +30,17 @@ export class EventNode {
       {
         title: "Expand children",
         show: true,
-        action: () => this.profiler.toggleEventAndChildren(this.props.event, true),
+        action: () => this.profiler.toggleEventAndChildren(this.event, true),
       },
       {
         title: "Fold all children",
         show: true,
-        action: () => this.profiler.toggleEventAndChildren(this.props.event, false),
+        action: () => this.profiler.toggleEventAndChildren(this.event, false),
       },
       {
         title: "Fold direct children",
         show: true,
-        action: () => this.store.foldDirectChildren(this.props.event),
+        action: () => this.store.foldDirectChildren(this.event),
       },
     ];
   }
@@ -46,68 +50,68 @@ export class EventNode {
       {
         title: "Copy component name",
         show: true,
-        action: () => this.components.copyToClipboard(this.props.event.component),
+        action: () => this.components.copyToClipboard(this.event.component),
       },
       {
         title: "Inspect source code",
         show: true,
-        action: () => this.components.inspectComponent("source", this.props.event.path),
+        action: () => this.components.inspectComponent("source", this.event.path),
       },
       {
         title: "Store as global variable",
-        show: this.props.event.path.length !== 1,
+        show: this.event.path.length !== 1,
         action: () =>
           this.components.logObjectInConsole([
-            ...this.props.event.path,
+            ...this.event.path,
             { type: "item", value: "component" },
           ]),
       },
       {
         title: "Inspect in Elements tab",
-        show: this.props.event.path.length !== 1,
-        action: () => this.components.inspectComponent("DOM", this.props.event.path),
+        show: this.event.path.length !== 1,
+        action: () => this.components.inspectComponent("DOM", this.event.path),
       },
       {
         title: "Force rerender",
-        show: this.props.event.path.length !== 1,
-        action: () => this.components.refreshComponent(this.props.event.path),
+        show: this.event.path.length !== 1,
+        action: () => this.components.refreshComponent(this.event.path),
       },
       {
         title: "Store observed states as global variable",
-        show: this.props.event.path.length !== 1,
+        show: this.event.path.length !== 1,
         action: () =>
           this.components.logObjectInConsole([
-            ...this.props.event.path,
+            ...this.event.path,
             { type: "item", value: "subscriptions" },
           ]),
       },
       {
         title: "Inspect compiled template",
-        show: this.props.event.path.length !== 1,
-        action: () => this.components.inspectComponent("compiled template", this.props.event.path),
+        show: this.event.path.length !== 1,
+        action: () => this.components.inspectComponent("compiled template", this.event.path),
       },
       {
         title: "Log raw template",
-        show: this.props.event.path.length !== 1,
-        action: () => this.components.inspectComponent("raw template", this.props.event.path),
+        show: this.event.path.length !== 1,
+        action: () => this.components.inspectComponent("raw template", this.event.path),
       },
       {
         title: "Store as global variable",
-        show: this.props.event.path.length === 1,
-        action: () => this.components.logObjectInConsole([...this.props.event.path]),
+        show: this.event.path.length === 1,
+        action: () => this.components.logObjectInConsole([...this.event.path]),
       },
     ];
   }
 
   openNodeMenu(ev) {
-    if (this.props.event.children.length) {
+    if (this.event.children.length) {
       ev.preventDefault();
       this.store.openContextMenu(ev, this.nodeContextMenuItems);
     }
   }
 
   openComponentMenu(ev) {
-    if (this.props.event.type === "destroy") {
+    if (this.event.type === "destroy") {
       return;
     } else {
       ev.preventDefault();
@@ -117,26 +121,26 @@ export class EventNode {
 
   // Expand/fold the event node
   toggleDisplay() {
-    this.props.event.toggled = !this.props.event.toggled;
+    this.event.toggled = !this.event.toggled;
   }
 
   // Formatting for displaying the key of the component
   get minimizedKey() {
-    return minimizeKey(this.props.event.key);
+    return minimizeKey(this.event.key);
   }
 
   get renderTime() {
-    if (Number.isInteger(this.props.event.time)) {
-      if (this.props.event.time === 0) {
+    if (Number.isInteger(this.event.time)) {
+      if (this.event.time === 0) {
         return "<1";
       } else {
-        return this.props.event.time;
+        return this.event.time;
       }
     } else {
-      if (this.props.event.time < 1.0) {
+      if (this.event.time < 1.0) {
         return "<1";
       } else {
-        return this.props.event.time.toFixed(1);
+        return this.event.time.toFixed(1);
       }
     }
   }

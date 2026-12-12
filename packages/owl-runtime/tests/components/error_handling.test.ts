@@ -38,12 +38,12 @@ beforeEach(() => {
 describe("basics", () => {
   test("no component catching error lead to full app destruction", async () => {
     class ErrorComponent {
-      static template = xml`<div>hey<t t-out="this.props.flag and this.state.this.will.crash"/></div>`;
+      static template = xml`<div>hey<t t-out="this.props.flag() and this.state.this.will.crash"/></div>`;
       props = useProps();
     }
 
     class Parent {
-      static template = xml`<div><ErrorComponent flag="this.state.flag"/></div>`;
+      static template = xml`<div><ErrorComponent flag="() => this.state.flag"/></div>`;
       static components = { ErrorComponent };
       state = proxy({ flag: false });
     }
@@ -123,7 +123,7 @@ describe("basics", () => {
 
   test("a sync re-render error deep in the tree is only wrapped once", async () => {
     class Child {
-      static template = xml`<div><t t-out="this.props.flag and this.state.this.will.crash"/></div>`;
+      static template = xml`<div><t t-out="this.props.flag() and this.state.this.will.crash"/></div>`;
       props = useProps();
     }
     class Parent {
@@ -132,7 +132,7 @@ describe("basics", () => {
       props = useProps();
     }
     class GrandParent {
-      static template = xml`<Parent flag="this.state.flag"/>`;
+      static template = xml`<Parent flag="() => this.state.flag"/>`;
       static components = { Parent };
       state = proxy({ flag: false });
     }
@@ -149,11 +149,11 @@ describe("basics", () => {
 
   test("currentComputation does not leak when an uncaught render error propagates", async () => {
     class Child {
-      static template = xml`<div><t t-out="this.props.flag and this.state.this.will.crash"/></div>`;
+      static template = xml`<div><t t-out="this.props.flag() and this.state.this.will.crash"/></div>`;
       props = useProps();
     }
     class Parent {
-      static template = xml`<Child flag="this.state.flag"/>`;
+      static template = xml`<Child flag="() => this.state.flag"/>`;
       static components = { Child };
       state = proxy({ flag: false });
     }
@@ -505,7 +505,7 @@ describe("errors and promises", () => {
 describe("can catch errors", () => {
   test("can catch an error in a component render function", async () => {
     class ErrorComponent {
-      static template = xml`<div>hey<t t-out="this.props.flag and this.state.this.will.crash"/></div>`;
+      static template = xml`<div>hey<t t-out="this.props.flag() and this.state.this.will.crash"/></div>`;
       props = useProps();
     }
     class ErrorBoundary {
@@ -524,7 +524,7 @@ describe("can catch errors", () => {
     class App {
       static template = xml`
           <div>
-            <ErrorBoundary><ErrorComponent flag="this.state.flag"/></ErrorBoundary>
+            <ErrorBoundary><ErrorComponent flag="() => this.state.flag"/></ErrorBoundary>
           </div>`;
       state = proxy({ flag: false });
       static components = { ErrorBoundary, ErrorComponent };
@@ -1090,13 +1090,13 @@ describe("can catch errors", () => {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("can catch an error in a prop effect", async () => {
+  test("can catch an error in an effect reading a prop", async () => {
     class ErrorComponent {
-      static template = xml`<div><t t-out="this.props.message"/></div>`;
+      static template = xml`<div><t t-out="this.props.message()"/></div>`;
       props = useProps();
       setup() {
         effect(() => {
-          if (this.props.message === "def") throw new Error("NOOOOO");
+          if (this.props.message() === "def") throw new Error("NOOOOO");
         });
       }
     }
@@ -1117,7 +1117,7 @@ describe("can catch errors", () => {
       static template = xml`
           <div>
               <span><t t-out="this.state.message"/></span>
-            <ErrorBoundary><ErrorComponent message="this.state.message" /></ErrorBoundary>
+            <ErrorBoundary><ErrorComponent message="() => this.state.message" /></ErrorBoundary>
           </div>`;
       state = proxy({ message: "abc" });
       static components = { ErrorBoundary, ErrorComponent };
@@ -1654,7 +1654,7 @@ describe("errors while deriving data from new props", () => {
       static template = xml`<div t-out="this.value()"/>`;
       props = useProps(["val"]);
       value = computed(() => {
-        if (!this.props.val) return "ready";
+        if (!this.props.val()) return "ready";
         if (mode === "sync") throw error;
         return Promise.reject(error);
       });
@@ -1663,7 +1663,7 @@ describe("errors while deriving data from new props", () => {
       }
     }
     class Parent {
-      static template = xml`<Loading><Child val="this.state.val"/></Loading>`;
+      static template = xml`<Loading><Child val="() => this.state.val"/></Loading>`;
       static components = { Child, Loading };
       state = proxy({ val: 0 });
       setup() {

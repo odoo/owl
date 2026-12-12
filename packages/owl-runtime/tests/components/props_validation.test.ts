@@ -649,14 +649,14 @@ describe("props validation", () => {
     expect(error!.message).toMatch("Invalid component props (SubComp)");
   });
 
-  test("props are validated whenever component is updated", async () => {
+  test("props are validated on keyed replacement", async () => {
     let error: Error;
     class SubComp {
       static template = xml`<div><t t-out="this.props.p"/></div>`;
       props = useProps({ p: t.number() });
     }
     class Parent {
-      static template = xml`<div><SubComp p="this.state.p"/></div>`;
+      static template = xml`<div><SubComp t-key="this.state.p" p="this.state.p"/></div>`;
       static components = { SubComp };
       state = proxy<{ p?: number }>({ p: 1 });
       setup() {
@@ -671,13 +671,13 @@ describe("props validation", () => {
     expect(error!.message).toMatch("Invalid component props (SubComp)");
   });
 
-  test("default values are applied before validating props at update", async () => {
+  test("default values are applied before validating props on keyed replacement", async () => {
     class SubComp {
       static template = xml`<div><t t-out="this.props.p"/></div>`;
       props = useProps({ p: t.number().optional(4) });
     }
     class Parent {
-      static template = xml`<div><SubComp p="this.state.p"/></div>`;
+      static template = xml`<div><SubComp t-key="this.state.p" p="this.state.p"/></div>`;
       static components = { SubComp };
       state = proxy<{ p?: number }>({ p: 1 });
     }
@@ -842,21 +842,28 @@ describe("schema defaults", () => {
     expect(fixture.innerHTML).toBe("<div>4|</div>");
   });
 
-  test("schema defaults are applied whenever component is updated", async () => {
+  test("only a new instance runs a default factory again", async () => {
+    const fallback = vi.fn(() => 4);
     class SubComp {
-      static template = xml`<div><t t-out="this.props.p"/></div>`;
-      props = useProps({ p: t.number().optional(4) });
+      static template = xml`<div t-out="this.props.p"/>`;
+      props = useProps({ p: t.number().optional(fallback) });
     }
     class Parent {
-      static template = xml`<div><SubComp p="this.state.p"/></div>`;
+      static template = xml`<SubComp t-key="this.state.key" p="this.state.p"/>`;
       static components = { SubComp };
-      state = proxy<{ p?: number }>({ p: 1 });
+      state = proxy<{ key: number; p?: number }>({ key: 1 });
     }
     const parent = await mount(Parent, fixture, { test: true });
-    expect(fixture.innerHTML).toBe("<div><div>1</div></div>");
-    parent.state.p = undefined;
+    expect(fixture.textContent).toBe("4");
+    parent.state.p = 2;
     await nextTick();
-    expect(fixture.innerHTML).toBe("<div><div>4</div></div>");
+    expect(fixture.textContent).toBe("4");
+    expect(fallback).toHaveBeenCalledTimes(1);
+    parent.state.p = undefined;
+    parent.state.key++;
+    await nextTick();
+    expect(fixture.textContent).toBe("4");
+    expect(fallback).toHaveBeenCalledTimes(2);
   });
 
   test("falsy default values are applied", async () => {

@@ -413,8 +413,8 @@ test("position: content is placed in position order, not in mount order", async 
     });
     static template = xml`
       <div class="src">
-        <Loading><Portal t-if="this.ready()" target="this.target" position="0"><Slow/></Portal></Loading>
-        <Portal target="this.target" position="1"><span class="payload">B</span></Portal>
+        <Loading><Portal t-if="this.ready()" target="this.target" position="() => 0"><Slow/></Portal></Loading>
+        <Portal target="this.target" position="() => 1"><span class="payload">B</span></Portal>
       </div>
     `;
     target = target;
@@ -443,11 +443,11 @@ test("position: a portal appearing later lands in the middle, not last", async (
     static components = { Portal };
     static template = xml`
       <div class="src">
-        <Portal target="this.target" position="0"><span class="payload">A</span></Portal>
+        <Portal target="this.target" position="() => 0"><span class="payload">A</span></Portal>
         <t t-if="this.showB()">
-          <Portal target="this.target" position="1"><span class="payload">B</span></Portal>
+          <Portal target="this.target" position="() => 1"><span class="payload">B</span></Portal>
         </t>
-        <Portal target="this.target" position="2"><span class="payload">C</span></Portal>
+        <Portal target="this.target" position="() => 2"><span class="payload">C</span></Portal>
       </div>
     `;
     target = target;
@@ -480,7 +480,7 @@ test("position: a keyed t-foreach reorder re-sorts the target", async () => {
           t-as="name"
           t-key="name"
           target="this.target"
-          position="name_index">
+          position="() => name_index">
           <span class="payload"><t t-out="name"/></span>
         </Portal>
       </div>
@@ -510,7 +510,7 @@ test("position: the Portal may sit under any markup inside the reordered item", 
     static template = xml`
       <div class="src">
         <div t-foreach="this.names()" t-as="name" t-key="name" class="wrap">
-          <Portal target="this.target" position="name_index">
+          <Portal target="this.target" position="() => name_index">
             <span class="payload"><t t-out="name"/></span>
           </Portal>
         </div>
@@ -547,7 +547,7 @@ test("position: removing one portal leaves the others in order", async () => {
           t-as="name"
           t-key="name"
           target="this.target"
-          position="name_index">
+          position="() => name_index">
           <span class="payload"><t t-out="name"/></span>
         </Portal>
       </div>
@@ -587,8 +587,8 @@ test("position: multi-root content is placed as a unit", async () => {
     });
     static template = xml`
       <div class="src">
-        <Loading><Portal t-if="this.ready()" target="this.target" position="0"><Slow/></Portal></Loading>
-        <Portal target="this.target" position="1">
+        <Loading><Portal t-if="this.ready()" target="this.target" position="() => 0"><Slow/></Portal></Loading>
+        <Portal target="this.target" position="() => 1">
           <span class="payload">B1</span>
           <span class="payload">B2</span>
         </Portal>
@@ -624,7 +624,7 @@ test("position: a keyed reorder moves every root of each content", async () => {
           t-as="name"
           t-key="name"
           target="this.target"
-          position="name_index">
+          position="() => name_index">
           <span class="payload"><t t-out="name"/>1</span>
           <span class="payload"><t t-out="name"/>2</span>
         </Portal>
@@ -656,11 +656,11 @@ test("position: a content whose first root appears later stays in place", async 
     static components = { Portal };
     static template = xml`
       <div class="src">
-        <Portal target="this.target" position="0">
+        <Portal target="this.target" position="() => 0">
           <span t-if="this.showA1()" class="payload">A1</span>
           <span class="payload">A2</span>
         </Portal>
-        <Portal target="this.target" position="1">
+        <Portal target="this.target" position="() => 1">
           <span class="payload">B1</span>
         </Portal>
       </div>
@@ -695,7 +695,7 @@ test("position: the group drains as portals go away", async () => {
           t-as="name"
           t-key="name"
           target="this.target"
-          position="name_index">
+          position="() => name_index">
           <span class="payload"><t t-out="name"/></span>
         </Portal>
       </div>

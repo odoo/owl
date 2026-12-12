@@ -65,7 +65,7 @@ describe("slots", () => {
   test("simple slot with slot scope", async () => {
     let child: any;
     class Child {
-      static template = xml`<span><t t-call-slot="slotName" bool="this.state.bool"/></span>`;
+      static template = xml`<span><t t-call-slot="slotName" bool="() => this.state.bool"/></span>`;
       state = proxy({ bool: true });
       setup() {
         child = this;
@@ -76,8 +76,8 @@ describe("slots", () => {
       static template = xml`
         <Child>
           <t t-set-slot="slotName" t-slot-scope="slotScope">
-            <t t-if="slotScope.bool">some text</t>
-            <t t-else="slotScope.bool">other text</t>
+            <t t-if="slotScope.bool()">some text</t>
+            <t t-else="slotScope.bool()">other text</t>
           </t>
         </Child>`;
       static components = { Child };
@@ -113,17 +113,17 @@ describe("slots", () => {
     expect(fixture.innerHTML).toBe("<p>1</p><p>2</p>");
   });
 
-  test("slot scope shadows an outer t-set and keeps explicit attributes reactive", async () => {
+  test("slot scope shadows an outer t-set and forwards a reader", async () => {
     const value = signal("inside");
     class Child {
-      static template = xml`<t t-call-slot="default" label="this.value()"/>`;
+      static template = xml`<t t-call-slot="default" label="this.value"/>`;
       value = value;
     }
     class Parent {
       static components = { Child };
       static template = xml`
         <t t-set="item" t-value="'outside'"/>
-        <Child t-slot-scope="item"><span t-out="item.label"/></Child>
+        <Child t-slot-scope="item"><span t-out="item.label()"/></Child>
         <b t-out="item"/>`;
     }
     await mount(Parent, fixture);
@@ -133,11 +133,11 @@ describe("slots", () => {
     expect(fixture.innerHTML).toBe("<span>updated</span><b>outside</b>");
   });
 
-  test("slot t-props follows replacements and explicit attributes take priority", async () => {
+  test("slot t-props captures values and explicit attributes take priority", async () => {
     const info = signal({ label: "A", count: 99 });
     const count = signal(1);
     class Child {
-      static template = xml`<t t-call-slot="default" t-props="this.info()" count="this.count()"/>`;
+      static template = xml`<t t-call-slot="default" t-props="this.info()" count="this.count"/>`;
       info = info;
       count = count;
     }
@@ -145,7 +145,7 @@ describe("slots", () => {
       static components = { Child };
       static template = xml`
         <Child t-slot-scope="item">
-          <span><t t-out="item.label"/><t t-out="item.count"/></span>
+          <span><t t-out="item.label"/><t t-out="item.count()"/></span>
         </Child>`;
     }
     await mount(Parent, fixture);
@@ -153,17 +153,17 @@ describe("slots", () => {
     expect(fixture.textContent).toBe("A1");
     info.set({ label: "B", count: 42 });
     await nextTick();
-    expect(fixture.textContent).toBe("B1");
+    expect(fixture.textContent).toBe("A1");
     count.set(2);
     await nextTick();
-    expect(fixture.textContent).toBe("B2");
+    expect(fixture.textContent).toBe("A2");
     expect(fixture.firstChild).toBe(span);
   });
 
   test("simple dynamic slot with slot scope", async () => {
     let child: any;
     class Child {
-      static template = xml`<span><t t-call-slot="{{ 'slotName' }}" bool="this.state.bool"/></span>`;
+      static template = xml`<span><t t-call-slot="{{ 'slotName' }}" bool="() => this.state.bool"/></span>`;
       state = proxy({ bool: true });
       setup() {
         child = this;
@@ -174,8 +174,8 @@ describe("slots", () => {
       static template = xml`
         <Child>
           <t t-set-slot="slotName" t-slot-scope="slotScope">
-            <t t-if="slotScope.bool">some text</t>
-            <t t-else="slotScope.bool">other text</t>
+            <t t-if="slotScope.bool()">some text</t>
+            <t t-else="slotScope.bool()">other text</t>
           </t>
         </Child>`;
       static components = { Child };
@@ -260,7 +260,7 @@ describe("slots", () => {
   test("default slot with slot scope: shorthand syntax", async () => {
     let child: any;
     class Child {
-      static template = xml`<span><t t-call-slot="default" bool="this.state.bool"/></span>`;
+      static template = xml`<span><t t-call-slot="default" bool="() => this.state.bool"/></span>`;
       state = proxy({ bool: true });
       setup() {
         child = this;
@@ -270,8 +270,8 @@ describe("slots", () => {
     class Parent {
       static template = xml`
         <Child t-slot-scope="slotScope">
-          <t t-if="slotScope.bool">some text</t>
-          <t t-else="slotScope.bool">other text</t>
+          <t t-if="slotScope.bool()">some text</t>
+          <t t-else="slotScope.bool()">other text</t>
         </Child>`;
       static components = { Child };
     }
@@ -733,7 +733,6 @@ describe("slots", () => {
       '<div><u><li><a href="/user/1">User Aaron</a></li><li><a href="/user/2">User David</a></li></u></div>'
     );
 
-    // test updateprops here
     app.state.users[1].name = "Mathieu";
     await nextTick();
     expect(fixture.innerHTML).toBe(
@@ -773,7 +772,6 @@ describe("slots", () => {
       '<div><u><li><a href="/user/1">User Aaron</a></li><li><a href="/user/2">User David</a></li></u></div>'
     );
 
-    // test updateprops here
     app.state.users[1].name = "Mathieu";
     await nextTick();
     expect(fixture.innerHTML).toBe(
@@ -804,7 +802,6 @@ describe("slots", () => {
 
     expect(fixture.innerHTML).toBe('<div><a href="/user/1">User Aaron</a></div>');
 
-    // test updateprops here
     app.state.user.name = "David";
     await nextTick();
     expect(fixture.innerHTML).toBe('<div><a href="/user/1">User David</a></div>');
@@ -1332,11 +1329,11 @@ describe("slots", () => {
     expect(fixture.innerHTML).toBe("<div><button><h1>slot2</h1></button></div>");
   });
 
-  test("slot are properly rendered if inner props are changed", async () => {
+  test("a child in a slot follows its reader", async () => {
     class SomeComponent {
       static template = xml`
         <div>
-          SC:<t t-out="this.props.val"/>
+          SC:<t t-out="this.props.val()"/>
         </div>`;
       props = useProps();
     }
@@ -1349,7 +1346,7 @@ describe("slots", () => {
         <div>
           <button t-on-click="this.inc">Inc[<t t-out="this.state.val"/>]</button>
           <GenericComponent>
-            <SomeComponent val="this.state.val"/>
+            <SomeComponent val="() => this.state.val"/>
           </GenericComponent>
         </div>`;
       static components = { GenericComponent, SomeComponent };
@@ -1387,7 +1384,7 @@ describe("slots", () => {
 
   test("template can just return a slot", async () => {
     class Child {
-      static template = xml`<span><t t-out="this.props.value"/></span>`;
+      static template = xml`<span><t t-out="this.props.value()"/></span>`;
       props = useProps();
     }
     class SlotComponent {
@@ -1397,7 +1394,7 @@ describe("slots", () => {
     class Parent {
       static template = xml`
           <div>
-              <SlotComponent><Child value="this.state.value"/></SlotComponent>
+              <SlotComponent><Child value="() => this.state.value"/></SlotComponent>
           </div>`;
       static components = { SlotComponent, Child };
       state = proxy({ value: 3 });
@@ -1946,10 +1943,10 @@ describe("slots", () => {
       props = useProps();
     }
 
-    const subTemplate2 = xml`[sub2<t t-out="v"/>]`;
+    const subTemplate2 = xml`[sub2<t t-out="v()"/>]`;
     const subTemplate1 = xml`[sub1]
       <t t-set="number" t-value="this.number"/>
-      <t t-call="${subTemplate2}" v="number"/>
+      <t t-call="${subTemplate2}" v="() => number"/>
       `;
 
     let a: any;
@@ -1963,13 +1960,13 @@ describe("slots", () => {
 
       get number() {
         expect(this).toBe(a);
-        return this.props.number;
+        return this.props.number();
       }
     }
 
     class P {
       static components = { A };
-      static template = xml`<button t-on-click="this.inc">inc</button><A number="this.state.number"/>`;
+      static template = xml`<button t-on-click="this.inc">inc</button><A number="() => this.state.number"/>`;
 
       state = proxy({ number: 333 });
       inc() {
@@ -1998,10 +1995,10 @@ describe("slots", () => {
     class Slotter {
       static components = { Child };
       static template = xml`
-          <t t-if="this.props.location === 1">
+          <t t-if="this.props.location() === 1">
             <p><t t-call-slot="default"/></p>
           </t>
-          <t t-if="this.props.location === 2">
+          <t t-if="this.props.location() === 2">
             <t t-call-slot="default"/>
           </t>
       `;
@@ -2011,7 +2008,7 @@ describe("slots", () => {
     class Parent {
       static components = { Child, Slotter };
       static template = xml`
-         <Slotter location="this.state.location">
+         <Slotter location="() => this.state.location">
           hello <Child/>
          </Slotter>`;
       state = proxy({ location: 1 });
@@ -2032,10 +2029,10 @@ describe("slots", () => {
     class Slotter {
       static components = { Child };
       static template = xml`
-          <t t-if="this.props.location === 1">
+          <t t-if="this.props.location() === 1">
             <p><t t-call-slot="{{'coffee'}}"/></p>
           </t>
-          <t t-if="this.props.location === 2">
+          <t t-if="this.props.location() === 2">
             <t t-call-slot="{{'coffee'}}"/>
           </t>
       `;
@@ -2045,7 +2042,7 @@ describe("slots", () => {
     class Parent {
       static components = { Child, Slotter };
       static template = xml`
-         <Slotter location="this.state.location">
+         <Slotter location="() => this.state.location">
           <t t-set-slot="coffee">hello <Child/></t>
          </Slotter>`;
       state = proxy({ location: 1 });

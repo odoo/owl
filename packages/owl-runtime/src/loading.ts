@@ -7,7 +7,7 @@ export class Loading {
   static template(ctx: any, node: ComponentNode) {
     return new LoadingRegion(
       () => defaultSlot(ctx, node),
-      () => callSlot(ctx, node, "fallback", null, null, null)
+      () => callSlot(ctx, node, "fallback", null, null)
     );
   }
 }

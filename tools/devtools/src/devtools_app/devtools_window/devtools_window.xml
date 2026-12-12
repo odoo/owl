@@ -28,7 +28,7 @@
           Owl is not loaded on this page.
         </div>
       </t>
-      <ContextMenu t-if="this.store.contextMenu()" items="this.store.contextMenu().items"/>
+      <ContextMenu t-if="this.store.contextMenu()" items="() => this.store.contextMenu().items"/>
     </div>
   </t>
 </templates>

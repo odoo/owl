@@ -7,7 +7,15 @@ export class ObjectTreeElement {
   static template = "devtools.ObjectTreeElement";
   static components = { ObjectTreeElement };
 
-  props = useProps({ object: t.object(), "class?": t.string, "index?": t.number });
+  props = useProps({
+    object: t.function(),
+    class: t.function().optional(),
+    index: t.number().optional(),
+  });
+
+  get object() {
+    return this.props.object();
+  }
 
   setup() {
     this.state = proxy({
@@ -27,11 +35,11 @@ export class ObjectTreeElement {
   }
 
   get pathAsString() {
-    return JSON.stringify(this.props.object.path);
+    return JSON.stringify(this.object.path);
   }
 
   get keyChanges() {
-    return this.props.object.keys?.includes("Symbol(Key changes)");
+    return this.object.keys?.includes("Symbol(Key changes)");
   }
 
   classFor(object) {
@@ -41,7 +49,7 @@ export class ObjectTreeElement {
     }
     // Same for subscription items which are not present in the keys while the keys will be bold
     if (object.objectType === "subscription" && object.depth > 0) {
-      if (this.props.object.keys?.includes(object.name.toString())) {
+      if (this.object.keys?.includes(object.name.toString())) {
         return "fw-bolder";
       }
       return "attenuate";
@@ -49,7 +57,7 @@ export class ObjectTreeElement {
   }
 
   get objectPadding() {
-    return this.props.object.depth * 0.8 + 0.3;
+    return this.object.depth * 0.8 + 0.3;
   }
 
   get contextMenuItems() {
@@ -57,40 +65,40 @@ export class ObjectTreeElement {
       {
         title: "Store as global variable",
         show: true,
-        action: () => this.components.logObjectInConsole(this.props.object.path),
+        action: () => this.components.logObjectInConsole(this.object.path),
       },
       {
         title: "Inspect function source code",
-        show: this.props.object.contentType === "function",
-        action: () => this.components.inspectFunctionSource(this.props.object.path),
+        show: this.object.contentType === "function",
+        action: () => this.components.inspectFunctionSource(this.object.path),
       },
       {
         title: "Observe variable",
-        show: this.props.object.objectType !== "observed",
-        action: () => this.components.observeVariable(this.props.object.path),
+        show: this.object.objectType !== "observed",
+        action: () => this.components.observeVariable(this.object.path),
       },
       {
         title: "Unobserve variable",
-        show: this.props.object.objectType === "observed",
+        show: this.object.objectType === "observed",
         action: () => this.components.clearObservedVariable(this.props.index),
       },
       {
         title: "Inject breakpoint on component",
-        show: this.props.object.contentType === "array" && this.props.object.objectType === "hook",
+        show: this.object.contentType === "array" && this.object.objectType === "hook",
         action: () =>
           this.components.injectBreakpoint(
-            this.props.object.name,
+            this.object.name,
             this.components.activeComponent().path
           ),
       },
       {
         title: "Inject conditional breakpoint on component",
-        show: this.props.object.contentType === "array" && this.props.object.objectType === "hook",
+        show: this.object.contentType === "array" && this.object.objectType === "hook",
         action: () => {
           const condition = window.prompt("Enter the condition");
           if (condition) {
             this.components.injectBreakpoint(
-              this.props.object.name,
+              this.object.name,
               this.components.activeComponent().path,
               false,
               condition
@@ -101,12 +109,12 @@ export class ObjectTreeElement {
       {
         title: "Inject breakpoint on instance",
         show:
-          this.props.object.contentType === "array" &&
-          this.props.object.objectType === "hook" &&
-          !["mounted", "willStart"].includes(this.props.object.name),
+          this.object.contentType === "array" &&
+          this.object.objectType === "hook" &&
+          !["mounted", "willStart"].includes(this.object.name),
         action: () =>
           this.components.injectBreakpoint(
-            this.props.object.name,
+            this.object.name,
             this.components.activeComponent().path,
             true
           ),
@@ -121,8 +129,8 @@ export class ObjectTreeElement {
   setupEditMode() {
     if (
       !this.state.editMode &&
-      !this.props.object.hasChildren &&
-      !(this.props.object.objectType === "observed")
+      !this.object.hasChildren &&
+      !(this.object.objectType === "observed")
     ) {
       this.state.editMode = true;
     }
@@ -131,11 +139,7 @@ export class ObjectTreeElement {
   editObject(ev) {
     let value = ev.target.value;
     if (ev.keyCode === 13 && value !== "") {
-      this.components.editObjectTreeElement(
-        this.props.object.path,
-        value,
-        this.props.object.objectType
-      );
+      this.components.editObjectTreeElement(this.object.path, value, this.object.objectType);
       this.state.editMode = false;
     }
   }

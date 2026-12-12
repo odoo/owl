@@ -5,7 +5,7 @@ exports[`t-call-slot > compile t-props correctly multiple time 1`] = `
 ) {
   const { callSlot } = helpers;
   return function template(ctx, node) {
-    const c1 = callSlot(ctx, node, 'default', null, () => ({a:1}), null);
+    const c1 = callSlot(ctx, node, 'default', {...({a:1})}, null);
     return c1;
   }
 }"

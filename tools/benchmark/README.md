@@ -1,7 +1,14 @@
 # List benchmark
 
-See the [Owl 3, Owl 4 and SolidJS comparison](COMPARISON.md) for bundle
-sizes, heap usage, list timings, form edits and updates to child props.
+See the [construction-only arguments comparison](ARGUMENTS.md) for the latest
+Owl 3, Owl 4 and SolidJS results, including bundle sizes, heap usage, form
+edits, component creation and record replacement under stable keys.
+The [earlier comparison](COMPARISON.md) covers the original Owl 4 prototype.
+
+The runner detects Owl 3 automatically. When comparing against an older
+Owl 4 build that propagated values, use `--legacy-props=Previous` with
+`Previous=/path/to/owl.iife.min.js` to exercise its original prop behavior.
+Without the flag both Owl 4 builds use explicit readers.
 
 Measures common list operations on a table of 1000 keyed rows, in headless
 Chrome, for one or more Owl builds:

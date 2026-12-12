@@ -1,17 +1,17 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Reactivity: proxy > a child's new props select the live record before its next read 1`] = `
+exports[`Reactivity: proxy > a child's reader selects the live record before its next read 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({id: ctx['this'].context.key}));
+    const c1 = component(this, node, "Child", {id: ()=>ctx['this'].context.key});
     return c1;
   }
 }"
 `;
 
-exports[`Reactivity: proxy > a child's new props select the live record before its next read 2`] = `
+exports[`Reactivity: proxy > a child's reader selects the live record before its next read 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, output, bind } = helpers;
@@ -29,18 +29,17 @@ exports[`Reactivity: proxy > a child's new props select the live record before i
 exports[`Reactivity: proxy > destroyed component before being mounted is inactive 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle, makeSlots } = helpers;
+  const { cloneTemplate, insert, component, toggle, markRaw } = helpers;
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c3 = component(this, node, "Loading", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const c2 = toggle(() => (ctx1['this'].state.flag) ? 0 : -1, [() => {
-      const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+      const c1 = component(this, node, "Child", {});
       return c1;
     }]);
     return c2;
-  }, __ctx: ctx}});
-    const c3 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     insert(c3, el1, el1.firstChild);
     return el1;
   }
@@ -70,7 +69,7 @@ exports[`Reactivity: proxy > destroyed component is inactive 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -119,7 +118,7 @@ exports[`Reactivity: proxy > parent and children subscribed to same context 1`] 
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
     bind(el1_0, ctx, binding1);
     return el1;
@@ -150,9 +149,9 @@ exports[`Reactivity: proxy > several nodes on different level use same context 1
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`L2A\`, () => ({}));
+    const c1 = component(this, node, "L2A", {});
     insert(c1, el1, el1.firstChild);
-    const c2 = component(this, ctx, node, \`L2B\`, () => ({}));
+    const c2 = component(this, node, "L2B", {});
     insert(c2, el1, el1_0);
     return el1;
   }
@@ -170,7 +169,7 @@ exports[`Reactivity: proxy > several nodes on different level use same context 2
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling;
     bind(el1_0, ctx, binding1);
-    const c1 = component(this, ctx, node, \`L3A\`, () => ({}));
+    const c1 = component(this, node, "L3A", {});
     insert(c1, el1, el1_1);
     return el1;
   }
@@ -216,9 +215,9 @@ exports[`Reactivity: proxy > two components are updated in parallel 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     insert(c2, el1, el1_0);
     return el1;
   }
@@ -248,9 +247,9 @@ exports[`Reactivity: proxy > two components can subscribe to same context 1`] = 
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     insert(c2, el1, el1_0);
     return el1;
   }
@@ -280,9 +279,9 @@ exports[`Reactivity: proxy > two independent components on different levels are 
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
-    const c2 = component(this, ctx, node, \`Parent\`, () => ({}));
+    const c2 = component(this, node, "Parent", {});
     insert(c2, el1, el1_0);
     return el1;
   }
@@ -311,7 +310,7 @@ exports[`Reactivity: proxy > two independent components on different levels are 
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -344,7 +343,7 @@ exports[`Reactivity: proxy > useless atoms should be deleted 1`] = `
     const el1_0 = el1.firstChild.nextSibling.nextSibling;
     const el1_1 = el1_0.nextSibling.nextSibling;
     const c2 = list(() => (ctx['this'].read()), ctx, \`id\`, (ctx1) => (ctx1['id']), 15, (ctx1) => {
-    const c1 = component(this, ctx1, node, \`Quantity\`, () => ({id: ctx1['id']}));
+    const c1 = component(this, node, "Quantity", {id: ctx1['id']});
     return c1;
   }, false);
     insert(c2, el1, el1.firstChild);

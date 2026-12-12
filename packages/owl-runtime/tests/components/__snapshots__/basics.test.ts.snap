@@ -5,7 +5,7 @@ exports[`basics > GrandChild display is controlled by its GrandParent 1`] = `
 ) {
   const { dynamicComponent } = helpers;
   return function template(ctx, node) {
-    const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].myComp), () => ({displayGrandChild: ctx['this'].displayGrandChild()}));
+    const c1 = dynamicComponent(node, () => (ctx['this'].myComp), () => ({displayGrandChild: ctx['this'].displayGrandChild}));
     return c1;
   }
 }"
@@ -16,8 +16,8 @@ exports[`basics > GrandChild display is controlled by its GrandParent 2`] = `
 ) {
   const { component, toggle } = helpers;
   return function template(ctx, node) {
-    const c2 = toggle(() => (ctx['this'].props.displayGrandChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
+    const c2 = toggle(() => (ctx['this'].props.displayGrandChild()) ? 0 : -1, [() => {
+    const c1 = component(this, node, "GrandChild", {});
     return c1;
   }]);
     return c2;
@@ -58,7 +58,7 @@ exports[`basics > a class component inside a class component, no external dom 1`
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }
 }"
@@ -95,7 +95,7 @@ exports[`basics > a component inside a component 1`] = `
   const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -119,7 +119,7 @@ exports[`basics > a parent prop update preserves child state and DOM 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Counter\`, () => ({label: ctx['this'].label()}));
+    const c1 = component(this, node, "Counter", {label: ctx['this'].label()});
     return c1;
   }
 }"
@@ -170,7 +170,7 @@ exports[`basics > can handle empty props 1`] = `
   const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: undefined}));
+    const c1 = component(this, node, "Child", {val: undefined});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -287,7 +287,7 @@ exports[`basics > child can be updated 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.counter}));
+    const c1 = component(this, node, "Child", {value: ()=>ctx['this'].state.counter});
     return c1;
   }
 }"
@@ -298,7 +298,7 @@ exports[`basics > child can be updated 2`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value));
+    const c1 = out(() => (ctx['this'].props.value()));
     return c1;
   }
 }"
@@ -324,7 +324,7 @@ exports[`basics > class parent, class child component with props 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({value: 42}));
+    const c1 = component(this, node, "Child", {value: 42});
     return c1;
   }
 }"
@@ -351,7 +351,7 @@ exports[`basics > component children doesn't leak (if case) 1`] = `
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].ifVar()) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -377,7 +377,7 @@ exports[`basics > component children doesn't leak (t-key case) 1`] = `
   const { keyed, component } = helpers;
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['this'].keyVar()), () => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   });
     return c2;
@@ -447,7 +447,7 @@ exports[`basics > higher order components parent and child 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({child: ctx['this'].state.child}));
+    const c1 = component(this, node, "Child", {child: ()=>ctx['this'].state.child});
     return c1;
   }
 }"
@@ -458,11 +458,11 @@ exports[`basics > higher order components parent and child 2`] = `
 ) {
   const { component, toggle } = helpers;
   return function template(ctx, node) {
-    const c3 = toggle(() => (ctx['this'].props.child==='a') ? 0 : 1, [() => {
-    const c1 = component(this, ctx, node, \`ChildA\`, () => ({}));
+    const c3 = toggle(() => (ctx['this'].props.child()==='a') ? 0 : 1, [() => {
+    const c1 = component(this, node, "ChildA", {});
     return c1;
   }, () => {
-    const c2 = component(this, ctx, node, \`ChildB\`, () => ({}));
+    const c2 = component(this, node, "ChildB", {});
     return c2;
   }]);
     return c3;
@@ -505,9 +505,9 @@ exports[`basics > list of two sub components inside other nodes 1`] = `
     const c3 = list(() => (ctx['this'].state.blips), ctx, \`blip\`, (ctx1) => (ctx1['blip'].id), 15, (ctx1) => {
     const el2 = clone2();
     const el2_0 = el2.firstChild.nextSibling;
-    const c1 = component(this, ctx1, node, \`SubWidget\`, () => ({}));
+    const c1 = component(this, node, "SubWidget", {});
     insert(c1, el2, el2.firstChild);
-    const c2 = component(this, ctx1, node, \`SubWidget\`, () => ({}));
+    const c2 = component(this, node, "SubWidget", {});
     insert(c2, el2, el2_0);
     return el2;
   }, false);
@@ -534,7 +534,7 @@ exports[`basics > parent, child and grandchild 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }
 }"
@@ -545,7 +545,7 @@ exports[`basics > parent, child and grandchild 2`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
+    const c1 = component(this, node, "GrandChild", {});
     return c1;
   }
 }"
@@ -604,7 +604,7 @@ exports[`basics > provide extends the explicit scope of a root 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }
 }"
@@ -632,10 +632,10 @@ exports[`basics > reconciliation alg is not confused in some specific situation 
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     insert(c1, el1, el1.firstChild);
     const c3 = keyed(() => (4), () => {
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     return c2;
   });
     insert(c3, el1, el1_0);
@@ -666,12 +666,12 @@ exports[`basics > same t-keys in two different places 1`] = `
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling;
     const c2 = keyed(() => (1), () => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({blip: '1'}));
+    const c1 = component(this, node, "Child", {blip: '1'});
     return c1;
   });
     insert(c2, el1_0, el1_0.firstChild);
     const c4 = keyed(() => (1), () => {
-    const c3 = component(this, ctx, node, \`Child\`, () => ({blip: '2'}));
+    const c3 = component(this, node, "Child", {blip: '2'});
     return c3;
   });
     insert(c4, el1_1, el1_1.firstChild);
@@ -757,7 +757,7 @@ exports[`basics > sub components between t-ifs 1`] = `
     return el3;
   }]);
     insert(c1, el1, el1.firstChild);
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c2 = component(this, node, "Child", {});
     insert(c2, el1_0, el1_0.firstChild);
     const c3 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
     const el4 = clone4();
@@ -793,7 +793,7 @@ exports[`basics > t-elif works with t-component 1`] = `
     const el2 = clone2();
     return el2;
   }, () => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -826,7 +826,7 @@ exports[`basics > t-else with empty string works with t-component 1`] = `
     const el2 = clone2();
     return el2;
   }, () => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -859,7 +859,7 @@ exports[`basics > t-else works with t-component 1`] = `
     const el2 = clone2();
     return el2;
   }, () => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -888,7 +888,7 @@ exports[`basics > t-if works with t-component 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -919,13 +919,13 @@ exports[`basics > t-key on a component with t-if, and a sibling component 1`] = 
     const el1_0 = el1.firstChild.nextSibling;
     const c3 = toggle(() => (false) ? 0 : -1, [() => {
     const c2 = keyed(() => ('str'), () => {
-      const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+      const c1 = component(this, node, "Child", {});
       return c1;
     });
     return c2;
   }]);
     insert(c3, el1, el1.firstChild);
-    const c4 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c4 = component(this, node, "Child", {});
     insert(c4, el1, el1_0);
     return el1;
   }
@@ -955,7 +955,7 @@ exports[`basics > text after a conditional component 1`] = `
     const el1_0 = el1.firstChild.nextSibling;
     const el1_1 = el1_0.firstChild;
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
@@ -982,7 +982,7 @@ exports[`basics > three level of components with collapsing root nodes 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }
 }"
@@ -993,7 +993,7 @@ exports[`basics > three level of components with collapsing root nodes 2`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
+    const c1 = component(this, node, "GrandChild", {});
     return c1;
   }
 }"
@@ -1016,8 +1016,8 @@ exports[`basics > two child components 1`] = `
 ) {
   const { component, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
+    const c2 = component(this, node, "Child", {});
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -1036,7 +1036,7 @@ exports[`basics > two child components 2`] = `
 }"
 `;
 
-exports[`basics > update props of component without concrete own node 1`] = `
+exports[`basics > update a reader on a component without its own element 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, insert, keyed, component } = helpers;
@@ -1044,7 +1044,7 @@ exports[`basics > update props of component without concrete own node 1`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = keyed(() => (ctx['this'].childProps.key), () => {
-    const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].childProps)));
+    const c1 = component(this, node, "Child", {key: ctx['this'].childProps.key, subKey: ()=>ctx['this'].childProps.subKey});
     return c1;
   });
     insert(c2, el1, el1.firstChild);
@@ -1053,13 +1053,13 @@ exports[`basics > update props of component without concrete own node 1`] = `
 }"
 `;
 
-exports[`basics > update props of component without concrete own node 2`] = `
+exports[`basics > update a reader on a component without its own element 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { keyed, component } = helpers;
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['this'].props.subKey), () => {
-    const c1 = component(this, ctx, node, \`Custom\`, () => ({key: ctx['this'].props.key, subKey: ctx['this'].props.subKey}));
+    const c2 = keyed(() => (ctx['this'].props.subKey()), () => {
+    const c1 = component(this, node, "Custom", {key: ctx['this'].props.key, subKey: ctx['this'].props.subKey()});
     return c1;
   });
     return c2;
@@ -1067,7 +1067,7 @@ exports[`basics > update props of component without concrete own node 2`] = `
 }"
 `;
 
-exports[`basics > update props of component without concrete own node 3`] = `
+exports[`basics > update a reader on a component without its own element 3`] = `
 "function anonymous(helpers,refs
 ) {
   const { cloneTemplate, output, bindGroup } = helpers;
@@ -1102,7 +1102,7 @@ exports[`basics > updating widget immediately 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({flag: ctx['this'].state.flag}));
+    const c1 = component(this, node, "Child", {flag: ()=>ctx['this'].state.flag});
     return c1;
   }
 }"
@@ -1116,7 +1116,7 @@ exports[`basics > updating widget immediately 2`] = `
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c2 = toggle(() => (ctx['this'].props.flag) ? 0 : -1, [() => {
+    const c2 = toggle(() => (ctx['this'].props.flag()) ? 0 : -1, [() => {
     const c1 = text(\`def\`);
     return c1;
   }]);
@@ -1139,7 +1139,7 @@ exports[`basics > widget after a t-foreach 1`] = `
     return c1;
   }, false);
     insert(c2, el1, el1.firstChild);
-    const c3 = component(this, ctx, node, \`SomeComponent\`, () => ({}));
+    const c3 = component(this, node, "SomeComponent", {});
     insert(c3, el1, el1_0);
     return el1;
   }
@@ -1164,7 +1164,7 @@ exports[`basics > zero or one child components 1`] = `
   const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
+    const c1 = component(this, node, "Child", {});
     return c1;
   }]);
     return c2;
@@ -1239,7 +1239,7 @@ exports[`support svg components > add proper namespace to svg 1`] = `
   const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = component(this, ctx, node, \`GComp\`, () => ({}));
+    const c1 = component(this, node, "GComp", {});
     insert(c1, el1, el1.firstChild);
     return el1;
   }

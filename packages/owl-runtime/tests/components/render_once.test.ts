@@ -78,12 +78,12 @@ describe("render once", () => {
     expect([aReads, bReads]).toEqual([2, 1]);
   });
 
-  test("a prop change updates the child in place", async () => {
+  test("a signal passed as a prop updates the child in place", async () => {
     const steps: string[] = [];
     class Child {
-      static template = xml`<span t-ref="this.el" t-out="this.props.value"/>`;
+      static template = xml`<span t-ref="this.el" t-out="this.props.value()"/>`;
       el = signal.ref();
-      props = useProps({ value: t.number() });
+      props = useProps({ value: t.function<[], number>() });
       setup() {
         steps.push("setup");
         effect(() => {
@@ -92,7 +92,7 @@ describe("render once", () => {
       }
     }
     class Parent {
-      static template = xml`<div><Child value="this.value()"/></div>`;
+      static template = xml`<div><Child value="this.value"/></div>`;
       static components = { Child };
       value = signal(1);
     }
@@ -260,7 +260,7 @@ describe("synchronous setup", () => {
     const load = vi.fn(() => assets);
     const steps: string[] = [];
     class Editor {
-      static template = xml`<b t-ref="this.el" t-out="this.props.name"/>`;
+      static template = xml`<b t-ref="this.el" t-out="this.props.name()"/>`;
       el = signal.ref();
       props = useProps(["library", "name"]);
       setup() {
@@ -274,7 +274,7 @@ describe("synchronous setup", () => {
       static components = { Loading, Editor };
       static template = xml`<Loading>
         <t t-set-slot="fallback">loading</t>
-        <Editor library="this.library()" name="this.name()"/>
+        <Editor t-if="this.library()" library="this.library()" name="this.name"/>
       </Loading>`;
       name = signal("initial");
       library = computed(load);

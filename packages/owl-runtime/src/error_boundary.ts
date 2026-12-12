@@ -10,7 +10,7 @@ export class ErrorBoundary {
   static template(this: ErrorBoundary, ctx: any, node: ComponentNode) {
     return toggle(
       () => (this.showFallback() ? 1 : 0),
-      [() => defaultSlot(ctx, node), () => callSlot(ctx, node, "fallback", null, null, null)]
+      [() => defaultSlot(ctx, node), () => callSlot(ctx, node, "fallback", null, null)]
     );
   }
   props = useProps({ error: t.signal().optional(() => signal<any>(null)) });

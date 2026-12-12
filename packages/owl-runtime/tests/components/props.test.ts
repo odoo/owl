@@ -265,21 +265,22 @@ test("do not crash when binding anonymous function prop with bind suffix", async
   expect(fixture.innerHTML).toBe("child");
 });
 
-test("a bound prop gets a new identity when props are evaluated again", async () => {
+test("a bound prop stays stable when an adjacent reader updates", async () => {
   let isEqual: boolean | undefined;
   class Child {
-    static template = xml`<t t-out="this.props.val"/>`;
+    static template = xml`<t t-out="this.props.val()"/>`;
     props = useProps();
     setup() {
       const initial = this.props.fn;
       effect(() => {
+        this.props.val();
         isEqual = initial === this.props.fn;
       });
     }
   }
 
   class Parent {
-    static template = xml`<Child val="this.state.val" fn.bind="this.someFunction"/>`;
+    static template = xml`<Child val="() => this.state.val" fn.bind="this.someFunction"/>`;
     static components = { Child };
     state = proxy({ val: 1 });
     someFunction() {}
@@ -289,7 +290,7 @@ test("a bound prop gets a new identity when props are evaluated again", async ()
   parent.state.val = 3;
   await nextTick();
   expect(fixture.innerHTML).toBe("3");
-  expect(isEqual).toBe(false);
+  expect(isEqual).toBe(true);
 });
 
 test("an unrelated binding leaves the child callback alone", async () => {
@@ -476,16 +477,16 @@ test("arrow function props auto-skip re-render when captured variables don't cha
   expect(steps.splice(0)).toEqual([]);
 });
 
-test("arrow function props re-render when captured variable changes", async () => {
+test("per-row callbacks stay stable and capture the latest row", async () => {
   const callbacks: number[] = [];
   class Todo {
     static template = xml`
       <button t-on-click="this.props.toggle">
-        <t t-out="this.props.todo.id"/><t t-if="this.props.todo.isChecked">V</t>
+        <t t-out="this.props.todo().id"/><t t-if="this.props.todo().isChecked">V</t>
       </button>`;
     props = useProps();
     setup() {
-      const id = this.props.todo.id;
+      const id = this.props.todo().id;
       effect(() => {
         if (this.props.toggle) callbacks.push(id);
       });
@@ -496,7 +497,7 @@ test("arrow function props re-render when captured variable changes", async () =
   class Parent {
     static template = xml`
       <t t-foreach="this.state.elems" t-as="elem" t-key="elem.id">
-        <Todo todo="elem" toggle="() => this.toggle(elem.id)"/>
+        <Todo todo="() => elem" toggle="() => this.toggle(elem.id)"/>
       </t>`;
     static components = { Todo };
     state = proxy({
@@ -531,12 +532,11 @@ test("arrow function props re-render when captured variable changes", async () =
   fixture.querySelector("button")?.click();
   await nextTick();
   expect(fixture.innerHTML).toBe("<button>1V</button><button>2V</button>");
-  // Only the replaced row gets a new callback and a new todo.
-  expect(callbacks).toEqual([1, 2, 1]);
+  expect(callbacks).toEqual([1, 2]);
   expect(steps.splice(0)).toEqual([]);
 });
 
-test("schema defaults and signal-driven props", async () => {
+test("schema defaults apply to initial values only", async () => {
   class Child {
     static template = xml`<t t-out="this.props.width"/> / <t t-out="this.props.height"/>`;
     props = useProps({
@@ -561,25 +561,21 @@ test("schema defaults and signal-driven props", async () => {
 
   height.set(123);
   await nextTick();
-  expect(fixture.innerHTML).toBe("123 / 123");
+  expect(fixture.innerHTML).toBe("123 / 1");
 
   width.set(undefined);
   await nextTick();
-  expect(fixture.innerHTML).toBe("1 / 123");
+  expect(fixture.innerHTML).toBe("123 / 1");
 });
 
 test("default props don't cause spurious updates with t-props", async () => {
-  // Regression test: when a parent re-renders with `t-props`, the child's
-  // arePropsDifferent walks every key in node.props. If defaults were stored
-  // there at the previous update, subsequent renders saw a ghost diff on the
-  // default keys and re-ran the child every time.
   const updates: number[] = [];
   class Child {
-    static template = xml`<t t-out="this.props.b"/>`;
-    props = useProps({ a: t.string().optional("default value"), b: t.number() });
+    static template = xml`<t t-out="this.props.b()"/>`;
+    props = useProps({ a: t.string().optional("default value"), b: t.function<[], number>() });
     setup() {
       effect(() => {
-        updates.push(this.props.b);
+        updates.push(this.props.b());
       });
     }
   }
@@ -593,7 +589,7 @@ test("default props don't cause spurious updates with t-props", async () => {
     v = signal(0);
     b = signal(1);
     makeProps() {
-      return { b: this.b() };
+      return { b: this.b };
     }
     increment() {
       if (this.v() === 0) {
@@ -620,18 +616,18 @@ test("default props don't cause spurious updates with t-props", async () => {
   expect(updates).toEqual([1, 2]);
 });
 
-describe("reactive props (issue #1908)", () => {
+describe("explicit readers (issue #1908)", () => {
   test("effect observing a prop reacts to both in-place mutation and value swap", async () => {
     const observed: number[] = [];
     class Test {
-      static template = xml`<span t-out="this.props.o.val"/>`;
+      static template = xml`<span t-out="this.props.o().val"/>`;
       props = useProps(["o"]);
       setup() {
-        effect(() => observed.push(this.props.o.val));
+        effect(() => observed.push(this.props.o().val));
       }
     }
     class Root {
-      static template = xml`<div><Test o="this.obj()"/></div>`;
+      static template = xml`<div><Test o="this.obj"/></div>`;
       static components = { Test };
       obj = signal(proxy({ val: 1 }));
     }
@@ -659,11 +655,11 @@ describe("reactive props (issue #1908)", () => {
       static template = xml`<span>hi</span>`;
       props = useProps(["o"]);
       setup() {
-        effect(() => observed.push(this.props.o.val));
+        effect(() => observed.push(this.props.o().val));
       }
     }
     class Root {
-      static template = xml`<div><Test o="this.obj()"/></div>`;
+      static template = xml`<div><Test o="this.obj"/></div>`;
       static components = { Test };
       obj = signal(proxy({ val: 1 }));
     }
@@ -680,22 +676,22 @@ describe("reactive props (issue #1908)", () => {
     expect(observed).toEqual([1, 2, 3]);
   });
 
-  test("making props reactive does not introduce extra renders", async () => {
+  test("passing a signal does not introduce extra renders", async () => {
     let renderCount = 0;
     const observed: number[] = [];
     class Test {
       static template = xml`<span t-out="this.tick()"/>`;
       props = useProps(["o"]);
       setup() {
-        effect(() => observed.push(this.props.o.val));
+        effect(() => observed.push(this.props.o().val));
       }
       tick() {
         renderCount++;
-        return this.props.o.val;
+        return this.props.o().val;
       }
     }
     class Root {
-      static template = xml`<div><Test o="this.obj()"/></div>`;
+      static template = xml`<div><Test o="this.obj"/></div>`;
       static components = { Test };
       obj = signal(proxy({ val: 1 }));
     }
@@ -714,7 +710,7 @@ describe("reactive props (issue #1908)", () => {
     expect(renderCount).toBe(3);
   });
 
-  test("useProps() tracks new and deleted keys from t-props", async () => {
+  test("explicit re-keying captures new and deleted keys from t-props", async () => {
     class Child {
       static template = xml`<span><t t-out="this.label()"/></span>`;
       props = useProps();
@@ -723,7 +719,7 @@ describe("reactive props (issue #1908)", () => {
       }
     }
     class Parent {
-      static template = xml`<Child t-props="this.childProps()"/>`;
+      static template = xml`<Child t-key="this.childProps()" t-props="this.childProps()"/>`;
       static components = { Child };
       childProps = signal<Record<string, string>>({ a: "a" });
     }
@@ -736,19 +732,19 @@ describe("reactive props (issue #1908)", () => {
     expect(fixture.innerHTML).toBe("<span>b:b</span>");
   });
 
-  test("effects observe applied prop values", async () => {
+  test("effects follow explicit readers", async () => {
     const seen: number[] = [];
     class Child {
-      static template = xml`<span t-out="this.props.value"/>`;
+      static template = xml`<span t-out="this.props.value()"/>`;
       props = useProps(["value"]);
       setup() {
         effect(() => {
-          seen.push(this.props.value);
+          seen.push(this.props.value());
         });
       }
     }
     class Parent {
-      static template = xml`<Child value="this.state.value"/>`;
+      static template = xml`<Child value="() => this.state.value"/>`;
       static components = { Child };
       state = proxy({ value: 1 });
     }

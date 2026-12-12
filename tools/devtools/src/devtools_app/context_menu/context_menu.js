@@ -5,7 +5,7 @@ const { effect, signal, use, useProps, types: t } = owl;
 export class ContextMenu {
   static template = "devtools.ContextMenu";
 
-  props = useProps({ items: t.array() });
+  props = useProps({ items: t.function() });
 
   setup() {
     this.store = use(StorePlugin);

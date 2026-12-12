@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 
 describe("t-props", () => {
-  test("t-props only", async () => {
+  test("t-props captures a shallow snapshot", async () => {
     class Comp {
       static template = xml`<div><t t-out="this.props.a"/></div>`;
       props = useProps();
@@ -26,10 +26,10 @@ describe("t-props", () => {
     expect(fixture.textContent).toBe("first");
     parent.state.a = "";
     await nextTick();
-    expect(fixture.textContent).toBe("");
+    expect(fixture.textContent).toBe("first");
     parent.state.a = "fixed";
     await nextTick();
-    expect(fixture.textContent).toBe("fixed");
+    expect(fixture.textContent).toBe("first");
   });
 
   test("t-props and other props", async () => {
@@ -53,7 +53,7 @@ describe("t-props", () => {
     expect(fixture.textContent).toBe("thirdsecond");
     delete parent.overrides.a;
     await nextTick();
-    expect(fixture.textContent).toBe("second");
+    expect(fixture.textContent).toBe("thirdsecond");
   });
 
   test("basic use", async () => {

@@ -91,17 +91,16 @@ exports[`app > can mount app in an iframe 1`] = `
 exports[`app > destroy aborts a pending child and drops its queued updates 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, component, toggle, makeSlots, multi } = helpers;
+  const { text, component, toggle, markRaw, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`A\`);
-    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const c4 = component(this, node, "Loading", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const c3 = toggle(() => (ctx1['this'].state.value) ? 0 : -1, [() => {
-      const c2 = component(this, ctx1, node, \`B\`, () => ({}));
+      const c2 = component(this, node, "B", {});
       return c2;
     }]);
     return c3;
-  }, __ctx: ctx}});
-    const c4 = component(this, ctx, node, \`Loading\`, () => ({slots: slots1}));
+  }, __ctx: ctx}})});
     const c5 = multi([c1, c4]);
     return c5;
   }

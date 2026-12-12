@@ -34,7 +34,7 @@
           <i title="Remove observed variables" class="fa fa-times utility-icon p-1" t-on-click.stop="() => this.components.clearObservedVariable()"></i>
         </div>
         <t t-foreach="this.components.observedVariables()" t-as="observed" t-key="observed_index" t-if="observed.visible">
-          <ObjectTreeElement object="observed" index="observed_index"/>
+          <ObjectTreeElement object="() => observed" index="observed_index"/>
         </t>
       </div>
       <div t-if="this.components.activeComponent().env?.children.length > 0" id="env" class="details-panel ps-2 py-1">
@@ -46,7 +46,7 @@
           </div>
         </div>
         <t t-if="this.components.activeComponent().env.toggled" t-foreach="this.components.activeComponent().env.children" t-as="env" t-key="env_index">
-          <ObjectTreeElement object="env"/>
+          <ObjectTreeElement object="() => env"/>
         </t>
       </div>
       <div t-if="this.components.activeComponent().props.children.length > 0" class="details-panel ps-2 py-1">
@@ -58,7 +58,7 @@
           </div>
         </div>
         <t t-if="this.components.activeComponent().props.toggled" t-foreach="this.components.activeComponent().props.children" t-as="prop" t-key="prop_index">
-          <ObjectTreeElement object="prop"/>
+          <ObjectTreeElement object="() => prop"/>
         </t>
       </div>
       <div t-if="this.components.activeComponent().reactiveValues?.children.length > 0" id="reactiveValues" class="details-panel ps-2 py-1">
@@ -71,7 +71,7 @@
         </div>
         <t t-if="this.components.activeComponent().reactiveValues.toggled"
            t-foreach="this.components.activeComponent().reactiveValues.children" t-as="rv" t-key="rv_index">
-          <ObjectTreeElement object="rv"/>
+          <ObjectTreeElement object="() => rv"/>
         </t>
       </div>
       <div t-if="this.components.activeComponent().subscriptions.children.length > 0" id="subscriptions" class="details-panel ps-2 py-1">
@@ -85,7 +85,7 @@
         </div>
         <div t-if="this.components.activeComponent().subscriptions.toggled" id="subscriptionsPanel">
           <t t-foreach="this.components.activeComponent().subscriptions.children" t-as="subscription" t-key="subscription_index">
-            <ObjectTreeElement object="subscription.target"/>
+            <ObjectTreeElement object="() => subscription.target"/>
           </t>
         </div>
       </div>
@@ -102,7 +102,7 @@
           </t>
         </div>
         <t t-if="this.components.activeComponent().instance.toggled" t-foreach="this.components.activeComponent().instance.children" t-as="instance" t-key="instance_index">
-          <ObjectTreeElement object="instance"/>
+          <ObjectTreeElement object="() => instance"/>
         </t>
       </div>
       <div t-if="this.components.activeComponent().hooks?.children.length > 0" id="hooks" class="details-panel ps-2 py-1">
@@ -115,7 +115,7 @@
           <i title="Remove breakpoints" class="fa fa-times utility-icon p-1" t-on-click.stop="() => this.components.removeBreakpoints()"></i>
         </div>
         <t t-if="this.components.activeComponent().hooks.toggled" t-foreach="this.components.activeComponent().hooks.children" t-as="hook" t-key="hook_index">
-          <ObjectTreeElement object="hook"/>
+          <ObjectTreeElement object="() => hook"/>
         </t>
       </div>
     </div>

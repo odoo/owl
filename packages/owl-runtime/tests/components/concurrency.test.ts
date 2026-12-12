@@ -66,7 +66,7 @@ test("a child can change its own input during setup without being recreated", as
   expect(fixture.innerHTML).toBe("parentchild");
 });
 
-test("child props change at each microtask", async () => {
+test("a child reader updates at each microtask", async () => {
   class ChildA {
     static template = xml`<span><t t-out="this.val()"/></span>`;
     props = useProps();
@@ -76,12 +76,12 @@ test("child props change at each microtask", async () => {
     }
 
     val() {
-      return this.props.val;
+      return this.props.val();
     }
   }
 
   class Parent {
-    static template = xml`<div><ChildA val="this.state.valA"/></div>`;
+    static template = xml`<div><ChildA val="() => this.state.valA"/></div>`;
     static components = { ChildA };
     state = proxy({ valA: 1 });
     setup() {
@@ -174,8 +174,8 @@ test("parent and child changes reach the grandchild in one flush", async () => {
   class C {
     static template = xml`
        <p>
-        <span t-out="this.props.fromA"/>
-        <span t-out="this.props.fromB"/>
+        <span t-out="this.props.fromA()"/>
+        <span t-out="this.props.fromB()"/>
         <span t-out="this.state.fromC"/>
        </p>`;
 
@@ -187,7 +187,7 @@ test("parent and child changes reach the grandchild in one flush", async () => {
     }
   }
   class B {
-    static template = xml`<p><C fromB="this.state.fromB" fromA="this.props.fromA"/></p>`;
+    static template = xml`<p><C fromB="() => this.state.fromB" fromA="this.props.fromA"/></p>`;
     static components = { C };
     setup() {
       useLogLifecycle();
@@ -198,7 +198,7 @@ test("parent and child changes reach the grandchild in one flush", async () => {
   }
 
   class A {
-    static template = xml`<p><B fromA="this.state.fromA"/></p>`;
+    static template = xml`<p><B fromA="() => this.state.fromA"/></p>`;
     static components = { B };
     state = proxy({ fromA: 1 });
 
@@ -229,9 +229,9 @@ test("parent and child changes reach the grandchild in one flush", async () => {
   expect(steps).toEqual([]);
 });
 
-test("two writes in one turn update child props once", async () => {
+test("two writes in one turn update the child binding once", async () => {
   class Child {
-    static template = xml`<t t-out="this.props.value"/>`;
+    static template = xml`<t t-out="this.props.value()"/>`;
     props = useProps();
     setup() {
       useLogLifecycle();
@@ -239,7 +239,7 @@ test("two writes in one turn update child props once", async () => {
   }
 
   class Parent {
-    static template = xml`<Child value="this.state.value"/>`;
+    static template = xml`<Child value="() => this.state.value"/>`;
     static components = { Child };
     state = proxy({ value: 0 });
     setup() {
@@ -306,7 +306,7 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
   let c: any = null;
 
   class B {
-    static template = xml`<t t-out="this.notify()"/><t t-out="this.props.value"/>`;
+    static template = xml`<t t-out="this.notify()"/><t t-out="this.props.value()"/>`;
     props = useProps();
     setup() {
       useLogLifecycle();
@@ -319,7 +319,7 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
     }
   }
   class C {
-    static template = xml`<t t-out="this.state.val + this.props.value"/>`;
+    static template = xml`<t t-out="this.state.val + this.props.value()"/>`;
     props = useProps();
     state = proxy({ val: 0 });
     setup() {
@@ -332,8 +332,8 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
     static template = xml`
       A
       <t t-if="this.state.flag">
-        <B value="this.state.valueB"/>
-        <C value="this.state.valueC"/>
+        <B value="() => this.state.valueB"/>
+        <C value="() => this.state.valueC"/>
       </t>`;
     static components = { B, C };
     state = proxy({ flag: false, valueB: 1, valueC: 2 });

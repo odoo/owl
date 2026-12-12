@@ -35,31 +35,29 @@ function callZero(ctx: any): Content {
   return fn ? fn() : text("");
 }
 
-function defineComputed(target: any, key: string, fn: () => any) {
-  Object.defineProperty(target, key, {
-    get: computed(fn),
-    enumerable: true,
-    configurable: true,
-  });
+// Only expressions arrive as functions. A callback expression is itself wrapped
+// in a getter. Define an own property so a local can shadow an inherited getter.
+function defineLocal(target: any, key: string, value: any) {
+  const descriptor: PropertyDescriptor = { enumerable: true, configurable: true };
+  if (typeof value === "function") {
+    descriptor.get = computed(value);
+  } else {
+    descriptor.value = value;
+    descriptor.writable = true;
+  }
+  Object.defineProperty(target, key, descriptor);
 }
 
-/**
- * t-set: a new context layer. A value given as a function is a getter, computed
- * when read (and kept up to date), in the previous layer.
- */
-function tset(ctx: any, name: string, isGetter: boolean, value: any): any {
-  const result = Object.create(ctx);
-  if (isGetter) {
-    defineComputed(result, name, value);
-  } else {
-    // defined, not assigned: it may shadow an inherited getter
-    Object.defineProperty(result, name, {
-      value,
-      writable: true,
-      enumerable: true,
-      configurable: true,
-    });
+function defineLocals(target: any, getters: Record<string, () => any> | null) {
+  for (const key in getters) {
+    defineLocal(target, key, getters[key]);
   }
+  return target;
+}
+
+function tset(ctx: any, name: string, value: any) {
+  const result = Object.create(ctx);
+  defineLocal(result, name, value);
   return result;
 }
 
@@ -73,9 +71,7 @@ function makeSlots(slots: Record<string, any>): Record<string, any> {
     const attrs = slot.__attrs;
     if (attrs) {
       delete slot.__attrs;
-      for (const key in attrs) {
-        defineComputed(slot, key, attrs[key]);
-      }
+      defineLocals(slot, attrs);
     }
   }
   return markRaw(slots);
@@ -87,10 +83,7 @@ function lazy(fn: () => Content): LazyValue {
 
 /** the context of a t-call: its attributes are getters on the caller context */
 function callCtx(base: any, getters: Record<string, () => any>, zeroFn: (() => Content) | null) {
-  const result = base ? Object.create(base) : {};
-  for (const key in getters) {
-    defineComputed(result, key, getters[key]);
-  }
+  const result = defineLocals(base ? Object.create(base) : {}, getters);
   if (zeroFn) {
     result[zero] = zeroFn;
   }
@@ -120,11 +113,10 @@ function callSlot(
     const slotCtx = Object.create(slot.__ctx || {});
     slotCtx[eventHost] = node;
     if (slot.__scope) {
-      const slotScope = dynScope ? Object.assign({}, dynScope()) : {};
-      for (const key in scope) {
-        defineComputed(slotScope, key, scope[key]);
-      }
-      slotCtx[slot.__scope] = slotScope;
+      const slotScope = dynScope
+        ? () => defineLocals({ ...dynScope() }, scope)
+        : defineLocals({}, scope);
+      defineLocal(slotCtx, slot.__scope, slotScope);
     }
     return slot.__render(slotCtx, node);
   }

@@ -12,11 +12,11 @@ exports[`t-on > t-on expression captured in t-foreach 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`iter\`, true, () => (0));
+    const ctx1 = tset(ctx, \`iter\`, () => (0));
     const c1 = list(() => (ctx1['this'].arr), ctx1, \`val\`, (ctx2) => (ctx2['val']), 15, (ctx2) => {
     const b2 = block2();
     b2.set(0, [hdlr_fn1, ctx2]);
-    const ctx3 = tset(ctx2, \`iter\`, true, () => (ctx2['iter']+1));
+    const ctx3 = tset(ctx2, \`iter\`, () => (ctx2['iter']+1));
     return b2;
   }, false);
     b1.insert(0, c1);
@@ -64,10 +64,10 @@ exports[`t-on > t-on expression in t-foreach with t-set 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`bossa\`, true, () => ('nova'));
+    const ctx1 = tset(ctx, \`bossa\`, () => ('nova'));
     const c3 = list(() => (ctx1['this'].state.values), ctx1, \`val\`, (ctx2) => (ctx2['val']), 11, (ctx2) => {
     const b2 = block2();
-    const ctx3 = tset(ctx2, \`bossa\`, true, () => (ctx2['bossa']+'_'+ctx2['val_index']));
+    const ctx3 = tset(ctx2, \`bossa\`, () => (ctx2['bossa']+'_'+ctx2['val_index']));
     const c1 = out(() => (ctx3['val_index']));
     b2.insert(0, c1);
     const c2 = out(() => (ctx3['val']+''));
@@ -289,7 +289,7 @@ exports[`t-on > t-on on components, with a handler update 1`] = `
   const hdlr_fn1 = (ctx)=>ctx['this'].log(ctx['name']);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`name\`, true, () => (ctx['this'].state.name));
+    const ctx1 = tset(ctx, \`name\`, () => (ctx['this'].state.name));
     const c1 = component(this, ctx1, node, \`Child\`, () => ({value: ctx1['name']}));
     const c2 = catcher(c1, {'click': [hdlr_fn1, ctx1]});
     return c2;

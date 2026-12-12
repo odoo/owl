@@ -401,7 +401,7 @@ exports[`t-foreach > t-call without body in t-foreach in t-foreach 2`] = `
   let { tset, text, out, multi } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`c\`, true, () => ('x'+'_'+ctx['a']+'_'+ctx['b']));
+    const ctx1 = tset(ctx, \`c\`, () => ('x'+'_'+ctx['a']+'_'+ctx['b']));
     const c1 = text(\` [\`);
     const c2 = out(() => (ctx1['a']));
     const c3 = text(\`] [\`);
@@ -495,18 +495,20 @@ exports[`t-foreach > t-key on t-foreach 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { list } = helpers;
+  let { out, list } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<span/>\`);
+  let block2 = createBlock(\`<span><block-child-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = list(() => (ctx['things']), ctx, \`thing\`, (ctx1) => (ctx1['thing']), 15, (ctx1) => {
+    const c2 = list(() => (ctx['this'].things()), ctx, \`thing\`, (ctx1) => (ctx1['thing']), 15, (ctx1) => {
     const b2 = block2();
+    const c1 = out(() => (ctx1['thing']));
+    b2.insert(0, c1);
     return b2;
   }, false);
-    b1.insert(0, c1);
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -543,13 +545,13 @@ exports[`t-foreach with loops and multiple t-set 1`] = `
   let { tset, text, out, multi, list } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`a\`, true, () => (0));
+    const ctx1 = tset(ctx, \`a\`, () => (0));
     const c14 = list(() => ([1,2]), ctx1, \`i\`, (ctx2) => (ctx2['i']), 15, (ctx2) => {
-    const ctx3 = tset(ctx2, \`a\`, true, () => (ctx2['a']+10));
-    const ctx4 = tset(ctx3, \`b\`, true, () => (0));
+    const ctx3 = tset(ctx2, \`a\`, () => (ctx2['a']+10));
+    const ctx4 = tset(ctx3, \`b\`, () => (0));
     const c7 = list(() => ([1,2]), ctx4, \`j\`, (ctx5) => (ctx5['j']), 15, (ctx5) => {
-      const ctx6 = tset(ctx5, \`a\`, true, () => (ctx5['a']+1));
-      const ctx7 = tset(ctx6, \`b\`, true, () => (ctx6['b']+1));
+      const ctx6 = tset(ctx5, \`a\`, () => (ctx5['a']+1));
+      const ctx7 = tset(ctx6, \`b\`, () => (ctx6['b']+1));
       const c1 = text(\` |InnerLoop:\`);
       const c2 = out(() => (ctx7['a']));
       const c3 = text(\`,\`);

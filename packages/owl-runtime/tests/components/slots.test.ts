@@ -1,6 +1,5 @@
 import { App, mount, proxy, signal, useProps, xml } from "../../src";
 import {
-  observeInsertion,
   children,
   getConsoleOutput,
   makeTestFixture,
@@ -112,6 +111,53 @@ describe("slots", () => {
 
     await mount(Parent, fixture);
     expect(fixture.innerHTML).toBe("<p>1</p><p>2</p>");
+  });
+
+  test("slot scope shadows an outer t-set and keeps explicit attributes reactive", async () => {
+    const value = signal("inside");
+    class Child {
+      static template = xml`<t t-call-slot="default" label="this.value()"/>`;
+      value = value;
+    }
+    class Parent {
+      static components = { Child };
+      static template = xml`
+        <t t-set="item" t-value="'outside'"/>
+        <Child t-slot-scope="item"><span t-out="item.label"/></Child>
+        <b t-out="item"/>`;
+    }
+    await mount(Parent, fixture);
+    expect(fixture.innerHTML).toBe("<span>inside</span><b>outside</b>");
+    value.set("updated");
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<span>updated</span><b>outside</b>");
+  });
+
+  test("slot t-props follows replacements and explicit attributes take priority", async () => {
+    const info = signal({ label: "A", count: 99 });
+    const count = signal(1);
+    class Child {
+      static template = xml`<t t-call-slot="default" t-props="this.info()" count="this.count()"/>`;
+      info = info;
+      count = count;
+    }
+    class Parent {
+      static components = { Child };
+      static template = xml`
+        <Child t-slot-scope="item">
+          <span><t t-out="item.label"/><t t-out="item.count"/></span>
+        </Child>`;
+    }
+    await mount(Parent, fixture);
+    const span = fixture.firstChild;
+    expect(fixture.textContent).toBe("A1");
+    info.set({ label: "B", count: 42 });
+    await nextTick();
+    expect(fixture.textContent).toBe("B1");
+    count.set(2);
+    await nextTick();
+    expect(fixture.textContent).toBe("B2");
+    expect(fixture.firstChild).toBe(span);
   });
 
   test("simple dynamic slot with slot scope", async () => {
@@ -1388,14 +1434,10 @@ describe("slots", () => {
   });
 
   test("slots in t-foreach and re-rendering", async () => {
+    const state = proxy({ val: "A" });
     class Child {
       static template = xml`<span><t t-out="this.state.val"/><t t-call-slot="default"/></span>`;
-      state = proxy({ val: "A" });
-      setup() {
-        observeInsertion(() => {
-          this.state.val = "B";
-        });
-      }
+      state = state;
     }
     class Parent {
       static components = { Child };
@@ -1409,23 +1451,20 @@ describe("slots", () => {
     await mount(Parent, fixture);
     expect(fixture.innerHTML).toBe("<div><span>A0</span><span>A1</span></div>");
 
-    await nextTick(); // wait for the changes triggered in mounted to be applied
+    state.val = "B";
+    await nextTick();
     expect(fixture.innerHTML).toBe("<div><span>B0</span><span>B1</span></div>");
   });
 
   test("slots in t-foreach with t-set and re-rendering", async () => {
+    const state = proxy({ val: "A" });
     class Child {
       static template = xml`
           <span>
             <t t-out="this.state.val"/>
             <t t-call-slot="default"/>
           </span>`;
-      state = proxy({ val: "A" });
-      setup() {
-        observeInsertion(() => {
-          this.state.val = "B";
-        });
-      }
+      state = state;
     }
     class ParentWidget {
       static components = { Child };
@@ -1441,7 +1480,8 @@ describe("slots", () => {
     await mount(ParentWidget, fixture);
     expect(fixture.innerHTML).toBe("<div><span>A0</span><span>A1</span></div>");
 
-    await nextTick(); // wait for changes triggered in mounted to be applied
+    state.val = "B";
+    await nextTick();
     expect(fixture.innerHTML).toBe("<div><span>B0</span><span>B1</span></div>");
   });
 
@@ -1897,8 +1937,6 @@ describe("slots", () => {
   });
 
   test("mix of slots, t-call, t-call with body, and giving own props child", async () => {
-    expect.assertions(11);
-
     class C {
       static template = xml`[C]<t t-call-slot="default" />`;
     }
@@ -1910,8 +1948,8 @@ describe("slots", () => {
 
     const subTemplate2 = xml`[sub2<t t-out="v"/>]`;
     const subTemplate1 = xml`[sub1]
-      <t t-set="dummy" t-value="this.validate"/>
-      <t t-call="${subTemplate2}" v="this.props.number"/>
+      <t t-set="number" t-value="this.number"/>
+      <t t-call="${subTemplate2}" v="number"/>
       `;
 
     let a: any;
@@ -1923,10 +1961,9 @@ describe("slots", () => {
         a = this;
       }
 
-      get validate() {
-        // we check here that the actual component was not lost somehow
-        expect(this === a).toBe(true);
-        return 1;
+      get number() {
+        expect(this).toBe(a);
+        return this.props.number;
       }
     }
 

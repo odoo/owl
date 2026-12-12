@@ -104,7 +104,7 @@ exports[`misc > global 1`] = `
       const ctx2 = callCtx(ctx1, {foo: () => ('aaa')}, null);
       const c2 = callTemplate(\`_callee-uses-foo\`, this, app, ctx2, node);
       const c3 = callTemplate(\`_callee-uses-foo\`, this, app, ctx1, node);
-      const ctx3 = tset(ctx1, \`foo\`, true, () => ('bbb'));
+      const ctx3 = tset(ctx1, \`foo\`, () => ('bbb'));
       const c4 = callTemplate(\`_callee-uses-foo\`, this, app, ctx3, node);
       const c5 = multi([c2, c3, c4]);
       return c5;

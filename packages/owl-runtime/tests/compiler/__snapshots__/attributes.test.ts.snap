@@ -460,7 +460,7 @@ exports[`attributes > from object variables set previously 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`o\`, true, () => ({a:'b'}));
+    const ctx1 = tset(ctx, \`o\`, () => ({a:'b'}));
     renderEffect(() => {
       b1.set(0, ctx1['o'].a);
     });
@@ -478,7 +478,7 @@ exports[`attributes > from variables set previously (no external node) 1`] = `
   let block1 = createBlock(\`<span block-attribute-0="class"/>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`abc\`, true, () => ('def'));
+    const ctx1 = tset(ctx, \`abc\`, () => ('def'));
     const b1 = block1();
     renderEffect(() => {
       b1.set(0, ctx1['abc']);
@@ -498,7 +498,7 @@ exports[`attributes > from variables set previously 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`abc\`, true, () => ('def'));
+    const ctx1 = tset(ctx, \`abc\`, () => ('def'));
     renderEffect(() => {
       b1.set(0, ctx1['abc']);
     });

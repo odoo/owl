@@ -12,7 +12,7 @@ exports[`components in t-out > simple list 1`] = `
       const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
       return c1;
     });
-    const ctx2 = tset(ctx1, \`blabla\`, false, lazy1);
+    const ctx2 = tset(ctx1, \`blabla\`, lazy1);
     const c2 = out(() => (ctx2['blabla']));
     return c2;
   }, false);

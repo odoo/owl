@@ -397,7 +397,7 @@ exports[`basics > t-set with a body expression can be passed in props, and then 
     const b2 = block2();
     return b2;
   });
-    const ctx1 = tset(ctx, \`abc\`, false, lazy1);
+    const ctx1 = tset(ctx, \`abc\`, lazy1);
     const c1 = component(this, ctx1, node, \`Child\`, () => ({val: ctx1['abc']}));
     b1.insert(0, c1);
     return b1;
@@ -432,7 +432,7 @@ exports[`basics > t-set with a body expression can be used as textual prop 1`] =
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`abc\`, false, \`42\`);
+    const ctx1 = tset(ctx, \`abc\`, \`42\`);
     const c1 = component(this, ctx1, node, \`Child\`, () => ({val: ctx1['abc']}));
     b1.insert(0, c1);
     return b1;
@@ -467,7 +467,7 @@ exports[`basics > t-set works  1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`val\`, true, () => (42));
+    const ctx1 = tset(ctx, \`val\`, () => (42));
     const c1 = component(this, ctx1, node, \`Child\`, () => ({val: ctx1['val']}));
     b1.insert(0, c1);
     return b1;

@@ -682,7 +682,7 @@ exports[`t-call > t-call-context: ComponentNode is not looked up in the context 
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const b2 = block2();
     b2.ref(0, createRef(ctx1['this'].myRef2, node));
-    const ctx2 = tset(ctx1, \`test\`, true, () => (3));
+    const ctx2 = tset(ctx1, \`test\`, () => (3));
     const b3 = block3();
     const c1 = out(() => (ctx2['test']));
     b3.insert(0, c1);
@@ -730,7 +730,7 @@ exports[`t-call > t-call-context: slots don't make component available again whe
   let { tset, out, makeSlots, component } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`dummy\`, true, () => (0));
+    const ctx1 = tset(ctx, \`dummy\`, () => (0));
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
     const c1 = out(() => (Object.keys(ctx2['this'])));
     return c1;
@@ -791,7 +791,7 @@ exports[`t-call > t-set inside t-call are not evaluated before being rendered 1`
     const ctx2 = callCtx(ctx, {}, () => {
     const c1 = out(() => (ctx['v']));
     const c2 = text(\` coucou \`);
-    const ctx1 = tset(ctx, \`v\`, true, () => (ctx['this'].f()));
+    const ctx1 = tset(ctx, \`v\`, () => (ctx['this'].f()));
     const c3 = out(() => (ctx1['v']));
     const c4 = multi([c1, c2, c3]);
     return c4;

@@ -220,11 +220,15 @@ See [the initialization examples](../../../../OWL4_DESIGN.md#synchronous-initial
 The closures of a compiled template (rows, branches, slots, render effects)
 are created once and run later. So the rendering context is never reassigned:
 
-- a `t-set` creates a new context layer in a new constant (`ctx2`, ...), where
-  its value is a getter computed in the previous layer (a `computed`: evaluated
-  when read, and kept up to date);
-- the attributes of a `t-call`, the scope of a slot and the attributes of a
-  slot are getters too;
+- each `t-set` extends the context. The compiler passes literal text, an
+  empty value or a lazy body directly. It wraps every `t-value` expression
+  in a function that closes over the preceding context, even when the
+  expression returns a callback.
+- `t-set`, `t-call` arguments and slot attributes share the same local
+  binding logic. Each expression becomes a computed getter. An own property
+  can shadow a getter on the parent context.
+- a slot with `t-props` computes its scope from the current input object.
+  Explicit attributes override spread keys.
 - a `t-model` expression is evaluated where it is used (it may designate
   another signal later).
 
@@ -234,11 +238,10 @@ are created once and run later. So the rendering context is never reassigned:
 - Updates are applied in the next microtask, not on the next animation frame.
 - A `t-set` does not leak out of a `t-if`, does not accumulate across loop
   iterations, and is only evaluated if it is read.
-- Refs are set when the template is instantiated, before the content is
-  inserted.
+- Refs publish on first visible insertion.
 - Components are created depth first (the vdom runtime created the children
   of a component before its grandchildren).
-- Not implemented: Portal `position`, `t-call-block`.
+- Owl 4 does not implement `t-call-block`.
 
 ## Next steps
 

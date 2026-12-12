@@ -205,7 +205,7 @@ exports[`simple templates, mostly static > inline template string with content i
   let { tset, out } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`v\`, true, () => (1));
+    const ctx1 = tset(ctx, \`v\`, () => (1));
     const c1 = out(() => (\`text\${ctx1['v']}\`));
     return c1;
   }

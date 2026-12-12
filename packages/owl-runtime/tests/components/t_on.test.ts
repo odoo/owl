@@ -111,7 +111,12 @@ describe("t-on", () => {
     const buttons = fixture.querySelectorAll("button");
     buttons[0].click();
     buttons[1].click();
-    expect(comp.otherState.vals).toStrictEqual(["a_nova_0_1", "b_nova_0_1"]);
+    expect(comp.otherState.vals).toStrictEqual(["a_nova_0", "b_nova_1"]);
+    comp.state.values.reverse();
+    await nextTick();
+    buttons[0].click();
+    buttons[1].click();
+    expect(comp.otherState.vals).toStrictEqual(["a_nova_0", "b_nova_1", "a_nova_1", "b_nova_0"]);
   });
 
   test("t-on method call in t-foreach", async () => {
@@ -163,7 +168,7 @@ describe("t-on", () => {
     const buttons = fixture.querySelectorAll("button");
     buttons[0].click();
     buttons[1].click();
-    expect(comp.otherState.vals).toStrictEqual(["2_2", "2_2"]);
+    expect(comp.otherState.vals).toStrictEqual(["0_0", "0_0"]);
   });
 
   test("t-on on components", async () => {

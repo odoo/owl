@@ -220,7 +220,7 @@ exports[`reactivity in lifecycle > Component is automatically subscribed to prox
   let { tset, component } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, true, () => (ctx['this'].notify()));
+    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const c1 = component(this, ctx1, node, \`Child\`, () => ({obj: ctx1['this'].obj, proxyObj: ctx1['this'].proxyObj}));
     return c1;
   }
@@ -234,7 +234,7 @@ exports[`reactivity in lifecycle > Component is automatically subscribed to prox
   let { tset, out, multi } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, true, () => (ctx['this'].notify()));
+    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const c1 = out(() => (ctx1['this'].props.obj.a));
     const c2 = out(() => (ctx1['this'].props.proxyObj.b));
     const c3 = multi([c1, c2]);
@@ -305,7 +305,7 @@ exports[`reactivity in lifecycle > can use a state hook 2 1`] = `
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, true, () => (ctx['this'].notify()));
+    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
     const c1 = out(() => (ctx1['this'].state.a));
     b1.insert(0, c1);
@@ -340,7 +340,7 @@ exports[`reactivity in lifecycle > change state while mounting component 1`] = `
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, true, () => (ctx['this'].notify()));
+    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
     const c1 = out(() => (ctx1['this'].state.val));
     b1.insert(0, c1);
@@ -374,7 +374,7 @@ exports[`reactivity in lifecycle > child re-renders when shared atom changes whi
   let { tset, text, out, multi } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`_\`, true, () => (ctx['this'].notify()));
+    const ctx1 = tset(ctx, \`_\`, () => (ctx['this'].notify()));
     const c1 = text(\`child:bv=\`);
     const c2 = out(() => (ctx1['this'].props.bv));
     const c3 = text(\`:a=\`);
@@ -414,7 +414,7 @@ exports[`reactivity in lifecycle > state changes in willUnmount do not trigger r
   let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, true, () => (ctx['this'].notify()));
+    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
     const c1 = out(() => (ctx1['this'].props.val));
     b1.insert(0, c1);

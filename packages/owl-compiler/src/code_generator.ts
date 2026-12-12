@@ -787,45 +787,34 @@ export class CodeGenerator {
   }
 
   genTSet(ast: ASTTSet) {
-    let value: string;
-    let isGetter: boolean;
+    let fallback: string | undefined;
     if (ast.body) {
       this.helpers.add("lazy");
       const body = ast.body;
       const bodyFn = this.genFunction("", () => this.genMulti(body));
-      const lazyValue = this.define("lazy", `lazy(${bodyFn})`);
-      if (ast.value) {
-        this.helpers.add("withDefault");
-        value = thunk(`withDefault(${this.expr(ast.value)}, ${lazyValue})`);
-        isGetter = true;
-      } else {
-        value = lazyValue;
-        isGetter = false;
-      }
+      fallback = this.define("lazy", `lazy(${bodyFn})`);
     } else if (ast.defaultValue) {
-      const defaultValue = toStringExpression(
+      fallback = toStringExpression(
         this.state.translate
           ? this.translate(ast.defaultValue, this.state.translationCtx)
           : ast.defaultValue
       );
-      if (ast.value) {
+    }
+
+    // Compile the expression in the previous layer so it can read the name it shadows.
+    let value = fallback ?? "null";
+    if (ast.value) {
+      let expr = this.expr(ast.value);
+      if (fallback) {
         this.helpers.add("withDefault");
-        value = thunk(`withDefault(${this.expr(ast.value)}, ${defaultValue})`);
-        isGetter = true;
-      } else {
-        value = defaultValue;
-        isGetter = false;
+        expr = `withDefault(${expr}, ${fallback})`;
       }
-    } else {
-      value = thunk(ast.value ? this.expr(ast.value) : "null");
-      isGetter = true;
+      value = thunk(expr);
     }
     this.helpers.add("tset");
-    // the value is computed in the previous layer, so that a t-set can refer to
-    // the value it shadows
     this.ctxVar = this.define(
       "ctx",
-      `tset(${this.ctxVar}, \`${ast.name}\`, ${isGetter}, ${value})`
+      `tset(${this.ctxVar}, ${toStringExpression(ast.name)}, ${value})`
     );
   }
 

@@ -194,7 +194,7 @@ exports[`lifecycle hooks > destroy new children before being mountged 1`] = `
     return c2;
   }]);
     const c4 = text(\`after\`);
-    const ctx1 = tset(ctx, \`noop\`, true, () => (ctx['this'].notify()));
+    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const c5 = multi([c1, c3, c4]);
     return c5;
   }

@@ -336,8 +336,8 @@ exports[`t-call (template calling) > inherit context 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`foo\`, true, () => (1));
-    const ctx2 = tset(ctx1, \`bar\`, true, () => (2));
+    const ctx1 = tset(ctx, \`foo\`, () => (1));
+    const ctx2 = tset(ctx1, \`bar\`, () => (2));
     const ctx3 = callCtx(ctx2, {bar: () => (ctx2['bar'])}, null);
     const c1 = callTemplate(\`sub\`, this, app, ctx3, node);
     b1.insert(0, c1);
@@ -542,7 +542,7 @@ exports[`t-call (template calling) > recursive template, part 4: with t-set recu
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`recursive_idx\`, true, () => (ctx['recursive_idx']+1));
+    const ctx1 = tset(ctx, \`recursive_idx\`, () => (ctx['recursive_idx']+1));
     const c1 = out(() => (ctx1['node'].val));
     b1.insert(0, c1);
     const c2 = out(() => (ctx1['recursive_idx']));
@@ -698,7 +698,7 @@ exports[`t-call (template calling) > scoped parameters 1`] = `
   return function template(ctx, node) {
     const b1 = block1();
     const ctx2 = callCtx(ctx, {}, () => {
-    const ctx1 = tset(ctx, \`foo\`, true, () => (42));
+    const ctx1 = tset(ctx, \`foo\`, () => (42));
     const c1 = text("");
     return c1;
   });
@@ -734,9 +734,9 @@ exports[`t-call (template calling) > scoped parameters, part 2 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`foo\`, true, () => (11));
+    const ctx1 = tset(ctx, \`foo\`, () => (11));
     const ctx3 = callCtx(ctx1, {foo: () => (43)}, () => {
-    const ctx2 = tset(ctx1, \`foo\`, true, () => (42));
+    const ctx2 = tset(ctx1, \`foo\`, () => (42));
     const c1 = out(() => (ctx2['foo']));
     return c1;
   });
@@ -1022,7 +1022,7 @@ exports[`t-call (template calling) > t-call with t-set inside and body text cont
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`val\`, false, \`yip yip\`);
+    const ctx1 = tset(ctx, \`val\`, \`yip yip\`);
     const ctx2 = callCtx(ctx1, {val: () => (ctx1['val'])}, null);
     const c1 = callTemplate(\`sub\`, this, app, ctx2, node);
     b1.insert(0, c1);
@@ -1059,7 +1059,7 @@ exports[`t-call (template calling) > t-call with t-set inside and outside 1`] = 
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = list(() => (ctx['list']), ctx, \`v\`, (ctx1) => (ctx1['v_index']), 0, (ctx1) => {
-    const ctx2 = tset(ctx1, \`val\`, true, () => (ctx1['v'].val));
+    const ctx2 = tset(ctx1, \`val\`, () => (ctx1['v'].val));
     const ctx3 = callCtx(ctx2, {'val3': () => (ctx2['val']*3)}, null);
     const c1 = callTemplate(\`sub\`, this, app, ctx3, node);
     return c1;
@@ -1097,7 +1097,7 @@ exports[`t-call (template calling) > t-call with t-set inside and outside. 2 1`]
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`w\`, true, () => ('fromwrapper'));
+    const ctx1 = tset(ctx, \`w\`, () => ('fromwrapper'));
     const ctx2 = callCtx(ctx1, {w: () => (ctx1['w']), list: () => (ctx1['list'])}, null);
     const c1 = callTemplate(\`main\`, this, app, ctx2, node);
     b1.insert(0, c1);
@@ -1117,7 +1117,7 @@ exports[`t-call (template calling) > t-call with t-set inside and outside. 2 2`]
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = list(() => (ctx['list']), ctx, \`v\`, (ctx1) => (ctx1['v_index']), 0, (ctx1) => {
-    const ctx2 = tset(ctx1, \`val\`, true, () => (ctx1['v'].val));
+    const ctx2 = tset(ctx1, \`val\`, () => (ctx1['v'].val));
     const ctx3 = callCtx(ctx2, {'val3': () => (ctx2['val']*3), w: () => (ctx2['w'])}, null);
     const c1 = callTemplate(\`sub\`, this, app, ctx3, node);
     return c1;
@@ -1157,13 +1157,13 @@ exports[`t-call (template calling) > t-call, conditional and t-set in t-call bod
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`v1\`, true, () => ('elif'));
+    const ctx1 = tset(ctx, \`v1\`, () => ('elif'));
     const c4 = toggle(() => (ctx1['v1']==='if') ? 0 : (ctx1['v1']==='elif') ? 1 : -1, [() => {
     const c1 = callTemplate(\`callee1\`, this, app, ctx1, node);
     return c1;
   }, () => {
     const ctx3 = callCtx(ctx1, {}, () => {
-      const ctx2 = tset(ctx1, \`v\`, true, () => ('success'));
+      const ctx2 = tset(ctx1, \`v\`, () => ('success'));
       const c2 = text("");
       return c2;
     });
@@ -1232,7 +1232,7 @@ exports[`t-call (template calling) > t-call-context and value in body 1`] = `
   
   return function template(ctx, node) {
     const ctx2 = callCtx(null, {this: () => (ctx['obj'])}, () => {
-    const ctx1 = tset(ctx, \`value2\`, true, () => (ctx['aaron']));
+    const ctx1 = tset(ctx, \`value2\`, () => (ctx['aaron']));
     const c1 = text("");
     return c1;
   });
@@ -1271,7 +1271,7 @@ exports[`t-call (template calling) > t-out inside t-call, with t-set outside 1`]
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`v\`, false, \`Hi\`);
+    const ctx1 = tset(ctx, \`v\`, \`Hi\`);
     const c1 = callTemplate(\`sub\`, this, app, ctx1, node);
     b1.insert(0, c1);
     return b1;
@@ -1307,7 +1307,7 @@ exports[`t-call (template calling) > values set in body are in call context 1`] 
   return function template(ctx, node) {
     const b1 = block1();
     const ctx2 = callCtx(ctx, {foo: () => ('ok')}, () => {
-    const ctx1 = tset(ctx, \`foo\`, true, () => ('ko'));
+    const ctx1 = tset(ctx, \`foo\`, () => ('ko'));
     const c1 = text("");
     return c1;
   });
@@ -1370,7 +1370,7 @@ exports[`t-call (template calling) > with unused setbody 1`] = `
   
   return function template(ctx, node) {
     const ctx2 = callCtx(ctx, {}, () => {
-    const ctx1 = tset(ctx, \`qux\`, true, () => (3));
+    const ctx1 = tset(ctx, \`qux\`, () => (3));
     const c1 = text("");
     return c1;
   });

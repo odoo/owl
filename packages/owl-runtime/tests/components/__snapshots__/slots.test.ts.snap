@@ -1000,8 +1000,8 @@ exports[`slots > mix of slots, t-call, t-call with body, and giving own props ch
   
   return function template(ctx, node) {
     const c1 = text(\`[sub1] \`);
-    const ctx1 = tset(ctx, \`dummy\`, true, () => (ctx['this'].validate));
-    const ctx2 = callCtx(ctx1, {v: () => (ctx1['this'].props.number)}, null);
+    const ctx1 = tset(ctx, \`number\`, () => (ctx['this'].number));
+    const ctx2 = callCtx(ctx1, {v: () => (ctx1['number'])}, null);
     const c2 = callTemplate(\`__template__1001\`, this, app, ctx2, node);
     const c3 = multi([c1, c2]);
     return c3;
@@ -2118,7 +2118,7 @@ exports[`slots > slot content is bound to caller (variation) 1`] = `
   
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const ctx2 = tset(ctx1, \`var\`, true, () => (1));
+    const ctx2 = tset(ctx1, \`var\`, () => (1));
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx2]);
     return b1;
@@ -2404,6 +2404,82 @@ exports[`slots > slot preserves properly parented relationship, even through t-c
 }"
 `;
 
+exports[`slots > slot scope shadows an outer t-set and keeps explicit attributes reactive 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { tset, out, makeSlots, component, multi } = helpers;
+  
+  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block2 = createBlock(\`<b><block-child-0/></b>\`);
+  
+  return function template(ctx, node) {
+    const ctx1 = tset(ctx, \`item\`, () => ('outside'));
+    const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
+    const b1 = block1();
+    const c1 = out(() => (ctx2['item'].label));
+    b1.insert(0, c1);
+    return b1;
+  }, __ctx: ctx1, __scope: "item"}});
+    const c2 = component(this, ctx1, node, \`Child\`, () => ({slots: slots1}));
+    const b2 = block2();
+    const c3 = out(() => (ctx1['item']));
+    b2.insert(0, c3);
+    const c4 = multi([c2, b2]);
+    return c4;
+  }
+}"
+`;
+
+exports[`slots > slot scope shadows an outer t-set and keeps explicit attributes reactive 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { callSlot } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = callSlot(ctx, node, 'default', {label: () => (ctx['this'].value())}, null, null);
+    return c1;
+  }
+}"
+`;
+
+exports[`slots > slot t-props follows replacements and explicit attributes take priority 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out, makeSlots, component } = helpers;
+  
+  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  
+  return function template(ctx, node) {
+    const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
+    const b1 = block1();
+    const c1 = out(() => (ctx1['item'].label));
+    b1.insert(0, c1);
+    const c2 = out(() => (ctx1['item'].count));
+    b1.insert(1, c2);
+    return b1;
+  }, __ctx: ctx, __scope: "item"}});
+    const c3 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+    return c3;
+  }
+}"
+`;
+
+exports[`slots > slot t-props follows replacements and explicit attributes take priority 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { callSlot } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = callSlot(ctx, node, 'default', {count: () => (ctx['this'].count())}, () => (ctx['this'].info()), null);
+    return c1;
+  }
+}"
+`;
+
 exports[`slots > slot with slot scope and t-props 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -2501,7 +2577,7 @@ exports[`slots > slots are properly bound to correct component 2`] = `
   
   return function template(ctx, node) {
     const c2 = callSlot(ctx, node, 'default', null, null, () => {
-    const ctx1 = tset(ctx, \`var\`, true, () => (1));
+    const ctx1 = tset(ctx, \`var\`, () => (1));
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx1]);
     const c1 = out(() => (ctx1['this'].state.value));
@@ -2618,7 +2694,7 @@ exports[`slots > slots are rendered with proper context, part 3 1`] = `
     const b1 = block1();
     const c3 = list(() => (ctx['this'].state.users), ctx, \`user\`, (ctx1) => (ctx1['user'].id), 15, (ctx1) => {
     const b2 = block2();
-    const ctx2 = tset(ctx1, \`userdescr\`, true, () => ('User '+ctx1['user'].name));
+    const ctx2 = tset(ctx1, \`userdescr\`, () => ('User '+ctx1['user'].name));
     const slots1 = makeSlots({'default': {__render: (ctx3, node) => {
       const c1 = out(() => (ctx3['userdescr']));
       return c1;
@@ -2663,7 +2739,7 @@ exports[`slots > slots are rendered with proper context, part 4 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`userdescr\`, true, () => ('User '+ctx['this'].state.user.name));
+    const ctx1 = tset(ctx, \`userdescr\`, () => ('User '+ctx['this'].state.user.name));
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
     const c1 = out(() => (ctx2['userdescr']));
     return c1;
@@ -2706,7 +2782,7 @@ exports[`slots > slots in slots, with vars 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`test\`, true, () => (ctx['this'].state.name));
+    const ctx1 = tset(ctx, \`test\`, () => (ctx['this'].state.name));
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
     const b2 = block2();
     const c1 = out(() => (ctx2['test']));
@@ -2867,7 +2943,7 @@ exports[`slots > slots in t-foreach with t-set and re-rendering 1`] = `
   return function template(ctx, node) {
     const b1 = block1();
     const c3 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, (ctx1) => {
-    const ctx2 = tset(ctx1, \`dummy\`, true, () => (ctx1['n_index']));
+    const ctx2 = tset(ctx1, \`dummy\`, () => (ctx1['n_index']));
     const slots1 = makeSlots({'default': {__render: (ctx3, node) => {
       const c1 = out(() => (ctx3['dummy']));
       return c1;
@@ -2950,7 +3026,7 @@ exports[`slots > t-set t-value in a slot 1`] = `
   return function template(ctx, node) {
     const b1 = block1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const ctx2 = tset(ctx1, \`rainbow\`, true, () => ('dash'));
+    const ctx2 = tset(ctx1, \`rainbow\`, () => ('dash'));
     const c1 = out(() => (ctx2['rainbow']));
     return c1;
   }, __ctx: ctx}});

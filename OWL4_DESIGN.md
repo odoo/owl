@@ -238,6 +238,22 @@ an arrow field on the parent and pass `save="this.save"`. An unrelated DOM
 binding can update without evaluating the child's props. Drop `.alike` from
 existing templates. Owl 4 accepts only `.bind` and `.translate`, one at a time.
 
+### Template locals
+
+A `t-set` introduces a name for the rest of the current block. Its expression
+can read an earlier binding of the same name. Each branch and loop iteration
+gets its own locals. An event handler sees the bindings in scope where it
+was defined, including later updates to their reactive inputs.
+
+For example, `<t t-set="price" t-value="price * this.rate()"/>` derives a
+local price from the outer one. Owl evaluates the expression on demand.
+Use a computed on the instance for a total across rows.
+
+Arguments to `t-call` and slot attributes follow the same lazy rule.
+A `t-slot-scope` can shadow an outer name. When `t-props` supplies the slot
+arguments, replacing the object updates the slot in place. Explicit
+attributes on `t-call-slot` take precedence over keys from `t-props`.
+
 ### Providing an instance without rendering it
 
 Use `new App({ providers: [Selection] })` to share an instance across roots.

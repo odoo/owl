@@ -1,5 +1,5 @@
-import { mount, useProps, xml } from "../../src";
-import { makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
+import { mount, signal, useProps, xml } from "../../src";
+import { makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
 
@@ -14,69 +14,68 @@ beforeEach(() => {
 // -----------------------------------------------------------------------------
 
 describe("t-set", () => {
-  test("t-set outside modified in t-if", async () => {
+  test("each active branch can shadow an outer local", async () => {
     class Comp {
       static template = xml`
-        <div>
-          <t t-set="iter" t-value="0"/>
-          <t t-set="flag" t-value="this.state.flag" />
-          <t t-if="flag === 'if'">
-            <t t-set="iter" t-value="2"/>
-          </t>
-          <t t-elif="flag === 'elif'">
-            <t t-set="iter" t-value="3"/>
-          </t>
-          <t t-else="">
-            <t t-set="iter" t-value="4"/>
-          </t>
-          <p><t t-out="iter"/></p>
-        </div>`;
-      state = { flag: "if" };
+        <t t-set="value" t-value="0"/>
+        <t t-set="flag" t-value="this.flag()"/>
+        <t t-if="flag === 'if'">
+          <t t-set="value" t-value="value + 2"/>
+          <b t-out="value"/>
+        </t>
+        <t t-elif="flag === 'elif'">
+          <t t-set="value" t-value="value + 3"/>
+          <b t-out="value"/>
+        </t>
+        <t t-else="">
+          <t t-set="value" t-value="value + 4"/>
+          <b t-out="value"/>
+        </t>
+        <p t-out="value"/>`;
+      flag = signal("if");
     }
     const comp = await mount(Comp, fixture);
-
-    expect(fixture.innerHTML).toBe("<div><p>2</p></div>");
-    comp.state.flag = "elif";
-    render(comp);
+    expect(fixture.innerHTML).toBe("<b>2</b><p>0</p>");
+    comp.flag.set("elif");
     await nextTick();
-    expect(fixture.innerHTML).toBe("<div><p>3</p></div>");
-    comp.state.flag = "false";
-    render(comp);
+    expect(fixture.innerHTML).toBe("<b>3</b><p>0</p>");
+    comp.flag.set("else");
     await nextTick();
-    expect(fixture.innerHTML).toBe("<div><p>4</p></div>");
+    expect(fixture.innerHTML).toBe("<b>4</b><p>0</p>");
   });
 
-  test("t-set in t-if", async () => {
-    // Weird that code block within 'if' leaks outside of it
-    // Python does the same
+  test("a local defined in a branch stays inside it", async () => {
     class Comp {
       static template = xml`
-        <div>
-          <t t-set="flag" t-value="this.state.flag" />
-          <t t-if="flag === 'if'">
-            <t t-set="iter" t-value="2"/>
-          </t>
-          <t t-elif="flag === 'elif'">
-            <t t-set="iter" t-value="3"/>
-          </t>
-          <t t-else="">
-            <t t-set="iter" t-value="4"/>
-          </t>
-          <p><t t-out="iter"/></p>
-        </div>`;
-      state = { flag: "if" };
+        <t t-if="this.visible()">
+          <t t-set="label">inside</t>
+          <b t-out="label"/>
+        </t>
+        <p t-out="label"/>`;
+      visible = signal(false);
     }
     const comp = await mount(Comp, fixture);
+    expect(fixture.innerHTML).toBe("<p></p>");
+    comp.visible.set(true);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<b>inside</b><p></p>");
+    comp.visible.set(false);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<p></p>");
+  });
 
-    expect(fixture.innerHTML).toBe("<div><p>2</p></div>");
-    comp.state.flag = "elif";
-    render(comp);
+  test("a callback stored in a local runs only when invoked", async () => {
+    class Comp {
+      static template = xml`
+        <t t-set="inc" t-value="() => this.count.set(this.count() + 1)"/>
+        <button t-on-click="inc" t-out="this.count()"/>`;
+      count = signal(0);
+    }
+    await mount(Comp, fixture);
+    expect(fixture.textContent).toBe("0");
+    fixture.querySelector("button")!.click();
     await nextTick();
-    expect(fixture.innerHTML).toBe("<div><p>3</p></div>");
-    comp.state.flag = "false";
-    render(comp);
-    await nextTick();
-    expect(fixture.innerHTML).toBe("<div><p>4</p></div>");
+    expect(fixture.textContent).toBe("1");
   });
 
   test("t-set can't alter component even if key in component", async () => {

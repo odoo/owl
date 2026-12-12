@@ -207,7 +207,7 @@ exports[`t-model directive > following a scope protecting directive (e.g. t-set)
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`admiral\`, true, () => ('Bruno'));
+    const ctx1 = tset(ctx, \`admiral\`, () => ('Bruno'));
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx1['this'].text).set(ev.target.value); }, ctx1]);
     renderEffect(() => {
       b1.set(0, modelExpr(ctx1['this'].text)());

@@ -1,5 +1,93 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`t-set > a callback stored in a local runs only when invoked 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { tset, callHandler, out } = helpers;
+  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['inc'], ctx, ev);
+  
+  let block1 = createBlock(\`<button block-handler-0="click"><block-child-0/></button>\`);
+  
+  return function template(ctx, node) {
+    const ctx1 = tset(ctx, \`inc\`, () => (()=>ctx['this'].count.set(ctx['this'].count()+1)));
+    const b1 = block1();
+    b1.set(0, [hdlr_fn1, ctx1]);
+    const c1 = out(() => (ctx1['this'].count()));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`t-set > a local defined in a branch stays inside it 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { tset, out, toggle, multi } = helpers;
+  
+  let block1 = createBlock(\`<b><block-child-0/></b>\`);
+  let block2 = createBlock(\`<p><block-child-0/></p>\`);
+  
+  return function template(ctx, node) {
+    const c2 = toggle(() => (ctx['this'].visible()) ? 0 : -1, [() => {
+    const ctx1 = tset(ctx, \`label\`, \`inside\`);
+    const b1 = block1();
+    const c1 = out(() => (ctx1['label']));
+    b1.insert(0, c1);
+    return b1;
+  }]);
+    const b2 = block2();
+    const c3 = out(() => (ctx['label']));
+    b2.insert(0, c3);
+    const c4 = multi([c2, b2]);
+    return c4;
+  }
+}"
+`;
+
+exports[`t-set > each active branch can shadow an outer local 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { tset, out, toggle, multi } = helpers;
+  
+  let block1 = createBlock(\`<b><block-child-0/></b>\`);
+  let block2 = createBlock(\`<b><block-child-0/></b>\`);
+  let block3 = createBlock(\`<b><block-child-0/></b>\`);
+  let block4 = createBlock(\`<p><block-child-0/></p>\`);
+  
+  return function template(ctx, node) {
+    const ctx1 = tset(ctx, \`value\`, () => (0));
+    const ctx2 = tset(ctx1, \`flag\`, () => (ctx1['this'].flag()));
+    const c4 = toggle(() => (ctx2['flag']==='if') ? 0 : (ctx2['flag']==='elif') ? 1 : 2, [() => {
+    const ctx3 = tset(ctx2, \`value\`, () => (ctx2['value']+2));
+    const b1 = block1();
+    const c1 = out(() => (ctx3['value']));
+    b1.insert(0, c1);
+    return b1;
+  }, () => {
+    const ctx4 = tset(ctx2, \`value\`, () => (ctx2['value']+3));
+    const b2 = block2();
+    const c2 = out(() => (ctx4['value']));
+    b2.insert(0, c2);
+    return b2;
+  }, () => {
+    const ctx5 = tset(ctx2, \`value\`, () => (ctx2['value']+4));
+    const b3 = block3();
+    const c3 = out(() => (ctx5['value']));
+    b3.insert(0, c3);
+    return b3;
+  }]);
+    const b4 = block4();
+    const c5 = out(() => (ctx2['value']));
+    b4.insert(0, c5);
+    const c6 = multi([c4, b4]);
+    return c6;
+  }
+}"
+`;
+
 exports[`t-set > slot setted value (with t-set) not accessible with t-out 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -10,11 +98,11 @@ exports[`t-set > slot setted value (with t-set) not accessible with t-out 1`] = 
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`iter\`, true, () => ('source'));
+    const ctx1 = tset(ctx, \`iter\`, () => ('source'));
     const c1 = out(() => (ctx1['iter']));
     b1.insert(0, c1);
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
-    const ctx3 = tset(ctx2, \`iter\`, true, () => ('inCall'));
+    const ctx3 = tset(ctx2, \`iter\`, () => ('inCall'));
     const c2 = text("");
     return c2;
   }, __ctx: ctx1}});
@@ -39,7 +127,7 @@ exports[`t-set > slot setted value (with t-set) not accessible with t-out 2`] = 
     const b1 = block1();
     const c1 = out(() => (ctx['iter']));
     b1.insert(0, c1);
-    const ctx1 = tset(ctx, \`iter\`, true, () => ('called'));
+    const ctx1 = tset(ctx, \`iter\`, () => ('called'));
     const c2 = out(() => (ctx1['iter']));
     b1.insert(1, c2);
     return b1;
@@ -59,7 +147,7 @@ exports[`t-set > slots with a t-set with a component in body 1`] = `
       const c1 = component(this, ctx1, node, \`C\`, () => ({}));
       return c1;
     });
-    const ctx2 = tset(ctx1, \`v\`, false, lazy1);
+    const ctx2 = tset(ctx1, \`v\`, lazy1);
     const c2 = text(\` in slot \`);
     const c3 = out(() => (ctx2['v']));
     const c4 = multi([c2, c3]);
@@ -115,7 +203,7 @@ exports[`t-set > slots with an t-set with a component in body 1`] = `
       const c2 = multi([c1, b1]);
       return c2;
     });
-    const ctx2 = tset(ctx1, \`v\`, false, lazy1);
+    const ctx2 = tset(ctx1, \`v\`, lazy1);
     const c3 = text(\` tea \`);
     const c4 = out(() => (ctx2['v']));
     const c5 = multi([c3, c4]);
@@ -167,7 +255,7 @@ exports[`t-set > slots with an unused t-set with a component in body 1`] = `
       const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
       return c1;
     });
-    const ctx2 = tset(ctx1, \`v\`, false, lazy1);
+    const ctx2 = tset(ctx1, \`v\`, lazy1);
     const c2 = text(\` in slot \`);
     return c2;
   }, __ctx: ctx}});
@@ -204,7 +292,7 @@ exports[`t-set > t-set can't alter component even if key in component 1`] = `
     const b1 = block1();
     const c1 = out(() => (ctx['this'].iter));
     b1.insert(0, c1);
-    const ctx1 = tset(ctx, \`iter\`, true, () => (5));
+    const ctx1 = tset(ctx, \`iter\`, () => (5));
     const c2 = out(() => (ctx1['this'].iter));
     b1.insert(1, c2);
     const c3 = out(() => (ctx1['iter']));
@@ -226,43 +314,11 @@ exports[`t-set > t-set can't alter component if key not in component 1`] = `
     const b1 = block1();
     const c1 = out(() => (ctx['this'].iter));
     b1.insert(0, c1);
-    const ctx1 = tset(ctx, \`iter\`, true, () => (5));
+    const ctx1 = tset(ctx, \`iter\`, () => (5));
     const c2 = out(() => (ctx1['this'].iter));
     b1.insert(1, c2);
     const c3 = out(() => (ctx1['iter']));
     b1.insert(2, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-set > t-set in t-if 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { tset, text, toggle, out } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><p><block-child-1/></p></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const ctx1 = tset(ctx, \`flag\`, true, () => (ctx['this'].state.flag));
-    const c4 = toggle(() => (ctx1['flag']==='if') ? 0 : (ctx1['flag']==='elif') ? 1 : 2, [() => {
-    const ctx2 = tset(ctx1, \`iter\`, true, () => (2));
-    const c1 = text("");
-    return c1;
-  }, () => {
-    const ctx3 = tset(ctx1, \`iter\`, true, () => (3));
-    const c2 = text("");
-    return c2;
-  }, () => {
-    const ctx4 = tset(ctx1, \`iter\`, true, () => (4));
-    const c3 = text("");
-    return c3;
-  }]);
-    b1.insert(0, c4);
-    const c5 = out(() => (ctx1['iter']));
-    b1.insert(1, c5);
     return b1;
   }
 }"
@@ -278,7 +334,7 @@ exports[`t-set > t-set not altered by child comp 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`iter\`, true, () => ('source'));
+    const ctx1 = tset(ctx, \`iter\`, () => ('source'));
     const c1 = out(() => (ctx1['iter']));
     b1.insert(0, c1);
     const c2 = component(this, ctx1, node, \`Childcomp\`, () => ({}));
@@ -302,44 +358,11 @@ exports[`t-set > t-set not altered by child comp 2`] = `
     const b1 = block1();
     const c1 = out(() => (ctx['this'].iter));
     b1.insert(0, c1);
-    const ctx1 = tset(ctx, \`iter\`, true, () => ('called'));
+    const ctx1 = tset(ctx, \`iter\`, () => ('called'));
     const c2 = out(() => (ctx1['this'].iter));
     b1.insert(1, c2);
     const c3 = out(() => (ctx1['iter']));
     b1.insert(2, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-set > t-set outside modified in t-if 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { tset, text, toggle, out } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><p><block-child-1/></p></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const ctx1 = tset(ctx, \`iter\`, true, () => (0));
-    const ctx2 = tset(ctx1, \`flag\`, true, () => (ctx1['this'].state.flag));
-    const c4 = toggle(() => (ctx2['flag']==='if') ? 0 : (ctx2['flag']==='elif') ? 1 : 2, [() => {
-    const ctx3 = tset(ctx2, \`iter\`, true, () => (2));
-    const c1 = text("");
-    return c1;
-  }, () => {
-    const ctx4 = tset(ctx2, \`iter\`, true, () => (3));
-    const c2 = text("");
-    return c2;
-  }, () => {
-    const ctx5 = tset(ctx2, \`iter\`, true, () => (4));
-    const c3 = text("");
-    return c3;
-  }]);
-    b1.insert(0, c4);
-    const c5 = out(() => (ctx2['iter']));
-    b1.insert(1, c5);
     return b1;
   }
 }"
@@ -359,7 +382,7 @@ exports[`t-set > t-set with a component in body 1`] = `
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   });
-    const ctx1 = tset(ctx, \`v\`, false, lazy1);
+    const ctx1 = tset(ctx, \`v\`, lazy1);
     const c2 = out(() => (ctx1['v']));
     b1.insert(0, c2);
     return b1;
@@ -395,7 +418,7 @@ exports[`t-set > t-set with something in body 1`] = `
     const b2 = block2();
     return b2;
   });
-    const ctx1 = tset(ctx, \`v\`, false, lazy1);
+    const ctx1 = tset(ctx, \`v\`, lazy1);
     const c1 = out(() => (ctx1['v']));
     b1.insert(0, c1);
     return b1;

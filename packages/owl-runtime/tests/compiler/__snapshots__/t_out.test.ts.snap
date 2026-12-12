@@ -210,7 +210,7 @@ exports[`t-out > t-out bdom 1`] = `
     const b2 = block2();
     return b2;
   });
-    const ctx1 = tset(ctx, \`var\`, false, lazy1);
+    const ctx1 = tset(ctx, \`var\`, lazy1);
     const c1 = out(() => (ctx1['var']));
     b1.insert(0, c1);
     return b1;
@@ -361,7 +361,7 @@ exports[`t-out > t-out switch markup on bdom 1`] = `
     const b2 = block2();
     return b2;
   });
-    const ctx1 = tset(ctx, \`bdom\`, false, lazy1);
+    const ctx1 = tset(ctx, \`bdom\`, lazy1);
     const c3 = toggle(() => (ctx1['hasBdom']) ? 0 : 1, [() => {
     const b3 = block3();
     const c1 = out(() => (ctx1['bdom']));

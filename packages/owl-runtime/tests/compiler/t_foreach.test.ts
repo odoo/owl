@@ -1,11 +1,11 @@
 import {
-  renderToBdom,
+  nextTick,
   renderToString,
   snapshotEverything,
   TestContext,
   makeTestFixture,
 } from "../helpers";
-import { mount, patch } from "../../src/blockdom";
+import { mount, signal, xml } from "../../src";
 
 snapshotEverything();
 
@@ -31,28 +31,24 @@ describe("t-foreach", () => {
   });
 
   test("t-key on t-foreach", async () => {
-    const template = `
+    class List {
+      static template = xml`
         <div>
-          <t t-foreach="things" t-as="thing" t-key="thing">
-            <span/>
+          <t t-foreach="this.things()" t-as="thing" t-key="thing">
+            <span t-out="thing"/>
           </t>
         </div>`;
-
+      things = signal([1, 2]);
+    }
     const fixture = makeTestFixture();
-
-    const vnode1 = renderToBdom(template, { things: [1, 2] });
-    mount(vnode1, fixture);
-    let elm = fixture;
-    expect(elm.innerHTML).toBe("<div><span></span><span></span></div>");
-    const first = elm.querySelectorAll("span")[0];
-    const second = elm.querySelectorAll("span")[1];
-
-    const vnode2 = renderToBdom(template, { things: [2, 1] });
-    patch(vnode1, vnode2);
-
-    expect(elm.innerHTML).toBe("<div><span></span><span></span></div>");
-    expect(first).toBe(elm.querySelectorAll("span")[1]);
-    expect(second).toBe(elm.querySelectorAll("span")[0]);
+    const list = await mount(List, fixture);
+    const [first, second] = fixture.querySelectorAll("span");
+    expect(fixture.textContent).toBe("12");
+    list.things.set([2, 1]);
+    await nextTick();
+    expect(fixture.textContent).toBe("21");
+    expect(fixture.querySelectorAll("span")[0]).toBe(second);
+    expect(fixture.querySelectorAll("span")[1]).toBe(first);
   });
 
   test("simple iteration (in a node)", () => {
@@ -311,6 +307,6 @@ test("t-foreach with loops and multiple t-set", () => {
     </t>
     After:<t t-out="a"/>,<t t-out="b"/>`;
   expect(renderToString(template, {}).replaceAll(/\s/g, "")).toBe(
-    "|InnerLoop:11,1||InnerLoop:12,2||OuterLoop:12,2||InnerLoop:23,1||InnerLoop:24,2||OuterLoop:24,2|After:24,"
+    "|InnerLoop:11,1||InnerLoop:11,1||OuterLoop:10,0||InnerLoop:11,1||InnerLoop:11,1||OuterLoop:10,0|After:0,"
   );
 });

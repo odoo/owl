@@ -130,7 +130,7 @@ describe("t-set", () => {
     expect(renderToString(template)).toBe("<div>3</div>");
   });
 
-  test("t-set should reuse variable if possible", () => {
+  test("a later t-set in one row cannot affect the next row", () => {
     const template = `
         <div>
           <t t-set="v" t-value="1"/>
@@ -139,7 +139,7 @@ describe("t-set", () => {
               <t t-set="v" t-value="elem"/>
           </div>
         </div>`;
-    const expected = "<div><div><span>v1</span></div><div><span>va</span></div></div>";
+    const expected = "<div><div><span>v1</span></div><div><span>v1</span></div></div>";
     expect(renderToString(template, { list: ["a", "b"] })).toBe(expected);
   });
 
@@ -157,41 +157,18 @@ describe("t-set", () => {
     expect(renderToString(template, { somevariable: 43 })).toBe("<div>45</div>");
   });
 
-  test("t-set, t-if, and mix of expression/body lookup, 1", () => {
+  test("conditional expression and body locals leave the caller unchanged", () => {
     const template = `
-        <div>
-          <t t-if="flag" t-set="ourvar">1</t>
-          <t t-else="" t-set="ourvar" t-value="0"></t>
-          <t t-out="ourvar"/>
-        </div>`;
-
-    expect(renderToString(template, { flag: true })).toBe("<div>1</div>");
-    expect(renderToString(template, { flag: false })).toBe("<div>0</div>");
+      <t t-if="flag" t-set="label">yes</t>
+      <t t-else="" t-set="label" t-value="0"/>
+      <t t-out="label"/>`;
+    for (const flag of [true, false]) {
+      expect(renderToString(template, { flag })).toBe("");
+      expect(renderToString(template, { flag, label: "outer" })).toBe("outer");
+    }
   });
 
-  test("t-set, t-if, and mix of expression/body lookup, 2", () => {
-    const template = `
-        <div>
-          <t t-if="flag" t-set="ourvar" t-value="1"></t>
-          <t t-else="" t-set="ourvar">0</t>
-          <t t-out="ourvar"/>
-        </div>`;
-
-    expect(renderToString(template, { flag: true })).toBe("<div>1</div>");
-    expect(renderToString(template, { flag: false })).toBe("<div>0</div>");
-  });
-
-  test("t-set, t-if, and mix of expression/body lookup, 3", () => {
-    const template = `
-          <t t-if="flag" t-set="ourvar" t-value="1"></t>
-          <t t-else="" t-set="ourvar">0</t>
-          <t t-out="ourvar"/>`;
-
-    expect(renderToString(template, { flag: true })).toBe("1");
-    expect(renderToString(template, { flag: false })).toBe("0");
-  });
-
-  test("t-set body is evaluated immediately", () => {
+  test("a t-set body captures the locals at its definition", () => {
     const template = `
         <div>
           <t t-set="v1" t-value="'before'"/>
@@ -202,7 +179,7 @@ describe("t-set", () => {
           <t t-out="v2"/>
         </div>`;
 
-    expect(renderToString(template)).toBe("<div><span>after</span></div>");
+    expect(renderToString(template)).toBe("<div><span>before</span></div>");
   });
 
   test("t-set with t-value (falsy) and body", () => {
@@ -218,7 +195,7 @@ describe("t-set", () => {
           <t t-out="v2"/>
         </div>`;
 
-    expect(renderToString(template)).toBe("<div><span>after</span></div>");
+    expect(renderToString(template)).toBe("<div><span>before</span></div>");
   });
 
   test("t-set with t-value (truthy) and body", () => {
@@ -237,52 +214,26 @@ describe("t-set", () => {
     expect(renderToString(template)).toBe("<div>Truthy</div>");
   });
 
-  test("t-set outside modified in t-foreach", async () => {
+  test("each row reads the outer value before shadowing it", () => {
     const template = `
-      <div>
-        <t t-set="iter" t-value="0"/>
-        <t t-foreach="['a','b']" t-as="val" t-key="val">
-          <p>InLoop: <t t-out="iter"/></p>
-          <t t-set="iter" t-value="iter + 1"/>
-        </t>
-        <p>EndLoop: <t t-out="iter"/></p>
-      </div>
-    `;
-    expect(renderToString(template)).toBe(
-      "<div><p>InLoop: 0</p><p>InLoop: 1</p><p>EndLoop: 2</p></div>"
-    );
+      <t t-set="n" t-value="10"/>
+      <t t-foreach="[1, 2]" t-as="val" t-key="val">
+        <t t-set="n" t-value="n + val"/>
+        <p t-out="n"/>
+      </t>
+      <p t-out="n"/>`;
+    expect(renderToString(template)).toBe("<p>11</p><p>12</p><p>10</p>");
   });
 
-  test("t-set outside modified in t-foreach increment-after operator", async () => {
+  test("an unused local expression never runs", () => {
     const template = `
-      <div>
-        <t t-set="iter" t-value="0"/>
-        <t t-foreach="['a','b']" t-as="val" t-key="val">
-          <p>InLoop: <t t-out="iter"/></p>
-          <t t-set="iter" t-value="iter++"/>
-        </t>
-        <p>EndLoop: <t t-out="iter"/></p>
-      </div>
-    `;
-    expect(renderToString(template)).toBe(
-      "<div><p>InLoop: 0</p><p>InLoop: 0</p><p>EndLoop: 0</p></div>"
-    );
-  });
-
-  test("t-set outside modified in t-foreach increment-before operator", async () => {
-    const template = `
-      <div>
-        <t t-set="iter" t-value="0"/>
-        <t t-foreach="['a','b']" t-as="val" t-key="val">
-          <p>InLoop: <t t-out="iter"/></p>
-          <t t-set="iter" t-value="++iter"/>
-        </t>
-        <p>EndLoop: <t t-out="iter"/></p>
-      </div>
-    `;
-    expect(renderToString(template)).toBe(
-      "<div><p>InLoop: 0</p><p>InLoop: 1</p><p>EndLoop: 2</p></div>"
-    );
+      <t t-foreach="[1, 2]" t-as="val" t-key="val">
+        <t t-set="unused" t-value="increment()"/>
+        <p t-out="val"/>
+      </t>`;
+    let calls = 0;
+    expect(renderToString(template, { increment: () => ++calls })).toBe("<p>1</p><p>2</p>");
+    expect(calls).toBe(0);
   });
 
   test("t-set can't alter from within callee", async () => {
@@ -325,7 +276,7 @@ describe("t-set", () => {
     );
   });
 
-  test("t-set after a dom element is executed before event handlers", async () => {
+  test("a handler sees the local in scope at its definition", async () => {
     let received: number | undefined;
     class Root {
       static template = xml`
@@ -339,6 +290,6 @@ describe("t-set", () => {
 
     await mount(Root, fixture);
     fixture.querySelector("button")!.click();
-    expect(received).toBe(2);
+    expect(received).toBe(1);
   });
 });

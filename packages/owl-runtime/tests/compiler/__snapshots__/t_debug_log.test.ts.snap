@@ -65,10 +65,10 @@ exports[`debugging > t-debug: interaction with t-set 1`] = `
   
   return function template(ctx, node) {
     debugger;
-    const ctx1 = tset(ctx, \`foo\`, true, () => (42));
+    const ctx1 = tset(ctx, \`foo\`, () => (42));
     const c1 = text("");
     debugger;
-    const ctx2 = tset(ctx1, \`bar\`, true, () => (49));
+    const ctx2 = tset(ctx1, \`bar\`, () => (49));
     const c2 = text("");
     const b1 = block1();
     const c3 = out(() => (ctx2['foo']+ctx2['bar']));
@@ -89,7 +89,7 @@ exports[`debugging > t-log 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`foo\`, true, () => (42));
+    const ctx1 = tset(ctx, \`foo\`, () => (42));
     console.log(ctx1['foo']+3);
     return b1;
   }
@@ -106,10 +106,10 @@ exports[`debugging > t-log: interaction with t-set 1`] = `
   
   return function template(ctx, node) {
     console.log(ctx['foo']);
-    const ctx1 = tset(ctx, \`foo\`, true, () => (42));
+    const ctx1 = tset(ctx, \`foo\`, () => (42));
     const c1 = text("");
     console.log(ctx1['bar']);
-    const ctx2 = tset(ctx1, \`bar\`, true, () => (49));
+    const ctx2 = tset(ctx1, \`bar\`, () => (49));
     const c2 = text("");
     const b1 = block1();
     const c3 = out(() => (ctx2['foo']+ctx2['bar']));

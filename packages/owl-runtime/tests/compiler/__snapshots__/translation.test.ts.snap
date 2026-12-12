@@ -7,7 +7,7 @@ exports[`translation context > body of t-sets are translated in context 1`] = `
   let { tset, text, out, multi } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`label\`, false, \`traduit\`);
+    const ctx1 = tset(ctx, \`label\`, \`traduit\`);
     const c1 = text("");
     const c2 = out(() => (ctx1['label']));
     const c3 = multi([c1, c2]);
@@ -159,7 +159,7 @@ exports[`translation support > body of t-sets are translated 1`] = `
   let { tset, out } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`label\`, false, \`translated\`);
+    const ctx1 = tset(ctx, \`label\`, \`translated\`);
     const c1 = out(() => (ctx1['label']));
     return c1;
   }
@@ -173,7 +173,7 @@ exports[`translation support > body of t-sets inside translation=off are not tra
   let { tset, text, out, multi } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`label\`, false, \`untranslated\`);
+    const ctx1 = tset(ctx, \`label\`, \`untranslated\`);
     const c1 = text("");
     const c2 = out(() => (ctx1['label']));
     const c3 = multi([c1, c2]);
@@ -189,7 +189,7 @@ exports[`translation support > body of t-sets inside translation=off are not tra
   let { tset, text, out, multi } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`label\`, false, \`untranslated\`);
+    const ctx1 = tset(ctx, \`label\`, \`untranslated\`);
     const c1 = text("");
     const c2 = out(() => (ctx1['label']));
     const c3 = multi([c1, c2]);
@@ -211,7 +211,7 @@ exports[`translation support > body of t-sets with html content are translated 1
     const b1 = block1();
     return b1;
   });
-    const ctx1 = tset(ctx, \`label\`, false, lazy1);
+    const ctx1 = tset(ctx, \`label\`, lazy1);
     const c1 = out(() => (ctx1['label']));
     return c1;
   }
@@ -233,7 +233,7 @@ exports[`translation support > body of t-sets with text and html content are tra
     const c2 = multi([c1, b1]);
     return c2;
   });
-    const ctx1 = tset(ctx, \`label\`, false, lazy1);
+    const ctx1 = tset(ctx, \`label\`, lazy1);
     const c3 = out(() => (ctx1['label']));
     return c3;
   }
@@ -303,7 +303,7 @@ exports[`translation support > t-set and falsy t-value: t-body are translated 1`
   let { withDefault, tset, out } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`label\`, true, () => (withDefault(false, \`translated\`)));
+    const ctx1 = tset(ctx, \`label\`, () => (withDefault(false, \`translated\`)));
     const c1 = out(() => (ctx1['label']));
     return c1;
   }

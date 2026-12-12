@@ -487,7 +487,7 @@ exports[`t-if > t-set, then t-if 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`title\`, true, () => ('test'));
+    const ctx1 = tset(ctx, \`title\`, () => ('test'));
     const c2 = toggle(() => (ctx1['title']) ? 0 : -1, [() => {
     const c1 = out(() => (ctx1['title']));
     return c1;
@@ -509,8 +509,8 @@ exports[`t-if > t-set, then t-if, part 2 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`y\`, true, () => (true));
-    const ctx2 = tset(ctx1, \`x\`, true, () => (ctx1['y']));
+    const ctx1 = tset(ctx, \`y\`, () => (true));
+    const ctx2 = tset(ctx1, \`x\`, () => (ctx1['y']));
     const c1 = toggle(() => (ctx2['x']) ? 0 : -1, [() => {
     const b2 = block2();
     return b2;
@@ -533,8 +533,8 @@ exports[`t-if > t-set, then t-if, part 3 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`y\`, true, () => (false));
-    const ctx2 = tset(ctx1, \`x\`, true, () => (ctx1['y']));
+    const ctx1 = tset(ctx, \`y\`, () => (false));
+    const ctx2 = tset(ctx1, \`x\`, () => (ctx1['y']));
     const c1 = toggle(() => (ctx2['x']) ? 0 : (!ctx2['x']) ? 1 : -1, [() => {
     const b2 = block2();
     return b2;

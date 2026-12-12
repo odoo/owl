@@ -1,4 +1,3 @@
-import { nodeOf } from "../helpers";
 import { Scope, STATUS } from "@odoo/owl-core";
 import { describe, expect, test } from "vitest";
 import {
@@ -15,6 +14,7 @@ import {
 } from "../../src";
 import { markup } from "../../src/utils";
 import {
+  children,
   elem,
   getConsoleOutput,
   makeTestFixture,
@@ -765,12 +765,12 @@ describe("basics", () => {
       state = proxy({ flag: false });
     }
     const parent = await mount(Parent, fixture);
-    const child = [...nodeOf(parent).children][0].instance as any;
+    const child = children(parent)[0] as any;
     expect(fixture.innerHTML).toBe(`<div><h2>noo</h2><span><span>child</span></span></div>`);
 
     parent.state.flag = true;
     await nextTick();
-    expect([...nodeOf(parent).children][0].instance).toBe(child);
+    expect(children(parent)[0]).toBe(child);
     expect(child.scope.status).toBe(STATUS.MOUNTED);
     expect(fixture.innerHTML).toBe(
       `<div><h1>hey</h1><span><span>child</span></span><span>test</span></div>`
@@ -893,7 +893,7 @@ describe("basics", () => {
     }
 
     const parent = await mount(Parent, fixture);
-    expect(nodeOf(parent).children.size).toStrictEqual(1);
+    expect(children(parent).length).toStrictEqual(1);
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
@@ -904,7 +904,7 @@ describe("basics", () => {
     parent.ifVar = false;
     render(parent);
     await nextTick();
-    expect(nodeOf(parent).children.size).toStrictEqual(0);
+    expect(children(parent).length).toStrictEqual(0);
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:willUnmount",
@@ -928,7 +928,7 @@ describe("basics", () => {
     }
 
     const parent = await mount(Parent, fixture);
-    expect(nodeOf(parent).children.size).toStrictEqual(1);
+    expect(children(parent).length).toStrictEqual(1);
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
@@ -939,7 +939,7 @@ describe("basics", () => {
     parent.keyVar = 2;
     render(parent);
     await nextTick();
-    expect(nodeOf(parent).children.size).toStrictEqual(1);
+    expect(children(parent).length).toStrictEqual(1);
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",

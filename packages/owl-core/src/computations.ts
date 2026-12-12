@@ -83,8 +83,7 @@ export enum ComputationFlags {
   // executed computation is notified.
   RUNNING = 64,
   DIRTY = 128,
-  // A getter read an unavailable dependency, or a render effect is waiting
-  // at its loading boundary.
+  // A getter read an unavailable dependency.
   BLOCKED = 256,
 }
 

@@ -1,4 +1,8 @@
 import {
+  App,
+  effect,
+  onCleanup,
+  onError,
   Loading,
   computed,
   mount,
@@ -298,4 +302,105 @@ describe("synchronous setup", () => {
     expect(cleanup).toHaveBeenCalledTimes(1);
     expect(fixture.childNodes).toHaveLength(0);
   });
+});
+
+test("a render run owns its nested effects and releases them before retry or removal", async () => {
+  const events: string[] = [];
+  class Screen {
+    static template = xml`<i t-if="this.show()" t-out="this.read()"/>`;
+    show = signal(true);
+    value = signal(0);
+    extra = signal("a");
+
+    read() {
+      const value = this.value();
+      onCleanup(() => events.push("release " + value));
+      effect(() => {
+        events.push(value + this.extra());
+      });
+      return value;
+    }
+  }
+  const screen = await mount(Screen, fixture);
+  expect(events).toEqual(["0a"]);
+  screen.extra.set("b");
+  screen.value.set(1);
+  await nextTick();
+  expect(events).toEqual(["0a", "release 0", "1b"]);
+  screen.show.set(false);
+  screen.extra.set("c");
+  await nextTick();
+  expect(events).toEqual(["0a", "release 0", "1b", "release 1"]);
+});
+
+test("a row owns resources created when its template is built, independently of list updates", async () => {
+  const events: string[] = [];
+  class Screen {
+    static template = xml`<i t-foreach="this.ids()" t-as="id" t-key="id" t-ref="this.ref(id)"/>`;
+    ids = signal([1, 2]);
+    ref(id: number) {
+      events.push("create " + id);
+      onCleanup(() => events.push("release " + id));
+      return signal.ref();
+    }
+  }
+  const app = new App();
+  const screen = await app.createRoot(Screen).mount(fixture);
+  screen.ids.set([2, 1]);
+  await nextTick();
+  expect(events).toEqual(["create 1", "create 2"]);
+  screen.ids.set([2]);
+  await nextTick();
+  expect(events).toEqual(["create 1", "create 2", "release 1"]);
+  app.destroy();
+  expect(events).toEqual(["create 1", "create 2", "release 1", "release 2"]);
+});
+
+test("a suspended binding releases partial work before the fallback and owns the retry", async () => {
+  const pending = makeDeferred<number>();
+  const cleanup = vi.fn();
+  class Screen {
+    static components = { Loading };
+    static template = xml`<Loading><t t-set-slot="fallback">wait</t><i t-out="this.read()"/></Loading>`;
+    value = computed(() => pending);
+    read() {
+      onCleanup(cleanup);
+      return this.value();
+    }
+  }
+  const app = new App();
+  await app.createRoot(Screen).mount(fixture);
+  expect(fixture.textContent).toBe("wait");
+  expect(cleanup).toHaveBeenCalledTimes(1);
+  pending.resolve(42);
+  await nextTick();
+  expect(fixture.textContent).toBe("42");
+  expect(cleanup).toHaveBeenCalledTimes(1);
+  app.destroy();
+  expect(cleanup).toHaveBeenCalledTimes(2);
+});
+
+test("a throwing cleanup still releases sibling branches and the host", async () => {
+  const events: string[] = [];
+  class Screen {
+    static template = xml`<b t-if="true" t-out="this.first()"/><i t-if="true" t-out="this.second()"/>`;
+    setup() {
+      onError((error) => events.push(error.message));
+      onCleanup(() => events.push("host"));
+    }
+    first() {
+      onCleanup(() => {
+        throw new Error("failed");
+      });
+      return 1;
+    }
+    second() {
+      onCleanup(() => events.push("second"));
+      return 2;
+    }
+  }
+  const app = new App();
+  await app.createRoot(Screen).mount(fixture);
+  app.destroy();
+  expect(events).toEqual(["failed", "second", "host"]);
 });

@@ -1,9 +1,16 @@
-import { OwlError, Scope, STATUS, useScope } from "@odoo/owl-core";
+import { OwlError, Scope, useScope } from "@odoo/owl-core";
 import type { App } from "./app";
 import type { ComponentConstructor } from "./component";
 import { defaultSlot } from "./rendering/template_helpers";
-import { Content, create, Owner } from "./rendering/content";
-import { handleError } from "./rendering/error_handling";
+import {
+  attach,
+  Content,
+  create,
+  disposeTree,
+  LoadingRegion,
+  RenderOwner,
+  unmountTree,
+} from "./rendering/content";
 
 type LifecycleHook = Function;
 
@@ -13,23 +20,24 @@ export class ComponentNode extends Scope {
   props: Record<string, any>;
   parent: ComponentNode | null;
   root: ComponentNode;
-  children: Set<ComponentNode> = new Set();
-  owner!: Owner;
+  children?: Set<RenderOwner>;
+  depth = 0;
+  boundary?: LoadingRegion;
   template!: Function;
   content: Content | null = null;
   validateProps?: ((props: Record<string, any>) => void)[];
   // Fired right after `props` is applied to `node.props`, so reactive prop
   // notifications happen once the new values are observable.
-  propsUpdated: LifecycleHook[] = [];
-  willUnmount: LifecycleHook[] = [];
-  mounted: LifecycleHook[] = [];
+  propsUpdated?: LifecycleHook[];
+  willUnmount?: LifecycleHook[];
+  mounted?: LifecycleHook[];
 
   constructor(
     C: ComponentConstructor,
     props: Record<string, any>,
     app: App,
     outer: Scope,
-    parentOwner: Owner | null = null
+    parentOwner: RenderOwner | null = null
   ) {
     super(app, outer);
     const parent = parentOwner?.node ?? null;
@@ -38,8 +46,12 @@ export class ComponentNode extends Scope {
     this.componentName = C.name;
     this.props = props;
     this.initialize(C);
-    this.owner = new Owner(this, parentOwner, false);
-    parent?.children.add(this);
+    if (parentOwner) attach(parentOwner, this);
+  }
+
+  // The host of a component's own template is the component itself.
+  get node() {
+    return this;
   }
 
   protected setupInstance(instance: object, C: ComponentConstructor) {
@@ -50,7 +62,7 @@ export class ComponentNode extends Scope {
 
   renderContent(): Content {
     const ctx = { this: this.instance, __owl__: this };
-    const content = create(this.owner, () => this.template.call(this.instance, ctx, this));
+    const content = create(this, () => this.template.call(this.instance, ctx, this));
     this.content = content;
     return content;
   }
@@ -62,42 +74,14 @@ export class ComponentNode extends Scope {
       for (const validate of this.validateProps) validate(props);
     }
     this.props = props;
-    for (const update of this.propsUpdated) update();
-  }
-
-  // ---------------------------------------------------------------------------
-  // lifecycle
-  // ---------------------------------------------------------------------------
-
-  /** Calls the willUnmount hooks of this subtree, parents first. */
-  unmount() {
-    if (this.status === STATUS.MOUNTED) {
-      for (const cb of this.willUnmount) {
-        try {
-          cb();
-        } catch (error) {
-          handleError({ node: this, error });
-        }
-      }
-    }
-    this.owner?.unmount();
-  }
-
-  /** Disposes the render effects and destroys this subtree, children first. */
-  dispose() {
-    if (this.status >= STATUS.DESTROYED) {
-      return;
-    }
-    this.owner?.dispose();
-    this.finalize((e) => handleError({ error: e, node: this }));
-    this.parent?.children.delete(this);
+    if (this.propsUpdated) for (const update of this.propsUpdated) update();
   }
 
   /** Unmounts, removes and disposes this component. */
   destroy() {
-    this.unmount();
+    unmountTree(this);
     this.content?.remove();
-    this.dispose();
+    disposeTree(this);
   }
 }
 

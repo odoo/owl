@@ -1,4 +1,4 @@
-import { OwlError } from "@odoo/owl-core";
+import { addCleanup, getOwner, OwlError } from "@odoo/owl-core";
 import {
   attrsSetter,
   attrsUpdater,
@@ -11,7 +11,6 @@ import {
 import { config } from "./config";
 import { createEventHandler } from "./events";
 import type { Content } from "../rendering/content";
-import { addCleanup } from "../rendering/content";
 import { toText } from "./text";
 
 const getDescriptor = (o: any, p: any) => Object.getOwnPropertyDescriptor(o, p)!;
@@ -557,7 +556,8 @@ function createBlockClass(template: HTMLElement, ctx: BlockCtx): BlockClass {
       // unbound when the owner of the block is disposed, which happens after
       // its dom is detached (a focused input can dispatch `change` or `blur`
       // from inside its removal, and its handlers may read the ref)
-      addCleanup(() => fn(null, el));
+      const owner = getOwner();
+      if (owner) addCleanup(owner, () => fn(null, el));
     }
 
     insert(i: number, content: Content) {

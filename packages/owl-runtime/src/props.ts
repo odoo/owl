@@ -93,7 +93,7 @@ function makeProps(type?: any): Props<{}> {
   if (type) {
     const keys: string[] = Array.isArray(type) ? type : Object.keys(type);
     defineProps(keys);
-    node.propsUpdated.push(() => updateSignals(keys));
+    (node.propsUpdated ??= []).push(() => updateSignals(keys));
 
     if (app.dev) {
       if (defaults) {
@@ -132,7 +132,7 @@ function makeProps(type?: any): Props<{}> {
     // the set of keys is reactive too: nothing re-renders the component when
     // a prop is added or removed, so reading the keys must subscribe to them
     const keysVersion = signal(0);
-    node.propsUpdated.push(() => {
+    (node.propsUpdated ??= []).push(() => {
       const nextKeys = getKeys(node.props);
       const nextKeySet = new Set(nextKeys);
       let changed = false;

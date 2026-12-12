@@ -1,11 +1,19 @@
 import {
   ComputationFlags,
-  disposeComputation,
+  type ComputationAtom,
   updateComputation,
   createComputation,
   suspended,
 } from "./computations";
-import { addCleanup, getOwner, removeCleanup, runCleanups, withOwner } from "./ownership";
+import {
+  type Owner,
+  addCleanup,
+  disposeEffect,
+  getOwner,
+  removeCleanup,
+  runCleanups,
+  withOwner,
+} from "./ownership";
 
 export function effect<T>(fn: () => T) {
   return createEffect(fn, false);
@@ -21,44 +29,49 @@ export function immediateEffect<T>(fn: () => T) {
   return createEffect(fn, true);
 }
 
+/** Each run owns just the work done during that run. The parent owns the effect. */
+export function createOwnedEffect<O extends Owner | undefined>(
+  parent: O,
+  fn: () => unknown,
+  flags: number,
+  onError?: (owner: O, effect: ComputationAtom, error: unknown) => void
+) {
+  const computation = createComputation(() => {
+    try {
+      if (computation.cleanups) {
+        runCleanups(computation);
+        if (computation.flags & ComputationFlags.DISPOSED) return;
+      }
+      const result = withOwner(computation, fn);
+      if (typeof result === "function" && !(computation.flags & ComputationFlags.RENDER)) {
+        addCleanup(computation, result as () => void);
+      }
+    } catch (error) {
+      // A suspended run keeps its dependency edges for the retry.
+      if (error === suspended) runCleanups(computation);
+      if (onError) onError(parent, computation, error);
+      else if (error !== suspended) throw error;
+    } finally {
+      // A callback can dispose its own scope, then acquire more resources.
+      if (computation.flags & ComputationFlags.DISPOSED) disposeEffect(computation);
+    }
+  }, flags | ComputationFlags.STALE);
+  if (parent) addCleanup(parent, computation);
+  return computation;
+}
+
 function createEffect<T>(fn: () => T, immediate: boolean) {
   const parent = getOwner();
-  const computation = createComputation(
-    () => {
-      runCleanups(computation);
-      if (computation.flags & ComputationFlags.DISPOSED) return;
-      try {
-        const result = withOwner(computation, fn);
-        if (typeof result === "function") addCleanup(computation, result as () => void);
-      } catch (error) {
-        if (error !== suspended) throw error;
-        // The run stopped partway through. Keep its reads for the retry.
-        runCleanups(computation);
-      } finally {
-        // A callback can dispose its own scope, then read more signals or
-        // return a cleanup. Release those too.
-        if (computation.flags & ComputationFlags.DISPOSED) {
-          dispose();
-        }
-      }
-    },
-    ComputationFlags.STALE | (immediate ? ComputationFlags.IMMEDIATE : 0)
-  );
-
-  function dispose() {
-    if (parent) removeCleanup(parent, dispose);
-    disposeComputation(computation);
-    computation.flags = ComputationFlags.DISPOSED;
-    runCleanups(computation);
-  }
-
-  if (parent) addCleanup(parent, dispose);
+  const computation = createOwnedEffect(parent, fn, immediate ? ComputationFlags.IMMEDIATE : 0);
   try {
     updateComputation(computation);
   } catch (error) {
     // A standalone caller will never receive the disposer.
-    if (!parent) dispose();
+    if (!parent) disposeEffect(computation);
     throw error;
   }
-  return dispose;
+  return () => {
+    if (parent) removeCleanup(parent, computation);
+    disposeEffect(computation);
+  };
 }

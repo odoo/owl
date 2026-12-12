@@ -1,9 +1,17 @@
-import { Signal } from "@odoo/owl-core";
+import { onCleanup, Signal } from "@odoo/owl-core";
 import { getComponentScope } from "./component_node";
 import { useEffect } from "./hooks";
 import { onMounted, onWillDestroy } from "./lifecycle_hooks";
 import { useProps } from "./props";
-import { addCleanup, Content, create, mountOwner, Owner, renderEffect } from "./rendering/content";
+import {
+  Branch,
+  Content,
+  create,
+  disposeTree,
+  mountBranch,
+  renderEffect,
+  unmountTree,
+} from "./rendering/content";
 import { helpers } from "./rendering/template_helpers";
 import { xml } from "./template_set";
 import { types as t } from "./types";
@@ -26,15 +34,15 @@ export class Portal {
 
   setup() {
     const node = getComponentScope();
-    let current: { owner: Owner; content: Content } | null = null;
+    let current: { owner: Branch; content: Content } | null = null;
 
     const tearDown = () => {
       if (current) {
         const { owner, content } = current;
         current = null;
-        owner.unmount();
+        unmountTree(owner);
         content.remove();
-        owner.dispose();
+        disposeTree(owner);
       }
     };
 
@@ -46,14 +54,14 @@ export class Portal {
         return;
       }
       const ctx = { this: this, __owl__: node };
-      const owner = new Owner(node, node.owner);
+      const owner = new Branch(node);
       const content = create(owner, () => helpers.callSlot(ctx, node, "default", null, null, null));
       current = { owner, content };
       const boundary = owner.boundary;
       if (boundary) {
         create(owner, () => {
           const anchor = target.appendChild(document.createTextNode(""));
-          addCleanup(() => anchor.remove());
+          onCleanup(() => anchor.remove());
           renderEffect(() => {
             if (boundary.isLoading()) content.remove();
             else content.mount(target, anchor);
@@ -62,7 +70,7 @@ export class Portal {
       } else {
         content.mount(target, null);
       }
-      mountOwner(owner);
+      mountBranch(owner);
     };
 
     onMounted(() => {

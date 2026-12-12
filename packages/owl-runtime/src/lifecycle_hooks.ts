@@ -9,12 +9,12 @@ export { onWillDestroy } from "@odoo/owl-core";
 
 export function onMounted(fn: (scope: ComponentNode) => void | any) {
   const scope = getComponentScope();
-  scope.mounted.push(scope.decorate(fn, "onMounted"));
+  (scope.mounted ??= []).push(scope.decorate(fn, "onMounted"));
 }
 
 export function onWillUnmount(fn: (scope: ComponentNode) => void | any) {
   const scope = getComponentScope();
-  scope.willUnmount.unshift(scope.decorate(fn, "onWillUnmount"));
+  (scope.willUnmount ??= []).unshift(scope.decorate(fn, "onWillUnmount"));
 }
 
 type OnErrorCallback = (error: any) => void | any;

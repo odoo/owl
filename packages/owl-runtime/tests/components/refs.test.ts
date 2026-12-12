@@ -1,4 +1,3 @@
-import { nodeOf } from "../helpers";
 import {
   App,
   computed,
@@ -13,7 +12,14 @@ import {
   useProps,
   xml,
 } from "../../src";
-import { logStep, makeTestFixture, nextAppError, nextTick, snapshotEverything } from "../helpers";
+import {
+  children,
+  logStep,
+  makeTestFixture,
+  nextAppError,
+  nextTick,
+  snapshotEverything,
+} from "../helpers";
 
 snapshotEverything();
 let fixture: HTMLElement;
@@ -411,10 +417,9 @@ describe("refs", () => {
     const root = await mount(Root, fixture);
     expect(root.myRef()).toBe(fixture.querySelector(".slotted"));
 
-    // Wrapper is NOT unmounted; toggling its own t-if removes the slot element
-    // in place, so the ref is cleared by Wrapper's post-patch sweep.
-    const wrapper = [...nodeOf(root).children][0] as any;
-    wrapper.instance.show.set(false);
+    // The slot's branch owns the ref even while Wrapper stays mounted.
+    const wrapper = children(root)[0] as Wrapper;
+    wrapper.show.set(false);
     await nextTick();
     expect(fixture.querySelector(".slotted")).toBeNull();
     expect(root.myRef()).toBeNull();

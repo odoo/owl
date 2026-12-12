@@ -1,7 +1,7 @@
-import { ComputationAtom, disposeComputation, untrack } from "./computations";
+import { ComputationAtom, ComputationFlags, disposeComputation, untrack } from "./computations";
 import { OwlError } from "./owl_error";
 
-// Store an owned computed directly to avoid a disposer closure per getter.
+// Store computations directly. Rendering needs no disposer closure per binding.
 type Cleanup = (() => void) | ComputationAtom;
 
 export interface Owner {
@@ -70,8 +70,15 @@ export function runCleanups(owner: Owner) {
   untrack(() => withOwner(undefined, release, callbacks));
 }
 
+export function disposeEffect(effect: ComputationAtom) {
+  disposeComputation(effect);
+  effect.flags = ComputationFlags.DISPOSED;
+  runCleanups(effect);
+}
+
 function releaseOne(cleanup: Cleanup) {
   if (typeof cleanup === "function") cleanup();
+  else if (!(cleanup.flags & ComputationFlags.DERIVED)) disposeEffect(cleanup);
   else if (!cleanup.observers.size) disposeComputation(cleanup);
 }
 

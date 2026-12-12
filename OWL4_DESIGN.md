@@ -95,15 +95,30 @@ effect(() => {
 });
 ```
 
-A keyed row must survive repeated executions of the list effect.
-Give the row its own lifetime, ending when the key leaves the list. A common
-disposal protocol can support both lifetimes.
+### One rule for ownership
 
-Start with no extra allocation for a computation that owns nothing. Try storing
-a single cleanup directly and allocating collections, provider tables and abort
-controllers only on demand. Compare this with a simpler representation before
-adding flags or overloading fields. An effect's children and a computed's
-subscribers have different meanings even if their storage can be shared.
+The current owner receives anything created for that lifetime. Every owner
+uses the same optional cleanup field. The first resource fits directly in the
+field. A second resource creates an array. A computation that owns nothing
+allocates no cleanup storage. An owner can store a computation directly,
+avoiding a disposer closure for each template binding.
+
+| Owner | Lifetime ends |
+| --- | --- |
+| Instance scope | When the host is destroyed |
+| Render branch | When a conditional branch, keyed row or portal is removed |
+| Effect execution | Before its next run, on suspension or when the effect is disposed |
+
+A rendered instance owns its template directly. The list effect decides
+which keys exist, while the enclosing template owns the rows. Moving a row
+preserves the instance, its DOM and subscriptions. Deleting its key releases
+all three. A loading boundary uses this same rule. A suspended binding
+registers a cleanup to release its pending read on retry or disposal.
+
+Provider lookup belongs to instance scopes. DOM order and visibility belong
+to the render tree. Neither requires extra fields on a signal or a computed.
+See the [rendering tests](packages/owl-runtime/tests/components/render_once.test.ts)
+for examples of these lifetimes working together.
 
 Disposal must be idempotent. Skip queued work for disposed owners. Finish
 cleaning up siblings even if one callback throws. A failed constructor or
@@ -222,9 +237,8 @@ Instantiate a template once per live occurrence. Clone static DOM blocks,
 install handlers once and update dynamic locations through tracked effects.
 A block can group several bindings. Regions decide which content exists.
 Keyed lists reconcile rows by key and update their inputs in place.
-[Content and Owner](packages/owl-runtime/src/rendering/content.ts) are the
-prototype's starting point. Content describes a movable DOM range. Ownership
-describes what ends when the range is discarded.
+[Content](packages/owl-runtime/src/rendering/content.ts) describes a movable
+DOM range. Its owner determines what ends when the range is discarded.
 
 Batch ordinary updates in a microtask. Run structural work before affected
 descendants, and apply prop changes before dependent DOM writes. For

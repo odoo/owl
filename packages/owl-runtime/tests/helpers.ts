@@ -7,7 +7,7 @@ import { diff } from "@vitest/utils/diff";
 import { App, onMounted, onWillDestroy, onWillUnmount, xml, effect } from "../src";
 import type { ComponentNode } from "../src/component_node";
 import { helpers } from "../src/rendering/template_helpers";
-import { Content, create, Owner } from "../src/rendering/content";
+import { Content, create, Branch, type RenderOwner } from "../src/rendering/content";
 import { TemplateSet, globalTemplates } from "../src/template_set";
 import { createBlock } from "../src/blockdom";
 import { compile } from "@odoo/owl-compiler";
@@ -95,7 +95,7 @@ export function renderToContent(template: string, context: any = {}, node?: any)
     expect(fn.toString()).toMatchSnapshot();
   }
   const app = {};
-  const owner = new Owner(node, null);
+  const owner = new Branch(null, node);
   return create(owner, () => fn(app as any, bdom, helpers).call(context, context, node));
 }
 
@@ -111,7 +111,7 @@ export function renderToString(template: string, context: any = {}, node?: any):
 export class TestContext extends TemplateSet {
   renderToString(name: string, context: any = {}): string {
     const renderFn = this.getTemplate(name);
-    const owner = new Owner(null as any, null);
+    const owner = new Branch(null);
     const content = create(owner, () => renderFn.call(context, context, null as any));
     const fixture = makeTestFixture();
     content.mount(fixture, null);
@@ -173,11 +173,20 @@ export function useLogLifecycle(key?: string) {
   });
 }
 
+function* childNodes(owner: RenderOwner): Generator<ComponentNode> {
+  if (owner.children) {
+    for (const child of owner.children) {
+      if (child instanceof Branch) yield* childNodes(child);
+      else yield child;
+    }
+  }
+}
+
 // Inspect the rendered tree without attaching framework state to user objects.
 export function nodeOf(instance: object): ComponentNode {
   function find(node: ComponentNode): ComponentNode | undefined {
     if (node.instance === instance) return node;
-    for (const child of node.children) {
+    for (const child of childNodes(node)) {
       const match = find(child);
       if (match) return match;
     }
@@ -192,7 +201,7 @@ export function nodeOf(instance: object): ComponentNode {
 }
 
 export function children(w: object): object[] {
-  return [...nodeOf(w).children].map((node) => node.instance);
+  return [...childNodes(nodeOf(w))].map((node) => node.instance);
 }
 
 export function isDirectChildOf(child: object, parent: object): boolean {

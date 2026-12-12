@@ -10,7 +10,7 @@ export { batched } from "./batched";
 // Scope / lifetime
 export { Scope, type ScopeApp, getScope, useScope, isAbortError } from "./scope";
 
-export { onCleanup } from "./ownership";
+export { type Owner, getOwner, withOwner, addCleanup, runCleanups, onCleanup } from "./ownership";
 
 // Reactivity: proxy
 export { proxy, markRaw, toRaw, proxifyTarget } from "./proxy";
@@ -43,7 +43,7 @@ export { signal, type Signal } from "./signal";
 export { computed, getAbortSignal } from "./computed";
 
 // Reactivity: effect
-export { effect, immediateEffect } from "./effect";
+export { effect, immediateEffect, createOwnedEffect } from "./effect";
 
 // Validation
 export {

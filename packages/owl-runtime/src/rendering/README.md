@@ -94,21 +94,27 @@ render effect, which updates one `class` attribute.
 
 ## Owners
 
-Everything created while instantiating a content belongs to an **owner**: its
-render effects, the components created in it, cleanups (refs) and nested
-owners (the sub-contents of its regions). A component has an owner for its
-template, and each sub-content of a region or row of a list has its own.
+A component owns its template directly. A `Branch` owns a replaceable range
+such as a keyed row, a conditional branch or a portal. They form one tree
+for mount, unmount and disposal. Creating the first child allocates the
+parent's child set. A keyed move leaves the parent and child linked.
 
-Removing a content goes in three steps:
+The renderer and user code share [core ownership](../../../owl-core/src/ownership.ts).
+A ref belongs to the owner active while building its DOM. A render effect
+belongs to that same owner. Each execution of the effect can acquire its own
+resources, which expire before the next execution or on disposal. A list
+creates rows under its enclosing owner so that rerunning the list effect
+preserves the rows.
 
-1. `owner.unmount()`: the `willUnmount` hooks of the mounted components, parents
-   first, while the dom is still in place;
-2. `content.remove()`: the dom is detached (only the top nodes: what they
-   contain goes with them);
-3. `owner.dispose()`: render effects are disposed (a queued run is skipped),
-   components are destroyed (`onWillDestroy`, children first), and refs are
-   unbound, after the detach (a focused input can dispatch `change` or `blur`
-   from inside its removal, and its handlers may read the ref).
+Removal has three steps.
+
+1. `unmountTree(owner)` runs the mounted components' unmount hooks, parents
+   first, while their DOM is still in place.
+2. `content.remove()` detaches the range. Handlers for a focused input can
+   still read its ref during removal.
+3. `disposeTree(owner)` visits children first, then releases the owner's
+   resources in reverse registration order. Queued effects skip their next
+   run. A removed branch also leaves its parent's child set.
 
 ## Render effects and their order
 
@@ -184,8 +190,9 @@ and disposal happen when the content leaves the tree.
 
 An async computed starts when read. If its result is pending, the render
 effect stays subscribed and registers with the closest `Loading` boundary.
-Resolution retries the binding. A successful retry or disposal releases the
-reader. A retry that suspends again still counts as a single reader.
+Resolution retries the binding. The same cleanup runs on retry and on
+disposal to release the reader. A retry that suspends again registers a
+new reader before the boundary decides what to show.
 
 The boundary owns the default slot for its whole lifetime. While readers are
 waiting, it detaches that range and creates the fallback in a separate owner.

@@ -1,10 +1,14 @@
 import {
   ComputationAtom,
   ComputationFlags,
-  createComputation,
+  addCleanup,
+  createOwnedEffect,
+  getOwner,
+  type Owner,
+  runCleanups,
+  withOwner,
   isSuspension,
   OwlError,
-  disposeComputation,
   signal,
   Signal,
   STATUS,
@@ -30,11 +34,9 @@ import { handleError } from "./error_handling";
 //   its render effect decides which sub-contents exist, creates the missing
 //   ones and disposes the others.
 //
-// Everything created while instantiating a content belongs to an Owner: render
-// effects, components, cleanups (refs) and nested owners. Disposing an owner
-// disposes all of it. Owners have a depth, which orders the flush of render
-// effects: a region runs before what it contains, so a child never updates
-// from a state its parent is about to discard.
+// A component or branch owns its bindings, refs and nested DOM ranges.
+// Depth orders the flush of render effects. A region runs before what it
+// contains, so a child never reads state its parent is about to discard.
 //
 // See README.md (in this folder) for the whole design.
 // -----------------------------------------------------------------------------
@@ -52,103 +54,38 @@ export interface Content {
 // Ownership
 // -----------------------------------------------------------------------------
 
-export class Owner {
-  // the component hosting what this owner owns (null for some test helpers)
-  node: ComponentNode;
-  parent: Owner | null;
+// A component owns its template directly. Only independently replaceable
+// DOM ranges (branches, rows and portals) need a separate lifetime.
+export type RenderOwner = ComponentNode | Branch;
+
+export function attach(parent: RenderOwner, child: RenderOwner) {
+  child.depth = parent.depth + 1;
+  child.boundary = parent.boundary;
+  (parent.children ??= new Set()).add(child);
+}
+
+export class Branch implements Owner {
   boundary?: LoadingRegion;
-  depth: number;
-  effects: ComputationAtom[] = [];
-  // components created directly in this owner
-  components: ComponentNode[] = [];
-  children: Set<Owner> | null = null;
-  cleanups: (() => void)[] | null = null;
-  disposed = false;
+  depth = 0;
+  children?: Set<RenderOwner>;
+  cleanups?: Owner["cleanups"];
 
-  /**
-   * `register` is false for the owner of a component's content: it gets its
-   * depth from the owner where the component was created, but it is not one of
-   * its children (the component, listed in `components`, manages it).
-   */
-  constructor(node: ComponentNode, parent: Owner | null, register = true) {
-    this.node = node;
-    this.parent = register ? parent : null;
-    this.boundary = parent?.boundary;
-    this.depth = parent ? parent.depth + 1 : 0;
-    if (parent && register) {
-      (parent.children ||= new Set()).add(this);
-    }
-  }
-
-  /** Calls the willUnmount hooks of the mounted components (parents first). */
-  unmount() {
-    for (const component of this.components) {
-      component.unmount();
-    }
-    if (this.children) {
-      for (const child of this.children) {
-        child.unmount();
-      }
-    }
-  }
-
-  dispose() {
-    if (this.disposed) {
-      return;
-    }
-    this.disposed = true;
-    if (this.children) {
-      for (const child of this.children) {
-        child.dispose();
-      }
-      this.children = null;
-    }
-    for (const component of this.components) {
-      component.dispose();
-    }
-    for (const effect of this.effects) {
-      // executed and disposed: a queued run is skipped
-      disposeComputation(effect);
-      this.boundary?.release(effect);
-      effect.flags = ComputationFlags.DISPOSED;
-    }
-    if (this.cleanups) {
-      for (const cleanup of this.cleanups) {
-        cleanup();
-      }
-    }
-    if (this.parent && !this.parent.disposed) {
-      this.parent.children!.delete(this);
-    }
+  constructor(
+    readonly parent: RenderOwner | null,
+    readonly node: ComponentNode | null = parent?.node ?? null
+  ) {
+    if (parent) attach(parent, this);
   }
 }
 
-let currentOwner: Owner | null = null;
-// used when a template is instantiated outside of any owner (never disposed)
-let detachedOwner: Owner | null = null;
-
-export function getCurrentOwner(): Owner {
-  return currentOwner || (detachedOwner ||= new Owner(null as any, null));
+function getCurrentOwner(): RenderOwner {
+  const owner = getOwner();
+  // Standalone compiled templates have no parent to retain their effects.
+  return owner && "node" in owner ? (owner as RenderOwner) : new Branch(null);
 }
 
-/**
- * Runs `fn` with `owner` as the current owner, without tracking: what `fn`
- * reads does not subscribe the computation currently running (e.g. a region
- * creating a branch from its render effect).
- */
-export function create<T>(owner: Owner, fn: () => T): T {
-  const previousOwner = currentOwner;
-  currentOwner = owner;
-  try {
-    return untrack(fn);
-  } finally {
-    currentOwner = previousOwner;
-  }
-}
-
-/** Registers a function to call when the current owner is disposed. */
-export function addCleanup(fn: () => void) {
-  (getCurrentOwner().cleanups ||= []).push(fn);
+export function create<T>(owner: RenderOwner, fn: () => T): T {
+  return withOwner(owner, untrack, fn);
 }
 
 // Structural changes run before props and leaf bindings. Boundaries decide
@@ -171,53 +108,55 @@ const kindDepth = [2 * KIND_DEPTH, 0, KIND_DEPTH];
  */
 export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF) {
   const owner = getCurrentOwner();
-  const effect = createComputation(() => {
-    try {
-      fn();
-    } catch (error) {
-      if (isSuspension(error)) {
-        if (owner.boundary) {
-          owner.boundary.wait(effect);
-          return;
-        }
-        error = new OwlError("This template has no loading boundary for a pending computed");
-      }
-      handleError({ node: owner.node, error });
-    }
-    owner.boundary?.release(effect);
-  }, ComputationFlags.RENDER | ComputationFlags.STALE);
+  const effect = createOwnedEffect(owner, fn, ComputationFlags.RENDER, renderError);
   // Nested boundaries settle first, since their fallback may suspend too.
   effect.depth =
     kind === EffectKind.BOUNDARY ? 4 * KIND_DEPTH - owner.depth : owner.depth + kindDepth[kind];
-  owner.effects.push(effect);
   updateComputation(effect);
 }
 
+function renderError(owner: RenderOwner, effect: ComputationAtom, error: unknown) {
+  if (isSuspension(error)) {
+    if (owner.boundary) {
+      owner.boundary.wait(effect);
+      return;
+    }
+    error = new OwlError("This template has no loading boundary for a pending computed");
+  }
+  handleError({ node: owner.node, error });
+}
+
 // -----------------------------------------------------------------------------
-// Mounting
+// DOM lifecycle
 // -----------------------------------------------------------------------------
 
 /**
  * Marks a rendered component tree as mounted, in reverse creation order (so
  * children before their parent, and the last sibling first).
  */
-export function mountTree(node: ComponentNode, reveal = false) {
+export function mountTree(owner: RenderOwner, reveal = false) {
+  const node = owner instanceof Branch ? null : owner;
   if (
-    node.status === STATUS.DESTROYED ||
-    (node.status === STATUS.MOUNTED && !reveal) ||
-    node.owner.boundary?.hidden
+    owner.boundary?.hidden ||
+    node?.status === STATUS.DESTROYED ||
+    (node?.status === STATUS.MOUNTED && !reveal)
   ) {
     return;
   }
-  if (node.children.size) {
-    const children = [...node.children];
+  if (owner.children) {
+    const children = [...owner.children];
     for (let i = children.length - 1; i >= 0; i--) {
       mountTree(children[i], reveal);
     }
   }
-  if (node.status !== STATUS.NEW) return;
+  if (node?.status !== STATUS.NEW) return;
   node.status = STATUS.MOUNTED;
-  for (const cb of node.mounted) {
+  callHooks(node, node.mounted);
+}
+
+function callHooks(node: ComponentNode, hooks?: Function[]) {
+  if (!hooks) return;
+  for (const cb of hooks) {
     try {
       cb();
     } catch (error) {
@@ -226,23 +165,45 @@ export function mountTree(node: ComponentNode, reveal = false) {
   }
 }
 
-function mountOwnerComponents(owner: Owner) {
-  if (owner.children) {
-    const children = [...owner.children];
-    for (let i = children.length - 1; i >= 0; i--) {
-      mountOwnerComponents(children[i]);
+/** Run hooks before removing DOM, parents first. */
+export function unmountTree(owner: RenderOwner) {
+  if (!(owner instanceof Branch) && owner.status === STATUS.MOUNTED) {
+    callHooks(owner, owner.willUnmount);
+  }
+  if (owner.children) for (const child of owner.children) unmountTree(child);
+}
+
+/** Release children first, even if an earlier sibling failed to clean up. */
+export function disposeTree(owner: RenderOwner) {
+  const children = owner.children;
+  owner.children = undefined;
+  let errors: unknown[] | undefined;
+  if (children) {
+    for (const child of children) {
+      try {
+        disposeTree(child);
+      } catch (error) {
+        (errors ??= []).push(error);
+      }
     }
   }
-  const components = owner.components;
-  for (let i = components.length - 1; i >= 0; i--) {
-    mountTree(components[i]);
+  if (owner instanceof Branch) {
+    owner.parent?.children?.delete(owner);
+    try {
+      runCleanups(owner);
+    } catch (error) {
+      handleError({ node: owner.node, error });
+    }
+  } else {
+    owner.finalize((error) => handleError({ node: owner, error }));
   }
+  if (errors) throw errors.length === 1 ? errors[0] : new AggregateError(errors);
 }
 
 /** Mount newly inserted content. A detached host mounts its own children later. */
-export function mountOwner(owner: Owner) {
+export function mountBranch(owner: Branch) {
   if (owner.node?.status === STATUS.MOUNTED) {
-    mountOwnerComponents(owner);
+    mountTree(owner);
   }
 }
 
@@ -357,12 +318,15 @@ export class LazyValue {
   }
 
   toString() {
-    const owner = new Owner(currentOwner?.node as ComponentNode, null);
-    const content = create(owner, this.fn);
-    const div = document.createElement("div");
-    content.mount(div, null);
-    owner.dispose();
-    return div.innerHTML;
+    const owner = new Branch(null, getCurrentOwner().node);
+    try {
+      const content = create(owner, this.fn);
+      const div = document.createElement("div");
+      content.mount(div, null);
+      return div.innerHTML;
+    } finally {
+      disposeTree(owner);
+    }
   }
 }
 
@@ -374,9 +338,9 @@ const NO_KEY = {};
 
 /** A region replaces its current DOM range in place, without a separate anchor. */
 export abstract class Region implements Content {
-  owner: Owner;
+  owner: RenderOwner;
   content: Content = null as any;
-  contentOwner: Owner | null = null;
+  contentOwner: Branch | null = null;
   key: any = NO_KEY;
 
   constructor() {
@@ -412,12 +376,12 @@ export abstract class Region implements Content {
         this.show(key, build ? build() : text(""), null);
         return;
       }
-      const owner = new Owner(this.owner.node, this.owner);
+      const owner = new Branch(this.owner);
       let content: Content;
       try {
         content = create(owner, build);
       } catch (error) {
-        owner.dispose();
+        disposeTree(owner);
         throw error;
       }
       this.show(key, content, owner);
@@ -425,7 +389,7 @@ export abstract class Region implements Content {
   }
 
   /** Replaces the current sub-content by `content`. */
-  show(key: any, content: Content, owner: Owner | null) {
+  show(key: any, content: Content, owner: Branch | null) {
     const previous = this.content;
     const previousOwner = this.contentOwner;
     this.key = key;
@@ -434,14 +398,14 @@ export abstract class Region implements Content {
     if (previous) {
       const first = previous.firstNode();
       const parent = first.parentNode;
-      previousOwner?.unmount();
+      if (previousOwner) unmountTree(previousOwner);
       if (parent) {
         content.mount(parent, first);
       }
       previous.remove();
-      previousOwner?.dispose();
+      if (previousOwner) disposeTree(previousOwner);
       if (parent && owner) {
-        mountOwner(owner);
+        mountBranch(owner);
       }
     }
   }
@@ -458,7 +422,7 @@ export class LoadingRegion extends Region {
 
   constructor(build: () => Content, fallback: () => Content) {
     super();
-    const owner = new Owner(this.owner.node, this.owner);
+    const owner = new Branch(this.owner);
     owner.boundary = this;
     const body = create(owner, build);
     this.init(() => {
@@ -479,27 +443,25 @@ export class LoadingRegion extends Region {
     return this.loading() || !!this.owner.boundary?.isLoading();
   }
 
+  // A pending binding is a resource of this run. Retrying or disposing the
+  // binding releases it, including when a keyed row disappears while waiting.
   wait(effect: ComputationAtom) {
-    // The same binding can retry and suspend on another dependency.
-    if (effect.flags & ComputationFlags.BLOCKED) return;
-    effect.flags |= ComputationFlags.BLOCKED;
+    addCleanup(effect, this.release);
     if (++this.readers === 1) this.loading.set(true);
   }
 
-  release(effect: ComputationAtom) {
-    if (!(effect.flags & ComputationFlags.BLOCKED)) return;
-    effect.flags &= ~ComputationFlags.BLOCKED;
+  private release = () => {
     if (--this.readers === 0) this.loading.set(false);
-  }
+  };
 
-  show(loading: boolean, content: Content, owner: Owner | null) {
+  show(loading: boolean, content: Content, owner: Branch | null) {
     if (loading && this.content) {
       const active = this.content.firstNode().ownerDocument?.activeElement;
       if (active instanceof HTMLElement && contains(this.content, active)) this.focused = active;
     }
     super.show(loading, content, owner);
     // Children created while detached get their first mount on reveal.
-    if (!loading && this.owner.node.status === STATUS.MOUNTED) {
+    if (!loading && this.owner.node?.status === STATUS.MOUNTED) {
       mountTree(this.owner.node, true);
       const el = this.focused;
       this.focused = undefined;
@@ -618,7 +580,7 @@ export function prepareList(collection: unknown): [unknown[], unknown[], number]
 }
 
 interface Row {
-  owner: Owner;
+  owner: Branch;
   content: Content;
   item: Signal<any>;
   // only for the loop variables that the body uses
@@ -648,7 +610,7 @@ const NO_VALUE = 8;
  */
 class List implements Content {
   anchor: Text = document.createTextNode("");
-  owner: Owner;
+  owner: RenderOwner;
   ctx: any;
   elem: string;
   noFlags: number;
@@ -726,7 +688,7 @@ class List implements Content {
   }
 
   createRow(item: any, value: any, index: number, n: number): Row {
-    const owner = new Owner(this.owner.node, this.owner);
+    const owner = new Branch(this.owner);
     const noFlags = this.noFlags;
     const row: Row = {
       owner,
@@ -785,7 +747,7 @@ class List implements Content {
     const parent = this.anchor.parentNode;
     if (removed) {
       for (const row of removed) {
-        row.owner.unmount();
+        unmountTree(row.owner);
       }
       if (n === 0 && parent && this.isAlone(parent)) {
         // the list is all its parent contains: clear it at once
@@ -797,7 +759,7 @@ class List implements Content {
         }
       }
       for (const row of removed) {
-        row.owner.dispose();
+        disposeTree(row.owner);
       }
     }
     this.map = map;
@@ -819,7 +781,7 @@ class List implements Content {
       if (row.isNew) {
         row.isNew = false;
         if (parent) {
-          mountOwner(row.owner);
+          mountBranch(row.owner);
         }
       }
     }

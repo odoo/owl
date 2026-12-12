@@ -135,7 +135,7 @@ export class App extends TemplateSet {
         reject(finalize());
       };
       handlers.unshift(rejectMount);
-      n.mounted.push(() => {
+      (n.mounted ??= []).push(() => {
         resolve(n.instance);
         const index = handlers.indexOf(rejectMount);
         if (index >= 0) {

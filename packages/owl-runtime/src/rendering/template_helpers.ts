@@ -170,7 +170,6 @@ class ComponentSite extends Region {
           return;
         }
         child = new ComponentNode(C, props, node.app, node, this.owner);
-        this.owner.components.push(child);
         try {
           this.show(C, child.renderContent(), null);
         } catch (error) {

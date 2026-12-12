@@ -1,17 +1,14 @@
-import { Atom, atomSymbol, PluginManager, STATUS, types, usePlugin } from "@odoo/owl-core";
+import { Atom, atomSymbol, Scope, types, useScope } from "@odoo/owl-core";
 import { describe, expect, test } from "vitest";
 import {
   App,
-  Component,
   computed,
   effect,
   onWillDestroy,
   getAbortSignal,
   Loading,
   use,
-  Plugin,
-  PluginInstance,
-  providePlugins,
+  provide,
   Resource,
   signal,
   types as t,
@@ -20,162 +17,48 @@ import {
   xml,
 } from "../src";
 import { makeDeferred, makeTestFixture, nextMicroTick, nextTick, waitScheduler } from "./helpers";
+describe("class providers", () => {
+  test("class identity ignores names and legacy ids", () => {
+    const A = class Service {
+      static id = "shared";
+    };
+    const B = class Service {
+      static id = "shared";
+    };
+    const scope = new Scope({});
+    scope.provide([A, B]);
+    expect(scope.resolve(A)).toBeInstanceOf(A);
+    expect(scope.resolve(B)).toBeInstanceOf(B);
+    expect(scope.resolve(A)).not.toBe(scope.resolve(B));
+    scope.destroy();
+  });
 
-describe("basic features", () => {
-  test("can instantiate and destroy a plugin", () => {
-    const steps: string[] = [];
-
-    class A extends Plugin {
+  test("each instance owns its effects and its own abort signal", () => {
+    const cleanup = vi.fn();
+    class A {
+      scope = useScope();
       setup() {
-        steps.push("setup");
-        onWillDestroy(() => {
-          steps.push("destroy");
-        });
+        effect(() => cleanup);
       }
     }
-
-    const manager = new PluginManager(new App());
-    expect(steps.splice(0)).toEqual([]);
-
-    manager.startPlugins([A]);
-    expect(steps.splice(0)).toEqual(["setup"]);
-
-    manager.destroy();
-    expect(steps.splice(0)).toEqual(["destroy"]);
-  });
-
-  test("can start plugins directly from constructor", () => {
-    const steps: string[] = [];
-
-    class A extends Plugin {
-      setup() {
-        steps.push("setup");
-        onWillDestroy(() => {
-          steps.push("destroy");
-        });
-      }
+    class B {
+      scope = useScope();
     }
-
-    const manager = new PluginManager(new App());
-    expect(steps.splice(0)).toEqual([]);
-
-    manager.startPlugins([A]);
-    expect(steps.splice(0)).toEqual(["setup"]);
-
-    manager.destroy();
-    expect(steps.splice(0)).toEqual(["destroy"]);
-  });
-
-  test("can set a custom id", () => {
-    class A extends Plugin {
-      static id = "plugin-id";
-    }
-    const pm = new PluginManager(new App());
-    pm.startPlugins([A]);
-    expect(pm.getPluginById("A")).toBe(null);
-    expect(pm.getPluginById("plugin-id")).toBeInstanceOf(A);
-  });
-
-  test("fails if plugins has falsy id", () => {
-    class A extends Plugin {
-      static id = "";
-    }
-    expect(() => new PluginManager(new App()).startPlugins([A])).toThrow(`Plugin "A" has no id`);
-  });
-
-  test("can get a plugin", () => {
-    let a;
-    let isDestroyed = false;
-
-    class A extends Plugin {
-      static id = "a";
-
-      setup() {
-        a = this;
-        onWillDestroy(() => (isDestroyed = true));
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([A]);
-    const plugin = manager.getPluginById("a");
-    expect(plugin).toBe(a);
-    expect(isDestroyed).toBe(false);
-
-    manager.destroy();
-    expect(isDestroyed).toBe(true);
-  });
-
-  test("can get a plugin with no setup and no id", () => {
-    class P extends Plugin {
-      value = 1;
-    }
-
-    class A extends Plugin {
-      p = usePlugin(P);
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([A, P]);
-    const a = manager.getPlugin(A)!;
-    expect(a.p.value).toBe(1);
-  });
-
-  test("fails if trying to start two plugin with the same id", () => {
-    class A extends Plugin {
-      static id = "plugin";
-    }
-    class B extends Plugin {
-      static id = "plugin";
-    }
-    expect(() => new PluginManager(new App()).startPlugins([A, B])).toThrow(
-      `Trying to start a plugin with the same id as an other plugin (id: 'plugin', existing plugin: 'A', starting plugin: 'B')`
-    );
-  });
-
-  test("plugin depending on another plugin with the same id (start only A)", () => {
-    class A extends Plugin {
-      static id = "plugin";
-      b = usePlugin(B);
-    }
-    class B extends Plugin {
-      static id = "plugin";
-    }
-    expect(() => new PluginManager(new App()).startPlugins([A])).toThrow(
-      `Unknown plugin "plugin" (used by plugin "plugin")`
-    );
-  });
-
-  test("plugin depending on another plugin with the same id (start A and B)", () => {
-    class A extends Plugin {
-      static id = "plugin";
-      b = usePlugin(B);
-    }
-    class B extends Plugin {
-      static id = "plugin";
-    }
-    expect(() => new PluginManager(new App()).startPlugins([A, B])).toThrow(
-      `Unknown plugin "plugin" (used by plugin "plugin")`
-    );
-  });
-
-  test("plugin depending on another plugin with the same id (start B then A)", () => {
-    class A extends Plugin {
-      static id = "plugin";
-      b = usePlugin(B);
-    }
-    class B extends Plugin {
-      static id = "plugin";
-    }
-    expect(() => new PluginManager(new App()).startPlugins([B, A])).toThrow(
-      `Trying to start a plugin with the same id as an other plugin (id: 'plugin', existing plugin: 'B', starting plugin: 'A')`
-    );
+    const app = new App({ providers: [A, B] });
+    const a = app.scope.resolve(A);
+    const b = app.scope.resolve(B);
+    expect(a.scope).not.toBe(b.scope);
+    expect(a.scope.abortSignal).not.toBe(b.scope.abortSignal);
+    app.destroy();
+    expect(a.scope.abortSignal.aborted).toBe(true);
+    expect(b.scope.abortSignal.aborted).toBe(true);
+    expect(cleanup).toHaveBeenCalledTimes(1);
   });
 
   test("destroy order is reverse of setup order", () => {
     const steps: string[] = [];
 
-    class A extends Plugin {
+    class A {
       setup() {
         steps.push("setup A");
         onWillDestroy(() => {
@@ -183,7 +66,7 @@ describe("basic features", () => {
         });
       }
     }
-    class B extends Plugin {
+    class B {
       setup() {
         steps.push("setup B");
         onWillDestroy(() => {
@@ -192,29 +75,29 @@ describe("basic features", () => {
       }
     }
 
-    const manager = new PluginManager(new App());
+    const outer = new Scope(new App());
     expect(steps.splice(0)).toEqual([]);
 
-    manager.startPlugins([A, B]);
+    outer.provide([A, B]);
     expect(steps.splice(0)).toEqual(["setup A", "setup B"]);
 
-    manager.destroy();
+    outer.destroy();
     expect(steps.splice(0)).toEqual(["destroy B", "destroy A"]);
   });
 
   test("plugins do not start twice", () => {
     const steps: string[] = [];
 
-    class A extends Plugin {
+    class A {
       setup() {
         steps.push("setup");
       }
     }
 
-    const manager = new PluginManager(new App());
+    const outer = new Scope(new App());
     expect(steps.splice(0)).toEqual([]);
 
-    manager.startPlugins([A, A]);
+    outer.provide([A, A]);
     expect(steps.splice(0)).toEqual(["setup"]);
   });
 
@@ -223,184 +106,148 @@ describe("basic features", () => {
     let a = null;
     let b = null;
 
-    class A extends Plugin {
-      static id = "a";
+    class A {
       setup() {
         a = this;
         steps.push("setup A");
       }
     }
 
-    class B extends Plugin {
-      static id = "b";
-
-      a = usePlugin(A);
+    class B {
+      a = use(A);
       setup() {
         b = this;
         steps.push("setup B");
       }
     }
 
-    class C extends Plugin {
-      static id = "c";
-
-      a = usePlugin(A);
-      b = usePlugin(B);
+    class C {
+      a = use(A);
+      b = use(B);
       setup() {
         steps.push("setup C");
       }
     }
 
-    const manager = new PluginManager(new App());
+    const outer = new Scope(new App());
     expect(steps.splice(0)).toEqual([]);
 
-    manager.startPlugins([A, B, C]);
+    outer.provide([A, B, C]);
     expect(steps.splice(0)).toEqual(["setup A", "setup B", "setup C"]);
-    expect(manager.getPluginById<B>("b")!.a).toBe(a);
-    expect(manager.getPluginById<C>("c")!.a).toBe(a);
-    expect(manager.getPluginById<C>("c")!.b).toBe(b);
+    expect(outer.resolve(B).a).toBe(a);
+    expect(outer.resolve(C).a).toBe(a);
+    expect(outer.resolve(C).b).toBe(b);
   });
 
-  test("can get plugins from pluginmanager", () => {
-    let a = null;
-
-    class A extends Plugin {
-      static id = "a";
-      setup() {
-        a = this;
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([A]);
-    expect(manager.getPluginById<A>("a")).toBe(a);
-    expect(manager.getPluginById<A>("b")).toBe(null);
-    expect(manager.getPlugin(A)).toBe(a);
-  });
-
-  test("plugin dependencies are started first", () => {
+  test("a dependency starts first even when registered last", () => {
     const steps: string[] = [];
-    let a = null;
-    let b = null;
-
-    class A extends Plugin {
-      static id = "a";
+    class A {
       setup() {
-        a = this;
-        steps.push("setup A");
+        steps.push("A");
+        onWillDestroy(() => steps.push("-A"));
       }
     }
-
-    class B extends Plugin {
-      static id = "b";
-
-      a = usePlugin(A);
+    class B {
+      a = use(A);
       setup() {
-        b = this;
-        steps.push("setup B");
+        steps.push("B");
+        onWillDestroy(() => steps.push("-B"));
       }
     }
+    const app = new App({ providers: [B, A] });
+    expect(app.scope.resolve(B).a).toBe(app.scope.resolve(A));
+    app.destroy();
+    expect(steps).toEqual(["A", "B", "-B", "-A"]);
+  });
 
-    class C extends Plugin {
-      static id = "c";
-
-      b = usePlugin(B);
-      a = usePlugin(A);
+  test("a dependency may refer back to a constructed instance during setup", () => {
+    class Store {
+      feature!: Feature;
       setup() {
-        steps.push("setup C");
+        this.feature = use(Feature);
       }
     }
-
-    const manager = new PluginManager(new App());
-    expect(steps.splice(0)).toEqual([]);
-
-    manager.startPlugins([C, B, A]);
-    expect(steps.splice(0)).toEqual(["setup A", "setup B", "setup C"]);
-    expect(manager.getPluginById<B>("b")!.a).toBe(a);
-    expect(manager.getPluginById<C>("c")!.a).toBe(a);
-    expect(manager.getPluginById<C>("c")!.b).toBe(b);
-  });
-
-  test("plugin dependencies must be provided", () => {
-    class A extends Plugin {}
-    class B extends Plugin {
-      a = usePlugin(A);
+    class Feature {
+      store = use(Store);
     }
-
-    const manager = new PluginManager(new App());
-    expect(() => manager.startPlugins([B])).toThrow(`Unknown plugin "A" (used by plugin "B")`);
-    expect(manager.getPlugin(A)).toBe(null);
+    const app = new App({ providers: [Store, Feature] });
+    const store = app.scope.resolve(Store);
+    expect(store.feature.store).toBe(store);
+    app.destroy();
   });
 
-  test("dependency can be set in setup", () => {
-    let a = null;
-
-    class A extends Plugin {
+  test("cycles in field initializers fail cleanly and release earlier instances", () => {
+    const cleanup = vi.fn();
+    class Ready {
       setup() {
-        a = this;
+        onWillDestroy(cleanup);
       }
     }
-
-    class B extends Plugin {
-      static id = "b";
-
-      declare a: PluginInstance<typeof A>;
-      setup() {
-        this.a = usePlugin(A);
-      }
+    class A {
+      b: B = use(B);
     }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([B, A]);
-    expect(manager.getPluginById<B>("b")!.a).toBe(a);
+    class B {
+      a: A = use(A);
+    }
+    expect(() => new App({ providers: [Ready, A, B] })).toThrow(
+      "Circular dependency constructing A"
+    );
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(() => useScope()).toThrow("No active scope");
   });
 
-  test("plugin fn cannot be called outside Plugin and Component", () => {
-    class A extends Plugin {}
-    expect(() => usePlugin(A)).toThrow(`No active scope`);
+  test("an undeclared dependency fails in setup", () => {
+    class Missing {}
+    class A {
+      service = use(Missing);
+    }
+    expect(() => new App({ providers: [A] })).toThrow("No provider for Missing");
   });
 
-  test("plugin lifecycle", () => {
-    class A extends Plugin {}
-    const manager = new PluginManager(new App());
-    expect(manager.status).toBe(STATUS.NEW);
-
-    manager.startPlugins([A]);
-    expect(manager.status).toBe(STATUS.MOUNTED);
-
-    manager.destroy();
-    expect(manager.status).toBe(STATUS.DESTROYED);
+  test("use requires an active instance scope", () => {
+    class A {}
+    expect(() => use(A)).toThrow(`No active scope`);
   });
 
-  test("resource can be used to start plugins", async () => {
+  test("a resource starts each provider once and stops registering after disposal", async () => {
     const steps: string[] = [];
 
-    class PluginA extends Plugin {
+    class PluginA {
       setup(): void {
         steps.push("PluginA.setup");
       }
     }
-    class PluginB extends Plugin {
+    class PluginB {
       setup(): void {
         steps.push("PluginB.setup");
       }
     }
 
-    const plugins = new Resource({ validation: t.constructor(Plugin) }).add(PluginA);
-    const app = new App({ plugins });
+    const plugins = new Resource({ validation: t.component() }).add(PluginA);
+    const app = new App({ providers: plugins });
     expect(steps.splice(0)).toEqual(["PluginA.setup"]);
 
     plugins.add(PluginB);
     await nextMicroTick();
     expect(steps.splice(0)).toEqual(["PluginB.setup"]);
+    const first = app.scope.resolve(PluginA);
+    plugins.delete(PluginA);
+    await nextMicroTick();
+    expect(app.scope.resolve(PluginA)).toBe(first);
+    plugins.add(PluginA);
+    await nextMicroTick();
+    expect(steps).toEqual([]);
 
     app.destroy();
+    plugins.add(class Later extends PluginA {});
+    await nextMicroTick();
+    expect(steps).toEqual([]);
   });
 
   test("config can be given from app", async () => {
     const steps: string[] = [];
 
-    class PluginA extends Plugin {
+    class PluginA {
       input = useConfig("input");
       defaulted = useConfig("defaulted", types.string().optional("default"));
 
@@ -409,8 +256,8 @@ describe("basic features", () => {
       }
     }
 
-    const plugins = new Resource({ validation: t.constructor(Plugin) }).add(PluginA);
-    const app = new App({ plugins, config: { input: "hello" } });
+    const plugins = new Resource({ validation: t.component() }).add(PluginA);
+    const app = new App({ providers: plugins, config: { input: "hello" } });
     expect(steps.splice(0)).toEqual(["PluginA - hello - default"]);
 
     app.destroy();
@@ -419,7 +266,7 @@ describe("basic features", () => {
   test("config default can be declared in the type (.optional(value))", async () => {
     const steps: string[] = [];
 
-    class PluginA extends Plugin {
+    class PluginA {
       defaulted = useConfig("defaulted", types.string().optional("default"));
       given = useConfig("given", types.string().optional("unused"));
 
@@ -428,19 +275,19 @@ describe("basic features", () => {
       }
     }
 
-    const plugins = new Resource({ validation: t.constructor(Plugin) }).add(PluginA);
-    const app = new App({ plugins, config: { given: "hello" } });
+    const plugins = new Resource({ validation: t.component() }).add(PluginA);
+    const app = new App({ providers: plugins, config: { given: "hello" } });
     expect(steps.splice(0)).toEqual(["PluginA - default - hello"]);
 
     app.destroy();
   });
 });
 
-describe("sub plugin managers", () => {
+describe("nested scopes", () => {
   test("basic feature", () => {
     const steps: string[] = [];
 
-    class A extends Plugin {
+    class A {
       setup() {
         steps.push("setup A");
         onWillDestroy(() => {
@@ -449,7 +296,7 @@ describe("sub plugin managers", () => {
       }
     }
 
-    class B extends Plugin {
+    class B {
       setup() {
         steps.push("setup B");
         onWillDestroy(() => {
@@ -459,27 +306,25 @@ describe("sub plugin managers", () => {
     }
 
     const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A]);
+    const outer = new Scope(app);
+    outer.provide([A]);
     expect(steps.splice(0)).toEqual(["setup A"]);
 
-    const subManager = new PluginManager(app, { parent: manager });
-    subManager.startPlugins([B]);
+    const inner = new Scope(app, outer);
+    inner.provide([B]);
     expect(steps.splice(0)).toEqual(["setup B"]);
 
-    subManager.destroy();
+    inner.destroy();
     expect(steps.splice(0)).toEqual(["destroy B"]);
 
-    manager.destroy();
+    outer.destroy();
     expect(steps.splice(0)).toEqual(["destroy A"]);
   });
 
-  test("destroying parent plugin manager does not destroy sub managers", () => {
-    // The parent keeps no reference to its sub managers (it would retain
-    // destroyed ones forever): whoever creates a sub manager destroys it.
+  test("an explicit outer scope is only a lookup parent", () => {
     const steps: string[] = [];
 
-    class A extends Plugin {
+    class A {
       setup() {
         steps.push("setup A");
         onWillDestroy(() => {
@@ -488,7 +333,7 @@ describe("sub plugin managers", () => {
       }
     }
 
-    class B extends Plugin {
+    class B {
       setup() {
         steps.push("setup B");
         onWillDestroy(() => {
@@ -498,23 +343,23 @@ describe("sub plugin managers", () => {
     }
 
     const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A]);
-    const subManager = new PluginManager(app, { parent: manager });
-    subManager.startPlugins([B]);
+    const outer = new Scope(app);
+    outer.provide([A]);
+    const inner = new Scope(app, outer);
+    inner.provide([B]);
     expect(steps.splice(0)).toEqual(["setup A", "setup B"]);
 
-    manager.destroy();
+    outer.destroy();
     expect(steps.splice(0)).toEqual(["destroy A"]);
 
-    subManager.destroy();
+    inner.destroy();
     expect(steps.splice(0)).toEqual(["destroy B"]);
   });
 
-  test("destroyed sub plugin manager is not retained by its parent", async () => {
+  test("a local provider is released on each removal of its host", async () => {
     const steps: string[] = [];
 
-    class P extends Plugin {
+    class P {
       setup() {
         steps.push("setup P");
         onWillDestroy(() => {
@@ -523,14 +368,14 @@ describe("sub plugin managers", () => {
       }
     }
 
-    class Child extends Component {
+    class Child {
       static template = xml`child`;
       setup() {
-        providePlugins([P]);
+        provide([P]);
       }
     }
 
-    class Root extends Component {
+    class Root {
       static components = { Child };
       static template = xml`<Child t-if="this.show()"/>`;
       show = signal(true);
@@ -552,17 +397,15 @@ describe("sub plugin managers", () => {
       expect(steps.splice(0)).toEqual(["setup P"]);
     }
 
-    // The app-level manager must not accumulate references to the destroyed
-    // sub managers (and through them, all their plugin instances).
-    expect((app.pluginManager as any)._destroyCbs ?? []).toHaveLength(0);
+    expect(app.scope.cleanups).toBeUndefined();
     app.destroy();
     expect(steps.splice(0)).toEqual(["destroy P"]);
   });
 
-  test("can access plugin in parent manager", () => {
+  test("can access a provider in an outer scope", () => {
     const steps: string[] = [];
 
-    class A extends Plugin {
+    class A {
       setup() {
         steps.push("setup A");
       }
@@ -571,8 +414,8 @@ describe("sub plugin managers", () => {
       }
     }
 
-    class B extends Plugin {
-      a = usePlugin(A);
+    class B {
+      a = use(A);
       setup() {
         steps.push("setup B");
         steps.push("value " + this.a.someFunction());
@@ -580,174 +423,111 @@ describe("sub plugin managers", () => {
     }
 
     const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A]);
+    const outer = new Scope(app);
+    outer.provide([A]);
     expect(steps.splice(0)).toEqual(["setup A"]);
 
-    new PluginManager(app, { parent: manager }).startPlugins([B]);
+    new Scope(app, outer).provide([B]);
     expect(steps).toEqual(["setup B", "value 1"]);
   });
 
   test("plugin can be shadowed", () => {
-    class A extends Plugin {
+    class A {
       someFunction() {
         return 1;
       }
     }
 
-    class ShadowA extends Plugin {
-      static id = "A";
-
+    class ShadowA extends A {
       someFunction() {
         return 123;
       }
     }
 
     const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A]);
-    expect(manager.getPluginById<A>("A")!.someFunction()).toBe(1);
+    const outer = new Scope(app);
+    outer.provide([A]);
+    expect(outer.resolve(A).someFunction()).toBe(1);
 
-    const subManager = new PluginManager(app, { parent: manager });
-    subManager.startPlugins([ShadowA]);
-    expect(subManager.getPluginById<A>("A")!.someFunction()).toBe(123);
-  });
-
-  test("dependency provided again is the local one, whatever the order", () => {
-    class A extends Plugin {}
-    class B extends Plugin {
-      a = usePlugin(A);
-    }
-
-    const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A, B]);
-
-    for (const plugins of [
-      [A, B],
-      [B, A],
-    ]) {
-      const subManager = new PluginManager(app, { parent: manager });
-      subManager.startPlugins(plugins);
-      const a = subManager.getPlugin(A);
-      expect(a).not.toBe(manager.getPlugin(A));
-      expect(subManager.getPlugin(B)!.a).toBe(a);
-    }
-  });
-
-  test("dependency provided again in a later batch is the local one", () => {
-    class A extends Plugin {
-      static sequence = 60;
-    }
-    class B extends Plugin {
-      a = usePlugin(A);
-    }
-
-    const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A]);
-
-    const subManager = new PluginManager(app, { parent: manager });
-    subManager.startPlugins([A, B]);
-    expect(subManager.getPlugin(B)!.a).toBe(subManager.getPlugin(A));
-    expect(subManager.getPlugin(A)).not.toBe(manager.getPlugin(A));
-  });
-
-  test("dependency shadowed by a plugin listed later is the shadowing one", () => {
-    class A extends Plugin {
-      value = 1;
-    }
-    class ShadowA extends Plugin {
-      static id = "A";
-      value = 2;
-    }
-    class B extends Plugin {
-      a = usePlugin(A);
-    }
-
-    const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A]);
-
-    const subManager = new PluginManager(app, { parent: manager });
-    subManager.startPlugins([B, ShadowA]);
-    expect(subManager.getPlugin(B)!.a.value).toBe(2);
+    const inner = new Scope(app, outer);
+    inner.provide([ShadowA]);
+    expect(inner.resolve(A).someFunction()).toBe(123);
   });
 });
 
 describe("plugins and resources", () => {
   test("can define a resource type", () => {
-    class A extends Plugin {
+    class A {
       colors = new Resource({ name: "colors", validation: t.string() });
     }
-    class B extends Plugin {
-      a = usePlugin(A);
+    class B {
+      a = use(A);
 
       setup() {
         this.a.colors.add("red");
       }
     }
-    class C extends Plugin {
+    class C {
       setup() {
-        usePlugin(A).colors.use("green").use("blue");
+        use(A).colors.use("green").use("blue");
       }
     }
 
-    const manager = new PluginManager(new App());
-    manager.startPlugins([A, B, C]);
-    const a = manager.getPluginById("A") as A;
+    const outer = new Scope(new App());
+    outer.provide([A, B, C]);
+    const a = outer.resolve(A);
     expect(a.colors.items()).toEqual(["red", "green", "blue"]);
   });
 
   test("resources from child plugins are available in parent plugins", () => {
-    class A extends Plugin {
+    class A {
       colors = new Resource({ name: "colors", validation: t.string() });
     }
-    class B extends Plugin {
+    class B {
       setup() {
-        usePlugin(A).colors.use("red");
+        use(A).colors.use("red");
       }
     }
-    class C extends Plugin {
+    class C {
       setup() {
-        usePlugin(A).colors.use("green").use("blue");
+        use(A).colors.use("green").use("blue");
       }
     }
 
     const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A, B]);
-    const a = manager.getPlugin(A)!;
+    const outer = new Scope(app);
+    outer.provide([A, B]);
+    const a = outer.resolve(A)!;
     expect(a.colors.items()).toEqual(["red"]);
 
-    const subManager = new PluginManager(app, { parent: manager });
-    subManager.startPlugins([C]);
+    const inner = new Scope(app, outer);
+    inner.provide([C]);
     expect(a.colors.items()).toEqual(["red", "green", "blue"]);
 
-    subManager.destroy();
+    inner.destroy();
     expect(a.colors.items()).toEqual(["red"]);
   });
 
   test("resources are derived values, can be seen from effect", async () => {
-    class A extends Plugin {
+    class A {
       colors = new Resource({ name: "colors", validation: t.string() });
     }
 
-    class B extends Plugin {
+    class B {
       setup() {
-        usePlugin(A).colors.use("red");
+        use(A).colors.use("red");
       }
     }
-    class C extends Plugin {
+    class C {
       setup() {
-        usePlugin(A).colors.use("green").use("blue");
+        use(A).colors.use("green").use("blue");
       }
     }
 
     const app = new App();
-    const manager = new PluginManager(app);
-    manager.startPlugins([A, B]);
-    const a = manager.getPlugin(A)!;
+    const outer = new Scope(app);
+    outer.provide([A, B]);
+    const a = outer.resolve(A)!;
 
     const steps: string[] = [];
     effect(() => {
@@ -755,14 +535,14 @@ describe("plugins and resources", () => {
     });
     expect(steps.splice(0)).toEqual(["red"]);
 
-    const subManager = new PluginManager(app, { parent: manager });
-    subManager.startPlugins([C]);
+    const inner = new Scope(app, outer);
+    inner.provide([C]);
     expect(steps.splice(0)).toEqual([]);
 
     await waitScheduler();
     expect(steps.splice(0)).toEqual(["red,green,blue"]);
 
-    subManager.destroy();
+    inner.destroy();
     expect(steps.splice(0)).toEqual([]);
 
     await waitScheduler();
@@ -774,19 +554,19 @@ test("destroying a plugin with computed cleans up signal observers", () => {
   const selectedId = signal(0);
   const selectedIdAtom: Atom = (selectedId as any)[atomSymbol];
 
-  class A extends Plugin {
+  class A {
     isSelected = computed(() => selectedId() === 42);
   }
 
-  const manager = new PluginManager(new App());
-  manager.startPlugins([A]);
-  const a = manager.getPlugin(A)!;
+  const outer = new Scope(new App());
+  outer.provide([A]);
+  const a = outer.resolve(A)!;
 
   // Evaluate the computed to establish subscriptions
   a.isSelected();
   expect(selectedIdAtom.observers.size).toBe(1);
 
-  manager.destroy();
+  outer.destroy();
 
   // After destruction, the computed should be cleaned up from selectedId's observers
   expect(selectedIdAtom.observers.size).toBe(0);
@@ -798,7 +578,6 @@ test("independent plugin reads start together and only delay their consumers", a
   const loadFirst = vi.fn(() => first);
   const loadSecond = vi.fn(() => second);
   class A {
-    static sequence = 10;
     value = computed(loadFirst);
   }
   class B {
@@ -814,7 +593,7 @@ test("independent plugin reads start together and only delay their consumers", a
     b = use(B);
   }
   const fixture = makeTestFixture();
-  const app = new App({ plugins: [B, A] });
+  const app = new App({ providers: [B, A] });
   expect(loadFirst).not.toHaveBeenCalled();
   await app.createRoot(Root).mount(fixture);
   expect(loadFirst).toHaveBeenCalledTimes(1);
@@ -841,98 +620,14 @@ test("destroying the app aborts a pending plugin read", async () => {
     static template = xml`<Loading><i t-out="this.data.value()"/></Loading>`;
     data = use(Data);
   }
-  const app = new App({ plugins: [Data] });
+  const app = new App({ providers: [Data] });
   await app.createRoot(Root).mount(makeTestFixture());
   expect(request.aborted).toBe(false);
   app.destroy();
   expect(request.aborted).toBe(true);
 });
 
-describe("plugin sequence", () => {
-  test("default sequence is 50 and can be overridden", () => {
-    class P extends Plugin {}
-    class Q extends Plugin {
-      static sequence = 10;
-    }
-    expect(P.sequence).toBe(50);
-    expect(Q.sequence).toBe(10);
-  });
-
-  test("plugins start in ascending sequence order, preserving order for ties", () => {
-    const steps: string[] = [];
-
-    class A extends Plugin {
-      static sequence = 10;
-      setup() {
-        steps.push("A");
-      }
-    }
-    class B extends Plugin {
-      setup() {
-        steps.push("B");
-      }
-    }
-    class C extends Plugin {
-      setup() {
-        steps.push("C");
-      }
-    }
-    class D extends Plugin {
-      static sequence = 100;
-      setup() {
-        steps.push("D");
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([D, C, B, A]);
-    expect(steps).toEqual(["A", "C", "B", "D"]);
-  });
-
-  test("all sequences start synchronously", () => {
-    const steps: string[] = [];
-
-    class A extends Plugin {
-      static sequence = 10;
-      setup() {
-        steps.push("A");
-      }
-    }
-    class B extends Plugin {
-      setup() {
-        steps.push("B");
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([B, A]);
-    expect(steps).toEqual(["A", "B"]);
-    expect(manager.status).toBe(STATUS.MOUNTED);
-  });
-
-  test("explicit usePlugin() dependency starts immediately regardless of sequence", () => {
-    const steps: string[] = [];
-
-    class Z extends Plugin {
-      static sequence = 99;
-      setup() {
-        steps.push("Z");
-      }
-    }
-    class A extends Plugin {
-      static sequence = 10;
-      z = usePlugin(Z);
-      setup() {
-        steps.push("A");
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([A, Z]);
-    expect(steps).toEqual(["Z", "A"]);
-    expect(manager.status).toBe(STATUS.MOUNTED);
-  });
-
+describe("provider initialization", () => {
   test("a promise returned by setup stops startup and releases resources", () => {
     const cleanup = vi.fn();
     const later = vi.fn();
@@ -945,32 +640,11 @@ describe("plugin sequence", () => {
     class Later {
       setup = later;
     }
-    expect(() => new App({ plugins: [Invalid, Later] })).toThrow(
+    expect(() => new App({ providers: [Invalid, Later] })).toThrow(
       "Invalid.setup() must be synchronous"
     );
     expect(cleanup).toHaveBeenCalledTimes(1);
     expect(later).not.toHaveBeenCalled();
-  });
-
-  test("destroy order is reverse of sequence order", () => {
-    const steps: string[] = [];
-
-    class A extends Plugin {
-      static sequence = 10;
-      setup() {
-        onWillDestroy(() => steps.push("destroy A"));
-      }
-    }
-    class B extends Plugin {
-      setup() {
-        onWillDestroy(() => steps.push("destroy B"));
-      }
-    }
-
-    const manager = new PluginManager(new App());
-    manager.startPlugins([B, A]);
-    manager.destroy();
-    expect(steps).toEqual(["destroy B", "destroy A"]);
   });
 });
 
@@ -978,7 +652,7 @@ test("can use useListener in a plugin", () => {
   let n: number = 0;
   const bus = new EventTarget();
 
-  class A extends Plugin {
+  class A {
     setup() {
       useListener(bus, "blip", () => n++);
       expect(n).toBe(0);
@@ -987,14 +661,45 @@ test("can use useListener in a plugin", () => {
     }
   }
 
-  const manager = new PluginManager(new App());
-  manager.startPlugins([A]);
+  const outer = new Scope(new App());
+  outer.provide([A]);
   expect(n).toBe(1);
 
   bus.dispatchEvent(new Event("blip"));
   expect(n).toBe(2);
-  manager.destroy();
+  outer.destroy();
   expect(n).toBe(2);
   bus.dispatchEvent(new Event("blip"));
   expect(n).toBe(2);
+});
+
+test("a failed provider is released and can be registered again", () => {
+  const cleanup = vi.fn();
+  let fail = true;
+  class Retry {
+    setup() {
+      onWillDestroy(cleanup);
+      if (fail) throw new Error("failed setup");
+    }
+  }
+  const scope = new Scope({});
+  expect(() => scope.provide([Retry])).toThrow("failed setup");
+  expect(cleanup).toHaveBeenCalledTimes(1);
+  expect(() => scope.resolve(Retry)).toThrow("No provider");
+  fail = false;
+  scope.provide([Retry]);
+  expect(scope.resolve(Retry)).toBeInstanceOf(Retry);
+  scope.destroy();
+  expect(cleanup).toHaveBeenCalledTimes(2);
+  expect(() => scope.provide([Retry])).toThrow("destroyed scope");
+  expect(() => scope.resolve(Retry)).toThrow("destroyed scope");
+});
+
+test("an exact registration wins over a subclass at the same level", () => {
+  class Theme {}
+  class Local extends Theme {}
+  const scope = new Scope({});
+  scope.provide([Local, Theme]);
+  expect(scope.resolve(Theme)).not.toBe(scope.resolve(Local));
+  scope.destroy();
 });

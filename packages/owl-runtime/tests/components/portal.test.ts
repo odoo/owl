@@ -1,16 +1,4 @@
-import {
-  App,
-  Component,
-  onError,
-  computed,
-  Loading,
-  Plugin,
-  Portal,
-  providePlugins,
-  signal,
-  usePlugin,
-  xml,
-} from "../../src";
+import { App, onError, computed, Loading, Portal, provide, signal, use, xml } from "../../src";
 import { PortalGroup } from "../../src/portal";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
@@ -35,7 +23,7 @@ test("renders nothing in place; mounts content into target Element", async () =>
   const target = makeOutside("portal-target-1");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="root">
@@ -62,7 +50,7 @@ test("slot content is not re-rendered when the guard removing it flips", async (
 
   const seen: boolean[] = [];
 
-  class Popover extends Component {
+  class Popover {
     static components = { Portal };
     static template = xml`
       <Portal target="this.target">
@@ -71,7 +59,7 @@ test("slot content is not re-rendered when the guard removing it flips", async (
     target = target;
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Popover };
     static template = xml`
       <button>toggle</button>
@@ -106,7 +94,7 @@ test("accepts a CSS selector string as target", async () => {
   const target = makeOutside("portal-target-2");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <Portal target="'#portal-target-2'">
@@ -124,7 +112,7 @@ test("accepts a CSS selector string as target", async () => {
 });
 
 test("ref signal: waits for target to appear, then mounts", async () => {
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="here" t-ref="this.targetRef"/>
@@ -152,7 +140,7 @@ test("slot content reads signals from outer (parent) scope", async () => {
   const target = makeOutside("portal-target-3");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <Portal target="this.target">
@@ -176,24 +164,24 @@ test("slot content reads signals from outer (parent) scope", async () => {
   app.destroy();
 });
 
-test("forwards plugin chain: providePlugins ancestor is visible to portaled content", async () => {
+test("forwards plugin chain: provide ancestor is visible to portaled content", async () => {
   const target = makeOutside("portal-target-4");
   target.dataset.testPortal = "1";
 
-  class FooPlugin extends Plugin {
+  class FooPlugin {
     value = "from plugin";
   }
 
   let inside: any = null;
-  class Inside extends Component {
+  class Inside {
     static template = xml`<span class="payload" t-out="this.foo.value"/>`;
-    foo = usePlugin(FooPlugin);
+    foo = use(FooPlugin);
     setup() {
       inside = this;
     }
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Portal, Inside };
     static template = xml`
       <Portal target="this.target">
@@ -202,7 +190,7 @@ test("forwards plugin chain: providePlugins ancestor is visible to portaled cont
     `;
     target = target;
     setup() {
-      providePlugins([FooPlugin]);
+      provide([FooPlugin]);
     }
   }
 
@@ -223,7 +211,7 @@ test("target signal change: tears down old root, mounts at new", async () => {
   t1.dataset.testPortal = "1";
   t2.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <Portal target="this.target">
@@ -254,7 +242,7 @@ test("target signal flipping to null tears down the portal", async () => {
   const t1 = makeOutside("portal-target-6");
   t1.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <Portal target="this.target">
@@ -281,7 +269,7 @@ test("portal teardown removes content from target on app destroy", async () => {
   const target = makeOutside("portal-target-7");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <Portal target="this.target">
@@ -305,7 +293,7 @@ test("multiple portals to the same target stack as siblings", async () => {
   const target = makeOutside("portal-target-8");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <Portal target="this.target">
@@ -334,14 +322,14 @@ test("error in portaled content propagates to outer onError", async () => {
 
   let caught: any = null;
 
-  class Broken extends Component {
+  class Broken {
     static template = xml`<span t-out="this.value()"/>`;
     value = computed(async () => {
       throw new Error("boom");
     });
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Portal, Broken, Loading };
     static template = xml`
       <Portal target="this.target">
@@ -371,12 +359,12 @@ test("a loading boundary inside a portal reveals its content when ready", async 
   target.dataset.testPortal = "1";
   const rpc = makeDeferred<string>();
 
-  class AsyncChild extends Component {
+  class AsyncChild {
     static template = xml`<span class="payload" t-out="this.data()"/>`;
     data = computed(() => rpc);
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Portal, AsyncChild, Loading };
     static template = xml`
       <Portal target="this.target">
@@ -413,11 +401,11 @@ test("position: content is placed in position order, not in mount order", async 
   target.dataset.testPortal = "1";
   const def = makeDeferred();
 
-  class Slow extends Component {
+  class Slow {
     static template = xml`<span class="payload">A</span>`;
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Portal, Slow, Loading };
     ready = computed(async () => {
       await def;
@@ -451,7 +439,7 @@ test("position: a portal appearing later lands in the middle, not last", async (
   const target = makeOutside("portal-position-2");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="src">
@@ -483,7 +471,7 @@ test("position: a keyed t-foreach reorder re-sorts the target", async () => {
   const target = makeOutside("portal-position-3");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="src">
@@ -517,7 +505,7 @@ test("position: the Portal may sit under any markup inside the reordered item", 
   const target = makeOutside("portal-position-4");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="src">
@@ -550,7 +538,7 @@ test("position: removing one portal leaves the others in order", async () => {
   const target = makeOutside("portal-position-5");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="src">
@@ -584,14 +572,14 @@ test("position: multi-root content is placed as a unit", async () => {
   target.dataset.testPortal = "1";
   const def = makeDeferred();
 
-  class Slow extends Component {
+  class Slow {
     static template = xml`
       <span class="payload">A1</span>
       <span class="payload">A2</span>
     `;
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Portal, Slow, Loading };
     ready = computed(async () => {
       await def;
@@ -627,7 +615,7 @@ test("position: a keyed reorder moves every root of each content", async () => {
   const target = makeOutside("portal-position-multi-2");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="src">
@@ -664,7 +652,7 @@ test("position: a content whose first root appears later stays in place", async 
   const target = makeOutside("portal-position-multi-3");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="src">
@@ -698,7 +686,7 @@ test("position: the group drains as portals go away", async () => {
   const target = makeOutside("portal-position-7");
   target.dataset.testPortal = "1";
 
-  class Root extends Component {
+  class Root {
     static components = { Portal };
     static template = xml`
       <div class="src">
@@ -741,11 +729,11 @@ test("portals without a position keep appending in mount order", async () => {
   target.dataset.testPortal = "1";
   const def = makeDeferred();
 
-  class Slow extends Component {
+  class Slow {
     static template = xml`<span class="payload">A</span>`;
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Portal, Slow, Loading };
     ready = computed(async () => {
       await def;

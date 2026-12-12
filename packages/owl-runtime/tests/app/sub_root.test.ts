@@ -1,4 +1,4 @@
-import { App, Component, onMounted, onWillDestroy, proxy, signal, xml } from "../../src";
+import { App, onMounted, onWillDestroy, proxy, signal, xml } from "../../src";
 import { makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 let fixture: HTMLElement;
@@ -9,11 +9,11 @@ beforeEach(() => {
   fixture = makeTestFixture();
 });
 
-class SomeComponent extends Component {
+class SomeComponent {
   static template = xml`<div>main app</div>`;
 }
 
-class SubComponent extends Component {
+class SubComponent {
   static template = xml`<div>sub root</div>`;
 }
 
@@ -64,11 +64,11 @@ describe("subroot", () => {
   });
 
   test("can create a root in a setup function, then use a hook", async () => {
-    class C extends Component {
+    class C {
       static template = xml`c`;
     }
 
-    class A extends Component {
+    class A {
       static template = xml`a`;
       state: any;
       setup() {
@@ -84,11 +84,11 @@ describe("subroot", () => {
 });
 
 test("destroy a subroot while another component is mounted in main app", async () => {
-  class C extends Component {
+  class C {
     static template = xml`c`;
   }
 
-  class ChildA extends Component {
+  class ChildA {
     static template = xml`a<div t-ref="this.ref"></div>`;
     ref = signal<any>(null);
     setup() {
@@ -101,11 +101,11 @@ test("destroy a subroot while another component is mounted in main app", async (
       });
     }
   }
-  class ChildB extends Component {
+  class ChildB {
     static template = xml`b`;
   }
 
-  class SomeComponent extends Component {
+  class SomeComponent {
     static template = xml`
         <t t-if="this.state.flag"><ChildB/></t>
         <t t-else=""><ChildA/></t>

@@ -1,4 +1,4 @@
-import { App, Component, mount, onMounted, proxy, signal, useProps, xml } from "../../src";
+import { App, mount, onMounted, proxy, signal, useProps, xml } from "../../src";
 import {
   children,
   getConsoleOutput,
@@ -18,11 +18,11 @@ beforeEach(() => {
 
 describe("slots", () => {
   test("simple default slot", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="default"/></span>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child>some text</Child>`;
       static components = { Child };
     }
@@ -32,11 +32,11 @@ describe("slots", () => {
   });
 
   test("simple default slot, variation", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"/>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child>some text</Child>`;
       static components = { Child };
     }
@@ -46,11 +46,11 @@ describe("slots", () => {
   });
 
   test("t-set-slot=default has priority over rest of the content", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"/>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child>
         some text
         <t t-set-slot="default">some other text</t>
@@ -64,7 +64,7 @@ describe("slots", () => {
 
   test("simple slot with slot scope", async () => {
     let child: any;
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="slotName" bool="this.state.bool"/></span>`;
       state = proxy({ bool: true });
       setup() {
@@ -72,7 +72,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child>
           <t t-set-slot="slotName" t-slot-scope="slotScope">
@@ -92,13 +92,13 @@ describe("slots", () => {
   });
 
   test("slot with slot scope and t-props", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         <t t-call-slot="slotName" t-props="this.info"/>`;
       info = { a: 1, b: 2 };
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child>
           <t t-set-slot="slotName" t-slot-scope="info">
@@ -115,7 +115,7 @@ describe("slots", () => {
 
   test("simple dynamic slot with slot scope", async () => {
     let child: any;
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="{{ 'slotName' }}" bool="this.state.bool"/></span>`;
       state = proxy({ bool: true });
       setup() {
@@ -123,7 +123,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child>
           <t t-set-slot="slotName" t-slot-scope="slotScope">
@@ -143,7 +143,7 @@ describe("slots", () => {
   });
 
   test("simple named and empty slot", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="default" /><t t-call-slot="myEmptySlot"/></span>`;
       props = useProps();
       setup() {
@@ -151,7 +151,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child>some text<t t-set-slot="myEmptySlot" /></Child>`;
       static components = { Child };
     }
@@ -161,7 +161,7 @@ describe("slots", () => {
   });
 
   test("simple named and empty slot -- 2", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="myEmptySlot">default empty</t></span>`;
       props = useProps();
 
@@ -171,7 +171,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child><t t-set-slot="myEmptySlot" myProp="'myProp text'" /></Child>`;
       static components = { Child };
     }
@@ -181,12 +181,12 @@ describe("slots", () => {
   });
 
   test("can use .translate suffix on slot props", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-out="this.props.slots.default.message"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child><t t-set-slot="default" message.translate="some message"/></Child>`;
       static components = { Child };
     }
@@ -196,12 +196,12 @@ describe("slots", () => {
   });
 
   test(".translate slot props are translated", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-out="this.props.slots.default.message"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child><t t-set-slot="default" message.translate="some message"/></Child>`;
       static components = { Child };
     }
@@ -212,7 +212,7 @@ describe("slots", () => {
 
   test("default slot with slot scope: shorthand syntax", async () => {
     let child: any;
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="default" bool="this.state.bool"/></span>`;
       state = proxy({ bool: true });
       setup() {
@@ -220,7 +220,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child t-slot-scope="slotScope">
           <t t-if="slotScope.bool">some text</t>
@@ -238,12 +238,12 @@ describe("slots", () => {
   });
 
   test("simple default slot with params", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="default" bool="this.state.bool"/></span>`;
       state = proxy({ bool: true });
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child>
           <t t-if="slotScope.bool">some text</t>
@@ -263,7 +263,7 @@ describe("slots", () => {
   });
 
   test("simple default slot with params and bound function", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default" fn.bind="this.getValue"/>`;
       state = proxy({ value: 123 });
       getValue() {
@@ -271,7 +271,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child t-slot-scope="slotScope"><t t-out="slotScope.fn()"/></Child>`;
       static components = { Child };
@@ -282,12 +282,12 @@ describe("slots", () => {
   });
 
   test("default slot with params with - in it", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default" some-value="this.state.value"/>`;
       state = proxy({ value: 123 });
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child t-slot-scope="slotScope"><t t-out="slotScope['some-value']"/></Child>`;
       static components = { Child };
@@ -298,11 +298,11 @@ describe("slots", () => {
   });
 
   test("fun: two calls to the same slot", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"/><t t-call-slot="default"/>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child>some text</Child>`;
       static components = { Child };
     }
@@ -312,11 +312,11 @@ describe("slots", () => {
   });
 
   test("slot content is bound to caller", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="default"/></span>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child><button t-on-click="this.inc">some text</button></Child>`;
       static components = { Child };
       state = proxy({ value: 0 });
@@ -332,11 +332,11 @@ describe("slots", () => {
   });
 
   test("slot content is bound to caller (variation)", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-call-slot="default"/></span>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       // t-set t-value in template is to force compiler to protect the scope
       // which in turns means that the ctx propagated to the slot is a sub object
       static template = xml`
@@ -359,7 +359,7 @@ describe("slots", () => {
   });
 
   test("can define and call slots", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
         <div>
           <div><t t-call-slot="header"/></div>
@@ -367,7 +367,7 @@ describe("slots", () => {
         </div>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Dialog };
       static template = xml`
         <div>
@@ -385,7 +385,7 @@ describe("slots", () => {
   });
 
   test("can define and call slots with params", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
         <div>
           <t t-out="this.props.slots['header'].param"/>
@@ -396,7 +396,7 @@ describe("slots", () => {
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Dialog };
       static template = xml`
         <div>
@@ -415,14 +415,14 @@ describe("slots", () => {
   });
 
   test("can define and call slots with bound params", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         <t t-call-slot="abc"/>
         <t t-out="this.props.slots['abc'].getValue()"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`
           <Child>
@@ -440,10 +440,10 @@ describe("slots", () => {
   });
 
   test("no named slot content => just no children", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<span><t t-call-slot="header"/></span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Dialog/>`;
       static components = { Dialog };
     }
@@ -453,13 +453,13 @@ describe("slots", () => {
   });
 
   test("named slots can define a default content", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
             <span>
               <t t-call-slot="header">default content</t>
             </span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Dialog/></div>`;
       static components = { Dialog };
     }
@@ -469,13 +469,13 @@ describe("slots", () => {
   });
 
   test("can define a default content", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
           <span>
             <t t-call-slot="default">default content</t>
           </span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Dialog/></div>`;
       static components = { Dialog };
     }
@@ -485,13 +485,13 @@ describe("slots", () => {
   });
 
   test("default content is not rendered if slot is provided", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
             <span>
               <t t-call-slot="default">default content</t>
             </span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Dialog>hey</Dialog></div>`;
       static components = { Dialog };
     }
@@ -501,13 +501,13 @@ describe("slots", () => {
   });
 
   test("default content is not rendered if named slot is provided", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
             <span>
               <t t-call-slot="header">default content</t>
             </span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Dialog><t t-set-slot="header">hey</t></Dialog></div>`;
       static components = { Dialog };
     }
@@ -517,23 +517,23 @@ describe("slots", () => {
   });
 
   test("default content and slot content do not share components", async () => {
-    class Item extends Component {
+    class Item {
       static template = xml`<i><t t-out="this.props.v"/></i>`;
       props = useProps();
       setup() {
         useLogLifecycle(this.props.v);
       }
     }
-    class Box extends Component {
+    class Box {
       static template = xml`<t t-call-slot="default"><Item v="'d'"/></t>`;
       static components = { Item };
     }
-    class Middle extends Component {
+    class Middle {
       static template = xml`<Box slots="this.props.show ? this.props.slots : {}"/>`;
       static components = { Box };
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Middle show="this.state.show"><Item v="'s1'"/><Item v="'s2'"/></Middle>`;
       static components = { Middle, Item };
       state = proxy({ show: true });
@@ -584,7 +584,7 @@ describe("slots", () => {
 
   test("slots are properly bound to correct component", async () => {
     let child: any = null;
-    class Child extends Component {
+    class Child {
       // t-set t-value in template is to force compiler to protect the scope
       // which in turns means that the ctx propagated to the slot is a sub object
       static template = xml`
@@ -605,7 +605,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child/>`;
       static components = { Child };
     }
@@ -619,11 +619,11 @@ describe("slots", () => {
   });
 
   test("slots are rendered with proper context", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<span><t t-call-slot="footer"/></span>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <span class="counter"><t t-out="this.state.val"/></span>
@@ -655,7 +655,7 @@ describe("slots", () => {
   });
 
   test("slots are rendered with proper context, part 2", async () => {
-    class Link extends Component {
+    class Link {
       static template = xml`
             <a t-att-href="this.props.to">
               <t t-call-slot="default"/>
@@ -663,7 +663,7 @@ describe("slots", () => {
       props = useProps();
     }
 
-    class App extends Component {
+    class App {
       static template = xml`
           <div>
             <u><li t-foreach="this.state.users" t-as="user" t-key="user.id">
@@ -695,7 +695,7 @@ describe("slots", () => {
   });
 
   test("slots are rendered with proper context, part 3", async () => {
-    class Link extends Component {
+    class Link {
       static template = xml`
             <a t-att-href="this.props.to">
               <t t-call-slot="default"/>
@@ -703,7 +703,7 @@ describe("slots", () => {
       props = useProps();
     }
 
-    class App extends Component {
+    class App {
       static template = xml`
           <div>
             <u><li t-foreach="this.state.users" t-as="user" t-key="user.id" >
@@ -735,7 +735,7 @@ describe("slots", () => {
   });
 
   test("slots are rendered with proper context, part 4", async () => {
-    class Link extends Component {
+    class Link {
       static template = xml`
             <a t-att-href="this.props.to">
               <t t-call-slot="default"/>
@@ -743,7 +743,7 @@ describe("slots", () => {
       props = useProps();
     }
 
-    class App extends Component {
+    class App {
       static template = xml`
           <div>
             <t t-set="userdescr" t-value="'User ' + this.state.user.name"/>
@@ -764,10 +764,10 @@ describe("slots", () => {
   });
 
   test("content is the default slot", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<div><t t-call-slot="default"/></div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <Dialog>
@@ -782,10 +782,10 @@ describe("slots", () => {
   });
 
   test("content is the default slot (variation)", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<t t-call-slot="default"/>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
             <Dialog>
               <span>sts rocks</span>
@@ -798,10 +798,10 @@ describe("slots", () => {
   });
 
   test("default slot work with text nodes", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<div><t t-call-slot="default"/></div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <Dialog>sts rocks</Dialog>
@@ -814,10 +814,10 @@ describe("slots", () => {
   });
 
   test("default slot work with text nodes (variation)", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<t t-call-slot="default"/>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Dialog>sts rocks</Dialog>`;
       static components = { Dialog };
     }
@@ -827,10 +827,10 @@ describe("slots", () => {
   });
 
   test("multiple roots are allowed in a named slot", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<div><t t-call-slot="content"/></div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <Dialog>
@@ -848,10 +848,10 @@ describe("slots", () => {
   });
 
   test("multiple roots are allowed in a default slot", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<div><t t-call-slot="default"/></div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <Dialog>
@@ -867,7 +867,7 @@ describe("slots", () => {
   });
 
   test("missing slots are ignored", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
           <span>
             <t t-call-slot="default"/>
@@ -875,7 +875,7 @@ describe("slots", () => {
             <t t-call-slot="footer"/>
           </span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Dialog /></div>`;
       static components = { Dialog };
     }
@@ -886,10 +886,10 @@ describe("slots", () => {
   });
 
   test("t-debug on a t-set-slot (defining a slot)", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<span><t t-call-slot="content"/></span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <Dialog><t t-set-slot="content" t-debug="">abc</t></Dialog>
@@ -902,13 +902,13 @@ describe("slots", () => {
   });
 
   test("slot preserves properly parented relationship", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"/>`;
     }
-    class GrandChild extends Component {
+    class GrandChild {
       static template = xml`Grand Child`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Child>
@@ -932,15 +932,15 @@ describe("slots", () => {
   });
 
   test("slot preserves properly parented relationship, even through t-call", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"/>`;
     }
 
-    class GrandChild extends Component {
+    class GrandChild {
       static template = xml`Grand Child`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <Child>
@@ -972,13 +972,13 @@ describe("slots", () => {
   test("t-slot scope context", async () => {
     expect.assertions(4);
 
-    class Wrapper extends Component {
+    class Wrapper {
       static template = xml`<t t-call-slot="default"/>`;
     }
 
     let dialog: any;
 
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
         <Wrapper>
           <div t-on-click="this.onClick">
@@ -1001,7 +1001,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Dialog>
             <button>The Button</button>
@@ -1016,14 +1016,14 @@ describe("slots", () => {
   });
 
   test("t-slot in recursive templates", async () => {
-    class Wrapper extends Component {
+    class Wrapper {
       static template = xml`
           <wrapper>
             <t t-call-slot="default"/>
           </wrapper>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = "_test_recursive_template";
       static components = { Wrapper };
       name = "foo";
@@ -1077,15 +1077,15 @@ describe("slots", () => {
   });
 
   test("t-slot within dynamic t-call", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div class="child"/>`;
     }
 
-    class Slotted extends Component {
+    class Slotted {
       static template = xml`<div class="slotted"><t t-call-slot="default" /></div>`;
     }
 
-    class UsingTcallInSlotted extends Component {
+    class UsingTcallInSlotted {
       tcallTemplate = "sometemplate";
       static template = xml`
       <div>
@@ -1119,13 +1119,13 @@ describe("slots", () => {
   });
 
   test("slots in t-foreach in t-foreach", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         <div><t t-call-slot="default" /></div>
       `;
     }
 
-    class App extends Component {
+    class App {
       static template = xml`
         <div>
           <t t-foreach="this.tree" t-as="node1" t-key="node1.key">
@@ -1182,7 +1182,7 @@ describe("slots", () => {
   });
 
   test("default slot next to named slot, with default content", async () => {
-    class Dialog extends Component {
+    class Dialog {
       // We're using 2 slots here: a "default" one and a "footer",
       // both having default children nodes.
       static template = xml`
@@ -1201,7 +1201,7 @@ describe("slots", () => {
       `;
     }
 
-    class App extends Component {
+    class App {
       // Here we're trying to assign the "footer" slot with some content
       static components = { Dialog };
       static template = xml`
@@ -1223,7 +1223,7 @@ describe("slots", () => {
   });
 
   test("dynamic t-call-slot call", async () => {
-    class Toggler extends Component {
+    class Toggler {
       static template = xml`<button t-on-click="this.toggle"><t t-call-slot="{{this.current.slot}}"/></button>`;
       current = proxy({ slot: "slot1" });
       toggle() {
@@ -1231,7 +1231,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Toggler>
@@ -1254,7 +1254,7 @@ describe("slots", () => {
   });
 
   test("dynamic t-call-slot call with default", async () => {
-    class Toggler extends Component {
+    class Toggler {
       static template = xml`
         <button t-on-click="this.toggle">
           <t t-call-slot="{{this.current.slot}}">
@@ -1267,7 +1267,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Toggler>
@@ -1286,18 +1286,18 @@ describe("slots", () => {
   });
 
   test("slot are properly rendered if inner props are changed", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           SC:<t t-out="this.props.val"/>
         </div>`;
       props = useProps();
     }
-    class GenericComponent extends Component {
+    class GenericComponent {
       static template = xml`<div><t t-call-slot="default"/></div>`;
     }
 
-    class App extends Component {
+    class App {
       static template = xml`
         <div>
           <button t-on-click="this.inc">Inc[<t t-out="this.state.val"/>]</button>
@@ -1321,14 +1321,14 @@ describe("slots", () => {
   });
 
   test("slots and wrapper components", async () => {
-    class Link extends Component {
+    class Link {
       static template = xml`
           <a href="abc">
               <t t-call-slot="default"/>
           </a>`;
     }
 
-    class A extends Component {
+    class A {
       static template = xml`<Link>hey</Link>`;
       static components = { Link: Link };
     }
@@ -1339,15 +1339,15 @@ describe("slots", () => {
   });
 
   test("template can just return a slot", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.props.value"/></span>`;
       props = useProps();
     }
-    class SlotComponent extends Component {
+    class SlotComponent {
       static template = xml`<t t-call-slot="default"/>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
               <SlotComponent><Child value="this.state.value"/></SlotComponent>
@@ -1365,14 +1365,14 @@ describe("slots", () => {
   });
 
   test("multiple slots containing components", async () => {
-    class C extends Component {
+    class C {
       static template = xml`<span><t t-out="this.props.val"/></span>`;
       props = useProps();
     }
-    class B extends Component {
+    class B {
       static template = xml`<div><t t-call-slot="s1"/><t t-call-slot="s2"/></div>`;
     }
-    class A extends Component {
+    class A {
       static template = xml`
           <B>
             <t t-set-slot="s1"><C val="1"/></t>
@@ -1387,7 +1387,7 @@ describe("slots", () => {
   });
 
   test("slots in t-foreach and re-rendering", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.state.val"/><t t-call-slot="default"/></span>`;
       state = proxy({ val: "A" });
       setup() {
@@ -1396,7 +1396,7 @@ describe("slots", () => {
         });
       }
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`
           <div>
@@ -1413,7 +1413,7 @@ describe("slots", () => {
   });
 
   test("slots in t-foreach with t-set and re-rendering", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
           <span>
             <t t-out="this.state.val"/>
@@ -1426,7 +1426,7 @@ describe("slots", () => {
         });
       }
     }
-    class ParentWidget extends Component {
+    class ParentWidget {
       static components = { Child };
       static template = xml`
           <div>
@@ -1449,7 +1449,7 @@ describe("slots", () => {
     let child2: any = null;
     let child3: any = null;
 
-    class Child extends Component {
+    class Child {
       static template = xml`
           <span id="c1">
             <div>
@@ -1460,7 +1460,7 @@ describe("slots", () => {
         child = this;
       }
     }
-    class Child2 extends Component {
+    class Child2 {
       static template = xml`
           <span id="c2">
             <t t-call-slot="default"/>
@@ -1469,14 +1469,14 @@ describe("slots", () => {
         child2 = this;
       }
     }
-    class Child3 extends Component {
+    class Child3 {
       static template = xml`
           <span>Child 3</span>`;
       setup() {
         child3 = this;
       }
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child, Child2, Child3 };
       static template = xml`
           <span id="parent">
@@ -1503,25 +1503,25 @@ describe("slots", () => {
     let modal: any = null;
     let child3: any = null;
 
-    class Child3 extends Component {
+    class Child3 {
       static template = xml`<span>Child 3</span>`;
       setup() {
         child3 = this;
       }
     }
-    class Modal extends Component {
+    class Modal {
       static template = xml`<span id="modal"><t t-call-slot="default"/></span>`;
       setup() {
         modal = this;
       }
     }
-    class Portal extends Component {
+    class Portal {
       static template = xml`<span id="portal"><t t-call-slot="default"/></span>`;
       setup() {
         portal = this;
       }
     }
-    class Dialog extends Component {
+    class Dialog {
       static components = { Modal, Portal };
       static template = xml`
           <span id="c2">
@@ -1532,7 +1532,7 @@ describe("slots", () => {
              </Modal>
           </span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child3, Dialog };
       static template = xml`
           <span id="c1">
@@ -1552,10 +1552,10 @@ describe("slots", () => {
   });
 
   test("slots in slots, with vars", async () => {
-    class B extends Component {
+    class B {
       static template = xml`<span><t t-call-slot="default"/></span>`;
     }
-    class A extends Component {
+    class A {
       static template = xml`
           <div>
             <B>
@@ -1564,7 +1564,7 @@ describe("slots", () => {
           </div>`;
       static components = { B };
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <t t-set="test" t-value="this.state.name"/>
@@ -1581,13 +1581,13 @@ describe("slots", () => {
   });
 
   test("t-set t-value in a slot", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`
           <span>
             <t t-call-slot="default"/>
           </span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Dialog>
@@ -1603,10 +1603,10 @@ describe("slots", () => {
   });
 
   test("slot and t-out", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<span><t t-call-slot="default"/></span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Dialog><t t-out="'toph'"/></Dialog></div>`;
       static components = { Dialog };
     }
@@ -1617,10 +1617,10 @@ describe("slots", () => {
 
   test("slot and t-call", async () => {
     let sokka = xml`<p>sokka</p>`;
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<span><t t-call-slot="default"/></span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Dialog><t t-call="${sokka}"/></Dialog></div>`;
       static components = { Dialog };
     }
@@ -1633,27 +1633,27 @@ describe("slots", () => {
     let slot: any = null;
     let grandChild: any = null;
 
-    class Slot extends Component {
+    class Slot {
       static template = xml`<span t-out="this.props.val"/>`;
       props = useProps();
       setup() {
         slot = this;
       }
     }
-    class GrandChild extends Component {
+    class GrandChild {
       static template = xml`<div><t t-call-slot="default"/></div>`;
       setup() {
         grandChild = this;
       }
     }
-    class Child extends Component {
+    class Child {
       static components = { GrandChild };
       static template = xml`
           <GrandChild>
             <t t-call-slot="default"/>
           </GrandChild>`;
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child, Slot };
       static template = xml`<Child><Slot val="this.state.val"/></Child>`;
       state = proxy({ val: 3 });
@@ -1666,14 +1666,14 @@ describe("slots", () => {
   });
 
   test("named slot inside slot", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         <div>
           <t t-call-slot="brol"/>
           <t t-call-slot="default"/>
         </div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Child>
@@ -1696,7 +1696,7 @@ describe("slots", () => {
   });
 
   test("named slots inside slot, again", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         <child>
           <t t-call-slot="brol1">default1</t>
@@ -1704,7 +1704,7 @@ describe("slots", () => {
           <t t-call-slot="default"/>
         </child>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Child>
@@ -1729,14 +1729,14 @@ describe("slots", () => {
   });
 
   test("named slot inside slot, part 3", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         <div>
           <t t-call-slot="brol"/>
           <t t-call-slot="default"/>
         </div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Child>
@@ -1761,10 +1761,10 @@ describe("slots", () => {
   });
 
   test("named slot inside named slot in t-component", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="brol"/>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child>
           <t t-set-slot="brol">
@@ -1786,7 +1786,7 @@ describe("slots", () => {
   });
 
   test("can render only empty slot", async () => {
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-call-slot="default"/>`;
     }
 
@@ -1801,11 +1801,11 @@ describe("slots", () => {
   });
 
   test("can render node with t-ref and Component in same slot", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"/>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child><div t-ref="this.ref"/><Child/></Child>`;
       static components = { Child };
       ref = signal<any>(null);
@@ -1821,11 +1821,11 @@ describe("slots", () => {
 
   test("can use t-call in default-content of t-slot", async () => {
     const template = xml``;
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"><t t-call="${template}"/></t>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child/>`;
       static components = { Child };
     }
@@ -1833,15 +1833,15 @@ describe("slots", () => {
   });
 
   test("can use component in default-content of t-slot", async () => {
-    class GrandChild extends Component {
+    class GrandChild {
       static template = xml``;
     }
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"><GrandChild/></t>`;
       static components = { GrandChild };
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child/>`;
       static components = { Child };
     }
@@ -1849,17 +1849,17 @@ describe("slots", () => {
   });
 
   test("slot content has different key from other content -- static slot", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.parent" />`;
       props = useProps();
     }
 
-    class SlotDisplay extends Component {
+    class SlotDisplay {
       static components = { Child };
       static template = xml`<Child parent="'SlotDisplay'" /><t t-call-slot="default" />`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child, SlotDisplay };
       static template = xml`
          <SlotDisplay>
@@ -1872,18 +1872,18 @@ describe("slots", () => {
   });
 
   test("slot content has different key from other content -- dynamic slot", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.parent" />`;
       props = useProps();
     }
 
-    class SlotDisplay extends Component {
+    class SlotDisplay {
       static components = { Child };
       static template = xml`<Child parent="'SlotDisplay'" /><t t-call-slot="{{ this.slotName }}" />`;
       slotName = "default";
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child, SlotDisplay };
       static template = xml`
          <SlotDisplay>
@@ -1898,10 +1898,10 @@ describe("slots", () => {
   test("mix of slots, t-call, t-call with body, and giving own props child", async () => {
     expect.assertions(11);
 
-    class C extends Component {
+    class C {
       static template = xml`[C]<t t-call-slot="default" />`;
     }
-    class B extends Component {
+    class B {
       static template = xml`[B]<C slots="this.props.slots" />`;
       static components = { C };
       props = useProps();
@@ -1914,7 +1914,7 @@ describe("slots", () => {
       `;
 
     let a: any;
-    class A extends Component {
+    class A {
       static components = { B };
       static template = xml`<B>[A]<t t-call="${subTemplate1}"/></B>`;
       props = useProps();
@@ -1924,12 +1924,12 @@ describe("slots", () => {
 
       get validate() {
         // we check here that the actual component was not lost somehow
-        expect(this.__owl__.component === a).toBe(true);
+        expect(this === a).toBe(true);
         return 1;
       }
     }
 
-    class P extends Component {
+    class P {
       static components = { A };
       static template = xml`<button t-on-click="this.inc">inc</button><A number="this.state.number"/>`;
 
@@ -1939,7 +1939,7 @@ describe("slots", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<P/>`;
       static components = { P };
     }
@@ -1953,11 +1953,11 @@ describe("slots", () => {
   });
 
   test("slot in multiple locations", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
     }
 
-    class Slotter extends Component {
+    class Slotter {
       static components = { Child };
       static template = xml`
           <t t-if="this.props.location === 1">
@@ -1970,7 +1970,7 @@ describe("slots", () => {
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child, Slotter };
       static template = xml`
          <Slotter location="this.state.location">
@@ -1987,11 +1987,11 @@ describe("slots", () => {
   });
 
   test("dynamic slot in multiple locations", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
     }
 
-    class Slotter extends Component {
+    class Slotter {
       static components = { Child };
       static template = xml`
           <t t-if="this.props.location === 1">
@@ -2004,7 +2004,7 @@ describe("slots", () => {
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child, Slotter };
       static template = xml`
          <Slotter location="this.state.location">
@@ -2021,11 +2021,11 @@ describe("slots", () => {
   });
 
   test("slot in t-foreach locations", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
     }
 
-    class Slotter extends Component {
+    class Slotter {
       static components = { Child };
       static template = xml`
           <t t-foreach="this.props.list" t-as="elem" t-key="elem_index">
@@ -2035,7 +2035,7 @@ describe("slots", () => {
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child, Slotter };
       static template = xml`
          <Slotter list="this.state.list">
@@ -2054,10 +2054,10 @@ describe("slots", () => {
   });
 
   test("slot with a component in nested loops", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<i>child</i>`;
     }
-    class Slotter extends Component {
+    class Slotter {
       static template = xml`
         <div>
           <t t-foreach="[1, 2]" t-as="i" t-key="i">
@@ -2065,7 +2065,7 @@ describe("slots", () => {
           </t>
         </div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Slotter><Child/></Slotter>`;
       static components = { Child, Slotter };
     }

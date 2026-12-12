@@ -1,5 +1,4 @@
 import {
-  Component,
   Loading,
   computed,
   mount,
@@ -26,7 +25,7 @@ beforeEach(() => {
 
 describe("render once", () => {
   test("an update changes the existing dom", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div class="root"><span t-out="this.count()"/></div>`;
       count = signal(0);
     }
@@ -42,7 +41,7 @@ describe("render once", () => {
   });
 
   test("updates are applied in the next microtask", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<span t-out="this.count()"/>`;
       count = signal(0);
     }
@@ -56,7 +55,7 @@ describe("render once", () => {
   test("a change only re-runs the blocks that read it", async () => {
     let aReads = 0;
     let bReads = 0;
-    class Root extends Component {
+    class Root {
       static template = xml`<p t-att-title="this.readA()"/><p t-att-title="this.readB()"/>`;
       a = signal("a");
       b = signal("b");
@@ -80,7 +79,7 @@ describe("render once", () => {
 
   test("a prop change updates the child in place", async () => {
     const steps: string[] = [];
-    class Child extends Component {
+    class Child {
       static template = xml`<span t-out="this.props.value"/>`;
       props = useProps({ value: t.number() });
       setup() {
@@ -88,7 +87,7 @@ describe("render once", () => {
         onMounted(() => steps.push("mounted"));
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child value="this.value()"/></div>`;
       static components = { Child };
       value = signal(1);
@@ -106,7 +105,7 @@ describe("render once", () => {
   test("a t-if runs before what it contains", async () => {
     // the span reads `user().name`: if it updated before the t-if discards it,
     // it would read the name of null
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-if="this.user() and this.visible()"><span t-out="this.user().name"/></t>`;
       user = signal<{ name: string } | null>({ name: "Alice" });
       visible = signal(1);
@@ -132,7 +131,7 @@ describe("render once", () => {
   test("toggling a t-if creates and destroys the component", async () => {
     const steps: string[] = [];
     let id = 0;
-    class Child extends Component {
+    class Child {
       static template = xml`<b>child</b>`;
       id = ++id;
       setup() {
@@ -142,7 +141,7 @@ describe("render once", () => {
         onWillDestroy(() => steps.push(`willDestroy ${this.id}`));
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child t-if="this.show()"/></div>`;
       static components = { Child };
       show = signal(true);
@@ -162,7 +161,7 @@ describe("render once", () => {
   });
 
   test("a keyed t-foreach moves the existing rows", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`
         <ul>
           <t t-foreach="this.items" t-as="item" t-key="item.id">
@@ -200,7 +199,7 @@ describe("render once", () => {
   });
 
   test("a kept row reads the new item of its key", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`
         <ul>
           <t t-foreach="this.items()" t-as="item" t-key="item.id">
@@ -229,14 +228,14 @@ describe("render once", () => {
   test("a write made while a region creates its content is not lost", async () => {
     // the child is created by the t-if's render effect, and its setup writes
     // the signal that effect just read
-    class Child extends Component {
+    class Child {
       static template = xml`child`;
       props = useProps({ onReady: t.function() });
       setup() {
         this.props.onReady();
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-if="!this.ready()"><Child onReady="() => this.ready.set(true)"/></t>
         <t t-else="">ready</t>`;

@@ -1,4 +1,4 @@
-import { Component, effect, mount, proxy, signal, types as t, useProps, xml } from "../../src";
+import { effect, mount, proxy, signal, types as t, useProps, xml } from "../../src";
 import {
   makeTestFixture,
   nextTick,
@@ -17,7 +17,7 @@ beforeEach(() => {
 
 describe("basics", () => {
   test("explicit object prop", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.state.someval"/></span>`;
       props = useProps();
       state: any;
@@ -26,7 +26,7 @@ describe("basics", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child value="this.state.val"/></div>`;
       static components = { Child };
       state = proxy({ val: 42 });
@@ -37,12 +37,12 @@ describe("basics", () => {
   });
 
   test("prop names can contain -", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div><t t-out="this.props['prop-name']"/></div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child prop-name="7"/>`;
       static components = { Child };
     }
@@ -52,12 +52,12 @@ describe("basics", () => {
   });
 
   test("accept ES6-like syntax for props (with getters)", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.props.greetings"/></span>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child greetings="this.greetings"/></div>`;
       static components = { Child };
       get greetings() {
@@ -71,12 +71,12 @@ describe("basics", () => {
   });
 
   test("t-set works ", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.props.val"/></span>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
             <div>
                 <t t-set="val" t-value="42"/>
@@ -89,11 +89,11 @@ describe("basics", () => {
   });
 
   test("t-set with a body expression can be used as textual prop", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span t-out="this.props.val"/>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`
         <div>
@@ -107,14 +107,14 @@ describe("basics", () => {
   });
 
   test("t-set with a body expression can be passed in props, and then t-out", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         <span>
           <t t-out="this.props.val"/>
         </span>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`
         <div>
@@ -128,13 +128,13 @@ describe("basics", () => {
   });
 
   test("arrow functions as prop correctly capture their scope", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<button t-on-click="this.props.onClick"/>`;
       props = useProps();
     }
 
     let onClickArgs: [number, MouseEvent] | null = null;
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-foreach="this.items" t-as="item" t-key="item.val">
           <Child onClick="(ev) => this.onClick(item.val, ev)"/>
@@ -155,7 +155,7 @@ describe("basics", () => {
 
   test("arrow function props do not leak synthetic keys into useProps()", async () => {
     let childProps: any;
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.props.onClick"/></span>`;
       props = useProps();
       setup() {
@@ -163,7 +163,7 @@ describe("basics", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-foreach="this.items" t-as="item" t-key="item.val">
           <Child onClick="(ev) => this.onClick(item.val, ev)"/>
@@ -179,7 +179,7 @@ describe("basics", () => {
 
   test("support prop names that aren't valid bare object property names", async () => {
     expect.assertions(3);
-    class Child extends Component {
+    class Child {
       static template = xml`<button t-on-click="this.props.onClick"/>`;
       props = useProps();
       setup() {
@@ -187,7 +187,7 @@ describe("basics", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child some-dashed-prop="5"/>`;
       static components = { Child };
     }
@@ -196,7 +196,7 @@ describe("basics", () => {
 
   test("template string in prop", async () => {
     expect.assertions(3);
-    class Child extends Component {
+    class Child {
       static template = xml``;
       props = useProps();
       setup() {
@@ -204,7 +204,7 @@ describe("basics", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml({ raw: ['<Child propName="`1${this.someVal}3`"/>'] });
       static components = { Child };
       someVal = 2;
@@ -214,7 +214,7 @@ describe("basics", () => {
 });
 
 test("can bind function prop with bind suffix", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`child`;
     props = useProps();
     setup() {
@@ -224,7 +224,7 @@ test("can bind function prop with bind suffix", async () => {
 
   let boundedThing: any = null;
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child doSomething.bind="this.doSomething"/>`;
     static components = { Child };
 
@@ -240,7 +240,7 @@ test("can bind function prop with bind suffix", async () => {
 });
 
 test("do not crash when binding anonymous function prop with bind suffix", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`child`;
     props = useProps();
     setup() {
@@ -250,7 +250,7 @@ test("do not crash when binding anonymous function prop with bind suffix", async
 
   let boundedThing: any = null;
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child doSomething.bind="(val) => this.doSomething(val)"/>`;
     static components = { Child };
 
@@ -267,7 +267,7 @@ test("do not crash when binding anonymous function prop with bind suffix", async
 
 test("bound functions is not referentially equal after update", async () => {
   let isEqual: boolean | undefined;
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.val"/>`;
     props = useProps();
     setup() {
@@ -278,7 +278,7 @@ test("bound functions is not referentially equal after update", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child val="this.state.val" fn.bind="this.someFunction"/>`;
     static components = { Child };
     state = proxy({ val: 1 });
@@ -293,14 +293,14 @@ test("bound functions is not referentially equal after update", async () => {
 });
 
 test("bound functions are considered 'alike'", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`child`;
     setup() {
       useLogLifecycle();
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
       <t t-out="this.state.val"/>
       <Child fn.bind="this.someFunction"/>`;
@@ -334,12 +334,12 @@ test("bound functions are considered 'alike'", async () => {
 });
 
 test("can use .translate suffix", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.message"/>`;
     props = useProps();
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child message.translate="some message"/>`;
     static components = { Child };
   }
@@ -349,12 +349,12 @@ test("can use .translate suffix", async () => {
 });
 
 test(".translate props are translated", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.message"/>`;
     props = useProps();
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child message.translate="some message"/>`;
     static components = { Child };
   }
@@ -364,12 +364,12 @@ test(".translate props are translated", async () => {
 });
 
 test("throw if prop uses an unknown suffix", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.val"/>`;
     props = useProps();
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child val.somesuffix="this.state.val"/>`;
     static components = { Child };
   }
@@ -380,7 +380,7 @@ test("throw if prop uses an unknown suffix", async () => {
 });
 
 test(".alike suffix in a simple case", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.fn()"/>`;
     props = useProps();
     setup() {
@@ -388,7 +388,7 @@ test(".alike suffix in a simple case", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
       <t t-out="this.state.counter"/>
       <Child fn.alike="() => 1"/>`;
@@ -422,7 +422,7 @@ test(".alike suffix in a simple case", async () => {
 });
 
 test(".alike suffix in a list", async () => {
-  class Todo extends Component {
+  class Todo {
     static template = xml`
       <button t-on-click="this.props.toggle">
         <t t-out="this.props.todo.id"/><t t-if="this.props.todo.isChecked">V</t>
@@ -433,7 +433,7 @@ test(".alike suffix in a list", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
       <t t-foreach="this.state.elems" t-as="elem" t-key="elem.id">
         <Todo todo="elem" toggle.alike="() => this.toggle(elem.id)"/>
@@ -479,7 +479,7 @@ test(".alike suffix in a list", async () => {
 });
 
 test("arrow function props auto-skip re-render when captured variables don't change", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.fn()"/>`;
     props = useProps();
     setup() {
@@ -487,7 +487,7 @@ test("arrow function props auto-skip re-render when captured variables don't cha
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
       <t t-out="this.state.counter"/>
       <Child fn="() => 1"/>`;
@@ -521,7 +521,7 @@ test("arrow function props auto-skip re-render when captured variables don't cha
 });
 
 test("arrow function props re-render when captured variable changes", async () => {
-  class Todo extends Component {
+  class Todo {
     static template = xml`
       <button t-on-click="this.props.toggle">
         <t t-out="this.props.todo.id"/><t t-if="this.props.todo.isChecked">V</t>
@@ -532,7 +532,7 @@ test("arrow function props re-render when captured variable changes", async () =
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
       <t t-foreach="this.state.elems" t-as="elem" t-key="elem.id">
         <Todo todo="elem" toggle="() => this.toggle(elem.id)"/>
@@ -582,7 +582,7 @@ test("arrow function props re-render when captured variable changes", async () =
 });
 
 test("schema defaults and signal-driven props", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.width"/> / <t t-out="this.props.height"/>`;
     props = useProps({
       width: t.number().optional(1),
@@ -593,7 +593,7 @@ test("schema defaults and signal-driven props", async () => {
   const height = signal<number | undefined>(undefined);
   const width = signal<number | undefined>(123);
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child height="this.height()" width="this.width()"/>`;
     static components = { Child };
 
@@ -619,7 +619,7 @@ test("default props don't cause spurious updates with t-props", async () => {
   // there at the previous update, subsequent renders saw a ghost diff on the
   // default keys and re-ran the child every time.
   const updates: number[] = [];
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.b"/>`;
     props = useProps({ a: t.string().optional("default value"), b: t.number() });
     setup() {
@@ -629,7 +629,7 @@ test("default props don't cause spurious updates with t-props", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
       <div t-on-click="this.increment">tick: <t t-out="this.v()"/></div>
       <Child t-props="this.makeProps()"/>
@@ -666,12 +666,12 @@ test("default props don't cause spurious updates with t-props", async () => {
 });
 
 test(".signal suffix promotes a plain value to a signal", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.count()"/>`;
     props = useProps({ count: t.signal(t.number()) });
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child count.signal="this.state.val"/>`;
     static components = { Child };
     state = proxy({ val: 7 });
@@ -682,12 +682,12 @@ test(".signal suffix promotes a plain value to a signal", async () => {
 });
 
 test(".signal suffix: child re-reads updated value when parent state changes", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.count()"/>`;
     props = useProps({ count: t.signal(t.number()) });
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child count.signal="this.state.val"/>`;
     static components = { Child };
     state = proxy({ val: 1 });
@@ -703,7 +703,7 @@ test(".signal suffix: child re-reads updated value when parent state changes", a
 
 test(".signal suffix: signal reference is stable across updates", async () => {
   let sameRef: boolean | null = null;
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.count()"/><t t-out="this.props.tick"/>`;
     props = useProps();
     setup() {
@@ -714,7 +714,7 @@ test(".signal suffix: signal reference is stable across updates", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child count.signal="this.state.val" tick="this.state.tick"/>`;
     static components = { Child };
     state = proxy({ val: 1, tick: 0 });
@@ -730,7 +730,7 @@ test(".signal suffix: signal reference is stable across updates", async () => {
 
 test(".signal suffix: effects in child react to parent value changes", async () => {
   const observed: number[] = [];
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.count()"/>`;
     props = useProps({ count: t.signal(t.number()) });
     setup() {
@@ -740,7 +740,7 @@ test(".signal suffix: effects in child react to parent value changes", async () 
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child count.signal="this.state.val"/>`;
     static components = { Child };
     state = proxy({ val: 10 });
@@ -759,12 +759,12 @@ test(".signal suffix: effects in child react to parent value changes", async () 
 });
 
 test(".signal suffix works in a t-foreach loop", async () => {
-  class Item extends Component {
+  class Item {
     static template = xml`<span><t t-out="this.props.value()"/></span>`;
     props = useProps({ value: t.signal(t.number()) });
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
       <t t-foreach="this.state.items" t-as="item" t-key="item.id">
         <Item value.signal="item.n"/>
@@ -787,12 +787,12 @@ test(".signal suffix works in a t-foreach loop", async () => {
 });
 
 test(".signal suffix accepts a signal-typed prop without validation error", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.count()"/>`;
     props = useProps({ count: t.signal(t.number()) });
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child count.signal="this.state.val"/>`;
     static components = { Child };
     state = proxy({ val: 3 });
@@ -810,7 +810,7 @@ test(".signal suffix accepts a signal-typed prop without validation error", asyn
 
 test(".signal suffix: child receives a read-only reactive value", async () => {
   let childError: any;
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.count()"/>`;
     props = useProps({ count: t.signal(t.number()) });
     setup() {
@@ -822,7 +822,7 @@ test(".signal suffix: child receives a read-only reactive value", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child count.signal="this.state.val"/>`;
     static components = { Child };
     state = proxy({ val: 3 });
@@ -837,14 +837,14 @@ test(".signal suffix: child receives a read-only reactive value", async () => {
 describe("reactive props (issue #1908)", () => {
   test("effect observing a prop reacts to both in-place mutation and value swap", async () => {
     const observed: number[] = [];
-    class Test extends Component {
+    class Test {
       static template = xml`<span t-out="this.props.o.val"/>`;
       props = useProps(["o"]);
       setup() {
         effect(() => observed.push(this.props.o.val));
       }
     }
-    class Root extends Component {
+    class Root {
       static template = xml`<div><Test o="this.obj()"/></div>`;
       static components = { Test };
       obj = signal(proxy({ val: 1 }));
@@ -869,14 +869,14 @@ describe("reactive props (issue #1908)", () => {
 
   test("a prop read only in an effect (not the template) still reacts to a value swap", async () => {
     const observed: number[] = [];
-    class Test extends Component {
+    class Test {
       static template = xml`<span>hi</span>`;
       props = useProps(["o"]);
       setup() {
         effect(() => observed.push(this.props.o.val));
       }
     }
-    class Root extends Component {
+    class Root {
       static template = xml`<div><Test o="this.obj()"/></div>`;
       static components = { Test };
       obj = signal(proxy({ val: 1 }));
@@ -897,7 +897,7 @@ describe("reactive props (issue #1908)", () => {
   test("making props reactive does not introduce extra renders", async () => {
     let renderCount = 0;
     const observed: number[] = [];
-    class Test extends Component {
+    class Test {
       static template = xml`<span t-out="this.tick()"/>`;
       props = useProps(["o"]);
       setup() {
@@ -908,7 +908,7 @@ describe("reactive props (issue #1908)", () => {
         return this.props.o.val;
       }
     }
-    class Root extends Component {
+    class Root {
       static template = xml`<div><Test o="this.obj()"/></div>`;
       static components = { Test };
       obj = signal(proxy({ val: 1 }));
@@ -929,14 +929,14 @@ describe("reactive props (issue #1908)", () => {
   });
 
   test("useProps() tracks new and deleted keys from t-props", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.label()"/></span>`;
       props = useProps();
       label() {
         return `${Object.keys(this.props).join(",")}:${this.props.a || ""}${this.props.b || ""}`;
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-props="this.childProps()"/>`;
       static components = { Child };
       childProps = signal<Record<string, string>>({ a: "a" });
@@ -952,7 +952,7 @@ describe("reactive props (issue #1908)", () => {
 
   test("effects observe applied prop values", async () => {
     const seen: number[] = [];
-    class Child extends Component {
+    class Child {
       static template = xml`<span t-out="this.props.value"/>`;
       props = useProps(["value"]);
       setup() {
@@ -961,7 +961,7 @@ describe("reactive props (issue #1908)", () => {
         });
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child value="this.state.value"/>`;
       static components = { Child };
       state = proxy({ value: 1 });

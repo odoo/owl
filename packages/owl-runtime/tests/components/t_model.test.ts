@@ -1,4 +1,3 @@
-import { Component } from "../../src/component";
 import { computed, mount, proxy, signal, xml } from "../../src";
 import { editInput, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
@@ -12,7 +11,7 @@ beforeEach(() => {
 
 describe("t-model directive", () => {
   test("basic use, on an input", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model="this.text"/>
@@ -31,7 +30,7 @@ describe("t-model directive", () => {
   });
 
   test("t-model on an input with an undefined value", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<input t-model="this.text"/>`;
       text = signal<any>(undefined);
     }
@@ -44,7 +43,7 @@ describe("t-model directive", () => {
   });
 
   test("basic use, on an input with bracket expression", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model="this.state['text']"/>
@@ -63,7 +62,7 @@ describe("t-model directive", () => {
   });
 
   test("throws if invalid expression", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model="this.state"/>
@@ -83,7 +82,7 @@ describe("t-model directive", () => {
   });
 
   test("basic use, on another key in component", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <input t-model="this.some.text"/>
             <span><t t-out="this.some.text()"/></span>
@@ -101,7 +100,7 @@ describe("t-model directive", () => {
   });
 
   test("on an input, type=checkbox", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <input type="checkbox" t-model="this.flag"/>
             <span>
@@ -127,7 +126,7 @@ describe("t-model directive", () => {
   });
 
   test("on an textarea", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <textarea t-model="this.text"/>
             <span><t t-out="this.text()"/></span>
@@ -145,7 +144,7 @@ describe("t-model directive", () => {
   });
 
   test("on an input type=radio", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <input type="radio" id="one" value="One" t-model="this.choice"/>
             <input type="radio" id="two" value="Two" t-model="this.choice"/>
@@ -177,7 +176,7 @@ describe("t-model directive", () => {
   });
 
   test("on an input type=radio, with initial value", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <input type="radio" id="one" value="One" t-model="this.choice"/>
             <input type="radio" id="two" value="Two" t-model="this.choice"/>
@@ -195,7 +194,7 @@ describe("t-model directive", () => {
   });
 
   test("on a select", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <select t-model="this.color">
                 <option value="">Please select one</option>
@@ -224,7 +223,7 @@ describe("t-model directive", () => {
   });
 
   test("on a select, initial state", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <select t-model="this.color">
@@ -242,7 +241,7 @@ describe("t-model directive", () => {
   });
 
   test("on a sub state key", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model="this.state.something.text"/>
@@ -262,7 +261,7 @@ describe("t-model directive", () => {
   });
 
   test("with expression having a changing key", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model="this.state.something[this.key()]"/>
@@ -295,7 +294,7 @@ describe("t-model directive", () => {
   });
 
   test(".lazy modifier", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
             <input t-model.lazy="this.text"/>
@@ -321,7 +320,7 @@ describe("t-model directive", () => {
   });
 
   test(".trim modifier", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model.trim="this.text"/>
@@ -339,7 +338,7 @@ describe("t-model directive", () => {
   });
 
   test(".trim modifier implies .lazy modifier", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
             <input t-model.trim="this.text"/>
@@ -365,7 +364,7 @@ describe("t-model directive", () => {
   });
 
   test(".number modifier", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model.number="this.number"/>
@@ -388,7 +387,7 @@ describe("t-model directive", () => {
   });
 
   test("in a t-foreach", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <t t-foreach="this.things" t-as="thing" t-key="thing.id">
@@ -416,7 +415,7 @@ describe("t-model directive", () => {
   });
 
   test("in a t-foreach, part 2", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <t t-foreach="this.things" t-as="thing" t-key="thing_index">
@@ -435,7 +434,7 @@ describe("t-model directive", () => {
   });
 
   test("in a t-foreach, part 3", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <t t-foreach="this.names" t-as="name" t-key="name_index">
@@ -476,7 +475,7 @@ describe("t-model directive", () => {
   });
 
   test("two inputs in a div alternating with a t-if", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input class="a" t-if="this.flag()" t-model="this.text1"/>
@@ -506,7 +505,7 @@ describe("t-model directive", () => {
   });
 
   test("following a scope protecting directive (e.g. t-set)", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <t t-set="admiral" t-value="'Bruno'"/>
@@ -524,7 +523,7 @@ describe("t-model directive", () => {
   });
 
   test("can also define t-on directive on same event, part 1", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model="this.text" t-on-input="this.onInput"/>
@@ -546,7 +545,7 @@ describe("t-model directive", () => {
   });
 
   test("can also define t-on directive on same event, part 2", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input type="radio" id="one" value="One" t-model="this.choice" t-on-click="this.onClick"/>
@@ -573,7 +572,7 @@ describe("t-model directive", () => {
   });
 
   test("t-model on select with static options", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <div>
           <select t-model="this.model">
@@ -591,7 +590,7 @@ describe("t-model directive", () => {
   });
 
   test("t-model with dynamic values on select options", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <div>
           <select t-model="this.model">
@@ -609,7 +608,7 @@ describe("t-model directive", () => {
   });
 
   test("t-model with dynamic values on select options -- 2", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <div>
           <select t-model="this.model">
@@ -627,7 +626,7 @@ describe("t-model directive", () => {
   });
 
   test("t-model with dynamic values on select options -- 3", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <div>
           <select t-model="this.model">
@@ -645,7 +644,7 @@ describe("t-model directive", () => {
   });
 
   test("t-model with dynamic values on select options in foreach", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <div>
           <select t-model="this.model">
@@ -664,7 +663,7 @@ describe("t-model directive", () => {
   });
 
   test("t-model with dynamic number values on select options in foreach", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
           <select t-model.number="this.value">
             <t t-foreach="this.options" t-as="o" t-key="o.value">
@@ -693,7 +692,7 @@ describe("t-model directive", () => {
 
   test("t-model is applied before t-on-input", async () => {
     expect.assertions(3);
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model="this.state['text']" t-on-input="this.onInput"/>
@@ -713,7 +712,7 @@ describe("t-model directive", () => {
   test("t-model with radio button group in t-foreach", async () => {
     expect.assertions(6);
     const steps: string[] = [];
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div t-on-click="this.getData" id="get_data">
           <t t-foreach="this.options" t-as="opt" t-key="opt">
@@ -744,7 +743,7 @@ describe("t-model directive", () => {
 
 describe("t-model.proxy directive", () => {
   test("basic use, on an input", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model.proxy="this.state.text"/>
@@ -763,7 +762,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("on an input with bracket expression", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model.proxy="this.state['text']"/>
@@ -782,7 +781,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("on a textarea", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <textarea t-model.proxy="this.state.text"/>
             <span><t t-out="this.state.text"/></span>
@@ -800,7 +799,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("on an input, type=checkbox", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <input type="checkbox" t-model.proxy="this.state.flag"/>
             <span>
@@ -826,7 +825,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("on an input type=radio", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <input type="radio" id="one" value="One" t-model.proxy="this.state.choice"/>
             <input type="radio" id="two" value="Two" t-model.proxy="this.state.choice"/>
@@ -850,7 +849,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("on a select", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>
             <select t-model.proxy="this.state.color">
                 <option value="">Please select one</option>
@@ -879,7 +878,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("with .trim modifier", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model.proxy.trim="this.state.text"/>
@@ -895,7 +894,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("with .number modifier", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model.proxy.number="this.state.num"/>
@@ -911,7 +910,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("with .lazy modifier", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model.proxy.lazy="this.state.text"/>
@@ -934,7 +933,7 @@ describe("t-model.proxy directive", () => {
   });
 
   test("deeply nested path", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <input t-model.proxy="this.state.a.b"/>

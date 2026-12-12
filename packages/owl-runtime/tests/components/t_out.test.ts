@@ -1,4 +1,4 @@
-import { Component, mount, xml } from "../../src";
+import { mount, xml } from "../../src";
 import { makeTestFixture, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -15,11 +15,11 @@ describe("components in t-out", () => {
   });
 
   test("simple list", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`child`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
                 <t t-foreach="[1,2]" t-as="n" t-key="n">
                   <t t-set="blabla">

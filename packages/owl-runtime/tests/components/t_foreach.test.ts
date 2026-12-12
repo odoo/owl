@@ -1,4 +1,4 @@
-import { Component, mount, onMounted, proxy, useProps, xml } from "../../src";
+import { mount, onMounted, proxy, useProps, xml } from "../../src";
 import {
   getConsoleOutput,
   makeTestFixture,
@@ -19,12 +19,12 @@ beforeEach(() => {
 
 describe("list of components", () => {
   test("simple list", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.props.value"/></span>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
             <t t-foreach="this.state.elems" t-as="elem" t-key="elem.id">
                 <Child value="elem.value"/>
@@ -52,7 +52,7 @@ describe("list of components", () => {
   });
 
   test("components in a node in a t-foreach ", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div><t t-out="this.props.item"/></div>`;
       props = useProps();
       setup() {
@@ -60,7 +60,7 @@ describe("list of components", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
               <div>
                   <ul>
@@ -99,12 +99,12 @@ describe("list of components", () => {
   });
 
   test("reconciliation alg works for t-foreach in t-foreach", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div><t t-out="this.props.blip"/></div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
             <t t-foreach="this.state.s" t-as="section" t-key="section_index">
@@ -122,12 +122,12 @@ describe("list of components", () => {
   });
 
   test("reconciliation alg works for t-foreach in t-foreach, 2", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div><t t-out="this.props.row + '_' + this.props.col"/></div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <p t-foreach="this.state.rows" t-as="row" t-key="row">
@@ -152,12 +152,12 @@ describe("list of components", () => {
   });
 
   test("sub components rendered in a loop", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<p><t t-out="this.props.n"/></p>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-foreach="this.state.numbers" t-as="number" t-key="number" >
@@ -176,7 +176,7 @@ describe("list of components", () => {
   test("sub components with some state rendered in a loop", async () => {
     let n = 1;
 
-    class Child extends Component {
+    class Child {
       static template = xml`<p><t t-out="this.state.n"/></p>`;
       state: any;
       setup() {
@@ -185,7 +185,7 @@ describe("list of components", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-foreach="this.state.numbers" t-as="number" t-key="number">
@@ -207,10 +207,10 @@ describe("list of components", () => {
 
   test("list of sub components inside other nodes", async () => {
     // this confuses the patching algorithm...
-    class SubComponent extends Component {
+    class SubComponent {
       static template = xml`<span>asdf</span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
       <div>
           <div t-foreach="this.state.blips" t-as="blip" t-key="blip.id">
@@ -238,7 +238,7 @@ describe("list of components", () => {
   });
 
   test("t-foreach with t-component, and update", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
           <span>
             <t t-out="this.state.val"/>
@@ -252,7 +252,7 @@ describe("list of components", () => {
         });
       }
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`
           <div>
@@ -271,7 +271,7 @@ describe("list of components", () => {
 
   test("switch component position", async () => {
     const childInstances = [];
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.key"></div>`;
       props = useProps();
       setup() {
@@ -279,7 +279,7 @@ describe("list of components", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<span>
         <t t-foreach="this.clist" t-as="c" t-key="c">
@@ -300,11 +300,11 @@ describe("list of components", () => {
   });
 
   test("crash on duplicate key in dev mode", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml``;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-foreach="[1, 2]" t-as="item" t-key="'child'">
           <Child/>
@@ -323,11 +323,11 @@ describe("list of components", () => {
   });
 
   test("crash when using object as keys that serialize to the same string", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml``;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-foreach="[{}, {}]" t-as="item" t-key="item">
           <Child/>
@@ -347,7 +347,7 @@ describe("list of components", () => {
   });
 
   test("order is correct when slots are not of same type", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
           <t t-foreach="this.slotNames" t-as="slotName" t-key="slotName" t-call-slot="{{ slotName }}"/>
       `;
@@ -359,7 +359,7 @@ describe("list of components", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child>
           <t t-set-slot="a" active="!this.state.active"><div t-if="!this.state.active">A</div></t>

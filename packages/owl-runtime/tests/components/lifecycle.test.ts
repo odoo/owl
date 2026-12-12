@@ -1,6 +1,5 @@
 import {
   App,
-  Component,
   computed,
   effect,
   Loading,
@@ -40,7 +39,7 @@ beforeEach(() => {
 describe("lifecycle hooks", () => {
   test("basic checks for a component", async () => {
     expect.assertions(6); // 1 for snapshots
-    class Test extends Component {
+    class Test {
       static template = xml`<span>test</span>`;
       scope = useScope();
 
@@ -64,7 +63,7 @@ describe("lifecycle hooks", () => {
 
   test("mounted hook is called if mounted in DOM", async () => {
     let mounted = false;
-    class Test extends Component {
+    class Test {
       static template = xml`<div/>`;
 
       setup() {
@@ -80,7 +79,7 @@ describe("lifecycle hooks", () => {
   test("mounted hook is called on subcomponents, in proper order", async () => {
     const steps: any[] = [];
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       setup() {
         onMounted(() => {
@@ -90,7 +89,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child /></div>`;
       static components = { Child };
       setup() {
@@ -107,7 +106,7 @@ describe("lifecycle hooks", () => {
   test("mounted, willunmount, willdestroy hook, same component, in proper order", async () => {
     let steps: any[] = [];
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div></div>`;
       setup() {
         onMounted(() => {
@@ -148,7 +147,7 @@ describe("lifecycle hooks", () => {
   test("various hooks are called on subsubcomponents, in proper order", async () => {
     const steps: any[] = [];
 
-    class ChildChild extends Component {
+    class ChildChild {
       static template = xml`<div/>`;
       setup() {
         onMounted(() => {
@@ -163,7 +162,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div><ChildChild /></div>`;
       static components = { ChildChild };
       setup() {
@@ -179,7 +178,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><t t-if="this.state.flag"><Child/></t></div>`;
       static components = { Child };
       state = proxy({ flag: false });
@@ -219,7 +218,7 @@ describe("lifecycle hooks", () => {
   test("willPatch, patched hook are called on subsubcomponents, in proper order", async () => {
     const steps: any[] = [];
 
-    class ChildChild extends Component {
+    class ChildChild {
       static template = xml`
         <div><t t-out="this.props.n"/></div>
       `;
@@ -235,7 +234,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Child extends Component {
+    class Child {
       static template = xml`
         <div><ChildChild n="this.props.n"/></div>
       `;
@@ -252,7 +251,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div><Child n="this.state.n"/></div>
       `;
@@ -290,7 +289,7 @@ describe("lifecycle hooks", () => {
   test("setup and mount on subwidget rendered after main is mounted in some other position", async () => {
     const steps: string[] = [];
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
 
       setup() {
@@ -301,7 +300,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       // the t-else part in the template is important. This is
       // necessary to have a situation that could confuse the vdom
       // patching algorithm
@@ -330,7 +329,7 @@ describe("lifecycle hooks", () => {
   test("components are unmounted destroyed if no longer in DOM", async () => {
     let steps: string[] = [];
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       setup() {
         steps.push("setup");
@@ -342,7 +341,7 @@ describe("lifecycle hooks", () => {
         });
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-if="this.state.ok"><Child /></t>`;
       static components = { Child };
       state = proxy({ ok: true });
@@ -357,7 +356,7 @@ describe("lifecycle hooks", () => {
   });
 
   test("components are unmounted and destroyed if no longer in DOM, even after updateprops", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.props.n"/></span>`;
       props = useProps();
       setup() {
@@ -365,7 +364,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div t-if="this.state.flag">
             <Child n="this.state.n"/>
@@ -421,14 +420,14 @@ describe("lifecycle hooks", () => {
   });
 
   test("hooks are called in proper order in widget creation/destruction", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child/></div>`;
       static components = { Child };
       setup() {
@@ -461,7 +460,7 @@ describe("lifecycle hooks", () => {
   test("patched hook is called after updating State", async () => {
     let n = 0;
 
-    class Test extends Component {
+    class Test {
       static template = xml`<div><t t-out="this.state.a"/></div>`;
       state = proxy({ a: 1 });
 
@@ -484,7 +483,7 @@ describe("lifecycle hooks", () => {
   test("effect sees the updated prop", async () => {
     let n = 0;
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       props = useProps(["a"]);
       setup() {
@@ -493,7 +492,7 @@ describe("lifecycle hooks", () => {
         });
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child a="this.state.a"/></div>`;
       state = proxy({ a: 1 });
       static components = { Child };
@@ -508,13 +507,13 @@ describe("lifecycle hooks", () => {
   });
 
   test("lifecycle semantics", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       setup() {
         useLogLifecycle();
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child a="this.state.a"/></div>`;
       static components = { Child };
       state = proxy({ a: 1 });
@@ -546,13 +545,13 @@ describe("lifecycle hooks", () => {
   });
 
   test("lifecycle semantics, part 2", async () => {
-    class GrandChild extends Component {
+    class GrandChild {
       static template = xml`<div/>`;
       setup() {
         useLogLifecycle();
       }
     }
-    class Child extends Component {
+    class Child {
       static template = xml`<GrandChild/>`;
       static components = { GrandChild };
       setup() {
@@ -560,7 +559,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-if="this.state.hasChild"/>`;
       static components = { Child };
       state = proxy({ hasChild: false });
@@ -605,13 +604,13 @@ describe("lifecycle hooks", () => {
   });
 
   test("lifecycle semantics, part 3", async () => {
-    class GrandChild extends Component {
+    class GrandChild {
       static template = xml`<div/>`;
       setup() {
         useLogLifecycle();
       }
     }
-    class Child extends Component {
+    class Child {
       static template = xml`<GrandChild/>`;
       static components = { GrandChild };
       setup() {
@@ -619,7 +618,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-if="this.state.hasChild"/>`;
       static components = { Child };
       state = proxy({ hasChild: false });
@@ -652,14 +651,14 @@ describe("lifecycle hooks", () => {
   test("lifecycle semantics, part 4", async () => {
     let def = makeDeferred();
 
-    class GrandChild extends Component {
+    class GrandChild {
       static template = xml`<div t-out="this.data()"/>`;
       data = computed(() => def);
       setup() {
         useLogLifecycle();
       }
     }
-    class Child extends Component {
+    class Child {
       static template = xml`<GrandChild/>`;
       static components = { GrandChild };
       setup() {
@@ -667,7 +666,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Loading><Child t-if="this.state.hasChild"/></Loading>`;
       static components = { Child, Loading };
       state = proxy({ hasChild: false });
@@ -707,14 +706,14 @@ describe("lifecycle hooks", () => {
   });
 
   test("lifecycle semantics, part 5", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-if="this.state.hasChild"/>`;
       static components = { Child };
       state = proxy({ hasChild: true });
@@ -746,14 +745,14 @@ describe("lifecycle hooks", () => {
   });
 
   test("lifecycle semantics, part 6", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child value="this.state.value" />`;
       static components = { Child };
       state = proxy({ value: 1 });
@@ -789,7 +788,7 @@ describe("lifecycle hooks", () => {
     let created = false;
     let mounted = false;
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       setup() {
         created = true;
@@ -798,7 +797,7 @@ describe("lifecycle hooks", () => {
         });
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-if="this.state.flag"/>`;
       static components = { Child };
       state = proxy({ flag: false });
@@ -815,7 +814,7 @@ describe("lifecycle hooks", () => {
 
   // TODO: rename (corresponds to https://github.com/odoo/owl/blob/master/doc/v3/owl/reference/concurrency_model.md#semantics)
   test("component semantics", async () => {
-    class TestWidget extends Component {
+    class TestWidget {
       name: string = "test";
       setup() {
         useLogLifecycle();
@@ -893,14 +892,14 @@ describe("lifecycle hooks", () => {
   });
 
   test("mounted hook is called on every mount, not just the first one", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-if="this.state.hasChild"/>`;
       static components = { Child };
       state = proxy({ hasChild: true });
@@ -943,7 +942,7 @@ describe("lifecycle hooks", () => {
   });
 
   test("render in mounted", async () => {
-    class Parent extends Component {
+    class Parent {
       static template = xml`<span t-out="this.patched"/>`;
       patched: any;
       setup() {
@@ -975,7 +974,7 @@ describe("lifecycle hooks", () => {
   });
 
   test("render in patched", async () => {
-    class Parent extends Component {
+    class Parent {
       static template = xml`<span t-out="this.patched"/>`;
       patched: any;
       setup() {
@@ -1020,7 +1019,7 @@ describe("lifecycle hooks", () => {
   });
 
   test("render in willPatch", async () => {
-    class Parent extends Component {
+    class Parent {
       static template = xml`<span t-out="this.patched"/>`;
       patched: any;
       setup() {
@@ -1069,7 +1068,7 @@ describe("lifecycle hooks", () => {
     expect.assertions(6);
     let instance: any;
 
-    class Test extends Component {
+    class Test {
       static template = xml`<t t-out="this.props.rev" />`;
       props = useProps();
       setup() {
@@ -1086,7 +1085,7 @@ describe("lifecycle hooks", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Test rev="this.rev" />`;
       static components = { Test };
       rev = 0;
@@ -1106,14 +1105,14 @@ describe("lifecycle hooks", () => {
   });
 
   test("destroy new children before being mountged", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`child`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`before<Child t-if="this.state.flag"/>after<t t-set="noop" t-value="this.notify()"/>`;
       static components = { Child };
 

@@ -1,4 +1,4 @@
-import { Component, mount, useProps, xml } from "../../src";
+import { mount, useProps, xml } from "../../src";
 import { makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -15,7 +15,7 @@ beforeEach(() => {
 
 describe("t-set", () => {
   test("t-set outside modified in t-if", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`
         <div>
           <t t-set="iter" t-value="0"/>
@@ -49,7 +49,7 @@ describe("t-set", () => {
   test("t-set in t-if", async () => {
     // Weird that code block within 'if' leaks outside of it
     // Python does the same
-    class Comp extends Component {
+    class Comp {
       static template = xml`
         <div>
           <t t-set="flag" t-value="this.state.flag" />
@@ -80,7 +80,7 @@ describe("t-set", () => {
   });
 
   test("t-set can't alter component even if key in component", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`
         <div>
           <p><t t-out="this.iter"/></p>
@@ -97,7 +97,7 @@ describe("t-set", () => {
   });
 
   test("t-set can't alter component if key not in component", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`
         <div>
           <p><t t-out="this.iter"/></p>
@@ -113,10 +113,10 @@ describe("t-set", () => {
   });
 
   test("slot setted value (with t-set) not accessible with t-out", async () => {
-    class Childcomp extends Component {
+    class Childcomp {
       static template = xml`<div><t t-out="iter"/><t t-set="iter" t-value="'called'"/><t t-out="iter"/></div>`;
     }
-    class Comp extends Component {
+    class Comp {
       static components = { Childcomp };
       static template = xml`
         <div>
@@ -135,7 +135,7 @@ describe("t-set", () => {
 
   test("t-set not altered by child comp", async () => {
     let child;
-    class Childcomp extends Component {
+    class Childcomp {
       static template = xml`
         <div>
           <t t-out="this.iter"/>
@@ -145,11 +145,10 @@ describe("t-set", () => {
         </div>`;
       iter = "child";
       setup() {
-        super.setup();
         child = this;
       }
     }
-    class Comp extends Component {
+    class Comp {
       static components = { Childcomp };
       static template = xml`
         <div>
@@ -168,7 +167,7 @@ describe("t-set", () => {
   });
 
   test("t-set with something in body", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`
         <div>
           <t t-set="v">
@@ -184,11 +183,11 @@ describe("t-set", () => {
   });
 
   test("t-set with a component in body", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`Child`;
     }
 
-    class Comp extends Component {
+    class Comp {
       static template = xml`
         <div>
           <t t-set="v">
@@ -205,12 +204,12 @@ describe("t-set", () => {
   });
 
   test("slots with an unused t-set with a component in body", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`Child <t t-call-slot="default"/>`;
       props = useProps();
     }
 
-    class Comp extends Component {
+    class Comp {
       static template = xml`
             <Child>
               <t t-set="v">
@@ -227,15 +226,15 @@ describe("t-set", () => {
   });
 
   test("slots with a t-set with a component in body", async () => {
-    class C extends Component {
+    class C {
       static template = xml`C`;
     }
-    class Child extends Component {
+    class Child {
       static template = xml`Child <t t-call-slot="default"/>`;
       props = useProps();
     }
 
-    class Comp extends Component {
+    class Comp {
       static template = xml`
             <Child>
               <t t-set="v">
@@ -253,11 +252,11 @@ describe("t-set", () => {
   });
 
   test("t-set with a component in body, in nested loops", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<i><t t-out="this.props.v"/></i>`;
       props = useProps(["v"]);
     }
-    class Comp extends Component {
+    class Comp {
       static template = xml`
         <div>
           <t t-foreach="[1, 2]" t-as="i" t-key="i">
@@ -274,15 +273,15 @@ describe("t-set", () => {
   });
 
   test("slots with an t-set with a component in body", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`Child`;
     }
-    class Blorg extends Component {
+    class Blorg {
       static template = xml`Blorg <t t-call-slot="default"/>`;
       props = useProps();
     }
 
-    class Comp extends Component {
+    class Comp {
       static template = xml`
         <Blorg>
           <t t-set="v">

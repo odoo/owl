@@ -375,7 +375,7 @@ exports[`shadow plugin 3`] = `
 }"
 `;
 
-exports[`usePlugin returns the scoped view when the plugin defines one 1`] = `
+exports[`use returns the scoped view when the provider defines one 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;

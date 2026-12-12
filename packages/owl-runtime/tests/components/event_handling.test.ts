@@ -1,5 +1,5 @@
 import { makeTestFixture, snapshotEverything, nextTick, logStep, nextMicroTick } from "../helpers";
-import { mount, Component, proxy, xml, App } from "../../src";
+import { mount, proxy, xml, App } from "../../src";
 
 snapshotEverything();
 
@@ -11,11 +11,11 @@ beforeEach(() => {
 
 describe("event handling", () => {
   test("handler receive the event as argument", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>simple vnode</div>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<span t-on-click="this.inc"><Child/><t t-out="this.state.value"/></span>`;
       static components = { Child };
       state = proxy({ value: 1 });
@@ -43,7 +43,7 @@ describe("event handling", () => {
       { once: true }
     );
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<button t-on-click="this.dosomething">click</button>`;
 
       doSomething() {}
@@ -58,7 +58,7 @@ describe("event handling", () => {
   });
 
   test("support for callable expression in event handler", async () => {
-    class Counter extends Component {
+    class Counter {
       static template = xml`
       <div><t t-out="this.state.value"/><input type="text" t-on-input="this.obj.onInput"/></div>`;
       state = proxy({ value: "" });
@@ -77,7 +77,7 @@ describe("event handling", () => {
 
   test("t-on with handler bound to dynamic argument on a t-foreach", async () => {
     let onClickArgs: [number, MouseEvent] | null = null;
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-foreach="this.items" t-as="item" t-key="item">
@@ -99,7 +99,7 @@ describe("event handling", () => {
 
   test("objects from scope are properly captured by t-on", async () => {
     let onClickArgs: [number, MouseEvent] | null = null;
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-foreach="this.items" t-as="item" t-key="item">
@@ -119,7 +119,7 @@ describe("event handling", () => {
   });
 
   test("handler is not called if component is destroyed", async () => {
-    class Parent extends Component {
+    class Parent {
       static template = xml`<span t-on-click="this.click"/>`;
       click() {
         logStep("click");
@@ -141,14 +141,14 @@ describe("event handling", () => {
   });
 
   test("input blur event is not called if component is destroyed", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<input t-on-blur="this.blur"/>`;
 
       blur() {
         logStep("blur");
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
       <div>
         <t t-if="this.state.cond"><Child/></t>
@@ -177,7 +177,7 @@ describe("event handling", () => {
   test("handler works when app is mounted in an iframe", async () => {
     let clickCount = 0;
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<span t-on-click="this.inc">click me</span>`;
       inc() {
         clickCount++;
@@ -194,10 +194,10 @@ describe("event handling", () => {
 
   test("unnamed slot should call the event only once", async () => {
     let clickCount = 0;
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="named"/><t t-call-slot="default" />`;
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`
         <Child t-on-click="this.inc">

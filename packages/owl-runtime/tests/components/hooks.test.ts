@@ -1,6 +1,6 @@
+import { nodeOf } from "../helpers";
 import {
   App,
-  Component,
   mount,
   onMounted,
   onPatched,
@@ -43,7 +43,7 @@ describe("hooks", () => {
         steps.push("hook:willPatch" + i);
       });
     }
-    class Test extends Component {
+    class Test {
       static template = xml`<div>hey<t t-out="this.state.value"/></div>`;
       state = proxy({ value: 1 });
       setup() {
@@ -70,7 +70,7 @@ describe("hooks", () => {
         steps.push("hook:willUnmount" + i);
       });
     }
-    class Test extends Component {
+    class Test {
       static template = xml`<div>hey<t t-out="this.state.value"/></div>`;
       state = proxy({ value: 1 });
       setup() {
@@ -110,7 +110,7 @@ describe("hooks", () => {
     }
 
     test("simple input", async () => {
-      class Test extends Component {
+      class Test {
         static template = xml`
             <div>
                 <input/>
@@ -127,7 +127,7 @@ describe("hooks", () => {
     });
 
     test("input in a t-if", async () => {
-      class Test extends Component {
+      class Test {
         static template = xml`
             <div>
                 <input/>
@@ -152,7 +152,7 @@ describe("hooks", () => {
   test("useListener", async () => {
     let n = 0;
 
-    class MyComponent extends Component {
+    class MyComponent {
       static template = xml`<span><t t-out="this.props.value"/></span>`;
       props = useProps();
       setup() {
@@ -163,7 +163,7 @@ describe("hooks", () => {
         n++;
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`<MyComponent t-if="this.state.flag"/>`;
       static components = { MyComponent };
       state = proxy({ flag: false });
@@ -186,7 +186,7 @@ describe("hooks", () => {
   });
 
   test("useListener work with references", async () => {
-    class MyComponent extends Component {
+    class MyComponent {
       static template = xml`<span t-ref="this.span"><t t-out="this.value()"/></span>`;
       value = signal(0);
       span = signal(null);
@@ -214,13 +214,13 @@ describe("hooks", () => {
   test("useListener ignores the event that created its component", async () => {
     const steps: string[] = [];
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
       setup() {
         useListener(window, "click", () => steps.push("clicked"));
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <button t-on-click="() => this.show.set(true)">open</button>
         <Child t-if="this.show()"/>`;
@@ -248,13 +248,13 @@ describe("hooks", () => {
   test("useListener ignores the event that created its component, from another useListener", async () => {
     const steps: string[] = [];
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
       setup() {
         useListener(window, "click", () => steps.push("clicked"));
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-if="this.show()"/>`;
       static components = { Child };
       show = signal(false);
@@ -317,14 +317,14 @@ describe("hooks", () => {
     // dispatched by `setup()` itself is newer than the listener
     let n = 0;
 
-    class MyComponent extends Component {
+    class MyComponent {
       static template = xml`<div/>`;
       setup() {
         useListener(window, "click", () => n++);
         window.dispatchEvent(new MouseEvent("click", { bubbles: true }));
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <button t-on-click="() => this.show.set(true)">open</button>
         <MyComponent t-if="this.show()"/>`;
@@ -345,7 +345,7 @@ describe("hooks", () => {
     let receiver: any = null;
     let reference: any = null;
 
-    class MyComponent extends Component {
+    class MyComponent {
       static template = xml`<div/>`;
       setup() {
         useListener(window, "click", function (this: EventTarget) {
@@ -374,7 +374,7 @@ describe("hooks", () => {
     test("effect runs on mount, is reapplied on patch, and is cleaned up on unmount and before reapplying", async () => {
       let cleanupRun = 0;
       let steps = [];
-      class MyComponent extends Component {
+      class MyComponent {
         state = proxy({
           value: 0,
         });
@@ -395,7 +395,7 @@ describe("hooks", () => {
       // Wait for an owl render
       await new Promise((resolve) => requestAnimationFrame(resolve));
       steps.push("after state mutation");
-      await component.__owl__.destroy();
+      await nodeOf(component).destroy();
 
       expect(steps).toEqual([
         "value is 0",
@@ -412,7 +412,7 @@ describe("hooks", () => {
     });
 
     test("effect can depend on stuff in dom", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`
           <t t-if="this.state.value">
             <div t-ref="this.ref"/>
@@ -441,7 +441,7 @@ describe("hooks", () => {
 
     test("dependencies prevent effects from rerunning when unchanged", async () => {
       let steps = [];
-      class MyComponent extends Component {
+      class MyComponent {
         state = proxy({
           a: 0,
           b: 0,
@@ -481,7 +481,7 @@ describe("hooks", () => {
       // Wait for an owl render
       await new Promise((resolve) => requestAnimationFrame(resolve));
       steps.push("after state mutation: b");
-      await component.__owl__.destroy();
+      await nodeOf(component).destroy();
 
       expect(steps).toEqual([
         // All effects run on mount
@@ -521,7 +521,7 @@ describe("hooks", () => {
 
     test("effect that depends on a value is rerun if value changes", async () => {
       let steps = [];
-      class MyComponent extends Component {
+      class MyComponent {
         state = proxy({
           value: 0,
         });
@@ -544,7 +544,7 @@ describe("hooks", () => {
       // Value was correctly changed inside the component
       expect(elem(component).textContent).toBe("1");
       steps.push("after state mutation");
-      await component.__owl__.destroy();
+      await nodeOf(component).destroy();
 
       expect(steps).toEqual([
         "value is 0",
@@ -557,7 +557,7 @@ describe("hooks", () => {
     });
 
     test("properly behaves when the effect function throws", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div/>`;
         setup() {
           useEffect(() => {
@@ -580,7 +580,7 @@ describe("hooks", () => {
   describe("useImmediateEffect hook", () => {
     test("effect re-runs synchronously on change and is cleaned up on destroy", async () => {
       const steps: string[] = [];
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div t-out="this.state.value"/>`;
         state = proxy({ value: 0 });
         setup() {
@@ -603,7 +603,7 @@ describe("hooks", () => {
       await nextTick();
       expect(elem(component).textContent).toBe("1");
 
-      await component.__owl__.destroy();
+      await nodeOf(component).destroy();
       expect(steps).toEqual(["value is 0", "cleaning up for 0", "value is 1", "cleaning up for 1"]);
 
       component.state.value++;
@@ -613,7 +613,7 @@ describe("hooks", () => {
 
   describe("useOnChange hook", () => {
     test("callback runs on mount, on dependency change and is cleaned up", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div/>`;
         state = proxy({ value: 0 });
         setup() {
@@ -634,12 +634,12 @@ describe("hooks", () => {
       await nextTick();
       expect(["cleaning up for 0", "value is 1"]).toBeLogged();
 
-      await component.__owl__.destroy();
+      await nodeOf(component).destroy();
       expect(["cleaning up for 1"]).toBeLogged();
     });
 
     test("does not run the callback on mount with initialRun=false", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div/>`;
         value = signal(0);
         setup() {
@@ -665,12 +665,12 @@ describe("hooks", () => {
       await nextTick();
       expect(["cleaning up for 1", "value is 2"]).toBeLogged();
 
-      await component.__owl__.destroy();
+      await nodeOf(component).destroy();
       expect(["cleaning up for 2"]).toBeLogged();
     });
 
     test("reactive values read in the callback are not dependencies", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div/>`;
         a = signal(0);
         b = signal(0);
@@ -700,7 +700,7 @@ describe("hooks", () => {
     });
 
     test("callback writing one of its dependencies keeps running on the next changes", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div/>`;
         value = signal(0);
         setup() {
@@ -733,7 +733,7 @@ describe("hooks", () => {
     });
 
     test("callback destroying its app does not run again", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div/>`;
         value = signal(0);
         setup() {
@@ -763,7 +763,7 @@ describe("hooks", () => {
     });
 
     test("callback does not run if the dependency values are unchanged", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div/>`;
         count = signal(0);
         setup() {
@@ -800,7 +800,7 @@ describe("hooks", () => {
     });
 
     test("callback receives each dependency as an argument", async () => {
-      class MyComponent extends Component {
+      class MyComponent {
         static template = xml`<div/>`;
         state = proxy({ a: 1, b: "x" });
         setup() {

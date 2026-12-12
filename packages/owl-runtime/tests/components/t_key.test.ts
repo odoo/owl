@@ -1,4 +1,4 @@
-import { Component, mount, useProps, xml } from "../../src";
+import { mount, useProps, xml } from "../../src";
 import { elem, makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -12,7 +12,7 @@ beforeEach(() => {
 describe("t-key", () => {
   test("t-key on Component", async () => {
     let childInstance = null;
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.key"></div>`;
       props = useProps();
 
@@ -21,7 +21,7 @@ describe("t-key", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<Child t-key="this.key" key="this.key" />`;
 
@@ -40,7 +40,7 @@ describe("t-key", () => {
   });
 
   test("t-key change on a component rendering an empty list", async () => {
-    class List extends Component {
+    class List {
       static template = xml`
         <t t-foreach="this.props.items" t-as="item" t-key="item_index">
           <t t-out="item"/>
@@ -48,7 +48,7 @@ describe("t-key", () => {
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { List };
       static template = xml`<button>b</button><List t-key="this.key" items="this.items"/><span>end</span>`;
 
@@ -82,7 +82,7 @@ describe("t-key", () => {
 
   test("t-key on Component as a function", async () => {
     let childInstance = null;
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.key"></div>`;
       props = useProps();
 
@@ -93,7 +93,7 @@ describe("t-key", () => {
 
     let keyCalls = 0;
     let __key = 1;
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<span><Child t-key="this.key" key="this.key" /></span>`;
 
@@ -118,7 +118,7 @@ describe("t-key", () => {
 
   test("t-key on multiple Components", async () => {
     const childInstances = [];
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.key"></div>`;
       props = useProps();
 
@@ -127,7 +127,7 @@ describe("t-key", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<span>
         <Child t-key="this.key1" key="this.key1" />
@@ -151,7 +151,7 @@ describe("t-key", () => {
 
   test("t-key on multiple Components with t-call 1", async () => {
     const childInstances = [];
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.key"></div>`;
       props = useProps();
 
@@ -160,7 +160,7 @@ describe("t-key", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<span>
         <t t-call="calledTemplate" key="this.key1" />
@@ -191,7 +191,7 @@ describe("t-key", () => {
 
   test("t-key on multiple Components with t-call 2", async () => {
     const childInstances = [];
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.key"></div>`;
       props = useProps();
 
@@ -200,7 +200,7 @@ describe("t-key", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<span>
         <t t-call="calledTemplate" key1="this.key1" key2="this.key2" />
@@ -230,7 +230,7 @@ describe("t-key", () => {
 
   test("t-foreach with t-key switch component position", async () => {
     const childInstances = [];
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.key"></div>`;
       props = useProps();
       setup() {
@@ -238,7 +238,7 @@ describe("t-key", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<span>
         <t t-foreach="this.clist" t-as="c" t-key="c">

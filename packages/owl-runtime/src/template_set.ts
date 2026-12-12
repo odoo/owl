@@ -1,8 +1,7 @@
-import { getScope, OwlError } from "@odoo/owl-core";
+import { OwlError } from "@odoo/owl-core";
 import { compile, CustomDirectives, Template, TemplateFunction } from "@odoo/owl-compiler";
 import { createBlock } from "./blockdom";
 import { helpers } from "./rendering/template_helpers";
-import { ComponentNode } from "./component_node";
 
 const bdom = { createBlock };
 
@@ -76,16 +75,12 @@ export class TemplateSet {
     }
   }
 
-  getTemplate(name: string): Template {
+  getTemplate(name: string, componentName?: string): Template {
     const cacheKey = name;
     if (!(cacheKey in this.templates)) {
       const rawTemplate = this.getRawTemplate?.(name) || this.rawTemplates[name];
       if (rawTemplate === undefined) {
-        let extraInfo = "";
-        const scope = getScope();
-        if (scope instanceof ComponentNode) {
-          extraInfo = ` (for component "${scope.componentName}")`;
-        }
+        const extraInfo = componentName ? ` (for component "${componentName}")` : "";
         throw new OwlError(`Missing template: "${name}"${extraInfo}`);
       }
       const isFn = typeof rawTemplate === "function" && !(rawTemplate instanceof Element);

@@ -1,21 +1,19 @@
 import {
   App,
-  Component,
+  Scope,
   computed,
   mount,
   onWillDestroy,
   Loading,
-  Plugin,
-  PluginConstructor,
-  PluginInstance,
-  providePlugins,
+  Provider,
+  provide,
   Resource,
   signal,
   types as t,
   useApp,
   useConfig,
   useEffect,
-  usePlugin,
+  use,
   xml,
 } from "../../src";
 import {
@@ -35,49 +33,49 @@ beforeEach(() => {
 });
 
 test("basic use", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     value = "value from plugin";
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.value"/>`;
-    a = usePlugin(PluginA);
+    a = use(PluginA);
   }
 
-  await mount(Test, fixture, { plugins: [PluginA] });
+  await mount(Test, fixture, { providers: [PluginA] });
   expect(fixture.innerHTML).toBe("value from plugin");
 });
 
 test("can be started with resource", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     value = "value from plugin";
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.value"/>`;
-    a = usePlugin(PluginA);
+    a = use(PluginA);
   }
 
-  const plugins = new Resource<PluginConstructor>().add(PluginA);
-  await mount(Test, fixture, { plugins });
+  const plugins = new Resource<Provider>().add(PluginA);
+  await mount(Test, fixture, { providers: plugins });
   expect(fixture.innerHTML).toBe("value from plugin");
 });
 
 test("plugins added to resource starts automatically", async () => {
   const steps: string[] = [];
 
-  class PluginA extends Plugin {
+  class PluginA {
     setup() {
       steps.push("PluginA started");
     }
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml``;
   }
 
-  const plugins = new Resource<PluginConstructor>();
-  await mount(Test, fixture, { plugins });
+  const plugins = new Resource<Provider>();
+  await mount(Test, fixture, { providers: plugins });
   expect(steps.splice(0)).toEqual([]);
 
   plugins.add(PluginA);
@@ -88,55 +86,54 @@ test("plugins added to resource starts automatically", async () => {
 test("a global plugin can import the current app", async () => {
   let _appFromPlugin: any = null;
 
-  class PluginA extends Plugin {
+  class PluginA {
     setup() {
       _appFromPlugin = useApp();
     }
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`coucou`;
   }
 
-  const app = new App({ plugins: [PluginA] });
+  const app = new App({ providers: [PluginA] });
   await app.createRoot(Test).mount(fixture);
   expect(fixture.innerHTML).toBe("coucou");
   expect(_appFromPlugin).toBe(app);
 });
 
 test("basic use (setup)", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     value = "value from plugin";
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.value"/>`;
-    declare a: PluginInstance<typeof PluginA>;
+    declare a: PluginA;
 
     setup() {
-      this.a = usePlugin(PluginA);
+      this.a = use(PluginA);
     }
   }
 
-  await mount(Test, fixture, { plugins: [PluginA] });
+  await mount(Test, fixture, { providers: [PluginA] });
   expect(fixture.innerHTML).toBe("value from plugin");
 });
 
 test("get plugin which is not started", async () => {
   const steps: string[] = [];
 
-  class PluginA extends Plugin {
-    static id = "a";
+  class PluginA {
     value = "value from plugin";
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml``;
-    declare a: PluginInstance<typeof PluginA>;
+    declare a: PluginA;
 
     setup() {
       try {
-        this.a = usePlugin(PluginA);
+        this.a = use(PluginA);
       } catch (e) {
         steps.push((e as Error).message);
       }
@@ -144,100 +141,98 @@ test("get plugin which is not started", async () => {
   }
 
   await mount(Test, fixture);
-  expect(steps.splice(0)).toEqual([`Unknown plugin "a"`]);
+  expect(steps.splice(0)).toEqual([`No provider for PluginA`]);
 });
 
 test("components can start plugins", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     value = "value from plugin A";
   }
 
-  class PluginB extends Plugin {
+  class PluginB {
     value = "value from plugin B";
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.value"/> - <t t-out="this.b.value"/>`;
-    declare a: PluginInstance<typeof PluginA>;
-    declare b: PluginInstance<typeof PluginB>;
+    declare a: PluginA;
+    declare b: PluginB;
 
     setup() {
-      this.a = usePlugin(PluginA); // PluginA is already started, we can get it
+      this.a = use(PluginA); // PluginA is already started, we can get it
       // PluginB is not started yet so we'll crash if we try to get it (tested in a previous test)
 
-      providePlugins([PluginB]);
-      this.b = usePlugin(PluginB); // PluginB is now started, we can get it
+      provide([PluginB]);
+      this.b = use(PluginB); // PluginB is now started, we can get it
     }
   }
 
-  await mount(Test, fixture, { plugins: [PluginA] });
+  await mount(Test, fixture, { providers: [PluginA] });
   expect(fixture.innerHTML).toBe("value from plugin A - value from plugin B");
 });
 
 test("components start plugins at their level", async () => {
-  class PluginA extends Plugin {
-    static id = "a";
+  class PluginA {
     value = "pA";
   }
 
-  class PluginB extends Plugin {
-    static id = "b";
+  class PluginB {
     value = "pB";
   }
 
-  class Level3 extends Component {
+  class Level3 {
     static template = xml`3: <t t-out="this.a.value"/> - <t t-out="this.b.value"/>`;
 
-    a = usePlugin(PluginA);
-    b = usePlugin(PluginB);
+    a = use(PluginA);
+    b = use(PluginB);
   }
 
-  class Level2 extends Component {
+  class Level2 {
     static template = xml`2: <t t-out="this.a.value"/> | <Level3/>`;
     static components = { Level3 };
 
-    a = usePlugin(PluginA);
+    a = use(PluginA);
 
     setup() {
-      providePlugins([PluginB]);
+      provide([PluginB]);
     }
   }
 
-  class Level1 extends Component {
+  class Level1 {
     static template = xml`1 | <Level2/>`;
     static components = { Level2 };
 
     setup() {
-      providePlugins([PluginA]);
+      provide([PluginA]);
     }
   }
 
   const app = new App();
   await app.createRoot(Level1).mount(fixture);
-  expect(app.pluginManager.getPluginById("a")).toBe(null);
-  expect(app.pluginManager.getPluginById("b")).toBe(null);
+  expect(() => app.scope.resolve(PluginA)).toThrow("No provider for PluginA");
+  expect(() => app.scope.resolve(PluginB)).toThrow("No provider for PluginB");
   expect(fixture.innerHTML).toBe("1 | 2: pA | 3: pA - pB");
 });
 
 test("components can give config to plugins", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     inputA = useConfig("inputAlias", t.string());
   }
 
-  class PluginB extends Plugin {
+  class PluginB {
     inputB = useConfig("otherInput", t.number());
     other = 1;
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.inputA"/>-<t t-out="this.b.inputB"/>`;
-    declare a: PluginInstance<typeof PluginA>;
-    declare b: PluginInstance<typeof PluginB>;
+    declare a: PluginA;
+    declare b: PluginB;
 
     setup() {
-      providePlugins([PluginA, PluginB], { inputAlias: "hamburger", otherInput: 123 });
-      this.a = usePlugin(PluginA);
-      this.b = usePlugin(PluginB);
+      provide([PluginA, PluginB], { inputAlias: "hamburger", otherInput: 123 });
+      this.a = use(PluginA);
+      this.b = use(PluginB);
     }
   }
   await mount(Test, fixture);
@@ -245,17 +240,17 @@ test("components can give config to plugins", async () => {
 });
 
 test("plugin config are validated", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     inputA = useConfig("input", t.string());
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.inputA"/>`;
-    declare a: PluginInstance<typeof PluginA>;
+    declare a: PluginA;
 
     setup() {
-      providePlugins([PluginA], { input: 123 } as any);
-      this.a = usePlugin(PluginA);
+      provide([PluginA], { input: 123 } as any);
+      this.a = use(PluginA);
     }
   }
   await expect(mount(Test, fixture, { dev: true })).rejects.toThrow(
@@ -265,82 +260,80 @@ test("plugin config are validated", async () => {
 });
 
 test("optional plugin config work as expected (value given)", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     inputA = useConfig("input", t.string().optional()) || "abc";
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.inputA"/>`;
-    a = usePlugin(PluginA);
+    a = use(PluginA);
   }
-  await mount(Test, fixture, { plugins: [PluginA], dev: true, config: { input: "def" } });
+  await mount(Test, fixture, { providers: [PluginA], dev: true, config: { input: "def" } });
   expect(fixture.innerHTML).toBe("def");
 });
 
 test("optional plugin config work as expected (no value given)", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     inputA = useConfig("input", t.string().optional()) || "abc";
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.inputA"/>`;
-    a = usePlugin(PluginA);
+    a = use(PluginA);
   }
-  await mount(Test, fixture, { plugins: [PluginA], dev: true, config: {} });
+  await mount(Test, fixture, { providers: [PluginA], dev: true, config: {} });
   expect(fixture.innerHTML).toBe("abc");
 });
 
 test("optional plugin config work as expected (no config given)", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     inputA = useConfig("input", t.string().optional()) || "abc";
   }
 
-  class Test extends Component {
+  class Test {
     static template = xml`<t t-out="this.a.inputA"/>`;
-    a = usePlugin(PluginA);
+    a = use(PluginA);
   }
-  await mount(Test, fixture, { plugins: [PluginA], dev: true });
+  await mount(Test, fixture, { providers: [PluginA], dev: true });
   expect(fixture.innerHTML).toBe("abc");
 });
 
 test("shadow plugin", async () => {
-  class PluginA extends Plugin {
-    static id = "a";
+  class PluginA {
     value = "a";
   }
 
-  class ShadowPluginA extends Plugin {
-    static id = "a";
+  class ShadowPluginA extends PluginA {
     value = "shadow";
   }
 
-  class Level3 extends Component {
+  class Level3 {
     static template = xml`<t t-out="this.a.value"/>`;
-    a = usePlugin(PluginA);
+    a = use(PluginA);
   }
 
-  class Level2 extends Component {
+  class Level2 {
     static template = xml`<Level3/>`;
     static components = { Level3 };
 
     setup() {
-      providePlugins([ShadowPluginA]);
+      provide([ShadowPluginA]);
     }
   }
 
-  class Level1 extends Component {
+  class Level1 {
     static template = xml`<t t-out="this.a.value"/> | <Level2/>`;
     static components = { Level2 };
 
-    a = usePlugin(PluginA);
+    a = use(PluginA);
   }
 
-  await mount(Level1, fixture, { plugins: [PluginA] });
+  await mount(Level1, fixture, { providers: [PluginA] });
   expect(fixture.innerHTML).toBe("a | shadow");
 });
 
 test("components can register resources", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     colors = new Resource({ name: "colors", validation: t.string() });
 
     value = computed(() => {
@@ -348,29 +341,29 @@ test("components can register resources", async () => {
     });
   }
 
-  class Level2 extends Component {
+  class Level2 {
     static template = xml`2: <t t-out="this.a.value()"/> `;
 
-    a = usePlugin(PluginA);
+    a = use(PluginA);
     setup() {
       this.a.colors.use("from lvl 2");
       expect(this.a.colors.items()).toEqual(["from lvl 1", "from lvl 2"]);
     }
   }
 
-  class Level1 extends Component {
+  class Level1 {
     static template = xml`1 | <Level2/>`;
     static components = { Level2 };
 
     setup() {
-      const a = usePlugin(PluginA);
+      const a = use(PluginA);
       a.colors.use("from lvl 1");
       expect(a.colors.items()).toEqual(["from lvl 1"]);
     }
   }
 
-  const app = new App({ plugins: [PluginA] });
-  const a = app.pluginManager.getPlugin(PluginA)!;
+  const app = new App({ providers: [PluginA] });
+  const a = app.scope.resolve(PluginA)!;
   expect(a.colors.items()).toEqual([]);
 
   await app.createRoot(Level1).mount(fixture);
@@ -382,7 +375,7 @@ test("components, plugins, useEffect", async () => {
   const value = signal("a");
   const derived = signal("a");
 
-  class P extends Plugin {
+  class P {
     setup() {
       useEffect(() => {
         derived.set(value());
@@ -392,7 +385,7 @@ test("components, plugins, useEffect", async () => {
     }
   }
 
-  class R extends Component {
+  class R {
     static template = xml`
       <t t-out="this.value()"/>
       <t t-out="this.derived()"/>`;
@@ -401,7 +394,7 @@ test("components, plugins, useEffect", async () => {
     derived = derived;
   }
 
-  await mount(R, fixture, { plugins: [P] });
+  await mount(R, fixture, { providers: [P] });
   expect(fixture.innerHTML).toBe("aa");
 
   value.set("b");
@@ -413,12 +406,12 @@ test("components, plugins, useEffect", async () => {
 });
 
 test("components mounted by plugin", async () => {
-  class R2 extends Component {
+  class R2 {
     static template = xml`<t t-out="this.p.value"/>`;
-    p = usePlugin(P);
+    p = use(P);
   }
 
-  class P extends Plugin {
+  class P {
     value = "def";
     setup() {
       const app = useApp();
@@ -430,16 +423,16 @@ test("components mounted by plugin", async () => {
     }
   }
 
-  class R extends Component {
+  class R {
     static template = xml`abc`;
   }
 
-  await mount(R, fixture, { plugins: [P] });
+  await mount(R, fixture, { providers: [P] });
   expect(fixture.innerHTML).toBe("defabc");
 });
 
-test("usePlugin returns the scoped view when the plugin defines one", async () => {
-  class ORM extends Plugin {
+test("use returns the scoped view when the provider defines one", async () => {
+  class ORM {
     static scoped(self: ORM, scope: Scope): ORM {
       return Object.assign(Object.create(self), {
         read: scope.run.bind(scope, self.read),
@@ -450,23 +443,23 @@ test("usePlugin returns the scoped view when the plugin defines one", async () =
   }
 
   let comp: Test;
-  class Test extends Component {
+  class Test {
     static template = xml``;
-    orm = usePlugin(ORM);
-    orm2 = usePlugin(ORM);
+    orm = use(ORM);
+    orm2 = use(ORM);
     setup() {
       comp = this;
     }
   }
 
-  const app = new App({ plugins: [ORM] });
+  const app = new App({ providers: [ORM] });
   await app.createRoot(Test).mount(fixture);
 
-  const rawOrm = app.pluginManager.getPlugin(ORM)!;
+  const rawOrm = app.scope.resolve(ORM)!;
   expect(comp!.orm).not.toBe(rawOrm);
   expect(comp!.orm.unscoped).toBe(rawOrm);
   expect(Object.getPrototypeOf(comp!.orm)).toBe(rawOrm);
-  // one view per usePlugin call
+  // one view per use call
   expect(comp!.orm2).not.toBe(comp!.orm);
   expect(await comp!.orm.read(3)).toBe("record 3");
   app.destroy();
@@ -475,7 +468,7 @@ test("usePlugin returns the scoped view when the plugin defines one", async () =
 test("scoped plugin methods are guarded by the consumer's lifetime", async () => {
   const request = makeDeferred<string>();
 
-  class ORM extends Plugin {
+  class ORM {
     static scoped(self: ORM, scope: Scope): ORM {
       return Object.assign(Object.create(self), {
         read: scope.run.bind(scope, self.read),
@@ -486,15 +479,15 @@ test("scoped plugin methods are guarded by the consumer's lifetime", async () =>
   }
 
   let comp: Test;
-  class Test extends Component {
+  class Test {
     static template = xml``;
-    orm = usePlugin(ORM);
+    orm = use(ORM);
     setup() {
       comp = this;
     }
   }
 
-  const app = new App({ plugins: [ORM] });
+  const app = new App({ providers: [ORM] });
   await app.createRoot(Test).mount(fixture);
 
   const guarded = comp!.orm.read();
@@ -509,15 +502,14 @@ test("scoped plugin methods are guarded by the consumer's lifetime", async () =>
 test("provided plugin data can suspend a child while setup stays synchronous", async () => {
   const rpc = makeDeferred<string>();
   const steps: string[] = [];
-  class Foundation extends Plugin {
-    static sequence = 10;
+  class Foundation {
     data = computed(() => rpc);
     setup() {
       steps.push("foundation");
     }
   }
-  class Feature extends Plugin {
-    foundation = usePlugin(Foundation);
+  class Feature {
+    foundation = use(Foundation);
     text = computed(() => this.foundation.data().toUpperCase());
     setup() {
       steps.push("feature");
@@ -525,13 +517,13 @@ test("provided plugin data can suspend a child while setup stays synchronous", a
   }
   class Child {
     static template = xml`<span t-out="this.feature.text()"/>`;
-    feature = usePlugin(Feature);
+    feature = use(Feature);
   }
   class Parent {
     static template = xml`<Loading><t t-set-slot="fallback">wait</t><Child/></Loading>`;
     static components = { Child, Loading };
     setup() {
-      providePlugins([Feature, Foundation]);
+      provide([Feature, Foundation]);
     }
   }
   const app = new App();

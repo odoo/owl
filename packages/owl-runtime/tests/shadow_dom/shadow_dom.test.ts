@@ -1,4 +1,4 @@
-import { App, Component, mount, signal, xml } from "../../src";
+import { App, mount, signal, xml } from "../../src";
 import { makeTestFixture, snapshotEverything } from "../helpers";
 
 let fixture: HTMLElement;
@@ -11,7 +11,7 @@ beforeEach(() => {
 
 describe("shadow_dom", () => {
   test("can mount app", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div class="my-div"/>`;
     }
 
@@ -30,7 +30,7 @@ describe("shadow_dom", () => {
   });
 
   test("can mount app in closed shadow dom", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div class="my-div"/>`;
     }
 
@@ -50,7 +50,7 @@ describe("shadow_dom", () => {
 
   test("can bind event handler", async () => {
     let a = 1;
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<button t-on-click="this.add">Click</button>`;
 
       add() {
@@ -68,7 +68,7 @@ describe("shadow_dom", () => {
 
   test("ref", async () => {
     let comp: SomeComponent;
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div t-ref="this.div" class="my-div"/>`;
       div = signal<any>(null);
       setup() {
@@ -85,7 +85,7 @@ describe("shadow_dom", () => {
   });
 
   test("can mount app inside a shadow child element", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div class="my-div"/>`;
     }
     const shadow = fixture.attachShadow({ mode: "open" });
@@ -103,7 +103,7 @@ describe("shadow_dom", () => {
   });
 
   test("can mount app inside a separate HTML document", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div class="my-div"/>`;
     }
 
@@ -125,7 +125,7 @@ describe("shadow_dom", () => {
   });
 
   test("can mount app inside an element in a shadow root inside an iframe", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div class="my-div"/>`;
     }
 

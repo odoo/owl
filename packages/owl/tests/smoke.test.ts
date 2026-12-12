@@ -1,4 +1,4 @@
-import { App, Component, mount, xml } from "../src";
+import { App, mount, xml } from "../src";
 
 function makeFixture() {
   const fixture = document.createElement("div");
@@ -7,7 +7,7 @@ function makeFixture() {
 }
 
 test("umbrella wiring: compile + mount + runtime work end-to-end", async () => {
-  class Hello extends Component {
+  class Hello {
     static template = xml`<div>Hello world!</div>`;
   }
   const fixture = makeFixture();
@@ -16,7 +16,7 @@ test("umbrella wiring: compile + mount + runtime work end-to-end", async () => {
 });
 
 test("umbrella wiring: addTemplates parses XML strings", async () => {
-  class Root extends Component {
+  class Root {
     static template = "root_template";
   }
   const app = new App();

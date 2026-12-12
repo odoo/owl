@@ -1,4 +1,4 @@
-import { Component, mount, onMounted, proxy, useProps, useScope, xml } from "../../src";
+import { mount, onMounted, proxy, useProps, useScope, xml } from "../../src";
 import { elem, logStep, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -13,7 +13,7 @@ describe("t-on", () => {
   test("t-on on destroyed components", async () => {
     const steps: string[] = [];
     let child: any;
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-on-click="this.onClick"/>`;
       scope = useScope();
       setup() {
@@ -25,7 +25,7 @@ describe("t-on", () => {
         steps.push("click");
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child t-if="this.state.flag"/></div>`;
       static components = { Child };
       state = proxy({ flag: true });
@@ -42,13 +42,13 @@ describe("t-on", () => {
   });
 
   test("t-on when first component child is an empty component", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         <span t-foreach="this.props.list" t-as="c" t-key="c_index" t-out="c"/>
       `;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div t-on-click="this.push"><Child list="this.list" t-on-click="() => {}"/></div>
       `;
@@ -67,7 +67,7 @@ describe("t-on", () => {
   });
 
   test("t-on expression in t-foreach", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`
           <div>
             <div t-foreach="this.state.values" t-as="val" t-key="val">
@@ -91,7 +91,7 @@ describe("t-on", () => {
   });
 
   test("t-on expression in t-foreach with t-set", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`
           <div>
             <t t-set="bossa" t-value="'nova'"/>
@@ -117,7 +117,7 @@ describe("t-on", () => {
   });
 
   test("t-on method call in t-foreach", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`
           <div>
             <div t-foreach="this.state.values" t-as="val" t-key="val">
@@ -144,7 +144,7 @@ describe("t-on", () => {
   });
 
   test("t-on expression captured in t-foreach", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`
           <div>
             <t t-set="iter" t-value="0" />
@@ -169,12 +169,12 @@ describe("t-on", () => {
   });
 
   test("t-on on components", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<button t-out="this.props.value"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-on-click="this.increment" value="this.state.value"/>`;
       static components = { Child };
       state = proxy({ value: 1 });
@@ -190,12 +190,12 @@ describe("t-on", () => {
   });
 
   test("t-on on components, variation", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<button t-out="this.props.value"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <span/>
@@ -225,12 +225,12 @@ describe("t-on", () => {
   });
 
   test("t-on on component next to t-on on div", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<button t-out="this.props.value"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Child t-on-click="this.increment" value="this.state.value"/>
@@ -256,7 +256,7 @@ describe("t-on", () => {
   });
 
   test("t-on on t-call-slots", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
         [<t t-out="this.state.count"/>]
         <t t-call-slot="default" t-on-click="() => this.state.count++"/>`;
@@ -264,7 +264,7 @@ describe("t-on", () => {
       state = proxy({ count: 0 });
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child>
           <p>something</p>
@@ -280,12 +280,12 @@ describe("t-on", () => {
   });
 
   test("t-on on t-set-slots", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="myslot"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         [<t t-out="this.state.count"/>]
         <Child>
@@ -307,12 +307,12 @@ describe("t-on", () => {
 
   test("t-on on components, with 'prevent' modifier", async () => {
     expect.assertions(4); // 2 snaps and 2 expects
-    class Child extends Component {
+    class Child {
       static template = xml`<button t-out="this.props.value"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-on-click.prevent="this.increment" value="this.state.value"/>`;
       static components = { Child };
       state = proxy({ value: 1 });
@@ -328,7 +328,7 @@ describe("t-on", () => {
   });
 
   test("t-on on slot, with 'prevent' modifier", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default" t-on-click.prevent="this.doSomething"/>`;
       props = useProps();
       doSomething(ev: MouseEvent) {
@@ -337,7 +337,7 @@ describe("t-on", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child>
           <button>button</button>
@@ -352,12 +352,12 @@ describe("t-on", () => {
   });
 
   test("t-on on components and t-foreach", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.value"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-foreach="['John', 'Raoul', 'Gérald']" t-as="name" t-key="name">
           <Child t-on-click="() => this.log(name)" value="name"/>
@@ -384,12 +384,12 @@ describe("t-on", () => {
   });
 
   test("t-on on components, with a handler update", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.props.value"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <t t-set="name" t-value="this.state.name"/>
           <Child value="name" t-on-click="() => this.log(name)"

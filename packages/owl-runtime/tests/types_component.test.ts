@@ -1,4 +1,4 @@
-import { Component, t, types, validateType } from "../src";
+import { t, types, validateType } from "../src";
 
 class A {}
 
@@ -9,13 +9,12 @@ test("t is an alias of the runtime types namespace", () => {
 });
 
 test("t.component()", () => {
-  class MyComponent extends Component {}
+  class MyComponent {}
   const issue = { message: "expected a component class" };
-  expect(validateType(Component, t.component())).toEqual([]);
   expect(validateType(MyComponent, t.component())).toEqual([]);
   expect(validateType(true, t.component())).toMatchObject([issue]);
   expect(validateType("abc", t.component())).toMatchObject([issue]);
   expect(validateType(A, t.component())).toEqual([]);
   expect(validateType(() => {}, t.component())).toMatchObject([issue]);
-  expect(validateType(new MyComponent(null as any), t.component())).toMatchObject([issue]);
+  expect(validateType(new MyComponent(), t.component())).toMatchObject([issue]);
 });

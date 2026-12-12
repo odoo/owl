@@ -1,7 +1,7 @@
+import { nodeOf } from "../helpers";
 import { getCurrentComputation, useScope } from "@odoo/owl-core";
 import {
   App,
-  Component,
   computed,
   Loading,
   mount,
@@ -39,12 +39,12 @@ beforeEach(() => {
 
 describe("basics", () => {
   test("no component catching error lead to full app destruction", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>hey<t t-out="this.props.flag and this.state.this.will.crash"/></div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><ErrorComponent flag="this.state.flag"/></div>`;
       static components = { ErrorComponent };
       state = { flag: false };
@@ -54,15 +54,15 @@ describe("basics", () => {
     parent.state.flag = true;
 
     render(parent);
-    const error = await nextAppError(parent.__owl__.app);
+    const error = await nextAppError(nodeOf(parent).app);
     expect(error).toBeInstanceOf(TypeError);
     expect(fixture.innerHTML).toBe("");
     expect(getConsoleOutput()).toEqual([]);
   });
 
   test("display a nice error if it cannot find component", async () => {
-    class SomeComponent extends Component {}
-    class Parent extends Component {
+    class SomeComponent {}
+    class Parent {
       static template = xml`<SomeMispelledComponent />`;
       static components = { SomeComponent };
     }
@@ -79,8 +79,8 @@ describe("basics", () => {
   });
 
   test("display a nice error if it cannot find component (in dev mode)", async () => {
-    class SomeComponent extends Component {}
-    class Parent extends Component {
+    class SomeComponent {}
+    class Parent {
       static template = xml`<SomeMispelledComponent />`;
       static components = { SomeComponent };
     }
@@ -96,7 +96,7 @@ describe("basics", () => {
 
   test("display a nice error if a component cannot be constructed", async () => {
     const notAComponentConstructor = () => {};
-    class Parent extends Component {
+    class Parent {
       static template = xml`<SomeComponent />`;
       static components = { SomeComponent: notAComponentConstructor };
     }
@@ -110,7 +110,7 @@ describe("basics", () => {
   });
 
   test("display a nice error if the components key is missing with subcomponents", async () => {
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><MissingChild /></div>`;
     }
     let error: any;
@@ -125,16 +125,16 @@ describe("basics", () => {
   });
 
   test("a sync re-render error deep in the tree is only wrapped once", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div><t t-out="this.props.flag and this.state.this.will.crash"/></div>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child flag="this.props.flag"/>`;
       static components = { Child };
       props = useProps();
     }
-    class GrandParent extends Component {
+    class GrandParent {
       static template = xml`<Parent flag="this.state.flag"/>`;
       static components = { Parent };
       state = { flag: false };
@@ -158,11 +158,11 @@ describe("basics", () => {
   });
 
   test("currentComputation does not leak when an uncaught render error propagates", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div><t t-out="this.props.flag and this.state.this.will.crash"/></div>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child flag="this.state.flag"/>`;
       static components = { Child };
       state = { flag: false };
@@ -216,7 +216,7 @@ describe("basics", () => {
   test("display a nice error if the root component template fails to compile", async () => {
     // This is a special case: mount throws synchronously and we don't have any
     // node which can handle the error, hence the different structure of this test
-    class Comp extends Component {
+    class Comp {
       static template = xml`<div t-att-class="a b">test</div>`;
     }
     let error: Error;
@@ -243,10 +243,10 @@ function(app, bdom, helpers) {
   });
 
   test("display a nice error if a non-root component template fails to compile", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-att-class="a b">test</div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<Child/>`;
     }
@@ -274,11 +274,11 @@ function(app, bdom, helpers) {
   });
 
   test("simple catchError", async () => {
-    class Boom extends Component {
+    class Boom {
       static template = xml`<div t-out="a.b.c"/>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-if="this.error">Error</t>
@@ -303,7 +303,7 @@ function(app, bdom, helpers) {
   });
 
   test("render from above on error -- handler is not a Root or MountFiber", async () => {
-    class Boom extends Component {
+    class Boom {
       static template = xml`<div t-out="a.b.c"/>`;
       props = useProps({ onError: types.function() });
       setup() {
@@ -313,7 +313,7 @@ function(app, bdom, helpers) {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-if="this.error">Error</t>
@@ -331,7 +331,7 @@ function(app, bdom, helpers) {
       }
     }
 
-    class GrandParent extends Component {
+    class GrandParent {
       static template: string = xml`<Parent />`;
       static components = { Parent };
     }
@@ -344,7 +344,7 @@ function(app, bdom, helpers) {
 describe("errors and promises", () => {
   test("a rendering error will reject the mount promise", async () => {
     // we do not catch error in willPatch anymore
-    class Root extends Component {
+    class Root {
       static template = xml`<div><t t-out="this.will.crash"/></div>`;
     }
 
@@ -363,7 +363,7 @@ describe("errors and promises", () => {
   });
 
   test("an error in mounted call will reject the mount promise", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div>abc</div>`;
       setup() {
         onMounted(() => {
@@ -385,7 +385,7 @@ describe("errors and promises", () => {
   });
 
   test("an error in onMounted callback will have the component's setup in its stack trace", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div>abc</div>`;
       setup() {
         onMounted(() => {
@@ -418,7 +418,7 @@ describe("errors and promises", () => {
   });
 
   test("an error in willPatch call will reject the render promise", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div><t t-out="this.val"/></div>`;
       val = 3;
       setup() {
@@ -440,7 +440,7 @@ describe("errors and promises", () => {
   });
 
   test("an error in patched call will reject the render promise", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div><t t-out="this.val"/></div>`;
       val = 3;
       setup() {
@@ -463,10 +463,10 @@ describe("errors and promises", () => {
 
   test("a rendering error in a sub component will reject the mount promise", async () => {
     // we do not catch error in willPatch anymore
-    class Child extends Component {
+    class Child {
       static template = xml`<div><t t-out="this.will.crash"/></div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child/></div>`;
       static components = { Child };
     }
@@ -484,7 +484,7 @@ describe("errors and promises", () => {
   });
 
   test("a rendering error will reject the render promise", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div><t t-if="this.flag" t-out="this.will.crash"/></div>`;
       flag = false;
       setup() {
@@ -506,10 +506,10 @@ describe("errors and promises", () => {
   });
 
   test("a rendering error will reject the render promise (with sub components)", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span></span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child/><t t-out="x.y"/></div>`;
       static components = { Child };
     }
@@ -528,7 +528,7 @@ describe("errors and promises", () => {
   });
 
   test("errors in mounted and in willUnmount", async () => {
-    class Example extends Component {
+    class Example {
       static template = xml`<div/>`;
       val: any;
       setup() {
@@ -553,7 +553,7 @@ describe("errors and promises", () => {
   });
 
   test("errors in rerender", async () => {
-    class Example extends Component {
+    class Example {
       static template = xml`<div t-out="this.state.a.b"/>`;
       state: any = { a: { b: 1 } };
     }
@@ -562,7 +562,7 @@ describe("errors and promises", () => {
 
     root.state = "boom";
     render(root);
-    const error: any = await nextAppError(root.__owl__.app)!;
+    const error: any = await nextAppError(nodeOf(root).app)!;
     expect(error.message).toBe("Cannot read properties of undefined (reading 'b')");
     expect(fixture.innerHTML).toBe("");
     expect(getConsoleOutput()).toEqual([]);
@@ -571,11 +571,11 @@ describe("errors and promises", () => {
 
 describe("can catch errors", () => {
   test("can catch an error in a component render function", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>hey<t t-out="this.props.flag and this.state.this.will.crash"/></div>`;
       props = useProps();
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`
           <div>
             <t t-if="this.state.error">Error handled</t>
@@ -588,7 +588,7 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`
           <div>
             <ErrorBoundary><ErrorComponent flag="this.state.flag"/></ErrorBoundary>
@@ -605,7 +605,7 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in onmounted", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>Error!!!</div>`;
       setup() {
         useLogLifecycle();
@@ -614,13 +614,13 @@ describe("can catch errors", () => {
         });
       }
     }
-    class PerfectComponent extends Component {
+    class PerfectComponent {
       static template = xml`<div>perfect</div>`;
       setup() {
         useLogLifecycle();
       }
     }
-    class Main extends Component {
+    class Main {
       static template = xml`Main<t t-if="this.state.ok" t-component="this.component"/>`;
       component: any;
       state: any;
@@ -668,7 +668,7 @@ describe("can catch errors", () => {
   });
 
   test("calling a hook outside setup should crash", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-out="this.state.value"/>`;
       state = proxy({ value: 1 });
 
@@ -689,7 +689,7 @@ describe("can catch errors", () => {
 
   test("Errors thrown from user hooks surface as-is (sync)", async () => {
     const err = new Error("test error");
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-out="this.state.value"/>`;
       state = proxy({ value: 1 });
 
@@ -710,7 +710,7 @@ describe("can catch errors", () => {
 
   test("Errors thrown outside dev mode also surface as-is (sync)", async () => {
     const err = new Error("test error");
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-out="this.state.value"/>`;
       state = proxy({ value: 1 });
 
@@ -730,7 +730,7 @@ describe("can catch errors", () => {
   });
 
   test("Thrown non-error values surface as-is (dev mode)", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-out="this.state.value"/>`;
       state = proxy({ value: 1 });
 
@@ -750,7 +750,7 @@ describe("can catch errors", () => {
   });
 
   test("Thrown non-error values surface as-is (outside dev mode)", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-out="this.state.value"/>`;
       state = proxy({ value: 1 });
 
@@ -770,10 +770,10 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in the initial call of a component render function (parent mounted)", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>hey<t t-out="this.state.this.will.crash"/></div>`;
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`
           <div>
             <t t-if="this.state.error">Error handled</t>
@@ -788,7 +788,7 @@ describe("can catch errors", () => {
         });
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`
           <div>
               <ErrorBoundary><ErrorComponent /></ErrorBoundary>
@@ -801,10 +801,10 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in the initial call of a component render function (parent updated)", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>hey<t t-out="this.state.this.will.crash"/></div>`;
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`
           <div>
             <t t-if="this.state.error">Error handled</t>
@@ -817,7 +817,7 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`
           <div>
               <ErrorBoundary t-if="this.state.flag"><ErrorComponent /></ErrorBoundary>
@@ -833,13 +833,13 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in the constructor call of a component render function", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>Some text</div>`;
       setup() {
         throw new Error("NOOOOO");
       }
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`<div>
               <t t-if="this.state.error">Error handled</t>
               <t t-else=""><t t-call-slot="default" /></t>
@@ -851,7 +851,7 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`<div>
               <ErrorBoundary><ErrorComponent /></ErrorBoundary>
           </div>`;
@@ -863,17 +863,17 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in the constructor call of a component render function 2", async () => {
-    class ClassicCompoent extends Component {
+    class ClassicCompoent {
       static template = xml`<div>classic</div>`;
     }
 
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>Some text</div>`;
       setup() {
         throw new Error("NOOOOO");
       }
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`<div>
               <t t-if="this.state.error">Error handled</t>
               <t t-else=""><t t-call-slot="default" /></t>
@@ -885,7 +885,7 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`<div>
               <ErrorBoundary><ClassicCompoent/><ErrorComponent /></ErrorBoundary>
           </div>`;
@@ -897,13 +897,13 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error from an async computed", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div t-out="this.data()"/>`;
       data = computed(async () => {
         throw new Error("NOOOOO");
       });
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`
           <div>
             <t t-if="this.state.error">Error handled</t>
@@ -916,7 +916,7 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`<div><ErrorBoundary><Loading><ErrorComponent /></Loading></ErrorBoundary></div>`;
       static components = { ErrorBoundary, ErrorComponent, Loading };
     }
@@ -927,17 +927,17 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error thrown by a child's setup", async () => {
-    class ClassicCompoent extends Component {
+    class ClassicCompoent {
       static template = xml`<div>classic</div>`;
     }
 
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>Some text</div>`;
       setup() {
         throw new Error("NOOOOO");
       }
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`<div>
               <t t-if="this.state.error">Error handled</t>
               <t t-else=""><t t-call-slot="default" /></t>
@@ -949,7 +949,7 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`<div>
               <ErrorBoundary><ClassicCompoent/><ErrorComponent /></ErrorBoundary>
           </div>`;
@@ -961,7 +961,7 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in the mounted call", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>Some text</div>`;
       setup() {
         useLogLifecycle();
@@ -971,7 +971,7 @@ describe("can catch errors", () => {
         });
       }
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`<div>
        <t t-if="this.state.error">Error handled</t>
        <t t-else=""><t t-call-slot="default" /></t>
@@ -984,7 +984,7 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class Root extends Component {
+    class Root {
       static template = xml`<div>
         <ErrorBoundary><ErrorComponent /></ErrorBoundary>
       </div>`;
@@ -1010,7 +1010,7 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in the mounted call (in root component)", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>Some text</div>`;
       setup() {
         useLogLifecycle();
@@ -1020,7 +1020,7 @@ describe("can catch errors", () => {
         });
       }
     }
-    class Root extends Component {
+    class Root {
       static template = xml`<div>
        <t t-if="this.state.error">Error handled</t>
        <t t-else=""><ErrorComponent /></t>
@@ -1048,7 +1048,7 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in the mounted call (in child of child)", async () => {
-    class Boom extends Component {
+    class Boom {
       static template = xml`<div>Some text</div>`;
       setup() {
         useLogLifecycle();
@@ -1059,7 +1059,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class C extends Component {
+    class C {
       static template = xml`<div>
        <t t-if="this.state.error">Error handled</t>
        <t t-else=""><Boom/></t>
@@ -1073,14 +1073,14 @@ describe("can catch errors", () => {
       }
     }
 
-    class B extends Component {
+    class B {
       static template = xml`<div><C/></div>`;
       static components = { C };
       setup() {
         useLogLifecycle();
       }
     }
-    class A extends Component {
+    class A {
       static template = xml`<B/>`;
       static components = { B };
       setup() {
@@ -1106,7 +1106,7 @@ describe("can catch errors", () => {
   });
 
   test("error in mounted on a component with a sibling (properly mounted)", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div>Some text</div>`;
       setup() {
         useLogLifecycle();
@@ -1116,7 +1116,7 @@ describe("can catch errors", () => {
         });
       }
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`<div>
        <t t-if="this.state.error">Error handled</t>
        <t t-else=""><t t-call-slot="default" /></t>
@@ -1129,14 +1129,14 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class OK extends Component {
+    class OK {
       static template = xml`OK`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml`<div>
         <OK/>
         <ErrorBoundary><ErrorComponent /></ErrorBoundary>
@@ -1165,7 +1165,7 @@ describe("can catch errors", () => {
   });
 
   test("can catch an error in the willPatch call", async () => {
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div><t t-out="this.props.message"/></div>`;
       props = useProps();
       setup() {
@@ -1174,7 +1174,7 @@ describe("can catch errors", () => {
         });
       }
     }
-    class ErrorBoundary extends Component {
+    class ErrorBoundary {
       static template = xml`
           <div>
             <t t-if="this.state.error">Error handled</t>
@@ -1187,7 +1187,7 @@ describe("can catch errors", () => {
         onError(() => (this.state.error = true));
       }
     }
-    class App extends Component {
+    class App {
       static template = xml`
           <div>
               <span><t t-out="this.state.message"/></span>
@@ -1207,11 +1207,11 @@ describe("can catch errors", () => {
   });
 
   test("catchError in catchError", async () => {
-    class Boom extends Component {
+    class Boom {
       static template = xml`<div t-out="a.b.c"/>`;
     }
 
-    class Child extends Component {
+    class Child {
       static template = xml`
         <div>
           <Boom />
@@ -1225,7 +1225,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-if="this.error">Error</t>
@@ -1253,7 +1253,7 @@ describe("can catch errors", () => {
   test("onError in class inheritance is not called if no rethrown", async () => {
     const steps: string[] = [];
 
-    class Abstract extends Component {
+    class Abstract {
       static template = xml`<div>
           <t t-if="!this.state.error">
             <t t-out="this.will.crash" />
@@ -1282,7 +1282,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Concrete };
       static template = xml`<Concrete />`;
     }
@@ -1297,7 +1297,7 @@ describe("can catch errors", () => {
   test("onError in class inheritance is called if rethrown", async () => {
     const steps: string[] = [];
 
-    class Abstract extends Component {
+    class Abstract {
       static template = xml`<div>
           <t t-if="!this.state.error">
             <t t-out="this.will.crash" />
@@ -1327,7 +1327,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Concrete };
       static template = xml`<Concrete />`;
     }
@@ -1342,14 +1342,14 @@ describe("can catch errors", () => {
   test("catching error, rethrow, render parent  -- a main component loop implementation", async () => {
     let parentState: any;
 
-    class ErrorComponent extends Component {
+    class ErrorComponent {
       static template = xml`<div />`;
       setup() {
         throw new Error("My Error");
       }
     }
 
-    class Child extends Component {
+    class Child {
       static template = xml`<ErrorComponent />`;
       static components = { ErrorComponent };
       setup() {
@@ -1359,11 +1359,11 @@ describe("can catch errors", () => {
       }
     }
 
-    class Sibling extends Component {
+    class Sibling {
       static template = xml`<div>Sibling</div>`;
     }
 
-    class ErrorHandler extends Component {
+    class ErrorHandler {
       static template = xml`<t t-call-slot="default" />`;
       props = useProps();
       setup() {
@@ -1379,7 +1379,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-foreach="Object.values(this.state.cps)" t-as="cp" t-key="cp.id">
           <ErrorHandler onError="() => this.cleanUp(cp.id)">
@@ -1410,19 +1410,19 @@ describe("can catch errors", () => {
   });
 
   test("catching in child makes parent render", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="'Child ' + this.props.id" />`;
       props = useProps();
     }
 
-    class ErrorComp extends Component {
+    class ErrorComp {
       static template = xml`<div />`;
       setup() {
         throw new Error("Error Component");
       }
     }
 
-    class Catch extends Component {
+    class Catch {
       static template = xml`<t t-call-slot="default" />`;
       props = useProps();
       setup() {
@@ -1433,7 +1433,7 @@ describe("can catch errors", () => {
     }
 
     const steps: any[] = [];
-    class Parent extends Component {
+    class Parent {
       static components = { Catch };
       static template = xml`
         <t t-foreach="Object.entries(this.elements)" t-as="elem" t-key="elem[0]">
@@ -1464,7 +1464,7 @@ describe("can catch errors", () => {
   });
 
   test("an error in onWillDestroy", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>abc</div>`;
       setup() {
         onWillDestroy(() => {
@@ -1474,7 +1474,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-out="this.state.value"/>
         <t t-if="this.state.hasChild"><Child/></t>`;
@@ -1518,7 +1518,7 @@ describe("can catch errors", () => {
   });
 
   test("an error in onWillDestroy, variation", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>abc</div>`;
       setup() {
         onWillDestroy(() => {
@@ -1528,7 +1528,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-out="this.state.value"/>
         <t t-if="this.state.hasChild"><Child/></t>`;
@@ -1577,21 +1577,21 @@ describe("can catch errors", () => {
   });
 
   test("error in onMounted, graceful recovery", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`abc`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class OtherChild extends Component {
+    class OtherChild {
       static template = xml`def`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Boom extends Component {
+    class Boom {
       static template = xml`boom`;
       setup() {
         useLogLifecycle();
@@ -1601,7 +1601,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`parent<Child/><Boom/>`;
       static components = { Child, Boom };
       setup() {
@@ -1609,7 +1609,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-component="this.component"/>`;
 
       component: any = Parent;
@@ -1642,21 +1642,21 @@ describe("can catch errors", () => {
   });
 
   test("error in onMounted, graceful recovery, variation", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`abc`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class OtherChild extends Component {
+    class OtherChild {
       static template = xml`def`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Boom extends Component {
+    class Boom {
       static template = xml`boom`;
       setup() {
         useLogLifecycle();
@@ -1666,7 +1666,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`parent<Child/><Boom/>`;
       static components = { Child, Boom };
       setup() {
@@ -1674,7 +1674,7 @@ describe("can catch errors", () => {
       }
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml`R<t t-if="this.state.gogogo" t-component="this.component"/>`;
 
       component: any = Parent;

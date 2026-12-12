@@ -1,16 +1,5 @@
 import { vi, type Mock } from "vitest";
-import {
-  Component,
-  effect,
-  markRaw,
-  mount,
-  computed,
-  Loading,
-  proxy,
-  toRaw,
-  useProps,
-  xml,
-} from "../../src";
+import { effect, markRaw, mount, computed, Loading, proxy, toRaw, useProps, xml } from "../../src";
 
 import {
   makeDeferred,
@@ -1778,7 +1767,7 @@ describe("Reactivity: proxy", () => {
   test("very simple use, with initial value", async () => {
     const testContext = createProxy({ value: 123 });
 
-    class Comp extends Component {
+    class Comp {
       static template = xml`<div><t t-out="this.contextObj.value"/></div>`;
       contextObj = proxy(testContext);
     }
@@ -1789,7 +1778,7 @@ describe("Reactivity: proxy", () => {
   test("useContext=proxy hook is proxy, for one component", async () => {
     const testContext = createProxy({ value: 123 });
 
-    class Comp extends Component {
+    class Comp {
       static template = xml`<div><t t-out="this.contextObj.value"/></div>`;
       contextObj = proxy(testContext);
     }
@@ -1803,14 +1792,14 @@ describe("Reactivity: proxy", () => {
   test("two components can subscribe to same context", async () => {
     const testContext = createProxy({ value: 123 });
 
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.contextObj.value"/></span>`;
       contextObj = proxy(testContext);
       setup() {
         useLogLifecycle();
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child /><Child /></div>`;
       static components = { Child };
       setup() {
@@ -1846,7 +1835,7 @@ describe("Reactivity: proxy", () => {
   test("two components are updated in parallel", async () => {
     const testContext = createProxy({ value: 123 });
 
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.contextObj.value"/></span>`;
       contextObj = proxy(testContext);
       setup() {
@@ -1854,7 +1843,7 @@ describe("Reactivity: proxy", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child /><Child /></div>`;
       static components = { Child };
       setup() {
@@ -1896,7 +1885,7 @@ describe("Reactivity: proxy", () => {
   test("two independent components on different levels are updated in parallel", async () => {
     const testContext = createProxy({ value: 123 });
 
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.contextObj.value"/></span>`;
       static components = {};
       contextObj = proxy(testContext);
@@ -1905,7 +1894,7 @@ describe("Reactivity: proxy", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child /></div>`;
       static components = { Child };
       setup() {
@@ -1913,7 +1902,7 @@ describe("Reactivity: proxy", () => {
       }
     }
 
-    class GrandFather extends Component {
+    class GrandFather {
       static template = xml`<div><Child /><Parent /></div>`;
       static components = { Child, Parent };
       setup() {
@@ -1958,7 +1947,7 @@ describe("Reactivity: proxy", () => {
     const testContext = createProxy({ a: 1, b: 2 });
     const steps: string[] = [];
 
-    class Comp extends Component {
+    class Comp {
       static template = xml`<div><t t-set="noop" t-value="this.notify()"/><t t-out="this.contextObj1.a"/><t t-out="this.contextObj2.b"/></div>`;
       contextObj1 = proxy(testContext);
       contextObj2 = proxy(testContext);
@@ -1980,14 +1969,14 @@ describe("Reactivity: proxy", () => {
     const testContext = createProxy({ a: 123, b: 321 });
     const steps: string[] = [];
 
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-set="noop" t-value="this.notify()"/><t t-out="this.contextObj.a"/></span>`;
       contextObj = proxy(testContext);
       notify() {
         steps.push("child");
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-set="noop" t-value="this.notify()"/><div><Child /><t t-out="this.contextObj.b"/></div>`;
       static components = { Child };
       contextObj = proxy(testContext);
@@ -2019,7 +2008,7 @@ describe("Reactivity: proxy", () => {
      *      L3A
      */
 
-    class L3A extends Component {
+    class L3A {
       static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="contextObj.a"/> <t t-out="contextObj.b"/></div>`;
       contextObj = proxy(testContext);
       notify() {
@@ -2027,7 +2016,7 @@ describe("Reactivity: proxy", () => {
       }
     }
 
-    class L2B extends Component {
+    class L2B {
       static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="contextObj.b"/></div>`;
       contextObj = proxy(testContext);
       notify() {
@@ -2035,7 +2024,7 @@ describe("Reactivity: proxy", () => {
       }
     }
 
-    class L2A extends Component {
+    class L2A {
       static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="contextObj.a"/><L3A /></div>`;
       static components = { L3A };
       contextObj = proxy(testContext);
@@ -2044,7 +2033,7 @@ describe("Reactivity: proxy", () => {
       }
     }
 
-    class L1A extends Component {
+    class L1A {
       static template = xml`<t t-set="noop" t-value="this.notify()"/><div><L2A /><L2B /></div>`;
       static components = { L2A, L2B };
       contextObj = proxy(testContext);
@@ -2097,14 +2086,14 @@ describe("Reactivity: proxy", () => {
   test("destroyed component is inactive", async () => {
     const testContext = createProxy({ a: 123 });
 
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.contextObj.a"/></span>`;
       contextObj = proxy(testContext);
       setup() {
         useLogLifecycle();
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child t-if="this.state.flag"/></div>`;
       static components = { Child };
       state = proxy({ flag: true });
@@ -2184,7 +2173,7 @@ describe("Reactivity: proxy", () => {
 
     const steps: Set<string> = new Set();
 
-    class Quantity extends Component {
+    class Quantity {
       static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="this.state.quantity"/></div>`;
       props = useProps();
       state = proxy(testContext[this.props.id]);
@@ -2194,7 +2183,7 @@ describe("Reactivity: proxy", () => {
       }
     }
 
-    class ListOfQuantities extends Component {
+    class ListOfQuantities {
       static template = xml`
           <div>
             <t t-set="noop" t-value="this.notify()"/>

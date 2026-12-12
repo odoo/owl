@@ -1,4 +1,4 @@
-import { Component, mount, proxy, useProps, xml } from "../../src";
+import { mount, proxy, useProps, xml } from "../../src";
 import { makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -11,11 +11,11 @@ beforeEach(() => {
 
 describe("t-props", () => {
   test("t-props only", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`<div><t t-out="this.props.a"/></div>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Comp };
       static template = xml`<div><div><Comp t-props="this.state"/></div></div>`;
       state = proxy({
@@ -33,11 +33,11 @@ describe("t-props", () => {
   });
 
   test("t-props and other props", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`<div><t t-out="this.props.a"/><t t-out="this.props.b"/></div>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Comp };
       static template = xml`<div><div><Comp t-props="this.state1" a="this.a"/></div></div>`;
       state1 = proxy({
@@ -59,7 +59,7 @@ describe("t-props", () => {
 
     const state = { a: 1, b: 2 };
 
-    class Child extends Component {
+    class Child {
       static template = xml`
           <span>
               <t t-out="this.props.a + this.props.b"/>
@@ -71,7 +71,7 @@ describe("t-props", () => {
         expect(this.props).not.toBe(state);
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
               <Child t-props="this.some.obj"/>
@@ -89,14 +89,14 @@ describe("t-props", () => {
   test("t-props with props", async () => {
     expect.assertions(3); // 2 comes from snapshots
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div />`;
       props = useProps();
       setup() {
         expect(this.props).toEqual({ a: 1, b: 2, c: "c" });
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
               <Child t-props="this.childProps" a="1" b="2" />
@@ -111,7 +111,7 @@ describe("t-props", () => {
   });
 
   test("child receives a copy of the t-props object, not the original", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       props = useProps();
       setup() {
@@ -119,7 +119,7 @@ describe("t-props", () => {
         this.props.d = 5;
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-props="this.childProps"/>`;
       static components = { Child };
 

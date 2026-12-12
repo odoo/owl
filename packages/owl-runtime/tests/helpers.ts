@@ -4,7 +4,8 @@ export function getConsoleOutput(): string[] {
   return (globalThis as any).__owl_console_output.splice(0);
 }
 import { diff } from "@vitest/utils/diff";
-import { Component, onMounted, onWillDestroy, onWillUnmount, xml, effect } from "../src";
+import { App, onMounted, onWillDestroy, onWillUnmount, xml, effect } from "../src";
+import type { ComponentNode } from "../src/component_node";
 import { helpers } from "../src/rendering/template_helpers";
 import { Content, create, Owner } from "../src/rendering/content";
 import { TemplateSet, globalTemplates } from "../src/template_set";
@@ -172,16 +173,34 @@ export function useLogLifecycle(key?: string) {
   });
 }
 
-export function children(w: Component): Component[] {
-  return [...w.__owl__.children].map((node) => node.component);
+// Inspect the rendered tree without attaching framework state to user objects.
+export function nodeOf(instance: object): ComponentNode {
+  function find(node: ComponentNode): ComponentNode | undefined {
+    if (node.instance === instance) return node;
+    for (const child of node.children) {
+      const match = find(child);
+      if (match) return match;
+    }
+  }
+  for (const app of App.apps) {
+    for (const root of app.roots) {
+      const match = root.node && find(root.node);
+      if (match) return match;
+    }
+  }
+  throw new Error("Instance is not in a live root");
 }
 
-export function isDirectChildOf(child: Component, parent: Component): boolean {
+export function children(w: object): object[] {
+  return [...nodeOf(w).children].map((node) => node.instance);
+}
+
+export function isDirectChildOf(child: object, parent: object): boolean {
   return children(parent).includes(child);
 }
 
-export function elem(component: Component): any {
-  return component.__owl__.content!.firstNode();
+export function elem(component: object): any {
+  return nodeOf(component).content!.firstNode();
 }
 
 export async function editInput(input: HTMLInputElement | HTMLTextAreaElement, value: string) {

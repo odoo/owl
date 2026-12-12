@@ -1,7 +1,6 @@
 import { compile } from "@odoo/owl-compiler";
 import {
   App,
-  Component,
   onMounted,
   onWillPatch,
   computed,
@@ -35,7 +34,7 @@ beforeEach(() => {
 
 describe("app", () => {
   test("destroy remove the widget from the DOM", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div/>`;
     }
 
@@ -50,7 +49,7 @@ describe("app", () => {
   });
 
   test("can configure an app with props", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div t-out="this.props.value"/>`;
       props = useProps();
     }
@@ -61,7 +60,7 @@ describe("app", () => {
   });
 
   test("can mount app in an iframe", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div class="my-div"/>`;
     }
 
@@ -86,13 +85,13 @@ describe("app", () => {
     const gc: () => void = runInNewContext("gc");
 
     let childRef: WeakRef<object> | null = null;
-    class Child extends Component {
+    class Child {
       static template = xml`<span>child</span>`;
       setup() {
         childRef = new WeakRef(this);
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child t-if="this.state.show"/></div>`;
       static components = { Child };
       state = proxy({ show: true });
@@ -151,11 +150,11 @@ describe("app", () => {
   test("destroying one root does not mount another pending root", async () => {
     const steps: string[] = [];
 
-    class A extends Component {
+    class A {
       static template = xml`<span>A</span>`;
     }
 
-    class B extends Component {
+    class B {
       static template = xml`<span>B</span>`;
       setup() {
         onMounted(() => steps.push("B:mounted"));
@@ -186,11 +185,11 @@ describe("app", () => {
   test("destroying an app does not mount pending roots", async () => {
     const steps: string[] = [];
 
-    class A extends Component {
+    class A {
       static template = xml`<span>A</span>`;
     }
 
-    class B extends Component {
+    class B {
       static template = xml`<span>B</span>`;
       setup() {
         onMounted(() => steps.push("B:mounted"));
@@ -216,7 +215,7 @@ describe("app", () => {
       hello: `<div class="hello">hello</div>`,
       world: `<div>world</div>`,
     };
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = "hello";
     }
 
@@ -235,7 +234,7 @@ describe("app", () => {
       hello: compile(`<div class="hello">hello</div>`),
       world: compile(`<div>world</div>`),
     };
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = "hello";
     }
 
@@ -250,10 +249,10 @@ describe("app", () => {
       stringTpl: `<div class="from-string">hi</div>`,
       fnTpl: compile(`<div class="from-fn">hello</div>`),
     };
-    class FromString extends Component {
+    class FromString {
       static template = "stringTpl";
     }
-    class FromFn extends Component {
+    class FromFn {
       static template = "fnTpl";
     }
     const app = new App({ templates });
@@ -268,13 +267,13 @@ describe("app", () => {
   });
 
   test("can call processTask twice in a row without crashing", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       setup() {
         onWillPatch(() => app.scheduler.processTasks());
       }
     }
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`parent<Child/>`;
       static components = { Child };
     }
@@ -286,7 +285,7 @@ describe("app", () => {
 
   test("can add functions to the bdom", async () => {
     const steps: string[] = [];
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div t-on-click="() => __globals__.plop('click')" class="my-div"/>`;
     }
     const app = new App({
@@ -304,16 +303,16 @@ describe("app", () => {
 
   test("app creates and destroys a plugin manager", () => {
     const app = new App();
-    expect(app.pluginManager.status).toBe(STATUS.MOUNTED);
+    expect(app.scope.status).toBe(STATUS.MOUNTED);
     app.destroy();
-    expect(app.pluginManager.status).toBe(STATUS.DESTROYED);
+    expect(app.scope.status).toBe(STATUS.DESTROYED);
   });
 });
 
 describe("useApp", () => {
   test("destroy remove the widget from the DOM", async () => {
     let appFromComponent = null;
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div/>`;
       setup() {
         appFromComponent = useApp();
@@ -325,7 +324,7 @@ describe("useApp", () => {
   });
 
   test("destroying app does not crash if root component crashed in setup", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div/>`;
       setup() {
         throw new Error("setup error");

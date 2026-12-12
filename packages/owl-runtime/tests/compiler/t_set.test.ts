@@ -1,4 +1,4 @@
-import { Component, mount, xml } from "../../src";
+import { mount, xml } from "../../src";
 import { makeTestFixture, renderToString, snapshotEverything, TestContext } from "../helpers";
 
 snapshotEverything();
@@ -327,7 +327,7 @@ describe("t-set", () => {
 
   test("t-set after a dom element is executed before event handlers", async () => {
     let received: number | undefined;
-    class Root extends Component {
+    class Root {
       static template = xml`
         <t t-set="val" t-value="1"/>
         <button t-on-click="() => this.logValue(val)">log</button>

@@ -1,5 +1,5 @@
 import { Signal } from "@odoo/owl-core";
-import { Component } from "./component";
+import { getComponentScope } from "./component_node";
 import { useEffect } from "./hooks";
 import { onMounted, onWillDestroy } from "./lifecycle_hooks";
 import { useProps } from "./props";
@@ -15,7 +15,7 @@ export type PortalTarget = string | HTMLElement | Signal<HTMLElement | null> | n
  * the portal (its components are children of the portal, and its errors go to
  * the portal's parents), it is only inserted elsewhere.
  */
-export class Portal extends Component {
+export class Portal {
   static template = xml``;
 
   props = useProps({
@@ -25,7 +25,7 @@ export class Portal extends Component {
   });
 
   setup() {
-    const node = this.__owl__;
+    const node = getComponentScope();
     let current: { owner: Owner; content: Content } | null = null;
 
     const tearDown = () => {

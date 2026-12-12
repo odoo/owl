@@ -1,6 +1,5 @@
 import { Atom, atomSymbol } from "@odoo/owl-core";
 import {
-  Component,
   computed,
   mount,
   onPatched,
@@ -33,14 +32,14 @@ describe("reactivity in lifecycle", () => {
   test("an external proxy object should be tracked", async () => {
     const obj1 = proxy({ value: 1 });
     const obj2 = proxy({ value: 100 });
-    class TestSubComponent extends Component {
+    class TestSubComponent {
       obj2 = obj2;
 
       static template = xml`<div>
         <t t-out="this.obj2.value"/>
       </div>`;
     }
-    class TestComponent extends Component {
+    class TestComponent {
       obj1 = obj1;
       static template = xml`<div>
         <t t-out="this.obj1.value"/>
@@ -57,7 +56,7 @@ describe("reactivity in lifecycle", () => {
     expect(fixture.innerHTML).toBe("<div>2<div>200</div></div>");
   });
   test("can use a state hook", async () => {
-    class Counter extends Component {
+    class Counter {
       static template = xml`<div><t t-out="this.counter.value"/></div>`;
       counter = proxy({ value: 42 });
     }
@@ -70,7 +69,7 @@ describe("reactivity in lifecycle", () => {
 
   test("can use a state hook 2", async () => {
     let n = 0;
-    class Comp extends Component {
+    class Comp {
       static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="this.state.a"/></div>`;
       state = proxy({ a: 5, b: 7 });
       notify() {
@@ -91,7 +90,7 @@ describe("reactivity in lifecycle", () => {
   });
 
   test("can use a state hook on Map", async () => {
-    class Counter extends Component {
+    class Counter {
       static template = xml`<div><t t-out="this.counter.get('value')"/></div>`;
       counter = proxy(new Map([["value", 42]]));
     }
@@ -104,7 +103,7 @@ describe("reactivity in lifecycle", () => {
 
   test("state changes in willUnmount do not trigger rerender", async () => {
     const steps: string[] = [];
-    class Child extends Component {
+    class Child {
       static template = xml`
           <t t-set="noop" t-value="this.notify()"/>
           <span><t t-out="this.props.val"/><t t-out="this.state.n"/></span>
@@ -128,7 +127,7 @@ describe("reactivity in lifecycle", () => {
         steps.push("render");
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <div>
             <Child t-if="this.state.flag" val="this.state.val"/>
@@ -148,7 +147,7 @@ describe("reactivity in lifecycle", () => {
 
   test("change state just before mounting component", async () => {
     // const steps: number[] = [];
-    // class TestWidget extends Component {
+    // class TestWidget {
     //   static template = xml`
     //       <div><t t-out="state.val"/></div>
     //     `;
@@ -177,7 +176,7 @@ describe("reactivity in lifecycle", () => {
   test("change state while mounting component", async () => {
     const steps: any[] = [];
     let STATE;
-    class Comp extends Component {
+    class Comp {
       static template = xml`
           <t t-set="noop" t-value="this.notify()"/>
           <div><t t-out="this.state.val"/></div>
@@ -200,14 +199,14 @@ describe("reactivity in lifecycle", () => {
   });
 
   test("Child component doesn't render when state they depend on changes but their parent is about to unmount them", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-out="this.props.state.content.a"/>`;
       props = useProps();
       setup() {
         useLogLifecycle();
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child t-if="this.state.renderChild" state="this.state"/>`;
       static components = { Child };
       state: any = proxy({ renderChild: true, content: { a: 2 } });
@@ -243,7 +242,7 @@ describe("reactivity in lifecycle", () => {
   test("Component is automatically subscribed to proxy object received as prop", async () => {
     let childRenderCount = 0;
     let parentRenderCount = 0;
-    class Child extends Component {
+    class Child {
       static template = xml`
           <t t-set="noop" t-value="this.notify()"/>
           <t t-out="this.props.obj.a"/><t t-out="this.props.proxyObj.b"/>`;
@@ -252,7 +251,7 @@ describe("reactivity in lifecycle", () => {
         childRenderCount++;
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-set="noop" t-value="this.notify()"/><Child obj="this.obj" proxyObj="this.proxyObj"/>`;
       static components = { Child };
       obj = { a: 1 };
@@ -290,7 +289,7 @@ describe("reactivity in lifecycle", () => {
     let childRenderCount = 0;
     const secondRender = makeDeferred();
 
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-set="_" t-value="this.notify()"/>child:bv=<t t-out="this.props.bv"/>:a=<t t-out="this.a()"/>`;
       props = useProps();
       a = a;
@@ -302,7 +301,7 @@ describe("reactivity in lifecycle", () => {
       }
     }
 
-    class Root extends Component {
+    class Root {
       static components = { Child };
       // Child is rendered before parent reads `a`, so child.sc ends up first in
       // a.observers — which is required for the bug to trigger.
@@ -334,14 +333,14 @@ describe("components and computed", () => {
   test("Child is not rerender when reactive is computed", async () => {
     const steps: string[] = [];
 
-    class Child extends Component {
+    class Child {
       static template = xml``;
 
       setup() {
         steps.push("Child created");
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-out="this.c()"/><Child/>`;
       static components = { Child };
 
@@ -358,7 +357,7 @@ describe("components and computed", () => {
   });
 
   test("simple component and computed value", async () => {
-    class Parent extends Component {
+    class Parent {
       static template = xml`
             <t t-out="this.value++"/>
             <t t-out="this.c()"/>
@@ -375,7 +374,7 @@ test("reading reactive state in setup should work as expected", async () => {
   const s = signal(1);
   const steps: string[] = [];
 
-  class B extends Component {
+  class B {
     static template = xml`<t t-out="this.c()"/>`;
 
     c = computed(() => s() + 1);
@@ -385,7 +384,7 @@ test("reading reactive state in setup should work as expected", async () => {
       steps.push(`setup: ${this.c()}`);
     }
   }
-  class A extends Component {
+  class A {
     static components = { B };
     static template = xml`<B/>`;
   }
@@ -402,13 +401,13 @@ describe("reactive cleanup on component destruction", () => {
     const selectedId = signal(0);
     const selectedIdAtom: Atom = (selectedId as any)[atomSymbol];
 
-    class Child extends Component {
+    class Child {
       static template = xml`<span t-out="this.isSelected()"/>`;
       p = useProps();
       isSelected = computed(() => this.p.selected() === 1);
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child t-if="this.show()" selected="this.selectedId"/></div>`;
       static components = { Child };
       show = signal(true);
@@ -435,13 +434,13 @@ describe("reactive cleanup on component destruction", () => {
     const selectedId = signal(0);
     const selectedIdAtom: Atom = (selectedId as any)[atomSymbol];
 
-    class Row extends Component {
+    class Row {
       static template = xml`<span t-out="this.isSelected()"/>`;
       p = useProps();
       isSelected = computed(() => this.p.selected() === this.p.id);
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-foreach="this.rows()" t-as="row" t-key="row">
@@ -475,7 +474,7 @@ describe("reactive cleanup on component destruction", () => {
     const selectedId = signal(0);
     const selectedIdAtom: Atom = (selectedId as any)[atomSymbol];
 
-    class TableRow extends Component {
+    class TableRow {
       static template = xml`
         <tr t-att-class="this.isSelected() ? 'danger' : ''">
           <td t-out="this.p.row.id"/>
@@ -487,7 +486,7 @@ describe("reactive cleanup on component destruction", () => {
       });
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml`
         <table><tbody>
           <t t-foreach="this.rows()" t-as="row" t-key="row.id">
@@ -534,7 +533,7 @@ describe("reactive cleanup on component destruction", () => {
 describe("computed with equals in components", () => {
   test("a recompute with a shallow-equal result does not re-render", async () => {
     let renders = 0;
-    class TodoList extends Component {
+    class TodoList {
       static template = xml`
         <ul>
           <t t-out="this.track()"/>

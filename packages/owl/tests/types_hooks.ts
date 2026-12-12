@@ -1,6 +1,16 @@
 // Compile-time checks for hook signatures. This file is only typechecked
 // (npm run test:types); it is not executed.
-import { computed, mount, signal, use, useOnChange, xml } from "../src";
+import {
+  computed,
+  mount,
+  provide,
+  Resource,
+  type Provider,
+  signal,
+  use,
+  useOnChange,
+  xml,
+} from "../src";
 
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 declare function assertEq<A, B>(...args: Eq<A, B> extends true ? [] : [never]): void;
@@ -86,6 +96,18 @@ class Screen {
   selection = use(Selection);
 }
 declare const target: HTMLElement;
-const screen = mount(Screen, target, { plugins: [Selection] });
+const screen = mount(Screen, target, { providers: [Selection] });
 assertEq<typeof screen, Promise<Screen>>();
 assertEq<Screen["selection"], Selection>();
+
+class Store {
+  static scoped(store: Store) {
+    return { read: () => store.value };
+  }
+  value = 42;
+}
+provide(new Resource<Provider>().add(Store), { debug: true });
+const store = use(Store);
+assertEq<typeof store, { read: () => number }>();
+// @ts-expect-error use exposes the consumer API
+store.value;

@@ -1,4 +1,4 @@
-import { effect, Plugin, PluginManager, Resource, types as t } from "../src";
+import { effect, Scope, Resource, types as t } from "../src";
 import { waitScheduler } from "./helpers";
 
 test("can add and get values", () => {
@@ -176,14 +176,14 @@ describe("use()", () => {
   test("adds within plugin setup and removes on plugin destroy", () => {
     const shared = new Resource<string>();
 
-    class A extends Plugin {
+    class A {
       setup() {
         shared.use("red");
       }
     }
 
-    const manager = new PluginManager({});
-    manager.startPlugins([A]);
+    const manager = new Scope({});
+    manager.provide([A]);
     expect(shared.items()).toEqual(["red"]);
 
     manager.destroy();
@@ -193,14 +193,14 @@ describe("use()", () => {
   test("is chainable", () => {
     const shared = new Resource<string>();
 
-    class A extends Plugin {
+    class A {
       setup() {
         shared.use("a").use("b").use("c");
       }
     }
 
-    const manager = new PluginManager({});
-    manager.startPlugins([A]);
+    const manager = new Scope({});
+    manager.provide([A]);
     expect(shared.items()).toEqual(["a", "b", "c"]);
 
     manager.destroy();
@@ -210,7 +210,7 @@ describe("use()", () => {
   test("respects sequence option", () => {
     const shared = new Resource<string>();
 
-    class A extends Plugin {
+    class A {
       setup() {
         shared.use("a", { sequence: 100 });
         shared.use("b", { sequence: 10 });
@@ -218,31 +218,31 @@ describe("use()", () => {
       }
     }
 
-    const manager = new PluginManager({});
-    manager.startPlugins([A]);
+    const manager = new Scope({});
+    manager.provide([A]);
     expect(shared.items()).toEqual(["b", "c", "a"]);
   });
 
   test("only items from destroyed scope are removed", () => {
     const shared = new Resource<string>();
 
-    class A extends Plugin {
+    class A {
       setup() {
         shared.use("a");
       }
     }
-    class B extends Plugin {
+    class B {
       setup() {
         shared.use("b");
       }
     }
 
     const app = {};
-    const parent = new PluginManager(app);
-    parent.startPlugins([A]);
+    const parent = new Scope(app);
+    parent.provide([A]);
 
-    const child = new PluginManager(app, { parent });
-    child.startPlugins([B]);
+    const child = new Scope(app, parent);
+    child.provide([B]);
     expect(shared.items()).toEqual(["a", "b"]);
 
     child.destroy();

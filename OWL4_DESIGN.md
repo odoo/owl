@@ -188,11 +188,33 @@ insertion site. A caller-authored slot keeps the caller's template namespace
 and can see the providers around its insertion site. A subclass can override a
 static view.
 
-A plain class can also be registered at app level using the prototype's
-`plugins` option. Class identity distinguishes unrelated providers with the
-same name. A provider can depend on a later registration in its startup batch.
-The Owl 3 base classes and plugin hooks remain available during this transition.
-New classes need neither base class.
+### Providing an instance without rendering it
+
+Use `new App({ providers: [Selection] })` to share an instance across roots.
+Use `provide([Selection])` in a field initializer or `setup()` to limit its
+lifetime to the current scope. Either way, `use(Selection)` and
+`<Selection.badge/>` can share it. A nested `<Selection/>` creates a fresh
+instance. Only rendered instances have props and DOM lifecycle hooks.
+
+The same scope owns construction, effects and cleanup in all three cases.
+An app exposes its scope as `app.scope`. A separate root can inherit lookup
+from another scope with `app.createRoot(C, { scope })`. The caller still owns
+the root's lifetime.
+
+- Class identity replaces plugin IDs. At a given scope, check its visible
+  instance, then an exact registration, then the first registered subclass.
+  Asking for an undeclared class throws. A provider can look past itself to
+  the instance it shadows.
+- `useConfig(key, type?)` reads inherited configuration. Pass `config` to
+  the app or provide a local configuration with `provide([C], config)`.
+- A static `scoped(instance, consumerScope)` method can return a consumer API
+  for each `use(C)` call. Named views always borrow the underlying instance.
+- Both registration APIs also accept a `Resource` of classes. Additions
+  start once per scope. Removing a class from the resource leaves the live
+  instance available until scope disposal.
+
+The prototype drops the `Component` and `Plugin` base classes, `PluginManager`,
+`usePlugin`, `providePlugins`, and the `plugins` app option.
 
 ## Rendering
 
@@ -213,11 +235,19 @@ more work during a flush.
 
 Reserve DOM attachment, focus and measurement for code that needs a live DOM.
 Explore a post-commit effect with cleanup before adding more lifecycle hooks.
+
 ### Synchronous initialization
 
-Every instance runs `setup()` synchronously, including a plugin supplied by
-the app. Returning a promise raises an `OwlError`. Plugin sequence determines
-construction order. An explicit dependency can start its provider earlier.
+Every instance runs `setup()` synchronously if present. Returning a promise
+raises an `OwlError`. Owl declares a whole registration group before starting
+it in order. A dependency on a later class starts it immediately. This
+replaces plugin sequence numbers. Cleanup runs in reverse setup completion
+order.
+
+An instance is visible once its constructor returns. During `A.setup()`,
+`use(B)` can start B, and B can already call `use(A)`. A cycle that needs A
+before its constructor returns raises an `OwlError`. Move the lookup into
+`setup()` on the side that starts first.
 
 Use a computed for the data previously fetched in `onWillStart` or
 `onWillUpdateProps`. The placement of the read determines what can start.

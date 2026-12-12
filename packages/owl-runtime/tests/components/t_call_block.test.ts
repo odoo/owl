@@ -1,5 +1,5 @@
 import { text } from "../../src/blockdom";
-import { Component, mount, xml } from "../../src";
+import { mount, xml } from "../../src";
 import { makeTestFixture, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -12,7 +12,7 @@ beforeEach(() => {
 
 describe("t-call-block", () => {
   test("simple t-call-block with static text", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`<div><t t-call-block="this.myBlock()"/></div>`;
       myBlock() {
         return text("hello");

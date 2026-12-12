@@ -1,4 +1,4 @@
-import { OwlError, PluginManager, Scope, untrack, STATUS, useScope } from "@odoo/owl-core";
+import { OwlError, Scope, STATUS, useScope } from "@odoo/owl-core";
 import type { App } from "./app";
 import type { ComponentConstructor } from "./component";
 import { defaultSlot } from "./rendering/template_helpers";
@@ -8,7 +8,7 @@ import { handleError } from "./rendering/error_handling";
 type LifecycleHook = Function;
 
 export class ComponentNode extends Scope {
-  component!: object;
+  declare instance: object;
   componentName: string;
   props: Record<string, any>;
   parent: ComponentNode | null;
@@ -28,52 +28,29 @@ export class ComponentNode extends Scope {
     C: ComponentConstructor,
     props: Record<string, any>,
     app: App,
-    pluginManager: PluginManager,
-    parent: ComponentNode | null,
-    parentOwner: Owner | null
+    outer: Scope,
+    parentOwner: Owner | null = null
   ) {
-    super(app);
+    super(app, outer);
+    const parent = parentOwner?.node ?? null;
     this.parent = parent;
     this.root = parent ? parent.root : this;
-    this.pluginManager = pluginManager;
     this.componentName = C.name;
     this.props = props;
-    try {
-      untrack(() =>
-        this.run(() => {
-          this.component = new C();
-          this.template = C.template === undefined ? defaultSlot : app.getTemplate(C.template);
-          this.setupInstance(this.component);
-        })
-      );
-    } catch (error) {
-      this.finalize((e) => console.error(e));
-      throw error;
-    }
+    this.initialize(C);
     this.owner = new Owner(this, parentOwner, false);
     parent?.children.add(this);
   }
 
-  decorate(f: Function, hookName: string): Function {
-    const component = this.component;
-    const scope = this;
-    if (this.app.dev) {
-      const name = `${this.componentName}.${hookName}`;
-      // Create a named wrapper so the name appears in stack traces.
-      // V8 uses computed property keys as inferred function names.
-      const wrapper = {
-        [name](...args: any[]) {
-          return f.call(component, scope, ...args);
-        },
-      };
-      return wrapper[name];
-    }
-    return f.bind(component, scope);
+  protected setupInstance(instance: object, C: ComponentConstructor) {
+    this.template =
+      C.template === undefined ? defaultSlot : this.app.getTemplate(C.template, C.name);
+    super.setupInstance(instance, C);
   }
 
   renderContent(): Content {
-    const ctx = { this: this.component, __owl__: this };
-    const content = create(this.owner, () => this.template.call(this.component, ctx, this));
+    const ctx = { this: this.instance, __owl__: this };
+    const content = create(this.owner, () => this.template.call(this.instance, ctx, this));
     this.content = content;
     return content;
   }
@@ -147,24 +124,4 @@ export function getComponentScope(): ComponentNode {
     throw new OwlError("Expected to be in a component scope");
   }
   return scope;
-}
-
-/** A view sees its insertion site. During construction only ancestors exist. */
-export function resolveInstance<C extends ComponentConstructor>(
-  C: C,
-  scope: Scope,
-  includeSelf: boolean
-): InstanceType<C> {
-  if (scope instanceof ComponentNode) {
-    for (let node = includeSelf ? scope : scope.parent; node; node = node.parent) {
-      if (node.component instanceof C) return node.component as InstanceType<C>;
-    }
-  }
-  const instance = scope.pluginManager.findInstance(C);
-  if (!instance) throw new OwlError(`No provider for ${C.name}`);
-  return instance;
-}
-
-export function use<C extends ComponentConstructor>(C: C): InstanceType<C> {
-  return resolveInstance(C, useScope(), false);
 }

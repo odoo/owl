@@ -1,4 +1,4 @@
-import { Component, mount, useProps, xml } from "../../src";
+import { mount, useProps, xml } from "../../src";
 import { makeTestFixture, snapshotEverything } from "../helpers";
 
 let fixture: HTMLElement;
@@ -11,7 +11,7 @@ beforeEach(() => {
 
 describe("translation support", () => {
   test("can translate node content", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>word</div>`;
     }
 
@@ -22,7 +22,7 @@ describe("translation support", () => {
   });
 
   test("does not translate node content if disabled", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <span>word</span>
@@ -39,7 +39,7 @@ describe("translation support", () => {
   });
 
   test("some attributes are translated", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <p label="word">word</p>
@@ -60,7 +60,7 @@ describe("translation support", () => {
   });
 
   test("can set and remove translatable attributes", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div tomato="word" potato="word" title="word" label="word">text</div>
       `;
@@ -76,7 +76,7 @@ describe("translation support", () => {
   });
 
   test("translation is done on the trimmed text, with extra spaces readded after", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div> word </div>
       `;
@@ -90,7 +90,7 @@ describe("translation support", () => {
   });
 
   test("translation works, even if initial string has inner consecutive white space", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div>some  word</div>`;
     }
 
@@ -102,7 +102,7 @@ describe("translation support", () => {
   });
 
   test("body of t-sets are translated", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <t t-set="label">untranslated</t>
         <t t-out="label"/>`;
@@ -115,7 +115,7 @@ describe("translation support", () => {
   });
 
   test("body of t-sets inside translation=off are not translated", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <t t-translation="off">
           <t t-set="label">untranslated</t>
@@ -130,7 +130,7 @@ describe("translation support", () => {
   });
 
   test("body of t-sets inside translation=off are not translated 2", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <t>
           <t t-translation="off" t-set="label">untranslated</t>
@@ -145,7 +145,7 @@ describe("translation support", () => {
   });
 
   test("body of t-sets with html content are translated", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <t t-set="label"><div>untranslated</div></t>
         <t t-out="label"/>`;
@@ -158,7 +158,7 @@ describe("translation support", () => {
   });
 
   test("body of t-sets with text and html content are translated", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <t t-set="label">
           some text
@@ -174,7 +174,7 @@ describe("translation support", () => {
   });
 
   test("t-set and falsy t-value: t-body are translated", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
           <t t-set="label" t-value="false">untranslated</t>
           <t t-out="label"/>`;
@@ -187,7 +187,7 @@ describe("translation support", () => {
   });
 
   test("t-translation with several children", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
           <div>
             <t t-translation="off">
@@ -205,7 +205,7 @@ describe("translation support", () => {
 
 describe("translation context", () => {
   test("translation of text in context", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>word</div>
         <div t-translation-context="fr">word</div>
@@ -222,7 +222,7 @@ describe("translation context", () => {
     expect(translateFn).toHaveBeenCalledWith("word", "fr");
   });
   test("translation of attributes in context", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div t-translation-context="en" t-translation-context-title="fr" title="title" label="game"/>
       `;
@@ -238,7 +238,7 @@ describe("translation context", () => {
     expect(translateFn).toHaveBeenCalledWith("game", "en");
   });
   test("body of t-sets are translated in context", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <t t-set="label" t-translation-context="fr">untranslated</t>
         <t t-out="label"/>`;
@@ -253,12 +253,12 @@ describe("translation context", () => {
     expect(translateFn).toHaveBeenCalledWith("untranslated", "fr");
   });
   test("props with modifier .translate are translated in context", async () => {
-    class ChildComponent extends Component {
+    class ChildComponent {
       static template = xml`<span t-out="this.props.text"/>`;
       props = useProps(["text"]);
     }
 
-    class SomeComponent extends Component {
+    class SomeComponent {
       static components = { ChildComponent };
       static template = xml`
         <ChildComponent text.translate="game" t-translation-context-text.translate="fr" />`;
@@ -273,7 +273,7 @@ describe("translation context", () => {
     expect(translateFn).toHaveBeenCalledWith("game", "fr");
   });
   test("slot attrs and text contents are translated in context", async () => {
-    class ChildComponent extends Component {
+    class ChildComponent {
       static template = xml`
         <div t-translation-context="ja">
           <t t-call-slot="a"/>
@@ -281,7 +281,7 @@ describe("translation context", () => {
       props = useProps();
     }
 
-    class SomeComponent extends Component {
+    class SomeComponent {
       static components = { ChildComponent };
       static template = xml`
         <ChildComponent t-translation-context="fr">
@@ -300,7 +300,7 @@ describe("translation context", () => {
     expect(translateFn).toHaveBeenCalledWith("title", "pt");
   });
   test("default slot params and content translated in context", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
         <div>
           <t
@@ -328,7 +328,7 @@ describe("translation context", () => {
   });
 
   test("t-translation-context with several children", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`
           <div>
             <t t-translation-context="ctx">

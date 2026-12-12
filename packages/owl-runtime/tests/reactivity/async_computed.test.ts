@@ -1,11 +1,11 @@
-import { App, Component, computed, effect, getAbortSignal, signal, xml } from "../../src";
+import { App, computed, effect, getAbortSignal, signal, xml } from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 test("destroying a component aborts its pending request and ignores a late rejection", async () => {
   const request = makeDeferred<number>();
   const publish = vi.fn();
   let abort!: AbortSignal;
-  class Root extends Component {
+  class Root {
     static template = xml``;
     data = computed(() => {
       abort = getAbortSignal();
@@ -31,7 +31,7 @@ test("refreshing through signal.trigger releases the previous effect while waiti
   const second = makeDeferred<string>();
   const requests = [first, second];
   const steps: string[] = [];
-  class Root extends Component {
+  class Root {
     static template = xml``;
     data = computed(() => requests.shift()!);
     setup() {

@@ -1,6 +1,6 @@
 import { renderToString, renderToBdom, snapshotEverything, makeTestFixture } from "../helpers";
 import { mount } from "../../src/blockdom";
-import { mount as mountComponent, Component, xml } from "../../src";
+import { mount as mountComponent, xml } from "../../src";
 
 // NB: check the snapshots to see where the SVG namespaces are added
 snapshotEverything();
@@ -68,7 +68,7 @@ describe("properly support svg", () => {
     `;
     const fixture = makeTestFixture();
 
-    class Svg extends Component {
+    class Svg {
       static template = "svg";
     }
 
@@ -81,7 +81,7 @@ describe("properly support svg", () => {
   });
 
   test("svg creates new block if it is within html", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <div>
           <svg>
@@ -100,7 +100,7 @@ describe("properly support svg", () => {
   });
 
   test("svg creates new block if it is within html -- 2", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <div>
           <svg>

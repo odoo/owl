@@ -8,7 +8,7 @@ import {
   untrack,
 } from "@odoo/owl-core";
 import type { App } from "../app";
-import { ComponentNode, resolveInstance } from "../component_node";
+import { ComponentNode } from "../component_node";
 import {
   catcher,
   Content,
@@ -169,7 +169,7 @@ class ComponentSite extends Region {
           child.updateProps(props);
           return;
         }
-        child = new ComponentNode(C, props, node.app, node.pluginManager, node, this.owner);
+        child = new ComponentNode(C, props, node.app, node, this.owner);
         this.owner.components.push(child);
         try {
           this.show(C, child.renderContent(), null);
@@ -194,7 +194,7 @@ function component(
   // The provider supplies only `this`. The current owner keeps all DOM,
   // subscriptions and child instances created by this occurrence of the view.
   const C = resolveComponent(parent, name.slice(0, dot));
-  const instance = resolveInstance(C, node, true);
+  const instance = node.resolve(C, true);
   const template = instance.constructor[name.slice(dot + 1)];
   if (typeof template !== "string") throw new OwlError(`Unknown view "${name}"`);
   const args = computed(propsFn);

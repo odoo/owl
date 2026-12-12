@@ -1,4 +1,4 @@
-import { Component, mount, proxy, useProps, xml } from "../../src";
+import { mount, proxy, useProps, xml } from "../../src";
 import { makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
 
 let fixture: HTMLElement;
@@ -11,12 +11,12 @@ beforeEach(() => {
 
 describe("basics", () => {
   test("basic use", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span>child<t t-out="this.props.p"/></span>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child p="1"/>`;
       static components = { Child };
     }
@@ -26,7 +26,7 @@ describe("basics", () => {
   });
 
   test("sub widget is interactive", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`
             <span>
                 <button t-on-click="this.inc">click</button>child<t t-out="this.state.val"/>
@@ -36,7 +36,7 @@ describe("basics", () => {
         this.state.val++;
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child p="1"/>`;
       static components = { Child };
     }
@@ -49,13 +49,13 @@ describe("basics", () => {
   });
 
   test("can select a sub widget ", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span>CHILD 1</span>`;
     }
-    class OtherChild extends Component {
+    class OtherChild {
       static template = xml`<div>CHILD 2</div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
             <t>
               <t t-if="this.state.options.flag"><Child /></t>
@@ -76,13 +76,13 @@ describe("basics", () => {
   });
 
   test("can select a sub widget, part 2", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span>CHILD 1</span>`;
     }
-    class OtherChild extends Component {
+    class OtherChild {
       static template = xml`<div>CHILD 2</div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
             <t>
               <t t-if="this.state.flag"><Child /></t>
@@ -100,14 +100,14 @@ describe("basics", () => {
   });
 
   test("top level sub widget with a parent", async () => {
-    class ComponentC extends Component {
+    class ComponentC {
       static template = xml`<span>Hello</span>`;
     }
-    class ComponentB extends Component {
+    class ComponentB {
       static template = xml`<ComponentC />`;
       static components = { ComponentC };
     }
-    class ComponentA extends Component {
+    class ComponentA {
       static template = xml`<div><ComponentB/></div>`;
       static components = { ComponentB };
     }

@@ -1,4 +1,4 @@
-import { Component, mount, proxy, xml } from "../../src";
+import { mount, proxy, xml } from "../../src";
 import {
   makeTestFixture,
   nextTick,
@@ -18,14 +18,14 @@ beforeEach(() => {
 
 describe("t-component", () => {
   test("t-component works in simple case", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-component="this.Child"/>`;
       Child = Child;
       setup() {
@@ -47,21 +47,21 @@ describe("t-component", () => {
   });
 
   test("switching dynamic component", async () => {
-    class ChildA extends Component {
+    class ChildA {
       static template = xml`<div>child a</div>`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class ChildB extends Component {
+    class ChildB {
       static template = xml`child b`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-component="this.Child"/>`;
       Child = ChildA;
       setup() {
@@ -97,13 +97,13 @@ describe("t-component", () => {
   });
 
   test("can switch between dynamic components without the need for a t-key", async () => {
-    class A extends Component {
+    class A {
       static template = xml`<span>child a</span>`;
     }
-    class B extends Component {
+    class B {
       static template = xml`<span>child b</span>`;
     }
-    class App extends Component {
+    class App {
       static template = xml`
         <div>
             <t t-component="this.constructor.components[this.state.child]"/>
@@ -120,13 +120,13 @@ describe("t-component", () => {
   });
 
   test("can use dynamic components (the class) if given", async () => {
-    class A extends Component {
+    class A {
       static template = xml`<span>child a</span>`;
     }
-    class B extends Component {
+    class B {
       static template = xml`<span>child b</span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-component="this.myComponent" t-key="this.state.child"/>`;
       state = proxy({
         child: "a",
@@ -143,13 +143,13 @@ describe("t-component", () => {
   });
 
   test("can use dynamic components (the class) if given (with different root tagname)", async () => {
-    class A extends Component {
+    class A {
       static template = xml`<span>child a</span>`;
     }
-    class B extends Component {
+    class B {
       static template = xml`<div>child b</div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<t t-component="this.myComponent" t-key="this.state.child"/>`;
       state = proxy({
         child: "a",
@@ -166,7 +166,7 @@ describe("t-component", () => {
   });
 
   test("modifying a sub widget", async () => {
-    class Counter extends Component {
+    class Counter {
       static template = xml`
       <div><t t-out="this.state.counter"/><button t-on-click="() => this.state.counter++">Inc</button></div>`;
       state = proxy({
@@ -174,7 +174,7 @@ describe("t-component", () => {
       });
     }
 
-    class ParentWidget extends Component {
+    class ParentWidget {
       static template = xml`<div><t t-component="this.Counter"/></div>`;
 
       get Counter() {
@@ -190,10 +190,10 @@ describe("t-component", () => {
   });
 
   test("t-component not on a <t> node", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span>1</span>`;
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<div><div t-component="this.uChild"/></div>`;
     }

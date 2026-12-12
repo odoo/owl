@@ -1,11 +1,10 @@
 import { signal } from "@odoo/owl-core";
-import { Component } from "./component";
 import { onError } from "./lifecycle_hooks";
 import { useProps } from "./props";
 import { xml } from "./template_set";
 import { types as t } from "./types";
 
-export class ErrorBoundary extends Component {
+export class ErrorBoundary {
   static template = xml`
     <t t-if="this.props.error()">
       <t t-call-slot="fallback"/>

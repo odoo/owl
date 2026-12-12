@@ -1,4 +1,4 @@
-import { Component, mount, onMounted, proxy, useProps, xml } from "../../src";
+import { mount, onMounted, proxy, useProps, xml } from "../../src";
 import { getConsoleOutput, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -10,7 +10,7 @@ beforeEach(() => {
 
 describe("style and class handling", () => {
   test("can set style and class inside component", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
           <div style="font-weight:bold;" class="some-class">world</div>
         `;
@@ -20,12 +20,12 @@ describe("style and class handling", () => {
   });
 
   test("can set class on sub component, as prop", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-att-class="this.props.class">child</div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'some-class'" />`;
       static components = { Child };
     }
@@ -34,12 +34,12 @@ describe("style and class handling", () => {
   });
 
   test("no class is set is parent does not give it as prop", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-att-class="this.props.class">child</div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child />`;
       static components = { Child };
     }
@@ -48,11 +48,11 @@ describe("style and class handling", () => {
   });
 
   test("no class is set is child ignores it", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'hey'"/>`;
       static components = { Child };
     }
@@ -61,11 +61,11 @@ describe("style and class handling", () => {
   });
 
   test("empty class attribute is not added on widget root el", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span t-att-class="this.props.class"/>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child class=""/></div>`;
       static components = { Child };
     }
@@ -74,12 +74,12 @@ describe("style and class handling", () => {
   });
 
   test("can set more than one class on sub component", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-att-class="this.props.class">child</div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'a  b'" />`;
       static components = { Child };
     }
@@ -88,12 +88,12 @@ describe("style and class handling", () => {
   });
 
   test("component class and parent class combine together", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div class="child" t-att-class="this.props.class">child</div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'from parent'" />`;
       static components = { Child };
     }
@@ -102,18 +102,18 @@ describe("style and class handling", () => {
   });
 
   test("can set class on sub sub component", async () => {
-    class ChildChild extends Component {
+    class ChildChild {
       static template = xml`<div t-att-class="this.props.class">childchild</div>`;
       props = useProps();
     }
 
-    class Child extends Component {
+    class Child {
       static template = xml`<ChildChild class="(this.props.class || '') + ' fromchild'" />`;
       static components = { ChildChild };
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'fromparent'" />`;
       static components = { Child };
     }
@@ -122,12 +122,12 @@ describe("style and class handling", () => {
   });
 
   test("can set class on multi root component", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div>a</div><span t-att-class="this.props.class">b</span>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'fromparent'" />`;
       static components = { Child };
     }
@@ -136,21 +136,21 @@ describe("style and class handling", () => {
   });
 
   test("class on sub component, which is switched to another", async () => {
-    class ChildA extends Component {
+    class ChildA {
       static template = xml`<div t-att-class="this.props.class">a</div>`;
       props = useProps();
     }
-    class ChildB extends Component {
+    class ChildB {
       static template = xml`<span t-att-class="this.props.class">b</span>`;
       props = useProps();
     }
-    class Child extends Component {
+    class Child {
       static template = xml`<ChildA class="this.props.class" t-if="this.props.child==='a'"/><ChildB class="this.props.class" t-else=""/>`;
       static components = { ChildA, ChildB };
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'someclass'" child="this.state.child" />`;
       static components = { Child };
 
@@ -165,10 +165,10 @@ describe("style and class handling", () => {
   });
 
   // test("t-att-class is properly added/removed on widget root el", async () => {
-  //   class Child extends Component {
+  //   class Child {
   //     static template = xml`<div class="c"/>`;
   //   }
-  //   class Parent extends Component {
+  //   class Parent {
   //     static template = xml`<div><Child t-att-class="{a:state.a, b:state.b}"/></div>`;
   //     static components = { Child };
   //     state = proxy({ a: true, b: false });
@@ -183,11 +183,11 @@ describe("style and class handling", () => {
   // });
 
   test("class with extra whitespaces", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-att-class="this.props.class"/>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'a  b c   d'"/>`;
       static components = { Child };
     }
@@ -196,11 +196,11 @@ describe("style and class handling", () => {
   });
 
   test("class with extra whitespaces (variation)", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-att-class="this.props.class"/>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<p><Child class="'a  b c   d'"/></p>`;
       static components = { Child };
     }
@@ -211,7 +211,7 @@ describe("style and class handling", () => {
   // TODO: adapt name (t-att-class no longer makes sense on Components)
   test("t-att-class is properly added/removed on widget root el (v2)", async () => {
     let child: Child;
-    class Child extends Component {
+    class Child {
       static template = xml`<span class="c" t-att-class="{ d: this.state.d, ...this.props.class }"/>`;
       props = useProps();
       state = proxy({ d: true });
@@ -220,7 +220,7 @@ describe("style and class handling", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <Child class="{ b: this.state.b }" />
@@ -253,7 +253,7 @@ describe("style and class handling", () => {
   // TODO: adapt name (t-att-class no longer makes sense on Components)
   test("t-att-class is properly added/removed on widget root el (v3)", async () => {
     let child: Child;
-    class Child extends Component {
+    class Child {
       static template = xml`<span class="c" t-att-class="{ d: this.state.d, ...this.props.class }"/>`;
       props = useProps();
       state = proxy({ d: true });
@@ -261,7 +261,7 @@ describe("style and class handling", () => {
         child = this;
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="{ a: true, b: this.state.b }"/>`;
       static components = { Child };
       state = proxy({ b: true });
@@ -289,7 +289,7 @@ describe("style and class handling", () => {
   });
 
   test("class on components do not interfere with user defined classes", async () => {
-    class App extends Component {
+    class App {
       static template = xml`<div t-att-class="{ c: this.state.c }" />`;
       state = proxy({ c: true });
       setup() {
@@ -310,12 +310,12 @@ describe("style and class handling", () => {
 
   // TODO: adapt name
   test("style is properly added on widget root el", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div t-att-style="this.props.style"/>`;
       props = useProps();
     }
 
-    class ParentWidget extends Component {
+    class ParentWidget {
       static components = { Child: SomeComponent };
       static template = xml`<Child style="'font-weight: bold;'"/>`;
     }
@@ -324,12 +324,12 @@ describe("style and class handling", () => {
   });
 
   test("dynamic t-att-style is properly added and updated on widget root el", async () => {
-    class SomeComponent extends Component {
+    class SomeComponent {
       static template = xml`<div t-att-style="{ 'font-size': '20px', ...this.props.style }"/>`;
       props = useProps();
     }
 
-    class ParentWidget extends Component {
+    class ParentWidget {
       static template = xml`<Child style="this.state.style"/>`;
       static components = { Child: SomeComponent };
       state = proxy({ style: { "font-size": "20px" } });
@@ -345,12 +345,12 @@ describe("style and class handling", () => {
   });
 
   test("component static style and dynamic t-att-style combine together", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div style="color: red;" t-att-style="this.props.style">child</div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child style="'font-weight: bold;'" />`;
       static components = { Child };
     }
@@ -361,12 +361,12 @@ describe("style and class handling", () => {
   });
 
   test("static style and dynamic t-att-style with object combine together", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div style="color: red;" t-att-style="{ fontWeight: 'bold', ...this.props.style }">child</div>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child style="{ fontSize: this.state.size }" />`;
       static components = { Child };
       state = proxy({ size: "20px" });
@@ -385,7 +385,7 @@ describe("style and class handling", () => {
   });
 
   test("t-att-style with string value", async () => {
-    class App extends Component {
+    class App {
       static template = xml`<div t-att-style="this.state.style" />`;
       state = proxy({ style: "color: red; font-weight: bold;" });
     }
@@ -405,7 +405,7 @@ describe("style and class handling", () => {
     // changes, the diff must still re-apply the following longhand, otherwise the
     // shorthand silently clobbers it. (Same class of bug as `background` +
     // `background-color`.)
-    class App extends Component {
+    class App {
       static template = xml`<div t-att-style="this.getStyle()" />`;
       state = proxy({ m: "10px" });
       getStyle() {
@@ -422,7 +422,7 @@ describe("style and class handling", () => {
   });
 
   test("t-att-style with object value", async () => {
-    class App extends Component {
+    class App {
       static template = xml`<div t-att-style="this.state.style" />`;
       state = proxy({ style: { color: "red", "font-weight": "bold" } as any });
     }
@@ -438,7 +438,7 @@ describe("style and class handling", () => {
   });
 
   test("t-att-style is cleared when value becomes undefined", async () => {
-    class App extends Component {
+    class App {
       static template = xml`<div t-att-style="this.state.style" />`;
       state = proxy({ style: "color: orange;" as any });
     }
@@ -453,7 +453,7 @@ describe("style and class handling", () => {
   });
 
   test("t-att-style is cleared when interpolated prop becomes undefined", async () => {
-    class App extends Component {
+    class App {
       static template = xml`<span t-att-style="this.getStyle()">text</span>`;
       state = proxy({ color: "orange" as any });
       getStyle() {
@@ -472,7 +472,7 @@ describe("style and class handling", () => {
   test("t-att-style string with a data URI containing semicolons", async () => {
     const dataUri =
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z9DwHwAGBQKA3H7sNwAAAABJRU5ErkJggg==";
-    class App extends Component {
+    class App {
       static template = xml`<div t-att-style="this.state.style" />`;
       state = proxy({ style: `background-image: url(${dataUri}); color: red;` });
     }
@@ -483,7 +483,7 @@ describe("style and class handling", () => {
   });
 
   test("t-att-style string value with !important applies priority", async () => {
-    class App extends Component {
+    class App {
       static template = xml`<div t-att-style="this.state.style" />`;
       state = proxy({ style: "color: red !important; font-weight: bold;" });
     }
@@ -501,7 +501,7 @@ describe("style and class handling", () => {
   });
 
   test("t-att-style object value with !important applies priority", async () => {
-    class App extends Component {
+    class App {
       static template = xml`<div t-att-style="this.state.style" />`;
       state = proxy({ style: { color: "red !important" } as any });
     }
@@ -518,11 +518,11 @@ describe("style and class handling", () => {
 
   // TODO: does this test need to be moved? (class now a standard prop)
   test("error in subcomponent with class", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-att-class="this.props.class" t-out="this.will.crash"/>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child class="'a'"/>`;
       static components = { Child };
     }

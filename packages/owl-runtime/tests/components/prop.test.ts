@@ -1,4 +1,5 @@
-import { Component, mount, proxy, signal, types as t, useProps, xml } from "../../src";
+import { nodeOf } from "../helpers";
+import { mount, proxy, signal, types as t, useProps, xml } from "../../src";
 import {
   getConsoleOutput,
   makeTestFixture,
@@ -21,11 +22,11 @@ beforeEach(() => {
 
 describe("basics", () => {
   test("reads the named prop", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.value"/></span>`;
       value = useProps.static("value", t.number());
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child value="42"/></div>`;
       static components = { Child };
     }
@@ -35,11 +36,11 @@ describe("basics", () => {
   });
 
   test("default value when prop is absent", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.label"/></span>`;
       label = useProps.static("label", t.string().optional("untitled"));
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child/></div>`;
       static components = { Child };
     }
@@ -49,11 +50,11 @@ describe("basics", () => {
   });
 
   test("provided value takes precedence over default", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.label"/></span>`;
       label = useProps.static("label", t.string().optional("untitled"));
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child label="'hello'"/></div>`;
       static components = { Child };
     }
@@ -63,12 +64,12 @@ describe("basics", () => {
   });
 
   test("multiple prop fields in same component", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.a"/>/<t t-out="this.b"/></span>`;
       a = useProps.static("a", t.string());
       b = useProps.static("b", t.number());
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child a="'x'" b="2"/></div>`;
       static components = { Child };
     }
@@ -78,12 +79,12 @@ describe("basics", () => {
   });
 
   test("can be mixed with useProps()", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.all.extra"/>/<t t-out="this.main"/></span>`;
       all = useProps({ extra: t.string().optional() });
       main = useProps.static("main", t.number());
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child main="7" extra="'side'"/></div>`;
       static components = { Child };
     }
@@ -93,11 +94,11 @@ describe("basics", () => {
   });
 
   test("type argument is optional (accepts any value)", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.value"/></span>`;
       value = useProps.static("value");
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child value="'anything'"/></div>`;
       static components = { Child };
     }
@@ -113,11 +114,11 @@ describe("basics", () => {
         this.name = name;
       }
     }
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.todo.name"/></span>`;
       todo = useProps.static("todo", t.instanceOf(Todo));
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><Child todo="this.myTodo"/></div>`;
       static components = { Child };
       myTodo = new Todo("buy milk");
@@ -134,7 +135,7 @@ describe("basics", () => {
 
 describe("dev mode", () => {
   test("validates initial type on mount (root component)", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div/>`;
       value = useProps.static("value", t.number());
     }
@@ -151,11 +152,11 @@ describe("dev mode", () => {
   });
 
   test("validates initial type on mount (child component)", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       value = useProps.static("value", t.number());
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child value="'not-a-number'"/>`;
       static components = { Child };
     }
@@ -172,11 +173,11 @@ describe("dev mode", () => {
 
   test("throws if prop reference changes on re-render", async () => {
     class Todo {}
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       todo = useProps.static("todo", t.instanceOf(Todo));
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child todo="this.state.todo"/>`;
       static components = { Child };
       state = proxy({ todo: new Todo() });
@@ -184,7 +185,7 @@ describe("dev mode", () => {
 
     const parent = await mount(Parent, fixture, { test: true });
     parent.state.todo = new Todo(); // different reference
-    const error = await nextAppError(parent.__owl__.app);
+    const error = await nextAppError(nodeOf(parent).app);
     expect(error.message).toMatch("Prop 'todo' changed in component 'Child'");
   });
 
@@ -192,11 +193,11 @@ describe("dev mode", () => {
     class Todo {}
     const todoSig = signal(new Todo());
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       todo = useProps.static("todo", t.signal());
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child todo="this.todoSig" tick="this.tick()"/>`;
       tick = signal(0);
       static components = { Child };
@@ -214,7 +215,7 @@ describe("dev mode", () => {
   });
 
   test("skips validation in non-dev mode", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div/>`;
       value = useProps.static("value", t.number());
     }
@@ -230,11 +231,11 @@ describe("dev mode", () => {
 
   test("skips immutability check in non-dev mode", async () => {
     class Todo {}
-    class Child extends Component {
+    class Child {
       static template = xml`<div/>`;
       todo = useProps.static("todo", t.instanceOf(Todo));
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child todo="this.state.todo"/>`;
       static components = { Child };
       state = proxy({ todo: new Todo() });
@@ -248,7 +249,7 @@ describe("dev mode", () => {
   });
 
   test("default value skips validation when prop is absent", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<div t-out="this.label"/>`;
       label = useProps.static("label", t.string().optional("fallback"));
     }
@@ -259,11 +260,11 @@ describe("dev mode", () => {
   });
 
   test("omitted prop with default does not trigger static-prop error on re-render", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-out="this.label"/>`;
       label = useProps.static("label", t.string().optional("fallback"));
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child tick="this.state.tick"/>`;
       static components = { Child };
       state = proxy({ tick: 0 });

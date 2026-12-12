@@ -87,8 +87,8 @@ export {
 export { Registry } from "./registry";
 export { Resource, type ResourceAddOptions } from "./resource";
 
-// Plugin system
-export { Plugin, PluginManager, startPlugins, type PluginConstructor } from "./plugin_manager";
+export type { Provider } from "./scope";
+export { provide, use, useConfig, type Providers } from "./providers";
 
 // Hooks
 export {
@@ -102,7 +102,5 @@ export {
 } from "./hooks";
 
 export { onWillDestroy } from "./lifecycle_hooks";
-
-export { useConfig, usePlugin, type PluginInstance } from "./plugin_hooks";
 
 export { EventBus, htmlEscape, Markup, markup, shallowEqual } from "./utils";

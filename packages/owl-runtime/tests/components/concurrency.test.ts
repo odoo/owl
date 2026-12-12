@@ -1,5 +1,5 @@
+import { nodeOf } from "../helpers";
 import {
-  Component,
   ComponentConstructor,
   mount,
   onMounted,
@@ -29,7 +29,7 @@ beforeEach(() => {
 test("a child can change its own input during setup without being recreated", async () => {
   let flag = false;
 
-  class Child extends Component {
+  class Child {
     static template = xml`child`;
     setup() {
       if (!flag) {
@@ -41,7 +41,7 @@ test("a child can change its own input during setup without being recreated", as
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`parent<Child t-if="this.state.hasChild" n="this.state.n"/>`;
     static components = { Child };
     state = proxy({ hasChild: false, n: 0 });
@@ -74,7 +74,7 @@ test("a child can change its own input during setup without being recreated", as
 });
 
 test("child props change at each microtask", async () => {
-  class ChildA extends Component {
+  class ChildA {
     static template = xml`<span><t t-out="this.val()"/></span>`;
     props = useProps();
 
@@ -87,7 +87,7 @@ test("child props change at each microtask", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<div><ChildA val="this.state.valA"/></div>`;
     static components = { ChildA };
     state = proxy({ valA: 1 });
@@ -118,7 +118,7 @@ test("child props change at each microtask", async () => {
 test("mounted children can update a sibling", async () => {
   let lastChild: any = null;
 
-  class Child extends Component {
+  class Child {
     static template = xml`<span><t t-out="this.state.val"/></span>`;
     state = proxy({ val: 0 });
     setup() {
@@ -133,7 +133,7 @@ test("mounted children can update a sibling", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
           <div>
             <Child/>
@@ -178,7 +178,7 @@ test("mounted children can update a sibling", async () => {
 test("parent and child changes reach the grandchild in one flush", async () => {
   let b: B | undefined = undefined;
   let c: C | undefined = undefined;
-  class C extends Component {
+  class C {
     static template = xml`
        <p>
         <span t-out="this.props.fromA"/>
@@ -193,7 +193,7 @@ test("parent and child changes reach the grandchild in one flush", async () => {
       c = this;
     }
   }
-  class B extends Component {
+  class B {
     static template = xml`<p><C fromB="this.state.fromB" fromA="this.props.fromA"/></p>`;
     static components = { C };
     setup() {
@@ -204,7 +204,7 @@ test("parent and child changes reach the grandchild in one flush", async () => {
     state = proxy({ fromB: 2 });
   }
 
-  class A extends Component {
+  class A {
     static template = xml`<p><B fromA="this.state.fromA"/></p>`;
     static components = { B };
     state = proxy({ fromA: 1 });
@@ -237,7 +237,7 @@ test("parent and child changes reach the grandchild in one flush", async () => {
 });
 
 test("two writes in one turn update child props once", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<t t-out="this.props.value"/>`;
     props = useProps();
     setup() {
@@ -245,7 +245,7 @@ test("two writes in one turn update child props once", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`<Child value="this.state.value"/>`;
     static components = { Child };
     state = proxy({ value: 0 });
@@ -275,12 +275,12 @@ test("two writes in one turn update child props once", async () => {
 test("Cascading renders after microtaskTick", async () => {
   const state = proxy([{ id: 0 }, { id: 1 }]);
 
-  class Element extends Component {
+  class Element {
     static template = xml`<t t-out="this.props.id" />`;
     props = useProps();
   }
 
-  class Child extends Component {
+  class Child {
     static components = { Element };
     static template = xml`
       <t t-foreach="this.state" t-as="elem" t-key="elem.id">
@@ -289,7 +289,7 @@ test("Cascading renders after microtaskTick", async () => {
     state = state;
   }
 
-  class Parent extends Component {
+  class Parent {
     static components = { Child };
     static template = xml`<Child /> _ <t t-foreach="this.state" t-as="elem" t-key="elem.id" t-out="elem.id"/>`;
     state = state;
@@ -312,7 +312,7 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
   let def = makeDeferred();
   let c: any = null;
 
-  class B extends Component {
+  class B {
     static template = xml`<t t-out="this.notify()"/><t t-out="this.props.value"/>`;
     props = useProps();
     setup() {
@@ -325,7 +325,7 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
       def.resolve();
     }
   }
-  class C extends Component {
+  class C {
     static template = xml`<t t-out="this.state.val + this.props.value"/>`;
     props = useProps();
     state = proxy({ val: 0 });
@@ -335,7 +335,7 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
     }
   }
 
-  class A extends Component {
+  class A {
     static template = xml`
       A
       <t t-if="this.state.flag">
@@ -377,14 +377,14 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
 });
 
 test("delayed render does not go through when t-component value changed", async () => {
-  class C extends Component {
+  class C {
     static template = xml`C`;
     setup() {
       useLogLifecycle();
     }
   }
 
-  class B extends Component {
+  class B {
     static template = xml`B<t t-out="this.state.val"/>`;
     state = proxy({ val: 1 });
     setup() {
@@ -394,7 +394,7 @@ test("delayed render does not go through when t-component value changed", async 
   }
   let b: B;
 
-  class A extends Component {
+  class A {
     static template = xml`A<t t-component="this.state.component"/>`;
     state: { component: ComponentConstructor } = proxy({ component: B });
     setup() {
@@ -431,7 +431,7 @@ test("delayed render does not go through when t-component value changed", async 
 test("updates to a nested proxy and its parent prop survive the same flush", async () => {
   let b: any;
 
-  class B extends Component {
+  class B {
     static template = xml`
         <t t-out="this.props.state.groups.length"/>
         <t t-out="this.props.state.config.test"/>`;
@@ -443,7 +443,7 @@ test("updates to a nested proxy and its parent prop survive the same flush", asy
     }
   }
 
-  class A extends Component {
+  class A {
     static components = { B };
     static template = xml`<B state="this.state" isEmpty="this.state.groups.length === 0"/>`;
 
@@ -470,7 +470,7 @@ test("updates to a nested proxy and its parent prop survive the same flush", asy
 test("component destroyed just after render", async () => {
   let stateB: any;
 
-  class B extends Component {
+  class B {
     static template = xml`B<t t-out="this.state.value"/>`;
     state = proxy({ value: 1 });
     setup() {
@@ -478,7 +478,7 @@ test("component destroyed just after render", async () => {
       useLogLifecycle();
     }
   }
-  class A extends Component {
+  class A {
     static template = xml`<B/>`;
     static components = { B };
     setup() {
@@ -498,7 +498,7 @@ test("component destroyed just after render", async () => {
 
   stateB!.value++; // force a render of B
   await nextMicroTick(); // wait for B render to actually start
-  a.__owl__.app.destroy();
+  nodeOf(a).app.destroy();
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "A:willUnmount",
@@ -513,17 +513,17 @@ test("component destroyed just after render", async () => {
 });
 
 test("slot content renders synchronously", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<div><t t-call-slot="default"/></div>`;
   }
-  class Sibling extends Component {
+  class Sibling {
     static template = xml`<span t-out="this.log()"/>`;
     log() {
       steps.push("sibling:template");
       return "sibling";
     }
   }
-  class Parent extends Component {
+  class Parent {
     static template = xml`<div><Child><p t-out="this.log()"/></Child><Sibling/></div>`;
     static components = { Child, Sibling };
     log() {

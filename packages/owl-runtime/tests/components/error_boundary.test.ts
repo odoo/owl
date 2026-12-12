@@ -1,14 +1,4 @@
-import {
-  App,
-  Component,
-  ErrorBoundary,
-  effect,
-  onError,
-  computed,
-  Loading,
-  signal,
-  xml,
-} from "../../src";
+import { App, ErrorBoundary, effect, onError, computed, Loading, signal, xml } from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -18,13 +8,13 @@ beforeEach(() => {
 });
 
 test("fallback renders when descendant throws during render", async () => {
-  class Boom extends Component {
+  class Boom {
     static template = xml`<t t-out="this.explode()"/>`;
     explode() {
       throw new Error("kaboom");
     }
   }
-  class Root extends Component {
+  class Root {
     static template = xml`
       <ErrorBoundary>
         <t t-set-slot="fallback">fallback</t>
@@ -39,10 +29,10 @@ test("fallback renders when descendant throws during render", async () => {
 });
 
 test("default slot renders when there is no error", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`<span>ok</span>`;
   }
-  class Root extends Component {
+  class Root {
     static template = xml`
       <ErrorBoundary>
         <t t-set-slot="fallback">fallback</t>
@@ -57,13 +47,13 @@ test("default slot renders when there is no error", async () => {
 });
 
 test("error prop signal receives the caught error", async () => {
-  class Boom extends Component {
+  class Boom {
     static template = xml`<t t-out="this.explode()"/>`;
     explode() {
       throw new Error("kaboom");
     }
   }
-  class Root extends Component {
+  class Root {
     static template = xml`
       <ErrorBoundary error="this.error">
         <t t-set-slot="fallback">
@@ -88,13 +78,13 @@ test("effect on error prop signal fires when an error is caught", async () => {
     if (e) observed.push(e.message);
   });
 
-  class Boom extends Component {
+  class Boom {
     static template = xml`<t t-out="this.explode()"/>`;
     explode() {
       throw new Error("kaboom");
     }
   }
-  class Root extends Component {
+  class Root {
     static template = xml`
       <ErrorBoundary error="this.error">
         <t t-set-slot="fallback">fb</t>
@@ -111,7 +101,7 @@ test("effect on error prop signal fires when an error is caught", async () => {
 
 test("resetting the error prop signal to null re-renders the default slot", async () => {
   const shouldThrow = signal(true);
-  class Flaky extends Component {
+  class Flaky {
     static template = xml`<span t-if="!this.throws()">ok</span>`;
     throws = () => {
       if (shouldThrow()) {
@@ -120,7 +110,7 @@ test("resetting the error prop signal to null re-renders the default slot", asyn
       return false;
     };
   }
-  class Root extends Component {
+  class Root {
     static template = xml`
       <ErrorBoundary error="this.error">
         <t t-set-slot="fallback">fb</t>
@@ -143,13 +133,13 @@ test("resetting the error prop signal to null re-renders the default slot", asyn
 
 test("outer onError is not called when inner ErrorBoundary handles", async () => {
   const outerCaught: any[] = [];
-  class Boom extends Component {
+  class Boom {
     static template = xml`<t t-out="this.explode()"/>`;
     explode() {
       throw new Error("kaboom");
     }
   }
-  class Root extends Component {
+  class Root {
     static template = xml`
       <ErrorBoundary>
         <t t-set-slot="fallback">fb</t>
@@ -169,14 +159,14 @@ test("outer onError is not called when inner ErrorBoundary handles", async () =>
 
 test("catches a rejected computed in a loading subtree", async () => {
   const rpc = makeDeferred<void>();
-  class AsyncBoom extends Component {
+  class AsyncBoom {
     static template = xml`<span t-out="this.data()"/>`;
     data = computed(async () => {
       await rpc;
       throw new Error("async kaboom");
     });
   }
-  class Root extends Component {
+  class Root {
     static template = xml`
       <ErrorBoundary error="this.error">
         <t t-set-slot="fallback">fb: <t t-out="this.error()?.message"/></t>
@@ -196,13 +186,13 @@ test("catches a rejected computed in a loading subtree", async () => {
 
 test("nested ErrorBoundary: inner catches, outer stays clean", async () => {
   const outerCaught: any[] = [];
-  class Boom extends Component {
+  class Boom {
     static template = xml`<t t-out="this.explode()"/>`;
     explode() {
       throw new Error("inner kaboom");
     }
   }
-  class Root extends Component {
+  class Root {
     static template = xml`
       <ErrorBoundary>
         <t t-set-slot="fallback">outer fb</t>
@@ -224,7 +214,7 @@ test("nested ErrorBoundary: inner catches, outer stays clean", async () => {
   expect(outerCaught).toEqual([]);
 });
 
-async function mount<T extends typeof Component>(C: T) {
+async function mount<T extends new () => object>(C: T) {
   const app = new App({ test: true });
   return app.createRoot(C).mount(fixture);
 }

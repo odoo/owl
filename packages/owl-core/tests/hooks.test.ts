@@ -1,4 +1,4 @@
-import { PluginManager, signal, useOnChange } from "../src";
+import { Scope, signal, useOnChange } from "../src";
 import { waitScheduler } from "./helpers";
 
 describe("useOnChange", () => {
@@ -6,7 +6,7 @@ describe("useOnChange", () => {
     class IntentionalTestError extends Error {
       override name = "IntentionalTestError";
     }
-    const manager = new PluginManager({});
+    const manager = new Scope({});
     const value = signal(0);
     const steps: number[] = [];
     manager.run(() =>
@@ -29,7 +29,7 @@ describe("useOnChange", () => {
   });
 
   test("callback making its dependencies throw keeps its cleanup", async () => {
-    const manager = new PluginManager({});
+    const manager = new Scope({});
     const item = signal<{ id: number } | null>({ id: 0 });
     const steps: string[] = [];
     manager.run(() =>
@@ -51,7 +51,7 @@ describe("useOnChange", () => {
   });
 
   test("callback making its dependencies throw runs again once they recover", async () => {
-    const manager = new PluginManager({});
+    const manager = new Scope({});
     const item = signal<{ id: number } | null>({ id: 0 });
     const steps: number[] = [];
     manager.run(() =>

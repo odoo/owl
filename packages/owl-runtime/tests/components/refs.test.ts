@@ -1,6 +1,6 @@
+import { nodeOf } from "../helpers";
 import {
   App,
-  Component,
   computed,
   mount,
   onMounted,
@@ -39,7 +39,7 @@ beforeEach(() => {
 
 describe("refs", () => {
   test("basic use", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`<div t-ref="this.button"/>`;
       button = signal<HTMLDivElement | null>(null);
     }
@@ -48,7 +48,7 @@ describe("refs", () => {
   });
 
   test("basic use with signal.ref", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`<input t-ref="this.input"/>`;
       input = signal.ref(HTMLInputElement);
     }
@@ -59,12 +59,12 @@ describe("refs", () => {
   });
 
   test("refs are properly bound in slots", async () => {
-    class Dialog extends Component {
+    class Dialog {
       static template = xml`<span><t t-call-slot="footer"/></span>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
             <div>
               <span class="counter"><t t-out="this.state.val"/></span>
@@ -95,7 +95,7 @@ describe("refs", () => {
   });
 
   test("use 2 refs in a t-if/t-else situation", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <t t-if="this.state.value">
           <div t-ref="this.ref1"/>
@@ -125,7 +125,7 @@ describe("refs", () => {
   });
 
   test("ref is unset when t-if goes to false after unrelated render", async () => {
-    class Comp extends Component {
+    class Comp {
       static template = xml`<div t-if="this.state.show" t-att-class="this.state.class" t-ref="this.ref"/>`;
       state = proxy({ show: true, class: "test" });
       ref = signal<HTMLDivElement | null>(null);
@@ -147,7 +147,7 @@ describe("refs", () => {
   });
 
   test.skip("throws if there are 2 same refs at the same time", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <div t-ref="this.ref"/>
         <span t-ref="this.ref"/>`;
@@ -170,7 +170,7 @@ describe("refs", () => {
   });
 
   test("refs and recursive templates", async () => {
-    class Test extends Component {
+    class Test {
       static components = {};
       static template = xml`
         <p t-ref="this.root">
@@ -195,7 +195,7 @@ describe("refs", () => {
 
   test("refs and t-key", async () => {
     let el;
-    class Test extends Component {
+    class Test {
       static components = {};
       static template = xml`
         <button t-on-click="() => this.state.renderId++" />
@@ -223,12 +223,12 @@ describe("refs", () => {
   });
 
   test("ref is set by child component", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<div id="ref" t-ref="this.props.ref"/>`;
       props = useProps({ ref: Function });
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child ref="this.ref"/>`;
       static components = { Child };
       ref = signal<HTMLElement | null>(null);
@@ -239,7 +239,7 @@ describe("refs", () => {
   });
 
   test("resource can be used for multi ref", async () => {
-    class Test extends Component {
+    class Test {
       static template = xml`
         <t t-foreach="this.items()" t-as="item" t-key="item">
           <p t-ref="this.refs" t-attf-id="item-{{item}}"/>
@@ -263,7 +263,7 @@ describe("refs", () => {
   });
 
   test("ref shared between t-if and t-else, plain", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`
         <t t-if="this.cond()">
           <div class="ifbranch" t-ref="this.ref"/>
@@ -284,10 +284,10 @@ describe("refs", () => {
   });
 
   test("ref shared between t-if and t-else, t-else has a slotted component", async () => {
-    class SlotCp extends Component {
+    class SlotCp {
       static template = xml`<t t-call-slot="default"/>`;
     }
-    class Root extends Component {
+    class Root {
       static components = { SlotCp };
       static template = xml`
         <t t-if="this.cond()">
@@ -315,10 +315,10 @@ describe("refs", () => {
   });
 
   test("ref in slot is unset when the slot host is removed", async () => {
-    class Wrapper extends Component {
+    class Wrapper {
       static template = xml`<div><t t-call-slot="default"/></div>`;
     }
-    class Root extends Component {
+    class Root {
       static components = { Wrapper };
       static template = xml`
         <t t-if="this.visible()">
@@ -346,10 +346,10 @@ describe("refs", () => {
   });
 
   test("ref in slot is unset across a t-if nested inside the slot content", async () => {
-    class Wrapper extends Component {
+    class Wrapper {
       static template = xml`<section><t t-call-slot="default"/></section>`;
     }
-    class Root extends Component {
+    class Root {
       static components = { Wrapper };
       static template = xml`
         <t t-if="this.visible()">
@@ -372,14 +372,14 @@ describe("refs", () => {
   });
 
   test("ref in slot is unset when forwarded through a nested component", async () => {
-    class Inner extends Component {
+    class Inner {
       static template = xml`<i><t t-call-slot="default"/></i>`;
     }
-    class Wrapper extends Component {
+    class Wrapper {
       static components = { Inner };
       static template = xml`<div><Inner><t t-call-slot="default"/></Inner></div>`;
     }
-    class Root extends Component {
+    class Root {
       static components = { Wrapper };
       static template = xml`
         <t t-if="this.visible()">
@@ -398,11 +398,11 @@ describe("refs", () => {
   });
 
   test("ref in slot is unset when the host removes it in place (host survives)", async () => {
-    class Wrapper extends Component {
+    class Wrapper {
       static template = xml`<div t-if="this.show()"><t t-call-slot="default"/></div>`;
       show = signal(true);
     }
-    class Root extends Component {
+    class Root {
       static components = { Wrapper };
       static template = xml`<Wrapper><span class="slotted" t-ref="this.myRef">hi</span></Wrapper>`;
       myRef = signal.ref();
@@ -413,18 +413,18 @@ describe("refs", () => {
 
     // Wrapper is NOT unmounted; toggling its own t-if removes the slot element
     // in place, so the ref is cleared by Wrapper's post-patch sweep.
-    const wrapper = Object.values((root as any).__owl__.children)[0] as any;
-    wrapper.component.show.set(false);
+    const wrapper = [...nodeOf(root).children][0] as any;
+    wrapper.instance.show.set(false);
     await nextTick();
     expect(fixture.querySelector(".slotted")).toBeNull();
     expect(root.myRef()).toBeNull();
   });
 
   test("ref in slot is unset when an intermediate host is removed in place", async () => {
-    class Inner extends Component {
+    class Inner {
       static template = xml`<i><t t-call-slot="default"/></i>`;
     }
-    class Root extends Component {
+    class Root {
       static components = { Inner };
       // The ref is hosted by Inner (it owns the slotted span's dom), but Inner
       // is a block-child of a t-if that Root removes in place: Root survives, so
@@ -446,14 +446,14 @@ describe("refs", () => {
 
   test("ref is unset even when a sub-root is destroyed re-entrantly mid-removal", async () => {
     const subApp = new App({ test: true });
-    class Sub extends Component {
+    class Sub {
       static template = xml`<p>sub</p>`;
     }
     const subFixture = document.createElement("div");
     document.body.appendChild(subFixture);
     await subApp.createRoot(Sub).mount(subFixture);
 
-    class Wrapper extends Component {
+    class Wrapper {
       static template = xml`<div><t t-call-slot="default"/></div>`;
       setup() {
         // Like Portal/Suspense: tear down a sub-root from this component's own
@@ -462,7 +462,7 @@ describe("refs", () => {
         onWillDestroy(() => subApp.destroy());
       }
     }
-    class Root extends Component {
+    class Root {
       static components = { Wrapper };
       static template = xml`<t t-if="this.show()"><Wrapper><span t-ref="this.myRef">hi</span></Wrapper></t>`;
       show = signal(true);
@@ -479,7 +479,7 @@ describe("refs", () => {
 
   test("ref is unset only once its element is detached", async () => {
     const steps: string[] = [];
-    class Test extends Component {
+    class Test {
       static template = xml`<div><span t-if="this.show()" t-ref="this.myRef"/></div>`;
       show = signal(true);
       el: HTMLElement | null = null;
@@ -507,7 +507,7 @@ describe("refs", () => {
     // can land between the keydown handler that hides the input and the key
     // press that commits its value, so the input is still dirty when detached.
     const steps: string[] = [];
-    class Test extends Component {
+    class Test {
       static template = xml`<div><input t-if="this.show()" t-ref="this.input"/></div>`;
       show = signal(true);
       input = signal.ref(HTMLInputElement);

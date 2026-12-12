@@ -2,15 +2,7 @@ import { version } from "./version";
 import { ComponentConstructor } from "./component";
 import { ComponentNode } from "./component_node";
 import { GetProps } from "./props";
-import {
-  PluginConstructor,
-  PluginManager,
-  proxy,
-  Resource,
-  startPlugins,
-  STATUS,
-  toRaw,
-} from "@odoo/owl-core";
+import { provide, Providers, proxy, Scope, STATUS, toRaw } from "@odoo/owl-core";
 import { mountTree } from "./rendering/content";
 import { nodeErrorHandlers } from "./rendering/error_handling";
 import { TemplateSet, TemplateSetConfig } from "./template_set";
@@ -33,17 +25,17 @@ export interface MountOptions {
 
 interface RootConfig<P> {
   props?: P;
+  scope?: Scope;
 }
 
 // Internal-only options (e.g. for sub-roots)
 interface SubRootConfig<P> extends RootConfig<P> {
-  pluginManager?: PluginManager;
   onError?: (error: any, finalize: Function) => void;
 }
 
 export interface AppConfig extends TemplateSetConfig {
   name?: string;
-  plugins?: PluginConstructor[] | Resource<PluginConstructor>;
+  providers?: Providers;
   config?: Record<string, any>;
   test?: boolean;
 }
@@ -64,6 +56,7 @@ declare global {
 }
 
 interface Root<T extends ComponentConstructor> {
+  readonly node: ComponentNode | null;
   promise: Promise<ComponentInstance<T>>;
   readonly prepared: boolean;
   readonly destroyed: boolean;
@@ -83,22 +76,22 @@ export class App extends TemplateSet {
 
   name: string;
   roots: Set<Root<any>> = new Set();
-  pluginManager: PluginManager;
+  scope: Scope;
   destroyed = false;
 
   constructor(config: AppConfig = {}) {
     super(config);
     this.name = config.name || "";
-    this.pluginManager = new PluginManager(this, { config: config.config });
-    if (config.plugins) {
-      startPlugins(this.pluginManager, config.plugins);
-    } else {
-      this.pluginManager.status = STATUS.MOUNTED;
+    if (config.test) this.dev = true;
+    this.scope = new Scope(this, undefined, config.config);
+    try {
+      if (config.providers) this.scope.run(provide, config.providers);
+      this.scope.status = STATUS.MOUNTED;
+    } catch (error) {
+      this.destroy();
+      throw error;
     }
     apps.add(this);
-    if (config.test) {
-      this.dev = true;
-    }
     if (this.dev && !config.test && !hasBeenLogged) {
       console.info(`Owl is running in 'dev' mode.`);
       hasBeenLogged = true;
@@ -120,14 +113,7 @@ export class App extends TemplateSet {
     let node: ComponentNode | null = null;
     let failed = false;
     try {
-      node = new ComponentNode(
-        Root,
-        props,
-        this,
-        subConfig.pluginManager || this.pluginManager,
-        null,
-        null
-      );
+      node = new ComponentNode(Root, props, this, subConfig.scope ?? this.scope);
     } catch (e) {
       failed = true;
       reject(e);
@@ -150,7 +136,7 @@ export class App extends TemplateSet {
       };
       handlers.unshift(rejectMount);
       n.mounted.push(() => {
-        resolve(n.component);
+        resolve(n.instance);
         const index = handlers.indexOf(rejectMount);
         if (index >= 0) {
           handlers.splice(index, 1);
@@ -198,6 +184,7 @@ export class App extends TemplateSet {
     };
 
     const root = {
+      node,
       get prepared() {
         return !!node?.content;
       },
@@ -224,7 +211,7 @@ export class App extends TemplateSet {
     for (let root of this.roots) {
       root.destroy();
     }
-    this.pluginManager.destroy();
+    this.scope.destroy();
     apps.delete(this);
     this.destroyed = true;
   }

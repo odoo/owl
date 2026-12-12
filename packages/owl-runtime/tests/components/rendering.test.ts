@@ -1,4 +1,5 @@
-import { Component, mount, OwlError, proxy, signal, t, useProps, xml } from "../../src";
+import { nodeOf } from "../helpers";
+import { mount, OwlError, proxy, signal, t, useProps, xml } from "../../src";
 import { Fiber } from "../../src/rendering/fibers";
 import {
   getConsoleOutput,
@@ -21,14 +22,14 @@ beforeEach(() => {
 
 describe("rendering semantics", () => {
   test("can render a parent without rendering child", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`child`;
       setup() {
         useLogLifecycle();
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-out="this.state.value"/>
         <Child/>
@@ -67,14 +68,14 @@ describe("rendering semantics", () => {
   test("can force a render to update sub tree", async () => {
     let childN = 0;
     let parentN = 0;
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-set="noop" t-value="this.notify()"/>child`;
       notify() {
         childN++;
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <t t-out="this.state.value"/>
         <Child/>
@@ -103,7 +104,7 @@ describe("rendering semantics", () => {
   });
 
   test("render with deep=true followed by render with deep=false work as expected", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`child<t t-out="this.state.getValue()"/>`;
       state = state;
       setup() {
@@ -111,7 +112,7 @@ describe("rendering semantics", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`parent<t t-out="this.state.value"/><Child/>`;
       static components = { Child };
 
@@ -168,7 +169,7 @@ describe("rendering semantics", () => {
   });
 
   test("props are proxy", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-out="this.props.a.b"/>`;
       props = useProps();
       setup() {
@@ -176,7 +177,7 @@ describe("rendering semantics", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child a="this.state"/>
       `;
@@ -211,7 +212,7 @@ describe("rendering semantics", () => {
   });
 
   test("props are proxy (nested prop)", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-out="this.props.a.b.c"/>`;
       props = useProps();
 
@@ -220,7 +221,7 @@ describe("rendering semantics", () => {
       }
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child a="this.state"/>
       `;
@@ -266,12 +267,12 @@ describe("rendering semantics", () => {
   });
 
   test("works as expected for dynamic number of props", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-out="Object.keys(this.props).length"/>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <Child t-props="this.state"/>
       `;
@@ -289,7 +290,7 @@ describe("rendering semantics", () => {
 });
 
 test("children, default props and renderings", async () => {
-  class Child extends Component {
+  class Child {
     static template = xml`child`;
     props = useProps({
       value: { optional: true, defaultValue: 1 },
@@ -299,7 +300,7 @@ test("children, default props and renderings", async () => {
     }
   }
 
-  class Parent extends Component {
+  class Parent {
     static template = xml`
       <t t-out="this.state.value"/>
       <Child />
@@ -346,7 +347,7 @@ describe("render loop detection", () => {
   });
 
   test("throws a clear error instead of freezing on a render loop (#1968)", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-out="this.props.value"/>`;
       props = useProps({ value: t.number(), inc: t.function() });
       setup() {
@@ -355,7 +356,7 @@ describe("render loop detection", () => {
         this.props.inc();
       }
     }
-    class Root extends Component {
+    class Root {
       static components = { Child };
       static template = xml`<Child value="this.value()" inc="this.inc"/>`;
       value = signal(1);
@@ -379,12 +380,12 @@ describe("render loop detection", () => {
     // before the tab is visible again. Those updates are spread over separate
     // tasks, so this is not a render loop.
     const n = signal(0);
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-out="this.n()"/>`;
       n = n;
     }
     const comp: any = await mount(Root, fixture, { test: true });
-    const scheduler = comp.__owl__.app.scheduler;
+    const scheduler = nodeOf(comp).app.scheduler;
     const requestAnimationFrame = scheduler.requestAnimationFrame;
     let frame: any = null;
     scheduler.requestAnimationFrame = (cb: any) => {

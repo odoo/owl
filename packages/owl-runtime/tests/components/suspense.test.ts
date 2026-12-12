@@ -1,13 +1,4 @@
-import {
-  App,
-  Component,
-  onError,
-  onMounted,
-  computed,
-  getAbortSignal,
-  Loading,
-  xml,
-} from "../../src";
+import { App, onError, onMounted, computed, getAbortSignal, Loading, xml } from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -19,12 +10,12 @@ beforeEach(() => {
 test("fallback shows while descendant data read is pending", async () => {
   const rpc = makeDeferred<string>();
 
-  class AsyncChild extends Component {
+  class AsyncChild {
     static template = xml`<span t-out="this.data()"/>`;
     data = computed(() => rpc);
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Loading, AsyncChild };
     static template = xml`
       <Loading>
@@ -48,11 +39,11 @@ test("fallback shows while descendant data read is pending", async () => {
 });
 
 test("sync subtree shows content with no fallback flash", async () => {
-  class SyncChild extends Component {
+  class SyncChild {
     static template = xml`<span>sync</span>`;
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Loading, SyncChild };
     static template = xml`
       <Loading>
@@ -76,12 +67,12 @@ test("nested Loading: each shows its own fallback", async () => {
   const outerRpc = makeDeferred<string>();
   const innerRpc = makeDeferred<string>();
 
-  class Inner extends Component {
+  class Inner {
     static template = xml`<span class="inner" t-out="this.data()"/>`;
     data = computed(() => innerRpc);
   }
 
-  class Outer extends Component {
+  class Outer {
     static components = { Loading, Inner };
     static template = xml`
       <div class="outer" t-out="this.data()"/>
@@ -93,7 +84,7 @@ test("nested Loading: each shows its own fallback", async () => {
     data = computed(() => outerRpc);
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Loading, Outer };
     static template = xml`
       <Loading>
@@ -127,7 +118,7 @@ test("unmount during pending aborts descendant data read", async () => {
   const rpc = makeDeferred<string>();
   let capturedSignal: AbortSignal | undefined;
 
-  class AsyncChild extends Component {
+  class AsyncChild {
     static template = xml`<span t-out="this.data()"/>`;
     data = computed(() => {
       capturedSignal = getAbortSignal();
@@ -135,7 +126,7 @@ test("unmount during pending aborts descendant data read", async () => {
     });
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Loading, AsyncChild };
     static template = xml`
       <Loading>
@@ -159,14 +150,14 @@ test("unmount during pending aborts descendant data read", async () => {
 test("error in descendant data read propagates to outer onError", async () => {
   let caught: any = null;
 
-  class Broken extends Component {
+  class Broken {
     static template = xml`<span t-out="this.data()"/>`;
     data = computed(async () => {
       throw new Error("boom");
     });
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Loading, Broken };
     static template = xml`
       <Loading>
@@ -194,16 +185,16 @@ test("multiple sibling async descendants share the fallback", async () => {
   const r1 = makeDeferred<string>();
   const r2 = makeDeferred<string>();
 
-  class ChildA extends Component {
+  class ChildA {
     static template = xml`<span class="a" t-out="this.data()"/>`;
     data = computed(() => r1);
   }
-  class ChildB extends Component {
+  class ChildB {
     static template = xml`<span class="b" t-out="this.data()"/>`;
     data = computed(() => r2);
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Loading, ChildA, ChildB };
     static template = xml`
       <Loading>
@@ -239,7 +230,7 @@ test("descendant data read runs in parallel with async sibling", async () => {
   const siblingRpc = makeDeferred<string>();
   const descendantRpc = makeDeferred<string>();
 
-  class AsyncSibling extends Component {
+  class AsyncSibling {
     static template = xml`<span class="sibling" t-out="this.data()"/>`;
     data = computed(async () => {
       order.push("sibling:start");
@@ -249,7 +240,7 @@ test("descendant data read runs in parallel with async sibling", async () => {
     });
   }
 
-  class Descendant extends Component {
+  class Descendant {
     static template = xml`<span class="descendant" t-out="this.data()"/>`;
     data = computed(async () => {
       order.push("descendant:start");
@@ -259,7 +250,7 @@ test("descendant data read runs in parallel with async sibling", async () => {
     });
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Loading, AsyncSibling, Descendant };
     static template = xml`
       <Loading>
@@ -298,7 +289,7 @@ test("descendant onMounted sees final DOM (attached, not detached)", async () =>
   let parentAtMount: Node | null = null;
   let isConnectedAtMount = false;
 
-  class AsyncChild extends Component {
+  class AsyncChild {
     static template = xml`<span class="child" t-out="this.data()"/>`;
     data = computed(() => Promise.resolve("ready"));
     setup() {
@@ -312,7 +303,7 @@ test("descendant onMounted sees final DOM (attached, not detached)", async () =>
     }
   }
 
-  class Root extends Component {
+  class Root {
     static components = { Loading, AsyncChild };
     static template = xml`
       <Loading>
@@ -332,10 +323,10 @@ test("descendant onMounted sees final DOM (attached, not detached)", async () =>
 });
 
 test("fallback slot is optional", async () => {
-  class SyncChild extends Component {
+  class SyncChild {
     static template = xml`<span>ok</span>`;
   }
-  class Root extends Component {
+  class Root {
     static components = { Loading, SyncChild };
     static template = xml`
       <Loading>

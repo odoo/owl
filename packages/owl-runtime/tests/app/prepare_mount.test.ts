@@ -1,13 +1,4 @@
-import {
-  App,
-  Component,
-  computed,
-  getAbortSignal,
-  Loading,
-  onMounted,
-  onWillDestroy,
-  xml,
-} from "../../src";
+import { App, computed, getAbortSignal, Loading, onMounted, onWillDestroy, xml } from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -46,7 +37,7 @@ test("prepare starts the first data read without inserting the tree", async () =
 });
 
 test("prepare() is idempotent", async () => {
-  class Root extends Component {
+  class Root {
     static template = xml`<span>ok</span>`;
   }
 
@@ -62,7 +53,7 @@ test("prepare() is idempotent", async () => {
 });
 
 test("mount() without prior prepare() prepares internally", async () => {
-  class Root extends Component {
+  class Root {
     static template = xml`<span>ok</span>`;
   }
 
@@ -77,11 +68,10 @@ test("mount() without prior prepare() prepares internally", async () => {
 test("destroy() without mount() cleans up the prepared tree", async () => {
   let destroyed = false;
 
-  class Root extends Component {
+  class Root {
     static template = xml`<span>ok</span>`;
     setup() {
-      // Use onWillDestroy via a raw hook to observe destroy.
-      this.__owl__.onDestroy(() => {
+      onWillDestroy(() => {
         destroyed = true;
       });
     }
@@ -97,7 +87,7 @@ test("destroy() without mount() cleans up the prepared tree", async () => {
 });
 
 test("mount() validates the target, prepare() does not", async () => {
-  class Root extends Component {
+  class Root {
     static template = xml`<span>ok</span>`;
   }
 
@@ -136,7 +126,7 @@ test("prepared roots reveal data independently", async () => {
 test("mount() after destroy() is a no-op", async () => {
   const steps: string[] = [];
 
-  class Root extends Component {
+  class Root {
     static template = xml`<span>ok</span>`;
     setup() {
       onMounted(() => steps.push("mounted"));
@@ -163,7 +153,7 @@ test("mount() after destroy() is a no-op", async () => {
 });
 
 test("mount() after destroy() does not validate the target", async () => {
-  class Root extends Component {
+  class Root {
     static template = xml`<span>ok</span>`;
   }
 
@@ -204,7 +194,7 @@ test("destroying a prepared tree aborts its pending read", async () => {
 test("prepare() after destroy() does not start a render", async () => {
   const steps: string[] = [];
 
-  class Root extends Component {
+  class Root {
     static template = xml`<span t-out="this.read()"/>`;
     read = () => steps.push("render");
   }
@@ -225,7 +215,7 @@ test("prepare() after destroy() does not start a render", async () => {
 test("destroy() is idempotent and keeps the component destroyed", async () => {
   const steps: string[] = [];
 
-  class Root extends Component {
+  class Root {
     static template = xml`<span>ok</span>`;
     setup() {
       onWillDestroy(() => steps.push("willDestroy"));

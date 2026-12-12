@@ -25,5 +25,5 @@ export function onError(callback: OnErrorCallback) {
     handlers = [];
     nodeErrorHandlers.set(scope, handlers);
   }
-  handlers.push(callback.bind(scope.component));
+  handlers.push(callback.bind(scope.instance));
 }

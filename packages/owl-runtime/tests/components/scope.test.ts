@@ -1,14 +1,12 @@
 import {
   App,
-  Component,
   effect,
   mount,
   signal,
   useListener,
   onWillDestroy,
   onMounted,
-  Plugin,
-  usePlugin,
+  use,
   useScope,
   xml,
 } from "../../src";
@@ -21,16 +19,16 @@ beforeEach(() => {
 });
 
 test("component scope is set during setup", async () => {
-  class PluginA extends Plugin {
+  class PluginA {
     value = 123;
   }
 
-  class Root extends Component {
+  class Root {
     static template = xml``;
-    a = usePlugin(PluginA);
+    a = use(PluginA);
   }
 
-  const app = new App({ plugins: [PluginA] });
+  const app = new App({ providers: [PluginA] });
   const root = await app.createRoot(Root).mount(fixture);
   expect(root.a.value).toBe(123);
   app.destroy();
@@ -40,22 +38,22 @@ describe("useScope", () => {
   test("captures plugin scope", async () => {
     let captured: any;
 
-    class PluginA extends Plugin {
+    class PluginA {
       setup() {
         captured = useScope();
       }
     }
 
-    class PluginB extends Plugin {
+    class PluginB {
       value = 123;
     }
 
-    const app = new App({ plugins: [PluginA, PluginB] });
-    expect(() => usePlugin(PluginB)).toThrow("No active scope");
+    const app = new App({ providers: [PluginA, PluginB] });
+    expect(() => use(PluginB)).toThrow("No active scope");
 
     let value = 0;
     captured!.run(() => {
-      const b = usePlugin(PluginB);
+      const b = use(PluginB);
       value = b.value;
     });
     expect(value).toBe(123);
@@ -66,11 +64,11 @@ describe("useScope", () => {
   test("captures component scope", async () => {
     let captured: any;
 
-    class PluginA extends Plugin {
+    class PluginA {
       value = 123;
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml``;
 
       setup() {
@@ -78,13 +76,13 @@ describe("useScope", () => {
       }
     }
 
-    const app = new App({ plugins: [PluginA] });
+    const app = new App({ providers: [PluginA] });
     await app.createRoot(Root).mount(fixture);
-    expect(() => usePlugin(PluginA)).toThrow("No active scope");
+    expect(() => use(PluginA)).toThrow("No active scope");
 
     let value = 0;
     captured!.run(() => {
-      const a = usePlugin(PluginA);
+      const a = use(PluginA);
       value = a.value;
     });
     expect(value).toBe(123);
@@ -94,7 +92,7 @@ describe("useScope", () => {
   test("forwards extra arguments to the run callback", async () => {
     let scope: any;
 
-    class Root extends Component {
+    class Root {
       static template = xml``;
 
       setup() {
@@ -118,7 +116,7 @@ describe("async cancellation via signal", () => {
   test("signal.throwIfAborted throws after component destroy", async () => {
     let scope: any;
 
-    class Root extends Component {
+    class Root {
       static template = xml``;
 
       setup() {
@@ -140,7 +138,7 @@ describe("async cancellation via signal", () => {
     const steps: string[] = [];
     let scope: any;
 
-    class Root extends Component {
+    class Root {
       static template = xml``;
 
       setup() {
@@ -173,7 +171,7 @@ describe("async cancellation via signal", () => {
     const steps: string[] = [];
     let scope: any;
 
-    class Root extends Component {
+    class Root {
       static template = xml``;
 
       setup() {
@@ -200,7 +198,7 @@ describe("async cancellation via signal", () => {
   test("scope.run() method cancels chain when destroyed", async () => {
     const steps: string[] = [];
 
-    class Root extends Component {
+    class Root {
       static template = xml``;
 
       setup() {
@@ -242,7 +240,7 @@ describe("async cancellation via throwIfAborted", () => {
   test("throwIfAborted stops chain between awaits", async () => {
     const steps: string[] = [];
 
-    class Root extends Component {
+    class Root {
       static template = xml``;
 
       setup() {
@@ -281,11 +279,11 @@ describe("nested app mount", () => {
     const inner = document.createElement("div");
     fixture.appendChild(inner);
 
-    class Inner extends Component {
+    class Inner {
       static template = xml`<span>inner</span>`;
     }
 
-    class Outer extends Component {
+    class Outer {
       static template = xml`<div>outer</div>`;
 
       setup() {
@@ -310,13 +308,13 @@ describe("plugin scope", () => {
   test("plugin destruction aborts its scope", async () => {
     let pluginSignal: AbortSignal | undefined;
 
-    class PluginA extends Plugin {
+    class PluginA {
       setup() {
         pluginSignal = useScope().abortSignal;
       }
     }
 
-    const app = new App({ plugins: [PluginA] });
+    const app = new App({ providers: [PluginA] });
     expect(pluginSignal!.aborted).toBe(false);
 
     app.destroy();
@@ -331,10 +329,9 @@ test.each(["constructor", "setup"])("failed %s releases the partial instance", a
   const handler = vi.fn();
   const run = vi.fn();
   const cleanup = vi.fn();
-  class Broken extends Component {
+  class Broken {
     static template = xml``;
-    constructor(...args: ConstructorParameters<typeof Component>) {
-      super(...args);
+    constructor() {
       useListener(target, "event", handler);
       effect(() => {
         run(value());

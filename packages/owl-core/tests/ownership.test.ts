@@ -3,8 +3,7 @@ import {
   effect,
   immediateEffect,
   onCleanup,
-  Plugin,
-  PluginManager,
+  Scope,
   signal,
   untrack,
   useListener,
@@ -12,7 +11,7 @@ import {
 } from "../src";
 
 test("a scope owns effects, including queued work and cleanup of the last run", async () => {
-  const scope = new PluginManager({});
+  const scope = new Scope({});
   const value = signal(0);
   const steps: string[] = [];
   scope.run(() => {
@@ -71,7 +70,7 @@ test("throwing cleanup releases siblings and restores tracking and ownership", (
 });
 
 test("a scope explicitly entered within an effect owns its own resources", () => {
-  const scope = new PluginManager({});
+  const scope = new Scope({});
   const cleanup = vi.fn();
   const stop = effect(() => {
     scope.run(() => effect(() => cleanup));
@@ -85,7 +84,7 @@ test("a scope explicitly entered within an effect owns its own resources", () =>
 test("computed cannot acquire resources, including inside untrack", () => {
   const target = new EventTarget();
   const callback = vi.fn();
-  const scope = new PluginManager({});
+  const scope = new Scope({});
   scope.run(() => {
     for (const acquire of [
       () => effect(callback),
@@ -106,21 +105,21 @@ test("computed cannot acquire resources, including inside untrack", () => {
 });
 
 test("failed setup releases effects and registered resources", () => {
-  const scope = new PluginManager({});
+  const scope = new Scope({});
   const cleanup = vi.fn();
-  class Broken extends Plugin {
+  class Broken {
     setup() {
       effect(() => cleanup);
       throw new Error("setup");
     }
   }
-  expect(() => scope.startPlugins([Broken])).toThrow("setup");
+  expect(() => scope.provide([Broken])).toThrow("setup");
   expect(cleanup).toHaveBeenCalledTimes(1);
   expect(() => useScope()).toThrow("No active scope");
 });
 
 test("ownership ends at the first await", async () => {
-  const scope = new PluginManager({});
+  const scope = new Scope({});
   await scope.run(async () => {
     await Promise.resolve();
     expect(() => onCleanup(() => {})).toThrow("No active scope");
@@ -138,7 +137,7 @@ test("an effect releases untracked local computed values without disconnecting s
     read = computed(local);
     untrack(read);
     const value = computed(shared);
-    borrowed = new PluginManager({}).run(() => immediateEffect(() => value()));
+    borrowed = new Scope({}).run(() => immediateEffect(() => value()));
   });
   stop();
   read();

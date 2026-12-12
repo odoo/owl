@@ -10,8 +10,6 @@ config.mainEventHandler = mainEventHandler;
 export { App, mount } from "./app";
 export { xml, TemplateSet, globalTemplates } from "./template_set";
 export type { TemplateSetConfig } from "./template_set";
-export { use } from "./component_node";
-export { Component } from "./component";
 export type { ComponentConstructor } from "./component";
 export { Loading } from "./loading";
 export { ErrorBoundary } from "./error_boundary";
@@ -57,10 +55,7 @@ export type {
   WithDefault,
 } from "@odoo/owl-core";
 export { OwlError } from "@odoo/owl-core";
-export { useConfig, usePlugin, providePlugins } from "./plugin_hooks";
-export type { PluginInstance } from "./plugin_hooks";
-export { Plugin } from "@odoo/owl-core";
-export type { PluginConstructor } from "@odoo/owl-core";
+export { provide, use, useConfig, type Provider, type Providers } from "@odoo/owl-core";
 export { getScope, Scope, useScope } from "@odoo/owl-core";
 export { STATUS } from "@odoo/owl-core";
 

@@ -2,7 +2,12 @@ import { OwlError } from "./owl_error";
 import { addCleanup, currentOwner, getOwner, Owner, runCleanups, withOwner } from "./ownership";
 import { STATUS, StatusValue } from "./status";
 import { isPromise } from "./utils";
-import type { PluginManager } from "./plugin_manager";
+import { untrack } from "./computations";
+
+export interface Provider {
+  new (): object;
+  scoped?: string | ((instance: any, consumer: Scope) => object);
+}
 
 /** An instance lifetime is also an owner for effects created during setup. */
 export function getScope(): Scope | null {
@@ -21,38 +26,102 @@ export function useScope(): Scope {
   return scope;
 }
 
-/**
- * What core needs from the application a scope belongs to.
- */
 export interface ScopeApp {
-  // undefined while the app creates its own plugin manager, which then
-  // becomes its own `pluginManager` (see PluginManager)
-  readonly pluginManager?: PluginManager;
   readonly dev?: boolean;
 }
 
-export abstract class Scope {
-  app: ScopeApp;
-  pluginManager: PluginManager;
+export class Scope {
+  // A registered class starts undefined. Null marks a constructor on the stack.
+  instance?: object | null;
+  private providers?: Map<Provider, Scope>;
   status: StatusValue = STATUS.NEW;
   private _controller: AbortController | null = null;
   cleanups?: Owner["cleanups"];
   private finalizing = false;
 
-  constructor(app: ScopeApp) {
-    this.app = app;
-    this.pluginManager = app.pluginManager!;
+  constructor(
+    readonly app: ScopeApp,
+    readonly outer?: Scope,
+    readonly config: Record<string, any> = outer?.config ?? {}
+  ) {}
+
+  /** One construction path for rendered instances and explicitly provided ones. */
+  protected initialize(C: Provider) {
+    this.instance = null;
+    try {
+      untrack(() =>
+        this.run(() => {
+          // Publish before setup so a dependency can refer back to this instance.
+          this.instance = new C();
+          this.setupInstance(this.instance, C);
+        })
+      );
+    } catch (error) {
+      this.finalize((e) => console.error(e));
+      throw error;
+    }
   }
 
-  protected setupInstance(instance: object) {
+  protected setupInstance(instance: object, C: Provider) {
     const result = (instance as { setup?(): unknown }).setup?.();
     if (isPromise(result)) {
-      // The returned promise may still reject after setup has failed.
       Promise.resolve(result).catch(() => {});
       throw new OwlError(
-        `${instance.constructor.name}.setup() must be synchronous. Use an async computed for data loading.`
+        `${C.name}.setup() must be synchronous. Use an async computed for data loading.`
       );
     }
+  }
+
+  /** Declare the whole group before running any field initializers. */
+  provide(classes: readonly Provider[], config = this.config) {
+    if (this.finalizing) throw new OwlError("Cannot provide in a destroyed scope");
+    getOwner();
+    const providers = (this.providers ??= new Map());
+    for (const C of classes) {
+      if (!providers.has(C)) providers.set(C, new Scope(this.app, this, config));
+    }
+    for (const C of classes) this.start(C, providers.get(C)!);
+  }
+
+  private start(C: Provider, scope: Scope) {
+    if (scope.instance === null) throw new OwlError(`Circular dependency constructing ${C.name}`);
+    if (!scope.instance) {
+      try {
+        scope.initialize(C);
+        if (scope.isDestroyed()) throw new OwlError(`${C.name} was destroyed during setup`);
+      } catch (error) {
+        this.providers?.delete(C);
+        throw error;
+      }
+      scope.status = STATUS.MOUNTED;
+      // Register in actual construction order. Consumers release dependencies last.
+      this.onDestroy(() => scope.destroy());
+    }
+    return scope.instance!;
+  }
+
+  /** Templates include their host. Constructors and setup look outwards. */
+  resolve<C extends Provider>(C: C, includeSelf = false): InstanceType<C> {
+    if (this.finalizing) throw new OwlError("Cannot resolve in a destroyed scope");
+    for (let scope: Scope | undefined = this; scope; scope = scope.outer) {
+      if ((scope !== this || includeSelf) && scope.instance instanceof C) {
+        return scope.instance as InstanceType<C>;
+      }
+      if (scope.providers) {
+        const exact = scope.providers.get(C);
+        if (exact && exact !== this) return scope.start(C, exact) as InstanceType<C>;
+        for (const [candidate, provider] of scope.providers) {
+          if (provider !== this && candidate.prototype instanceof C) {
+            return scope.start(candidate, provider) as InstanceType<C>;
+          }
+        }
+      }
+    }
+    throw new OwlError(`No provider for ${C.name}`);
+  }
+
+  destroy() {
+    this.finalize((e) => console.error(e));
   }
 
   /**
@@ -138,20 +207,23 @@ export abstract class Scope {
     } catch (e) {
       reportError(e);
     } finally {
+      this.providers = undefined;
       this.status = STATUS.DESTROYED;
     }
   }
 
-  /**
-   * Wrapper applied to lifecycle callbacks before they are stored. The base
-   * implementation prepends the scope as the first argument, so every
-   * lifecycle callback receives the scope it was registered in.
-   * ComponentNode overrides to additionally bind `this` to the component and,
-   * in dev mode, to rename the bound function so the hook shows up as
-   * `ComponentName.hookName` in stack traces.
-   */
-  decorate(fn: Function, _hookName: string): Function {
-    return fn.bind(undefined, this);
+  decorate(fn: Function, hookName: string): Function {
+    const instance = this.instance;
+    if (this.app.dev && instance) {
+      const name = `${instance.constructor.name}.${hookName}`;
+      const scope = this;
+      return {
+        [name](...args: any[]) {
+          return fn.call(instance, scope, ...args);
+        },
+      }[name];
+    }
+    return fn.bind(instance, this);
   }
 }
 

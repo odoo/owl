@@ -1,4 +1,4 @@
-import { effect, Plugin, PluginManager, Registry, types as t } from "../src";
+import { effect, Scope, Registry, types as t } from "../src";
 import { waitScheduler } from "./helpers";
 
 describe("registry", () => {
@@ -250,14 +250,14 @@ describe("registry", () => {
     test("adds within plugin setup and removes on plugin destroy", () => {
       const shared = new Registry<string>();
 
-      class A extends Plugin {
+      class A {
         setup() {
           shared.use("k", "v");
         }
       }
 
-      const manager = new PluginManager({});
-      manager.startPlugins([A]);
+      const manager = new Scope({});
+      manager.provide([A]);
       expect(shared.get("k")).toBe("v");
 
       manager.destroy();
@@ -268,14 +268,14 @@ describe("registry", () => {
       const shared = new Registry<string>({ name: "shared" });
       shared.add("k", "permanent");
 
-      class A extends Plugin {
+      class A {
         setup() {
           shared.use("k", "from-A");
         }
       }
 
-      const manager = new PluginManager({});
-      expect(() => manager.startPlugins([A])).toThrow(
+      const manager = new Scope({});
+      expect(() => manager.provide([A])).toThrow(
         `Key "k" is already registered (registry 'shared'). Use { force: true } to overwrite.`
       );
       // value untouched
@@ -286,14 +286,14 @@ describe("registry", () => {
       const shared = new Registry<string>();
       shared.add("k", "permanent");
 
-      class A extends Plugin {
+      class A {
         setup() {
           shared.use("k", "from-A", { force: true });
         }
       }
 
-      const manager = new PluginManager({});
-      manager.startPlugins([A]);
+      const manager = new Scope({});
+      manager.provide([A]);
       expect(shared.get("k")).toBe("from-A");
 
       // On destroy the key is removed entirely (no restore of the previous value).
@@ -305,14 +305,14 @@ describe("registry", () => {
       const shared = new Registry<{ id: string; v: number }>();
       shared.addById({ id: "x", v: 1 });
 
-      class A extends Plugin {
+      class A {
         setup() {
           shared.useById({ id: "x", v: 2 }, { force: true });
         }
       }
 
-      const manager = new PluginManager({});
-      manager.startPlugins([A]);
+      const manager = new Scope({});
+      manager.provide([A]);
       expect(shared.get("x").v).toBe(2);
 
       manager.destroy();
@@ -322,21 +322,21 @@ describe("registry", () => {
     test("is chainable", () => {
       const shared = new Registry<string>();
 
-      class A extends Plugin {
+      class A {
         setup() {
           shared.use("a", "1").use("b", "2");
         }
       }
 
-      const manager = new PluginManager({});
-      manager.startPlugins([A]);
+      const manager = new Scope({});
+      manager.provide([A]);
       expect(shared.items()).toEqual(["1", "2"]);
     });
 
     test("respects sequence option", () => {
       const shared = new Registry<string>();
 
-      class A extends Plugin {
+      class A {
         setup() {
           shared.use("a", "a", { sequence: 100 });
           shared.use("b", "b", { sequence: 10 });
@@ -344,8 +344,8 @@ describe("registry", () => {
         }
       }
 
-      const manager = new PluginManager({});
-      manager.startPlugins([A]);
+      const manager = new Scope({});
+      manager.provide([A]);
       expect(shared.items()).toEqual(["b", "c", "a"]);
     });
 
@@ -354,24 +354,24 @@ describe("registry", () => {
       // A's destroy must NOT delete B's entry.
       const shared = new Registry<string>();
 
-      class A extends Plugin {
+      class A {
         setup() {
           shared.use("k", "from-A");
         }
       }
-      class B extends Plugin {
+      class B {
         setup() {
           shared.use("k", "from-B", { force: true });
         }
       }
 
       const app = {};
-      const mA = new PluginManager(app);
-      mA.startPlugins([A]);
+      const mA = new Scope(app);
+      mA.provide([A]);
       expect(shared.get("k")).toBe("from-A");
 
-      const mB = new PluginManager(app);
-      mB.startPlugins([B]);
+      const mB = new Scope(app);
+      mB.provide([B]);
       expect(shared.get("k")).toBe("from-B");
 
       mA.destroy();
@@ -385,14 +385,14 @@ describe("registry", () => {
     test("useById() adds and removes", () => {
       const shared = new Registry<{ id: string; value: number }>();
 
-      class A extends Plugin {
+      class A {
         setup() {
           shared.useById({ id: "x", value: 42 });
         }
       }
 
-      const manager = new PluginManager({});
-      manager.startPlugins([A]);
+      const manager = new Scope({});
+      manager.provide([A]);
       expect(shared.get("x")).toEqual({ id: "x", value: 42 });
 
       manager.destroy();
@@ -402,14 +402,14 @@ describe("registry", () => {
     test("useById() throws when item has no id", () => {
       const registry = new Registry<{ id: string }>({ name: "reg" });
 
-      class A extends Plugin {
+      class A {
         setup() {
           registry.useById({ id: "" });
         }
       }
 
-      const manager = new PluginManager({});
-      expect(() => manager.startPlugins([A])).toThrow("Item should have an id key");
+      const manager = new Scope({});
+      expect(() => manager.provide([A])).toThrow("Item should have an id key");
     });
   });
 });

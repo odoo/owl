@@ -1,4 +1,4 @@
-import { App, Component, mount, proxy, signal, useProps, xml } from "../../src";
+import { App, mount, proxy, signal, useProps, xml } from "../../src";
 import { isDirectChildOf, makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -11,7 +11,7 @@ beforeEach(() => {
 
 describe("t-call", () => {
   test("dynamic t-call", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`
           <t t-call="{{this.current.template}}">
             owl
@@ -34,12 +34,12 @@ describe("t-call", () => {
   });
 
   test("sub components in two t-calls", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.props.val"/></span>`;
       props = useProps();
     }
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`
           <t t-if="this.state.val===1">
             <t t-call="sub"/>
@@ -62,7 +62,7 @@ describe("t-call", () => {
     let parent: any;
 
     const subTemplate = xml`<p t-on-click="this.update">lucas</p>`;
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div><t t-call="${subTemplate}"/><t t-out="this.counter"/></div>`;
       counter = 0;
@@ -85,7 +85,7 @@ describe("t-call", () => {
     let parent: any;
 
     const subTemplate = xml`<p t-on-click="() => this.update()">lucas</p>`;
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div><t t-call="{{'${subTemplate}'}}"/><t t-out="this.counter"/></div>`;
       counter = 0;
@@ -107,13 +107,13 @@ describe("t-call", () => {
   test("parent is set within t-call", async () => {
     const sub = xml`<Child/>`;
     let child: any = null;
-    class Child extends Component {
+    class Child {
       static template = xml`<span>lucas</span>`;
       setup() {
         child = this;
       }
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<div><t t-call="${sub}"/></div>`;
     }
@@ -126,11 +126,11 @@ describe("t-call", () => {
   test("t-call in t-foreach and children component", async () => {
     const sub = xml`<Child val="val"/>`;
 
-    class Child extends Component {
+    class Child {
       static template = xml`<span><t t-out="this.props.val"/></span>`;
       props = useProps();
     }
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`
         <div>
@@ -149,14 +149,14 @@ describe("t-call", () => {
 
     let child: any = null;
 
-    class Child extends Component {
+    class Child {
       setup() {
         child = this;
       }
       static template = xml`<span>lucas</span>`;
     }
 
-    class Parent extends Component {
+    class Parent {
       static components = { Child };
       static template = xml`<t t-call="${sub}"/>`;
     }
@@ -172,7 +172,7 @@ describe("t-call", () => {
 
     let value: any = null;
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><t t-call="${sub}"/></div>`;
       update(a: any) {
         expect(this).toBe(parent);
@@ -188,7 +188,7 @@ describe("t-call", () => {
 
   test("dynamic t-call: key is propagated", async () => {
     let childId = 0;
-    class Child extends Component {
+    class Child {
       static template = xml`<div t-att-id="this.id" />`;
       id: any;
       setup() {
@@ -197,7 +197,7 @@ describe("t-call", () => {
     }
     const sub = xml`<Child />`;
 
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Child /><t t-call="{{ this.sub }}"/>`;
       static components = { Child };
 
@@ -211,7 +211,7 @@ describe("t-call", () => {
 
   test("recursive t-call binding this -- static t-call", async () => {
     let clickCount = 0;
-    class Parent extends Component {
+    class Parent {
       onClicked?: Function;
       setup() {
         const instance = this;
@@ -246,7 +246,7 @@ describe("t-call", () => {
   });
 
   test("t-call with t-call-context, simple use", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`
           <t t-call="someTemplate" t-call-context="this.subctx"/>`;
 
@@ -256,19 +256,19 @@ describe("t-call", () => {
     await mount(Root, fixture, {
       templates: `
         <templates>
-          <t t-name="someTemplate"><t t-out="aab"/><t t-out="lpe"/></t>
+          <t t-name="someTemplate"><t t-out="this.aab"/><t t-out="this.lpe"/></t>
         </templates>`,
     });
     expect(fixture.innerHTML).toBe("aaronlucas");
   });
 
   test("t-call with t-call-context and subcomponent", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`child<t t-out="this.props.name"/>`;
       props = useProps();
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml`
           <t t-call="someTemplate" t-call-context="this.subctx"/>`;
 
@@ -281,8 +281,8 @@ describe("t-call", () => {
       templates: `
         <templates>
           <t t-name="someTemplate">
-            <Child name="aab"/>
-            <Child name="lpe"/>
+            <Child name="this.aab"/>
+            <Child name="this.lpe"/>
           </t>
         </templates>`,
     });
@@ -290,12 +290,12 @@ describe("t-call", () => {
   });
 
   test("t-call with t-call-context and subcomponent, in dev mode", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`child<t t-out="this.props.name"/>`;
       props = useProps(["name"]);
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml`
           <t t-call="someTemplate" t-call-context="this.subctx"/>`;
 
@@ -309,8 +309,8 @@ describe("t-call", () => {
       templates: `
         <templates>
           <t t-name="someTemplate">
-            <Child name="aab"/>
-            <Child name="lpe"/>
+            <Child name="this.aab"/>
+            <Child name="this.lpe"/>
           </t>
         </templates>`,
     });
@@ -319,7 +319,7 @@ describe("t-call", () => {
 
   test("t-call-context: ComponentNode is not looked up in the context", async () => {
     let child: any;
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"/>`;
       props = useProps();
       myRef = signal<any>(null);
@@ -329,7 +329,7 @@ describe("t-call", () => {
       }
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml`
           <t t-call="someTemplate" t-call-context="{method: function(){}, myRef: this.myRef, myRef2: this.myRef2}"/>`;
       static components = { Child };
@@ -346,9 +346,9 @@ describe("t-call", () => {
       templates: `
         <templates>
           <t t-name="someTemplate">
-            <div t-ref="myRef">outside slot</div>
-            <Child prop.bind="method">
-              <div t-ref="myRef2">I'm the default slot</div>
+            <div t-ref="this.myRef">outside slot</div>
+            <Child prop.bind="this.method">
+              <div t-ref="this.myRef2">I'm the default slot</div>
               <t t-set="test" t-value="3"/>
               <div t-out="test"/>
             </Child>
@@ -363,13 +363,13 @@ describe("t-call", () => {
   });
 
   test("t-call-context: slots don't make component available again when context is captured", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<t t-call-slot="default"/>`;
       props = useProps();
     }
 
-    class Root extends Component {
-      static template = xml`<t t-call="template" t-call-context="{ this: {} }"/>`;
+    class Root {
+      static template = xml`<t t-call="template" t-call-context="{}"/>`;
       static components = { Child };
       someValue = "Hello";
     }
@@ -390,7 +390,7 @@ describe("t-call", () => {
   });
 
   test("t-call-context: this is not available inside t-call-context", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-call="someTemplate" t-call-context="{}"/>`;
     }
 
@@ -398,34 +398,19 @@ describe("t-call", () => {
       templates: `
         <templates>
           <t t-name="someTemplate">
-            <t t-out="typeof this"/>
+            <t t-out="Object.keys(this)"/>
           </t>
         </templates>`,
     });
-    expect(fixture.innerHTML).toBe("undefined");
-  });
-
-  test("t-call-context: this can be given in the object", async () => {
-    class Root extends Component {
-      static template = xml`<t t-call="someTemplate" t-call-context="{ this, label: 'value' }"/>`;
-      name = "root";
-    }
-
-    await mount(Root, fixture, {
-      templates: `
-        <templates>
-          <t t-name="someTemplate"><t t-out="this.name"/>: <t t-out="label"/></t>
-        </templates>`,
-    });
-    expect(fixture.innerHTML).toBe("root: value");
+    expect(fixture.innerHTML).toBe("");
   });
 
   test("dynamic t-call with same sub component", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`child`;
     }
 
-    class Root extends Component {
+    class Root {
       static template = xml`
         <t t-out="this.current.template"/>
         <t t-call="{{this.current.template}}"/>`;
@@ -448,7 +433,7 @@ describe("t-call", () => {
   });
 
   test("t-call and t-out", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`<t t-call="a"/>`;
     }
     await mount(Root, fixture, {
@@ -461,7 +446,7 @@ describe("t-call", () => {
   });
 
   test("t-set inside t-call are not evaluated before being rendered", async () => {
-    class Root extends Component {
+    class Root {
       static template = xml`
         <t t-call="a">
           <t t-out="v"/>
@@ -486,7 +471,7 @@ describe("t-call", () => {
 
   test("body content is not evaluated if callee does not use t-out='0'", async () => {
     let evalCount = 0;
-    class Root extends Component {
+    class Root {
       static template = xml`
         <t t-call="noZero">
           <t t-out="this.sideEffect()"/>
@@ -505,14 +490,13 @@ describe("t-call", () => {
     expect(evalCount).toBe(0);
     expect(fixture.innerHTML).toBe("<span>no zero here</span>");
   });
-
   test("a component in a t-call body and one of the sub-template", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<i><t t-out="this.props.v"/></i>`;
       props = useProps(["v"]);
     }
     const sub = xml`<b><Child v="'A'"/><t t-out="0"/></b>`;
-    class Parent extends Component {
+    class Parent {
       static template = xml`<div><t t-call="${sub}"><Child v="'B'"/></t></div>`;
       static components = { Child };
     }
@@ -521,12 +505,12 @@ describe("t-call", () => {
   });
 
   test("a t-call body in a loop of a sub-template called in a loop", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<i><t t-out="this.props.v"/></i>`;
       props = useProps(["v"]);
     }
     const sub = xml`<t t-foreach="[1]" t-as="j" t-key="j"><t t-out="0"/></t>`;
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <div>
           <t t-foreach="[1, 2]" t-as="i" t-key="i">
@@ -540,17 +524,17 @@ describe("t-call", () => {
   });
 
   test("a slot in a loop of a sub-template called in a loop", async () => {
-    class Child extends Component {
+    class Child {
       static template = xml`<i>child</i>`;
     }
     const sub = xml`<t t-foreach="[1]" t-as="j" t-key="j"><t t-call-slot="default"/></t>`;
-    class Slotter extends Component {
+    class Slotter {
       static template = xml`
         <div>
           <t t-foreach="[1, 2]" t-as="i" t-key="i"><t t-call="${sub}"/></t>
         </div>`;
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`<Slotter><Child/></Slotter>`;
       static components = { Child, Slotter };
     }

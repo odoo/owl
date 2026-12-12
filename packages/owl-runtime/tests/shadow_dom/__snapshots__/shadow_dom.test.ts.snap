@@ -3,13 +3,14 @@
 exports[`shadow_dom > can bind event handler 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].add, ctx, ev);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -17,11 +18,11 @@ exports[`shadow_dom > can bind event handler 1`] = `
 exports[`shadow_dom > can mount app 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["class","my-div"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -29,11 +30,11 @@ exports[`shadow_dom > can mount app 1`] = `
 exports[`shadow_dom > can mount app in closed shadow dom 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["class","my-div"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -41,11 +42,11 @@ exports[`shadow_dom > can mount app in closed shadow dom 1`] = `
 exports[`shadow_dom > can mount app inside a shadow child element 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["class","my-div"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -53,11 +54,11 @@ exports[`shadow_dom > can mount app inside a shadow child element 1`] = `
 exports[`shadow_dom > can mount app inside an element in a shadow root inside an iframe 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["class","my-div"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -65,12 +66,12 @@ exports[`shadow_dom > can mount app inside an element in a shadow root inside an
 exports[`shadow_dom > ref 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","my-div"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef } = helpers;
+  const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].div, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].div));
+    return el1;
   }
 }"
 `;

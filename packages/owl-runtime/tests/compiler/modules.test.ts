@@ -6,12 +6,18 @@ import { makeTestFixture, nextTick } from "../helpers";
 test("the compiler imports only the helpers used by each module", () => {
   const code = compileModule({ Button: '<button t-on-click="() => this.click()"/>' });
   expect(code.split("\n")[0]).toBe(
-    'import { createBlock, eventSetters } from "@odoo/owl-runtime/internal";'
+    'import { cloneTemplate, createEventHandler } from "@odoo/owl-runtime/internal";'
   );
   expect(code).not.toContain("block-handler-");
   expect(code).not.toContain("new Function");
   const text = compileModule({ Title: "Title" });
   expect(text.split("\n")[0]).toBe('import { text } from "@odoo/owl-runtime/internal";');
+});
+
+test("literal text containing __globals__ keeps its clone factory outside the render function", () => {
+  const code = compileModule({ Label: "<p>__globals__</p>" });
+  expect(code).toContain('cloneTemplate(["p",null,["__globals__"]])');
+  expect(code).not.toContain("node.app.globalValues");
 });
 
 test("inline templates compile once per app and keep interpolated calls local", async () => {

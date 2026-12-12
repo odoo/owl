@@ -3,13 +3,13 @@
 exports[`t-call (template calling) > basic caller 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callTemplate("_basic-callee", this, ctx, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -17,11 +17,11 @@ exports[`t-call (template calling) > basic caller 1`] = `
 exports[`t-call (template calling) > basic caller 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["ok"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["ok"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -40,11 +40,11 @@ exports[`t-call (template calling) > basic caller, no parent node 1`] = `
 exports[`t-call (template calling) > basic caller, no parent node 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["ok"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["ok"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -52,22 +52,22 @@ exports[`t-call (template calling) > basic caller, no parent node 2`] = `
 exports[`t-call (template calling) > call with several sub nodes on same line 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, multi, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["hey"]]);
-  const block3 = createBlock(["span",null,["yay"]]);
+  const { cloneTemplate, insert, text, multi, callCtx, callTemplate } = helpers;
+  const clone2 = cloneTemplate(["span",null,["hey"]]);
+  const clone3 = cloneTemplate(["span",null,["yay"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {}, () => {
-    const b2 = block2();
+    const el2 = clone2();
     const c1 = text(\` \`);
-    const b3 = block3();
-    const c2 = multi([b2, c1, b3]);
+    const el3 = clone3();
+    const c2 = multi([el2, c1, el3]);
     return c2;
   });
     const c3 = callTemplate("sub", this, ctx1, node);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -75,13 +75,13 @@ exports[`t-call (template calling) > call with several sub nodes on same line 1`
 exports[`t-call (template calling) > call with several sub nodes on same line 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callZero } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -89,22 +89,22 @@ exports[`t-call (template calling) > call with several sub nodes on same line 2`
 exports[`t-call (template calling) > cascading t-call t-out='0' 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, multi, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["hey"]]);
-  const block3 = createBlock(["span",null,["yay"]]);
+  const { cloneTemplate, insert, text, multi, callCtx, callTemplate } = helpers;
+  const clone2 = cloneTemplate(["span",null,["hey"]]);
+  const clone3 = cloneTemplate(["span",null,["yay"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {}, () => {
-    const b2 = block2();
+    const el2 = clone2();
     const c1 = text(\` \`);
-    const b3 = block3();
-    const c2 = multi([b2, c1, b3]);
+    const el3 = clone3();
+    const c2 = multi([el2, c1, el3]);
     return c2;
   });
     const c3 = callTemplate("subTemplate", this, ctx1, node);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -112,20 +112,20 @@ exports[`t-call (template calling) > cascading t-call t-out='0' 1`] = `
 exports[`t-call (template calling) > cascading t-call t-out='0' 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, multi, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["cascade 0"]]);
+  const { cloneTemplate, insert, callZero, multi, callCtx, callTemplate } = helpers;
+  const clone2 = cloneTemplate(["span",null,["cascade 0"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {}, () => {
-    const b2 = block2();
+    const el2 = clone2();
     const c1 = callZero(ctx);
-    const c2 = multi([b2, c1]);
+    const c2 = multi([el2, c1]);
     return c2;
   });
     const c3 = callTemplate("subSubTemplate", this, ctx1, node);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -133,20 +133,20 @@ exports[`t-call (template calling) > cascading t-call t-out='0' 2`] = `
 exports[`t-call (template calling) > cascading t-call t-out='0' 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, multi, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["cascade 1"]]);
+  const { cloneTemplate, insert, callZero, multi, callCtx, callTemplate } = helpers;
+  const clone2 = cloneTemplate(["span",null,["cascade 1"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {}, () => {
-    const b2 = block2();
+    const el2 = clone2();
     const c1 = callZero(ctx);
-    const c2 = multi([b2, c1]);
+    const c2 = multi([el2, c1]);
     return c2;
   });
     const c3 = callTemplate("finalTemplate", this, ctx1, node);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -154,13 +154,14 @@ exports[`t-call (template calling) > cascading t-call t-out='0' 3`] = `
 exports[`t-call (template calling) > cascading t-call t-out='0' 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["span",null,["cascade 2"]],""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, callZero } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["span",null,["cascade 2"]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -168,15 +169,15 @@ exports[`t-call (template calling) > cascading t-call t-out='0' 4`] = `
 exports[`t-call (template calling) > cascading t-call t-out='0', without external divs 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, multi, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["hey"]]);
-  const block2 = createBlock(["span",null,["yay"]]);
+  const { cloneTemplate, text, multi, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["hey"]]);
+  const clone2 = cloneTemplate(["span",null,["yay"]]);
   return function template(ctx, node) {
     const ctx1 = callCtx(ctx, {}, () => {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = text(\` \`);
-    const b2 = block2();
-    const c2 = multi([b1, c1, b2]);
+    const el2 = clone2();
+    const c2 = multi([el1, c1, el2]);
     return c2;
   });
     const c3 = callTemplate("subTemplate", this, ctx1, node);
@@ -188,13 +189,13 @@ exports[`t-call (template calling) > cascading t-call t-out='0', without externa
 exports[`t-call (template calling) > cascading t-call t-out='0', without external divs 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, multi, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["cascade 0"]]);
+  const { cloneTemplate, callZero, multi, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["cascade 0"]]);
   return function template(ctx, node) {
     const ctx1 = callCtx(ctx, {}, () => {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callZero(ctx);
-    const c2 = multi([b1, c1]);
+    const c2 = multi([el1, c1]);
     return c2;
   });
     const c3 = callTemplate("subSubTemplate", this, ctx1, node);
@@ -206,13 +207,13 @@ exports[`t-call (template calling) > cascading t-call t-out='0', without externa
 exports[`t-call (template calling) > cascading t-call t-out='0', without external divs 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, multi, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["cascade 1"]]);
+  const { cloneTemplate, callZero, multi, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["cascade 1"]]);
   return function template(ctx, node) {
     const ctx1 = callCtx(ctx, {}, () => {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callZero(ctx);
-    const c2 = multi([b1, c1]);
+    const c2 = multi([el1, c1]);
     return c2;
   });
     const c3 = callTemplate("finalTemplate", this, ctx1, node);
@@ -224,12 +225,12 @@ exports[`t-call (template calling) > cascading t-call t-out='0', without externa
 exports[`t-call (template calling) > cascading t-call t-out='0', without external divs 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, multi, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["cascade 2"]]);
+  const { cloneTemplate, callZero, multi } = helpers;
+  const clone1 = cloneTemplate(["span",null,["cascade 2"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callZero(ctx);
-    const c2 = multi([b1, c1]);
+    const c2 = multi([el1, c1]);
     return c2;
   }
 }"
@@ -238,14 +239,14 @@ exports[`t-call (template calling) > cascading t-call t-out='0', without externa
 exports[`t-call (template calling) > dynamic t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, keyed, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callCtx, callTemplate, keyed } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {val: () => (ctx['val'])}, null);
     const c1 = keyed(() => (ctx['template']), (name) => callTemplate(name, this, ctx1, node));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -253,13 +254,14 @@ exports[`t-call (template calling) > dynamic t-call 1`] = `
 exports[`t-call (template calling) > dynamic t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['val']))];
-  const block1 = createBlock(["foo",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["foo",null,[""]]);
+  const binding1 = output((ctx) => (ctx['val']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -267,13 +269,14 @@ exports[`t-call (template calling) > dynamic t-call 2`] = `
 exports[`t-call (template calling) > dynamic t-call 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['val']))];
-  const block1 = createBlock(["bar",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["bar",null,[""]]);
+  const binding1 = output((ctx) => (ctx['val']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -281,16 +284,16 @@ exports[`t-call (template calling) > dynamic t-call 3`] = `
 exports[`t-call (template calling) > inherit context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, tset, insert, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`foo\`, () => (1));
     const ctx2 = tset(ctx1, \`bar\`, () => (2));
     const ctx3 = callCtx(ctx2, {bar: () => (ctx2['bar'])}, null);
     const c1 = callTemplate("sub", this, ctx3, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -311,13 +314,13 @@ exports[`t-call (template calling) > inherit context 2`] = `
 exports[`t-call (template calling) > nested t-calls with magic variable 0 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["p",null,["Some content..."]]);
+  const { cloneTemplate, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["p",null,["Some content..."]]);
   return function template(ctx, node) {
     const ctx2 = callCtx(ctx, {}, () => {
     const ctx1 = callCtx(ctx, {}, () => {
-      const b1 = block1();
-      return b1;
+      const el1 = clone1();
+      return el1;
     });
     const c1 = callTemplate("grandchild", this, ctx1, node);
     return c1;
@@ -355,16 +358,17 @@ exports[`t-call (template calling) > nested t-calls with magic variable 0 3`] = 
 exports[`t-call (template calling) > recursive template, part 1 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["span",null,["hey"]],""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, callTemplate, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["span",null,["hey"]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c2 = toggle(() => (false) ? 0 : -1, [() => {
     const c1 = callTemplate("recursive", this, ctx, node);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -372,14 +376,14 @@ exports[`t-call (template calling) > recursive template, part 1 1`] = `
 exports[`t-call (template calling) > recursive template, part 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {node: () => (ctx['root'])}, null);
     const c1 = callTemplate("nodeTemplate", this, ctx1, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -387,19 +391,22 @@ exports[`t-call (template calling) > recursive template, part 2 1`] = `
 exports[`t-call (template calling) > recursive template, part 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, list, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['node'].val))];
-  const block1 = createBlock(["div",null,[["p",null,[""]],""]], 3, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, callCtx, callTemplate, list } = helpers;
+  const binding1 = output((ctx) => (ctx['node'].val));
+  const clone1 = cloneTemplate(["div",null,[["p",null,[""]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_0.nextSibling;
+    bind(el1_1, ctx, binding1);
     const c2 = list(() => (ctx['node'].children||[]), ctx, \`subtree\`, (ctx1) => (ctx1['subtree_index']), 0, (ctx1) => {
     const ctx2 = callCtx(ctx1, {node: () => (ctx1['subtree'])}, null);
     const c1 = callTemplate("nodeTemplate", this, ctx2, node);
     return c1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_2);
+    return el1;
   }
 }"
 `;
@@ -407,14 +414,14 @@ exports[`t-call (template calling) > recursive template, part 2 2`] = `
 exports[`t-call (template calling) > recursive template, part 3 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {node: () => (ctx['root'])}, null);
     const c1 = callTemplate("nodeTemplate", this, ctx1, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -422,19 +429,22 @@ exports[`t-call (template calling) > recursive template, part 3 1`] = `
 exports[`t-call (template calling) > recursive template, part 3 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, list, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['node'].val))];
-  const block1 = createBlock(["div",null,[["p",null,[""]],""]], 3, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, callCtx, callTemplate, list } = helpers;
+  const binding1 = output((ctx) => (ctx['node'].val));
+  const clone1 = cloneTemplate(["div",null,[["p",null,[""]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_0.nextSibling;
+    bind(el1_1, ctx, binding1);
     const c2 = list(() => (ctx['node'].children||[]), ctx, \`subtree\`, (ctx1) => (ctx1['subtree_index']), 0, (ctx1) => {
     const ctx2 = callCtx(ctx1, {node: () => (ctx1['subtree'])}, null);
     const c1 = callTemplate("nodeTemplate", this, ctx2, node);
     return c1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_2);
+    return el1;
   }
 }"
 `;
@@ -442,14 +452,14 @@ exports[`t-call (template calling) > recursive template, part 3 2`] = `
 exports[`t-call (template calling) > recursive template, part 4: with t-set recursive index 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {recursive_idx: () => (1), node: () => (ctx['root'])}, null);
     const c1 = callTemplate("nodeTemplate", this, ctx1, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -457,20 +467,24 @@ exports[`t-call (template calling) > recursive template, part 4: with t-set recu
 exports[`t-call (template calling) > recursive template, part 4: with t-set recursive index 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callCtx, callTemplate, list, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['node'].val)), (b, ctx1) => b.set(1, (ctx1['recursive_idx']))];
-  const block1 = createBlock(["div",null,[["p",null,[""," ",""]],""]], 4, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = r[1].nextSibling.nextSibling; r[3] = n1.nextSibling; }, [[1], [2]], [[0,3]]);
+  const { cloneTemplate, tset, output, bindGroup, insert, callCtx, callTemplate, list } = helpers;
+  const binding1 = [output((ctx1) => (ctx1['node'].val)), output((ctx1) => (ctx1['recursive_idx']))];
+  const clone1 = cloneTemplate(["div",null,[["p",null,[""," ",""]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_1.nextSibling.nextSibling;
+    const el1_3 = el1_0.nextSibling;
     const ctx1 = tset(ctx, \`recursive_idx\`, () => (ctx['recursive_idx']+1));
-    b1.bindText(ctx1, texts1);
+    bindGroup([el1_1, el1_2], ctx1, binding1);
     const c2 = list(() => (ctx1['node'].children||[]), ctx1, \`subtree\`, (ctx2) => (ctx2['subtree_index']), 0, (ctx2) => {
     const ctx3 = callCtx(ctx2, {node: () => (ctx2['subtree']), recursive_idx: () => (ctx2['recursive_idx'])}, null);
     const c1 = callTemplate("nodeTemplate", this, ctx3, node);
     return c1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_3);
+    return el1;
   }
 }"
 `;
@@ -591,20 +605,21 @@ exports[`t-call (template calling) > root t-call with body: t-out with default 2
 exports[`t-call (template calling) > scoped parameters 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, text, callCtx, callTemplate, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['foo']))];
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[2]], [[0,1]]);
+  const { cloneTemplate, insert, tset, text, callCtx, callTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
+  const binding1 = output((ctx) => (ctx['foo']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const ctx2 = callCtx(ctx, {}, () => {
     const ctx1 = tset(ctx, \`foo\`, () => (42));
     const c1 = text("");
     return c1;
   });
     const c2 = callTemplate("sub", this, ctx2, node);
-    b1.insert(0, c2);
-    b1.bindText(ctx, texts1);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -623,11 +638,12 @@ exports[`t-call (template calling) > scoped parameters 2`] = `
 exports[`t-call (template calling) > scoped parameters, part 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, out, callCtx, callTemplate, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['foo']))];
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[2]], [[0,1]]);
+  const { cloneTemplate, tset, insert, out, callCtx, callTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
+  const binding1 = output((ctx1) => (ctx1['foo']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const ctx1 = tset(ctx, \`foo\`, () => (11));
     const ctx3 = callCtx(ctx1, {foo: () => (43)}, () => {
     const ctx2 = tset(ctx1, \`foo\`, () => (42));
@@ -635,9 +651,9 @@ exports[`t-call (template calling) > scoped parameters, part 2 1`] = `
     return c1;
   });
     const c2 = callTemplate("sub", this, ctx3, node);
-    b1.insert(0, c2);
-    b1.bindText(ctx1, texts1);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -673,15 +689,17 @@ exports[`t-call (template calling) > t-call and translation contexts 1`] = `
 exports[`t-call (template calling) > t-call and translation contexts 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['title']))];
-  const block1 = createBlock(["span",["title","title"],["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, callZero } = helpers;
+  const binding1 = output((ctx) => (ctx['title']));
+  const clone1 = cloneTemplate(["span",["title","title"],["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bind(el1_0, ctx, binding1);
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -704,15 +722,17 @@ exports[`t-call (template calling) > t-call and translation contexts, variation 
 exports[`t-call (template calling) > t-call and translation contexts, variation 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['title']))];
-  const block1 = createBlock(["span",["title","title"],["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, callZero } = helpers;
+  const binding1 = output((ctx) => (ctx['title']));
+  const clone1 = cloneTemplate(["span",["title","title"],["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bind(el1_0, ctx, binding1);
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -732,13 +752,15 @@ exports[`t-call (template calling) > t-call with attributes 1`] = `
 exports[`t-call (template calling) > t-call with attributes 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['v1'])), (b, ctx) => b.set(1, (ctx['v2']))];
-  const block1 = createBlock(["span",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["span",null,["",""]]);
+  const binding1 = [output((ctx) => (ctx['v1'])), output((ctx) => (ctx['v2']))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bindGroup([el1_0, el1_1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -758,13 +780,17 @@ exports[`t-call (template calling) > t-call with attributes and t-call-context 1
 exports[`t-call (template calling) > t-call with attributes and t-call-context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['v1'])), (b, ctx) => b.set(1, (ctx['v2'])), (b, ctx) => b.set(2, (ctx['this'].v3)), (b, ctx) => b.set(3, (ctx['this'].v4))];
-  const block1 = createBlock(["span",null,["","","",""]], 4, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; r[2] = r[1].nextSibling; r[3] = r[2].nextSibling; }, [[0], [1], [2], [3]]);
+  const { cloneTemplate, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["span",null,["","","",""]]);
+  const binding1 = [output((ctx) => (ctx['v1'])), output((ctx) => (ctx['v2'])), output((ctx) => (ctx['this'].v3)), output((ctx) => (ctx['this'].v4))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    const el1_2 = el1_1.nextSibling;
+    const el1_3 = el1_2.nextSibling;
+    bindGroup([el1_0, el1_1, el1_2, el1_3], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -787,15 +813,17 @@ exports[`t-call (template calling) > t-call with attributes and t-out='0' 1`] = 
 exports[`t-call (template calling) > t-call with attributes and t-out='0' 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['v_2']))];
-  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, callZero } = helpers;
+  const binding1 = output((ctx) => (ctx['v_2']));
+  const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bind(el1_0, ctx, binding1);
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -803,12 +831,12 @@ exports[`t-call (template calling) > t-call with attributes and t-out='0' 2`] = 
 exports[`t-call (template calling) > t-call with body content as root of a template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["p",null,["antony"]]);
+  const { cloneTemplate, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["p",null,["antony"]]);
   return function template(ctx, node) {
     const ctx1 = callCtx(ctx, {}, () => {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   });
     const c1 = callTemplate("antony", this, ctx1, node);
     return c1;
@@ -819,13 +847,13 @@ exports[`t-call (template calling) > t-call with body content as root of a templ
 exports[`t-call (template calling) > t-call with body content as root of a template 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const block1 = createBlock(["foo"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callZero } = helpers;
+  const clone1 = cloneTemplate(["foo"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -833,16 +861,16 @@ exports[`t-call (template calling) > t-call with body content as root of a templ
 exports[`t-call (template calling) > t-call with t-if 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['flag']) ? 0 : -1, [() => {
     const c1 = callTemplate("sub", this, ctx, node);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -850,11 +878,11 @@ exports[`t-call (template calling) > t-call with t-if 1`] = `
 exports[`t-call (template calling) > t-call with t-if 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["ok"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["ok"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -862,15 +890,15 @@ exports[`t-call (template calling) > t-call with t-if 2`] = `
 exports[`t-call (template calling) > t-call with t-set inside and body text content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, tset, insert, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`val\`, \`yip yip\`);
     const ctx2 = callCtx(ctx1, {val: () => (ctx1['val'])}, null);
     const c1 = callTemplate("sub", this, ctx2, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -878,13 +906,14 @@ exports[`t-call (template calling) > t-call with t-set inside and body text cont
 exports[`t-call (template calling) > t-call with t-set inside and body text content 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['val']))];
-  const block1 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["p",null,[""]]);
+  const binding1 = output((ctx) => (ctx['val']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -892,18 +921,18 @@ exports[`t-call (template calling) > t-call with t-set inside and body text cont
 exports[`t-call (template calling) > t-call with t-set inside and outside 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callCtx, callTemplate, list, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, tset, callCtx, callTemplate, list } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = list(() => (ctx['list']), ctx, \`v\`, (ctx1) => (ctx1['v_index']), 0, (ctx1) => {
     const ctx2 = tset(ctx1, \`val\`, () => (ctx1['v'].val));
     const ctx3 = callCtx(ctx2, {'val3': () => (ctx2['val']*3)}, null);
     const c1 = callTemplate("sub", this, ctx3, node);
     return c1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -911,13 +940,14 @@ exports[`t-call (template calling) > t-call with t-set inside and outside 1`] = 
 exports[`t-call (template calling) > t-call with t-set inside and outside 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['val3']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['val3']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -925,15 +955,15 @@ exports[`t-call (template calling) > t-call with t-set inside and outside 2`] = 
 exports[`t-call (template calling) > t-call with t-set inside and outside. 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, tset, insert, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["p"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`w\`, () => ('fromwrapper'));
     const ctx2 = callCtx(ctx1, {w: () => (ctx1['w']), list: () => (ctx1['list'])}, null);
     const c1 = callTemplate("main", this, ctx2, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -941,18 +971,18 @@ exports[`t-call (template calling) > t-call with t-set inside and outside. 2 1`]
 exports[`t-call (template calling) > t-call with t-set inside and outside. 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callCtx, callTemplate, list, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, tset, callCtx, callTemplate, list } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = list(() => (ctx['list']), ctx, \`v\`, (ctx1) => (ctx1['v_index']), 0, (ctx1) => {
     const ctx2 = tset(ctx1, \`val\`, () => (ctx1['v'].val));
     const ctx3 = callCtx(ctx2, {'val3': () => (ctx2['val']*3), w: () => (ctx2['w'])}, null);
     const c1 = callTemplate("sub", this, ctx3, node);
     return c1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -960,14 +990,15 @@ exports[`t-call (template calling) > t-call with t-set inside and outside. 2 2`]
 exports[`t-call (template calling) > t-call with t-set inside and outside. 2 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, multi, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['val3']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind, out, multi } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['val3']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
     const c1 = out(() => (ctx['w']));
-    const c2 = multi([b1, c1]);
+    const c2 = multi([el1, c1]);
     return c2;
   }
 }"
@@ -976,10 +1007,10 @@ exports[`t-call (template calling) > t-call with t-set inside and outside. 2 3`]
 exports[`t-call (template calling) > t-call, conditional and t-set in t-call body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callTemplate, text, callCtx, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, tset, insert, callTemplate, text, callCtx, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`v1\`, () => ('elif'));
     const c4 = toggle(() => (ctx1['v1']==='if') ? 0 : (ctx1['v1']==='elif') ? 1 : -1, [() => {
     const c1 = callTemplate("callee1", this, ctx1, node);
@@ -993,8 +1024,8 @@ exports[`t-call (template calling) > t-call, conditional and t-set in t-call bod
     const c3 = callTemplate("callee2", this, ctx3, node);
     return c3;
   }]);
-    b1.insert(0, c4);
-    return b1;
+    insert(c4, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1002,13 +1033,14 @@ exports[`t-call (template calling) > t-call, conditional and t-set in t-call bod
 exports[`t-call (template calling) > t-call, conditional and t-set in t-call body 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['v']))];
-  const block1 = createBlock(["div",null,["callee2 ",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,["callee2 ",""]]);
+  const binding1 = output((ctx) => (ctx['v']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1028,13 +1060,14 @@ exports[`t-call (template calling) > t-call-context 1`] = `
 exports[`t-call (template calling) > t-call-context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1058,13 +1091,15 @@ exports[`t-call (template calling) > t-call-context and value in body 1`] = `
 exports[`t-call (template calling) > t-call-context and value in body 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value1)), (b, ctx) => b.set(1, (ctx['this'].value2))];
-  const block1 = createBlock(["span",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["span",null,["",""]]);
+  const binding1 = [output((ctx) => (ctx['this'].value1)), output((ctx) => (ctx['this'].value2))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bindGroup([el1_0, el1_1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1072,14 +1107,14 @@ exports[`t-call (template calling) > t-call-context and value in body 2`] = `
 exports[`t-call (template calling) > t-out inside t-call, with t-set outside 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, tset, insert, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`v\`, \`Hi\`);
     const c1 = callTemplate("sub", this, ctx1, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1087,13 +1122,14 @@ exports[`t-call (template calling) > t-out inside t-call, with t-set outside 1`]
 exports[`t-call (template calling) > t-out inside t-call, with t-set outside 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['v']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['v']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1101,18 +1137,18 @@ exports[`t-call (template calling) > t-out inside t-call, with t-set outside 2`]
 exports[`t-call (template calling) > values set in body are in call context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, text, callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, tset, text, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx2 = callCtx(ctx, {foo: () => ('ok')}, () => {
     const ctx1 = tset(ctx, \`foo\`, () => ('ko'));
     const c1 = text("");
     return c1;
   });
     const c2 = callTemplate("sub", this, ctx2, node);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1146,11 +1182,11 @@ exports[`t-call (template calling) > with unused body 1`] = `
 exports[`t-call (template calling) > with unused body 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["ok"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["ok"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1174,11 +1210,11 @@ exports[`t-call (template calling) > with unused setbody 1`] = `
 exports[`t-call (template calling) > with unused setbody 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["ok"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["ok"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1201,13 +1237,13 @@ exports[`t-call (template calling) > with used body 1`] = `
 exports[`t-call (template calling) > with used body 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const block1 = createBlock(["h1"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callZero } = helpers;
+  const clone1 = cloneTemplate(["h1"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;

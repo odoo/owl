@@ -3,10 +3,10 @@
 exports[`t-key > t-foreach with t-key switch component position 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, component, list, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, keyed, component, list } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c3 = list(() => (ctx['this'].clist()), ctx, \`c\`, (ctx1) => (ctx1['c']), 15, (ctx1) => {
     const c2 = keyed(() => (ctx1['this'].key1()), () => {
       const c1 = component(this, ctx1, node, \`Child\`, () => ({key: ctx1['c']+ctx1['this'].key1()}));
@@ -14,8 +14,8 @@ exports[`t-key > t-foreach with t-key switch component position 1`] = `
     });
     return c2;
   }, false);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -23,13 +23,14 @@ exports[`t-key > t-foreach with t-key switch component position 1`] = `
 exports[`t-key > t-foreach with t-key switch component position 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.key));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -37,17 +38,17 @@ exports[`t-key > t-foreach with t-key switch component position 2`] = `
 exports[`t-key > t-key change on a component rendering an empty list 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, component, multi, createBlock } = helpers;
-  const block1 = createBlock(["button",null,["b"]]);
-  const block2 = createBlock(["span",null,["end"]]);
+  const { cloneTemplate, keyed, component, multi } = helpers;
+  const clone1 = cloneTemplate(["button",null,["b"]]);
+  const clone2 = cloneTemplate(["span",null,["end"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = keyed(() => (ctx['this'].key()), () => {
     const c1 = component(this, ctx, node, \`List\`, () => ({items: ctx['this'].items}));
     return c1;
   });
-    const b2 = block2();
-    const c3 = multi([b1, c2, b2]);
+    const el2 = clone2();
+    const c3 = multi([el1, c2, el2]);
     return c3;
   }
 }"
@@ -84,13 +85,14 @@ exports[`t-key > t-key on Component 1`] = `
 exports[`t-key > t-key on Component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.key));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -98,16 +100,16 @@ exports[`t-key > t-key on Component 2`] = `
 exports[`t-key > t-key on Component as a function 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, component, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, keyed, component } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = keyed(() => (ctx['this'].key), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key}));
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -115,13 +117,14 @@ exports[`t-key > t-key on Component as a function 1`] = `
 exports[`t-key > t-key on Component as a function 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.key));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -129,21 +132,22 @@ exports[`t-key > t-key on Component as a function 2`] = `
 exports[`t-key > t-key on multiple Components 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, component, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, keyed, component } = helpers;
+  const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c2 = keyed(() => (ctx['this'].key1()), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key1()}));
     return c1;
   });
-    b1.insert(0, c2);
+    insert(c2, el1, el1.firstChild);
     const c4 = keyed(() => (ctx['this'].key2()), () => {
     const c3 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key2()}));
     return c3;
   });
-    b1.insert(1, c4);
-    return b1;
+    insert(c4, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -151,13 +155,14 @@ exports[`t-key > t-key on multiple Components 1`] = `
 exports[`t-key > t-key on multiple Components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.key));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -165,17 +170,18 @@ exports[`t-key > t-key on multiple Components 2`] = `
 exports[`t-key > t-key on multiple Components with t-call 1 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const ctx1 = callCtx(ctx, {key: () => (ctx['this'].key1())}, null);
     const c1 = callTemplate("calledTemplate", this, ctx1, node);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const ctx2 = callCtx(ctx, {key: () => (ctx['this'].key2())}, null);
     const c2 = callTemplate("calledTemplate", this, ctx2, node);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -197,13 +203,14 @@ exports[`t-key > t-key on multiple Components with t-call 1 2`] = `
 exports[`t-key > t-key on multiple Components with t-call 1 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.key));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -211,14 +218,14 @@ exports[`t-key > t-key on multiple Components with t-call 1 3`] = `
 exports[`t-key > t-key on multiple Components with t-call 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callCtx, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {'key1': () => (ctx['this'].key1()), 'key2': () => (ctx['this'].key2())}, null);
     const c1 = callTemplate("calledTemplate", this, ctx1, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -245,13 +252,14 @@ exports[`t-key > t-key on multiple Components with t-call 2 2`] = `
 exports[`t-key > t-key on multiple Components with t-call 2 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.key));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;

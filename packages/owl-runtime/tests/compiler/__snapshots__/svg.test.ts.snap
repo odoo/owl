@@ -3,11 +3,11 @@
 exports[`properly support svg > add proper namespace to g tags 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["g",["xmlns","http://www.w3.org/2000/svg"],[["circle",["cx","50","cy","50","r","4","stroke","green","stroke-width","1","fill","yellow"]]," "],"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["g",["xmlns","http://www.w3.org/2000/svg"],[["circle",["cx","50","cy","50","r","4","stroke","green","stroke-width","1","fill","yellow"]]," "],"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -15,11 +15,11 @@ exports[`properly support svg > add proper namespace to g tags 1`] = `
 exports[`properly support svg > add proper namespace to svg 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg","width","100px","height","90px"],[["circle",["cx","50","cy","50","r","4","stroke","green","stroke-width","1","fill","yellow"]]," "],"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg","width","100px","height","90px"],[["circle",["cx","50","cy","50","r","4","stroke","green","stroke-width","1","fill","yellow"]]," "],"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -27,11 +27,11 @@ exports[`properly support svg > add proper namespace to svg 1`] = `
 exports[`properly support svg > namespace to g tags not added if already in svg namespace 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg"],[["g"]],"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],[["g"]],"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -39,11 +39,11 @@ exports[`properly support svg > namespace to g tags not added if already in svg 
 exports[`properly support svg > namespace to svg tags added even if already in svg namespace 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg"],[["svg"]],"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],[["svg"]],"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -51,20 +51,21 @@ exports[`properly support svg > namespace to svg tags added even if already in s
 exports[`properly support svg > svg creates new block if it is within html -- 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg"],[["polygon",["fill","#000000","points","0 0 4 4 8 0","transform","translate(5 7)"]],""],"http://www.w3.org/2000/svg"], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
-  const block3 = createBlock(["path",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate, insert, toggle } = helpers;
+  const clone3 = cloneTemplate(["path",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
+  const clone2 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],[["polygon",["fill","#000000","points","0 0 4 4 8 0","transform","translate(5 7)"]],""],"http://www.w3.org/2000/svg"]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    const b2 = block2();
+    const el1 = clone1();
+    const el2 = clone2();
+    const el2_0 = el2.firstChild.nextSibling;
     const c1 = toggle(() => (ctx['this'].hasPath) ? 0 : -1, [() => {
-    const b3 = block3();
-    return b3;
+    const el3 = clone3();
+    return el3;
   }]);
-    b2.insert(0, c1);
-    b1.insert(0, b2);
-    return b1;
+    insert(c1, el2, el2_0);
+    insert(el2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -72,14 +73,14 @@ exports[`properly support svg > svg creates new block if it is within html -- 2 
 exports[`properly support svg > svg creates new block if it is within html 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg"],[["polygon",["fill","#000000","points","0 0 4 4 8 0","transform","translate(5 7)"]]],"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate, insert } = helpers;
+  const clone2 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],[["polygon",["fill","#000000","points","0 0 4 4 8 0","transform","translate(5 7)"]]],"http://www.w3.org/2000/svg"]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    const b2 = block2();
-    b1.insert(0, b2);
-    return b1;
+    const el1 = clone1();
+    const el2 = clone2();
+    insert(el2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -87,13 +88,13 @@ exports[`properly support svg > svg creates new block if it is within html 1`] =
 exports[`properly support svg > svg namespace added to sub templates if root tag is path 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callTemplate("path", this, ctx, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -101,11 +102,11 @@ exports[`properly support svg > svg namespace added to sub templates if root tag
 exports[`properly support svg > svg namespace added to sub templates if root tag is path 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["path",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["path",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -113,17 +114,17 @@ exports[`properly support svg > svg namespace added to sub templates if root tag
 exports[`properly support svg > svg namespace added to sub-blocks 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { toggle, createBlock } = helpers;
-  const block1 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["path",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate, insert, toggle } = helpers;
+  const clone2 = cloneTemplate(["path",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
+  const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = toggle(() => (ctx['path']) ? 0 : -1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }]);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;

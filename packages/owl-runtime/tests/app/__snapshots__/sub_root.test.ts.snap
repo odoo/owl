@@ -20,13 +20,13 @@ exports[`destroy a subroot while another component is mounted in main app 1`] = 
 exports[`destroy a subroot while another component is mounted in main app 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, createRef, multi, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { text, cloneTemplate, createRef, bindRef, multi } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const c1 = text(\`a\`);
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].ref, node));
-    const c2 = multi([c1, b1]);
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].ref));
+    const c2 = multi([c1, el1]);
     return c2;
   }
 }"
@@ -68,11 +68,11 @@ exports[`subroot > can create a root in a setup function, then use a hook 1`] = 
 exports[`subroot > can mount subroot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["main app"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["main app"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -80,11 +80,11 @@ exports[`subroot > can mount subroot 1`] = `
 exports[`subroot > can mount subroot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["sub root"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["sub root"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -92,11 +92,11 @@ exports[`subroot > can mount subroot 2`] = `
 exports[`subroot > can mount subroot inside own dom 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["main app"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["main app"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -104,11 +104,11 @@ exports[`subroot > can mount subroot inside own dom 1`] = `
 exports[`subroot > can mount subroot inside own dom 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["sub root"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["sub root"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -116,11 +116,11 @@ exports[`subroot > can mount subroot inside own dom 2`] = `
 exports[`subroot > subcomponents can be destroyed, and it properly cleanup the subroots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["main app"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["main app"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -128,11 +128,11 @@ exports[`subroot > subcomponents can be destroyed, and it properly cleanup the s
 exports[`subroot > subcomponents can be destroyed, and it properly cleanup the subroots 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["sub root"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["sub root"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;

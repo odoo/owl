@@ -253,13 +253,14 @@ exports[`provided plugin data can suspend a child while setup stays synchronous 
 exports[`provided plugin data can suspend a child while setup stays synchronous 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].feature.text()))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].feature.text()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;

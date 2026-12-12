@@ -3,14 +3,13 @@
 exports[`attributes > changing a class with t-att-class (preexisting class 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","hoy"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","hoy"]]);
+  const binding1 = attribute((ctx) => (ctx['v']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['v']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -18,14 +17,13 @@ exports[`attributes > changing a class with t-att-class (preexisting class 1`] =
 exports[`attributes > changing a class with t-att-class 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['v']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['v']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -33,14 +31,13 @@ exports[`attributes > changing a class with t-att-class 1`] = `
 exports[`attributes > class and t-att-class should combine together 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","hello"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","hello"]]);
+  const binding1 = attribute((ctx) => (ctx['value']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['value']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -48,14 +45,13 @@ exports[`attributes > class and t-att-class should combine together 1`] = `
 exports[`attributes > class and t-attf-class with ternary operation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","hello"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","hello"]]);
+  const binding1 = attribute((ctx) => ((ctx['value']?'world':'')), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, (ctx['value']?'world':''));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -63,14 +59,13 @@ exports[`attributes > class and t-attf-class with ternary operation 1`] = `
 exports[`attributes > dynamic attribute evaluating to 0 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['value']), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['value']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -78,14 +73,13 @@ exports[`attributes > dynamic attribute evaluating to 0 1`] = `
 exports[`attributes > dynamic attribute falsy variable  1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['value']), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['value']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -93,14 +87,13 @@ exports[`attributes > dynamic attribute falsy variable  1`] = `
 exports[`attributes > dynamic attribute with a dash 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("data-action-id")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['id']), createAttrUpdater("data-action-id"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['id']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -108,14 +101,13 @@ exports[`attributes > dynamic attribute with a dash 1`] = `
 exports[`attributes > dynamic attributes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => ('bar'), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, 'bar');
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -123,14 +115,13 @@ exports[`attributes > dynamic attributes 1`] = `
 exports[`attributes > dynamic attributes with backticks 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`bar\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`bar\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -138,14 +129,13 @@ exports[`attributes > dynamic attributes with backticks 1`] = `
 exports[`attributes > dynamic class attribute 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -153,14 +143,13 @@ exports[`attributes > dynamic class attribute 1`] = `
 exports[`attributes > dynamic class attribute evaluating to 0 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['value']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['value']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -168,14 +157,13 @@ exports[`attributes > dynamic class attribute evaluating to 0 1`] = `
 exports[`attributes > dynamic class attribute that starts and ends with a space 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -183,14 +171,13 @@ exports[`attributes > dynamic class attribute that starts and ends with a space 
 exports[`attributes > dynamic class attribute which is only a space 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -198,14 +185,13 @@ exports[`attributes > dynamic class attribute which is only a space 1`] = `
 exports[`attributes > dynamic class attribute with multiple consecutive spaces 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -213,14 +199,13 @@ exports[`attributes > dynamic class attribute with multiple consecutive spaces 1
 exports[`attributes > dynamic empty class attribute 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -228,14 +213,13 @@ exports[`attributes > dynamic empty class attribute 1`] = `
 exports[`attributes > dynamic formatted attributes with a dash 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("aria-label")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`Some text \${ctx['id']}\`), createAttrUpdater("aria-label"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`Some text \${ctx['id']}\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -243,14 +227,13 @@ exports[`attributes > dynamic formatted attributes with a dash 1`] = `
 exports[`attributes > dynamic null class attribute 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -258,14 +241,13 @@ exports[`attributes > dynamic null class attribute 1`] = `
 exports[`attributes > dynamic null generic attribute 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("thing")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), createAttrUpdater("thing"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -273,14 +255,13 @@ exports[`attributes > dynamic null generic attribute 1`] = `
 exports[`attributes > dynamic undefined class attribute 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -288,14 +269,13 @@ exports[`attributes > dynamic undefined class attribute 1`] = `
 exports[`attributes > dynamic undefined generic attribute 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("thing")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['c']), createAttrUpdater("thing"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['c']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -303,14 +283,13 @@ exports[`attributes > dynamic undefined generic attribute 1`] = `
 exports[`attributes > fixed variable 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['value']), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['value']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -318,14 +297,13 @@ exports[`attributes > fixed variable 1`] = `
 exports[`attributes > format expression 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => ((ctx['value']+37)), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, (ctx['value']+37));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -333,14 +311,13 @@ exports[`attributes > format expression 1`] = `
 exports[`attributes > format literal 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`bar\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`bar\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -348,14 +325,13 @@ exports[`attributes > format literal 1`] = `
 exports[`attributes > format multiple 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`a \${ctx['value1']} is \${ctx['value2']} of \${ctx['value3']} ]\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`a \${ctx['value1']} is \${ctx['value2']} of \${ctx['value3']} ]\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -363,14 +339,13 @@ exports[`attributes > format multiple 1`] = `
 exports[`attributes > format value 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`b\${ctx['value']}r\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`b\${ctx['value']}r\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -378,15 +353,15 @@ exports[`attributes > format value 1`] = `
 exports[`attributes > from object variables set previously 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["span"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, tset, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["span"]]]);
+  const binding1 = attribute((ctx1) => (ctx1['o'].a), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`o\`, () => ({a:'b'}));
-    renderEffect(() => {
-      b1.set(0, ctx1['o'].a);
-    });
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -394,15 +369,14 @@ exports[`attributes > from object variables set previously 1`] = `
 exports[`attributes > from variables set previously (no external node) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { tset, cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["span"]);
+  const binding1 = attribute((ctx1) => (ctx1['abc']), setClass, updateClass);
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`abc\`, () => ('def'));
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx1['abc']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -410,15 +384,15 @@ exports[`attributes > from variables set previously (no external node) 1`] = `
 exports[`attributes > from variables set previously 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["span"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, tset, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["span"]]]);
+  const binding1 = attribute((ctx1) => (ctx1['abc']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`abc\`, () => ('def'));
-    renderEffect(() => {
-      b1.set(0, ctx1['abc']);
-    });
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -426,14 +400,13 @@ exports[`attributes > from variables set previously 1`] = `
 exports[`attributes > object 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, attrsSetter, attrsUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater]]);
+  const { cloneTemplate, attrsSetter, attrsUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['value']), attrsSetter, attrsUpdater);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['value']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -441,11 +414,11 @@ exports[`attributes > object 1`] = `
 exports[`attributes > static attributes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["foo","a","bar","b","baz","c"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["foo","a","bar","b","baz","c"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -453,11 +426,11 @@ exports[`attributes > static attributes 1`] = `
 exports[`attributes > static attributes on void elements 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["img",["src","/test.skip.jpg","alt","Test"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["img",["src","/test.skip.jpg","alt","Test"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -465,11 +438,11 @@ exports[`attributes > static attributes on void elements 1`] = `
 exports[`attributes > static attributes with backslash or backtick 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["foo","\\\\a","bar","\\\\n","baz","\`"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["foo","\\\\a","bar","\\\\n","baz","\`"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -477,11 +450,11 @@ exports[`attributes > static attributes with backslash or backtick 1`] = `
 exports[`attributes > static attributes with backticks 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["foo","\`bar\`"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["foo","\`bar\`"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -489,11 +462,11 @@ exports[`attributes > static attributes with backticks 1`] = `
 exports[`attributes > static attributes with dashes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["aria-label","Close"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["aria-label","Close"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -501,14 +474,13 @@ exports[`attributes > static attributes with dashes 1`] = `
 exports[`attributes > string interpolation, alternate syntax 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`b\${ctx['value']}r\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`b\${ctx['value']}r\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -516,14 +488,13 @@ exports[`attributes > string interpolation, alternate syntax 1`] = `
 exports[`attributes > t-att-class and class should combine together 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","hello"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","hello"]]);
+  const binding1 = attribute((ctx) => (ctx['value']), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['value']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -531,14 +502,13 @@ exports[`attributes > t-att-class and class should combine together 1`] = `
 exports[`attributes > t-att-class with multiple classes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => ({'a b c':ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {'a b c':ctx['value']});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -546,14 +516,13 @@ exports[`attributes > t-att-class with multiple classes 1`] = `
 exports[`attributes > t-att-class with multiple classes 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => ({['a b c']:ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {['a b c']:ctx['value']});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -561,14 +530,13 @@ exports[`attributes > t-att-class with multiple classes 2`] = `
 exports[`attributes > t-att-class with multiple classes 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => ({'a  b  c':ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {'a  b  c':ctx['value']});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -576,14 +544,13 @@ exports[`attributes > t-att-class with multiple classes 3`] = `
 exports[`attributes > t-att-class with multiple classes, some of which are duplicate 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => ({'a b c':ctx['value'],'a b d':!ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {'a b c':ctx['value'],'a b d':!ctx['value']});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -591,14 +558,13 @@ exports[`attributes > t-att-class with multiple classes, some of which are dupli
 exports[`attributes > t-att-class with object 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","static"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","static"]]);
+  const binding1 = attribute((ctx) => ({a:ctx['b'],c:ctx['d'],e:ctx['f']}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {a:ctx['b'],c:ctx['d'],e:ctx['f']});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -606,14 +572,13 @@ exports[`attributes > t-att-class with object 1`] = `
 exports[`attributes > t-att-class with object 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => ({' a ':ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {' a ':ctx['value']});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -621,14 +586,13 @@ exports[`attributes > t-att-class with object 2`] = `
 exports[`attributes > t-att-class with object 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => ({' ':ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {' ':ctx['value']});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -636,14 +600,13 @@ exports[`attributes > t-att-class with object 3`] = `
 exports[`attributes > t-attf-class 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`hello\`), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`hello\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -651,14 +614,13 @@ exports[`attributes > t-attf-class 1`] = `
 exports[`attributes > t-attf-class should combine with class 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","hello"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","hello"]]);
+  const binding1 = attribute((ctx) => (\`world\`), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`world\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -666,14 +628,13 @@ exports[`attributes > t-attf-class should combine with class 1`] = `
 exports[`attributes > t-attf-class with multiple classes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`hello \${ctx['word']}\`), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`hello \${ctx['word']}\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -681,14 +642,13 @@ exports[`attributes > t-attf-class with multiple classes 1`] = `
 exports[`attributes > t-attf-class with multiple classes separated by multiple spaces 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (\`hello  \${ctx['word']}\`), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, \`hello  \${ctx['word']}\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -696,14 +656,13 @@ exports[`attributes > t-attf-class with multiple classes separated by multiple s
 exports[`attributes > tuple literal 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, attrsSetter, attrsUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater]]);
+  const { cloneTemplate, attrsSetter, attrsUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (['foo','bar']), attrsSetter, attrsUpdater);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ['foo','bar']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -711,14 +670,13 @@ exports[`attributes > tuple literal 1`] = `
 exports[`attributes > tuple variable 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, attrsSetter, attrsUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater]]);
+  const { cloneTemplate, attrsSetter, attrsUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['value']), attrsSetter, attrsUpdater);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['value']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -726,11 +684,11 @@ exports[`attributes > tuple variable 1`] = `
 exports[`attributes > two classes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["class","a b"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["class","a b"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -738,15 +696,13 @@ exports[`attributes > two classes 1`] = `
 exports[`attributes > two dynamic attributes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")], [0, createAttrUpdater("bar")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = [attribute((ctx) => ('bar'), createAttrUpdater("foo")), attribute((ctx) => ('foo'), createAttrUpdater("bar"))];
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, 'bar');
-      b1.set(1, 'foo');
-    });
-    return b1;
+    const el1 = clone1();
+    bindGroup([el1, el1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -754,14 +710,13 @@ exports[`attributes > two dynamic attributes 1`] = `
 exports[`attributes > updating classes (with obj notation) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","hoy"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","hoy"]]);
+  const binding1 = attribute((ctx) => ({'a b':ctx['condition']}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {'a b':ctx['condition']});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -769,14 +724,13 @@ exports[`attributes > updating classes (with obj notation) 1`] = `
 exports[`attributes > various combinations of class, t-att-class, and t-att 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, attrsSetter, attrsUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater]]);
+  const { cloneTemplate, attrsSetter, attrsUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
+  const binding1 = attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {class:'a'});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -784,15 +738,13 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 1`] 
 exports[`attributes > various combinations of class, t-att-class, and t-att 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, attrsSetter, attrsUpdater, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater], [0, setClass, updateClass]]);
+  const { cloneTemplate, attrsSetter, attrsUpdater, setClass, updateClass, attribute, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
+  const binding1 = [attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((ctx) => ({'b':true}), setClass, updateClass)];
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {class:'a'});
-      b1.set(1, {'b':true});
-    });
-    return b1;
+    const el1 = clone1();
+    bindGroup([el1, el1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -800,15 +752,13 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 2`] 
 exports[`attributes > various combinations of class, t-att-class, and t-att 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, attrsSetter, attrsUpdater, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater], [0, setClass, updateClass]]);
+  const { cloneTemplate, attrsSetter, attrsUpdater, setClass, updateClass, attribute, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
+  const binding1 = [attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((ctx) => ({'b':true}), setClass, updateClass)];
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {class:'a'});
-      b1.set(1, {'b':true});
-    });
-    return b1;
+    const el1 = clone1();
+    bindGroup([el1, el1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -816,15 +766,13 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 3`] 
 exports[`attributes > various combinations of class, t-att-class, and t-att 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, attrsSetter, attrsUpdater, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater], [0, setClass, updateClass]]);
+  const { cloneTemplate, attrsSetter, attrsUpdater, setClass, updateClass, attribute, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
+  const binding1 = [attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((ctx) => ({'b':true}), setClass, updateClass)];
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {class:'a'});
-      b1.set(1, {'b':true});
-    });
-    return b1;
+    const el1 = clone1();
+    bindGroup([el1, el1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -832,15 +780,13 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 4`] 
 exports[`attributes > various combinations of class, t-att-class, and t-att 5`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, attrsSetter, attrsUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass], [0, attrsSetter, attrsUpdater]]);
+  const { cloneTemplate, setClass, updateClass, attrsSetter, attrsUpdater, attribute, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
+  const binding1 = [attribute((ctx) => ({'b':true}), setClass, updateClass), attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater)];
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {'b':true});
-      b1.set(1, {class:'a'});
-    });
-    return b1;
+    const el1 = clone1();
+    bindGroup([el1, el1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -848,14 +794,13 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 5`] 
 exports[`attributes > various combinations of class, t-att-class, and t-att 6`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
+  const binding1 = attribute((ctx) => ({'b':true}), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {'b':true});
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -863,14 +808,13 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 6`] 
 exports[`attributes > various combinations of class, t-att-class, and t-att 7`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
+  const { cloneTemplate, setClass, updateClass, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
+  const binding1 = attribute((ctx) => (('b')), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ('b'));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -878,15 +822,13 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 7`] 
 exports[`attributes > various combinations of class, t-att-class, and t-att 8`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, attrsSetter, attrsUpdater, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater], [0, setClass, updateClass]]);
+  const { cloneTemplate, attrsSetter, attrsUpdater, setClass, updateClass, attribute, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",null,["content"]]);
+  const binding1 = [attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((ctx) => ({'b':true}), setClass, updateClass)];
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, {class:'a'});
-      b1.set(1, {'b':true});
-    });
-    return b1;
+    const el1 = clone1();
+    bindGroup([el1, el1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -894,16 +836,13 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 8`] 
 exports[`attributes > various escapes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, attrsSetter, attrsUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div",["foo","<foo"]], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("bar")], [0, createAttrUpdater("baz")], [0, attrsSetter, attrsUpdater]]);
+  const { cloneTemplate, createAttrUpdater, attrsSetter, attrsUpdater, attribute, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",["foo","<foo"]]);
+  const binding1 = [attribute((ctx) => (ctx['bar']), createAttrUpdater("bar")), attribute((ctx) => (\`<\${ctx['baz']}>\`), createAttrUpdater("baz")), attribute((ctx) => (ctx['qux']), attrsSetter, attrsUpdater)];
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['bar']);
-      b1.set(1, \`<\${ctx['baz']}>\`);
-      b1.set(2, ctx['qux']);
-    });
-    return b1;
+    const el1 = clone1();
+    bindGroup([el1, el1, el1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -911,11 +850,11 @@ exports[`attributes > various escapes 1`] = `
 exports[`attributes > various escapes 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,[" < "]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,[" < "]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;

@@ -186,3 +186,71 @@ with format `esm` and target `es2022`. Gzip at level 9 without bundling
 imports. The module grew by 630 bytes. Measure the combined application
 for larger catalogs because this cost depends on template structure and
 which views the application imports. These measurements cover size only.
+
+## 6. Native nodes in place of block instances
+
+The baseline is `0aaeb779`. Both versions build a prototype lazily and use
+`cloneNode(true)` for every instance. The compiler now emits local DOM
+references. Templates return native nodes or ranges, and effects retain
+the previous values for their bindings. Regenerate precompiled templates
+when upgrading the runtime.
+
+| Build, gzip bytes | Before | Native nodes |
+| --- | ---: | ---: |
+| Precompiled counter with named lookup | 10,165 | 9,818 |
+| Precompiled counter with direct import | 10,146 | 9,798 |
+| All public runtime exports | 13,696 | 13,725 |
+| Runtime including every template helper | 18,543 | 18,441 |
+| Full browser IIFE with compiler | 29,685 | 29,144 |
+| DevTools template module alone, 14 templates | 8,241 | 8,005 |
+
+### Speed
+
+[run.mjs](run.mjs) ran the minified browser builds in Chrome 158 on battery
+power. We reversed the order between pairs and took the median of four page
+medians per build. Each page ran five warmups and 15 measured rounds. The
+clock resolution was 0.1 ms. The times include waiting for the DOM update
+and exclude painting. Small differences are within run-to-run variation.
+
+| Operation, ms | Before | Native nodes |
+| --- | ---: | ---: |
+| Create 1,000 rows | 6.75 | 7.00 |
+| Replace all rows | 8.00 | 8.10 |
+| Update every tenth row | 0.30 | 0.25 |
+| Select | 0.40 | 0.40 |
+| Swap | 0.90 | 0.90 |
+| Remove one | 1.20 | 1.15 |
+| Clear | 0.90 | 1.00 |
+| 50 edits in 300 fields | 0.50 | 0.40 |
+| 10 updates to 1,000 child props | 4.55 | 5.90 |
+| 10 updates to 2,000 child props | 9.20 | 9.05 |
+
+Repeating the list operations with 30 warmups and 51 measured rounds
+gave 6.65 vs 6.75 ms for creation and 7.65 vs 7.95 ms for replacement.
+Selection stayed at 0.40 ms and updating every tenth row stayed at 0.30 ms.
+
+At 1,000 children the short run showed a slowdown in three pairs. Repeating
+just the form and child tests with `measureUpdates(results, 30, 51)` in fresh
+pages gave 4.60 vs 4.30 ms for 1,000 children and 8.65 vs 8.70 ms for
+2,000. The gap depends on the workload and warmup. These runs do not
+establish a general speed improvement.
+
+### Live JavaScript heap
+
+Two runs of `run.mjs --heap` used opposite build orders. The ranges below
+show the two readings after forced garbage collection. They exclude native
+DOM memory.
+
+| 5,000 rows, KiB | Before | Native nodes |
+| --- | ---: | ---: |
+| Interactive table | 6,477–6,484 | 6,655 |
+| After clearing the table five times | 517–527 | 521 |
+| Component per row | 5,073 | 4,911 |
+| Plain rows | 2,094–2,256 | 2,286 |
+| Empty child lists | 3,150 | 2,897–2,898 |
+
+Single bindings keep a previous value directly. Groups keep an array of
+targets and an array of previous values. The interactive rows cost about
+36 extra bytes each. A prototype specializing groups of exactly two
+bindings saved space in that case, with no repeatable speed advantage.
+The runtime uses the general path for all group sizes above one.

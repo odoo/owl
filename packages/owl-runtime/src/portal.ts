@@ -4,6 +4,10 @@ import { useProps } from "./props";
 import {
   Branch,
   Content,
+  insert,
+  remove,
+  firstNode,
+  lastNode,
   onInsertion,
   create,
   disposeTree,
@@ -57,11 +61,11 @@ export class Portal {
         if (anchor) onCleanup(() => anchor.remove());
         renderEffect(() => {
           if (boundary?.isLoading()) {
-            content.remove();
+            remove(content);
             return;
           }
           const position = this.props.position;
-          if (position === undefined) content.mount(target, anchor);
+          if (position === undefined) insert(content, target, anchor);
           else PortalGroup.place(target, content, position);
         });
       });
@@ -88,9 +92,9 @@ export class PortalGroup {
     for (const other of entries) {
       if (other.position > position && (!next || other.position < next.position)) next = other;
     }
-    const before = next?.content.firstNode() ?? null;
-    const last = content.lastNode();
-    if (last.parentNode !== target || last.nextSibling !== before) content.mount(target, before);
+    const before = next ? firstNode(next.content) : null;
+    const last = lastNode(content);
+    if (last.parentNode !== target || last.nextSibling !== before) insert(content, target, before);
     const entry = { content, position };
     entries.add(entry);
     onCleanup(() => entries.delete(entry));

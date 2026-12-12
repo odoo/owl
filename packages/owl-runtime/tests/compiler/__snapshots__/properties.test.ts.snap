@@ -3,14 +3,13 @@
 exports[`changing an attribute with t-att- 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("value")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['v']), createAttrUpdater("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['v']);
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -18,14 +17,13 @@ exports[`changing an attribute with t-att- 1`] = `
 exports[`dynamic input value: falsy values 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new String((0) === 0 ? 0 : ((0) || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((0) === 0 ? 0 : ((0) || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -33,14 +31,13 @@ exports[`dynamic input value: falsy values 1`] = `
 exports[`dynamic input value: falsy values 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new String((false) === 0 ? 0 : ((false) || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((false) === 0 ? 0 : ((false) || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -48,14 +45,13 @@ exports[`dynamic input value: falsy values 2`] = `
 exports[`dynamic input value: falsy values 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new String((undefined) === 0 ? 0 : ((undefined) || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((undefined) === 0 ? 0 : ((undefined) || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -63,14 +59,13 @@ exports[`dynamic input value: falsy values 3`] = `
 exports[`dynamic input value: falsy values 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new String(('') === 0 ? 0 : (('') || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String(('') === 0 ? 0 : (('') || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -78,14 +73,13 @@ exports[`dynamic input value: falsy values 4`] = `
 exports[`input of type checkbox with t-att-indeterminate 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input",["type","checkbox"]], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("indeterminate")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input",["type","checkbox"]]);
+  const binding1 = attribute((ctx) => (new Boolean(ctx['v'])), makePropSetter("indeterminate"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new Boolean(ctx['v']));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -93,14 +87,13 @@ exports[`input of type checkbox with t-att-indeterminate 1`] = `
 exports[`input type= checkbox, with t-att-checked 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input",["type","checkbox"]], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("checked")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input",["type","checkbox"]]);
+  const binding1 = attribute((ctx) => (new Boolean(ctx['flag'])), makePropSetter("checked"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new Boolean(ctx['flag']));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -108,14 +101,13 @@ exports[`input type= checkbox, with t-att-checked 1`] = `
 exports[`input with t-att-value 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -123,14 +115,13 @@ exports[`input with t-att-value 1`] = `
 exports[`input with t-att-value on explicit invalidation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -138,14 +129,13 @@ exports[`input with t-att-value on explicit invalidation 1`] = `
 exports[`input, type checkbox, with t-att-checked on explicit invalidation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input",["type","checkbox"]], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("checked")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input",["type","checkbox"]]);
+  const binding1 = attribute((ctx) => (new Boolean(ctx['v'])), makePropSetter("checked"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new Boolean(ctx['v']));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -153,11 +143,11 @@ exports[`input, type checkbox, with t-att-checked on explicit invalidation 1`] =
 exports[`readonly and readOnly are both interpreted as the readOnly property 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["input",["readonly",""]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["input",["readonly",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -165,11 +155,11 @@ exports[`readonly and readOnly are both interpreted as the readOnly property 1`]
 exports[`readonly and readOnly are both interpreted as the readOnly property 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["input",["readOnly",""]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["input",["readOnly",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -177,14 +167,13 @@ exports[`readonly and readOnly are both interpreted as the readOnly property 2`]
 exports[`readonly and readOnly are both interpreted as the readOnly property 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("readOnly")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new Boolean(ctx['val'])), makePropSetter("readOnly"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new Boolean(ctx['val']));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -192,14 +181,13 @@ exports[`readonly and readOnly are both interpreted as the readOnly property 3`]
 exports[`readonly and readOnly are both interpreted as the readOnly property 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("readOnly")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new Boolean(ctx['val'])), makePropSetter("readOnly"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new Boolean(ctx['val']));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -207,14 +195,13 @@ exports[`readonly and readOnly are both interpreted as the readOnly property 4`]
 exports[`select with t-att-value 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["select",null,[["option",["value","potato"],["Potato"]],["option",["value","tomato"],["Tomato"]],["option",["value","onion"],["Onion"]]]], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["select",null,[["option",["value","potato"],["Potato"]],["option",["value","tomato"],["Tomato"]],["option",["value","onion"],["Onion"]]]]);
+  const binding1 = attribute((ctx) => (new String((ctx['value']) === 0 ? 0 : ((ctx['value']) || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((ctx['value']) === 0 ? 0 : ((ctx['value']) || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -222,14 +209,13 @@ exports[`select with t-att-value 1`] = `
 exports[`textarea with t-att-value 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["textarea"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["textarea"]);
+  const binding1 = attribute((ctx) => (new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -237,14 +223,13 @@ exports[`textarea with t-att-value 1`] = `
 exports[`updating property with falsy value 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, makePropSetter, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")]]);
+  const { cloneTemplate, makePropSetter, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["input"]);
+  const binding1 = attribute((ctx) => (new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || ""))), makePropSetter("value"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || "")));
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -252,11 +237,11 @@ exports[`updating property with falsy value 1`] = `
 exports[`various boolean html attributes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["input",["type","checkbox","checked","checked"]],["input",["checked","checked"]],["div",["checked","checked"]],["div",["selected","selected"]],["option",["selected","selected","other","1"]],["input",["readonly","readonly"]],["button",["disabled","disabled"]]]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["input",["type","checkbox","checked","checked"]],["input",["checked","checked"]],["div",["checked","checked"]],["div",["selected","selected"]],["option",["selected","selected","other","1"]],["input",["readonly","readonly"]],["button",["disabled","disabled"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;

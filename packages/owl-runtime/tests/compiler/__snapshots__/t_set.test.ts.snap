@@ -3,15 +3,16 @@
 exports[`t-set > a handler sees the local in scope at its definition 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, eventSetters, createBlock } = helpers;
+  const { tset, cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].logValue(ctx['val']);
-  const block1 = createBlock(["button",null,["log"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["log"]]);
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`val\`, () => (1));
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx1]);
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx1]);
     const ctx2 = tset(ctx1, \`val\`, () => (2));
-    return b1;
+    return el1;
   }
 }"
 `;
@@ -19,21 +20,23 @@ exports[`t-set > a handler sees the local in scope at its definition 1`] = `
 exports[`t-set > a later t-set in one row cannot affect the next row 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, list, createBlock } = helpers;
-  const texts1 = [(b, ctx2) => b.set(0, (ctx2['v']))];
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["div",null,[["span",null,["v",""]]]], 1, (el, r) => { r[0] = el.firstChild.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, tset, insert, output, bind, list } = helpers;
+  const clone2 = cloneTemplate(["div",null,[["span",null,["v",""]]]]);
+  const binding1 = output((ctx2) => (ctx2['v']));
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`v\`, () => (1));
     const c1 = list(() => (ctx1['list']), ctx1, \`elem\`, (ctx2) => (ctx2['elem_index']), 11, (ctx2) => {
-    const b2 = block2();
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    const el2_1 = el2_0.firstChild.nextSibling;
     const ctx3 = tset(ctx2, \`v\`, () => (ctx2['elem']));
-    b2.bindText(ctx2, texts1);
-    return b2;
+    bind(el2_1, ctx2, binding1);
+    return el2;
   }, false);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -41,23 +44,25 @@ exports[`t-set > a later t-set in one row cannot affect the next row 1`] = `
 exports[`t-set > a t-set body captures the locals at its definition 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, lazy, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['v1']))];
-  const texts2 = [(b, ctx3) => b.set(0, (ctx3['v2']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block2 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, lazy, output, bind } = helpers;
+  const clone2 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['v1']));
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding2 = output((ctx3) => (ctx3['v2']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`v1\`, () => ('before'));
     const lazy1 = lazy(() => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding1);
+    return el2;
   });
     const ctx2 = tset(ctx1, \`v2\`, lazy1);
     const ctx3 = tset(ctx2, \`v1\`, () => ('after'));
-    b1.bindText(ctx3, texts2);
-    return b1;
+    bind(el1_0, ctx3, binding2);
+    return el1;
   }
 }"
 `;
@@ -65,15 +70,16 @@ exports[`t-set > a t-set body captures the locals at its definition 1`] = `
 exports[`t-set > an unused local expression never runs 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, list, createBlock } = helpers;
-  const texts1 = [(b, ctx2) => b.set(0, (ctx2['val']))];
-  const block1 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { tset, cloneTemplate, output, bind, list } = helpers;
+  const clone1 = cloneTemplate(["p",null,[""]]);
+  const binding1 = output((ctx2) => (ctx2['val']));
   return function template(ctx, node) {
     const c1 = list(() => ([1,2]), ctx, \`val\`, (ctx1) => (ctx1['val']), 15, (ctx1) => {
     const ctx2 = tset(ctx1, \`unused\`, () => (ctx1['increment']()));
-    const b1 = block1();
-    b1.bindText(ctx2, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx2, binding1);
+    return el1;
   }, false);
     return c1;
   }
@@ -140,22 +146,24 @@ exports[`t-set > conditional expression and body locals leave the caller unchang
 exports[`t-set > each row reads the outer value before shadowing it 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, list, multi, createBlock } = helpers;
-  const texts1 = [(b, ctx3) => b.set(0, (ctx3['n']))];
-  const texts2 = [(b, ctx1) => b.set(0, (ctx1['n']))];
-  const block1 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block2 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { tset, cloneTemplate, output, bind, list, multi } = helpers;
+  const clone1 = cloneTemplate(["p",null,[""]]);
+  const binding1 = output((ctx3) => (ctx3['n']));
+  const clone2 = cloneTemplate(["p",null,[""]]);
+  const binding2 = output((ctx1) => (ctx1['n']));
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`n\`, () => (10));
     const c1 = list(() => ([1,2]), ctx1, \`val\`, (ctx2) => (ctx2['val']), 15, (ctx2) => {
     const ctx3 = tset(ctx2, \`n\`, () => (ctx2['n']+ctx2['val']));
-    const b1 = block1();
-    b1.bindText(ctx3, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx3, binding1);
+    return el1;
   }, false);
-    const b2 = block2();
-    b2.bindText(ctx1, texts2);
-    const c2 = multi([c1, b2]);
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding2);
+    const c2 = multi([c1, el2]);
     return c2;
   }
 }"
@@ -164,14 +172,15 @@ exports[`t-set > each row reads the outer value before shadowing it 1`] = `
 exports[`t-set > evaluate value expression 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['value']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`value\`, () => (1+2));
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -179,14 +188,15 @@ exports[`t-set > evaluate value expression 1`] = `
 exports[`t-set > evaluate value expression, part 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['value']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`value\`, () => (ctx['somevariable']+2));
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -206,14 +216,15 @@ exports[`t-set > set from attribute literal (no outside div) 1`] = `
 exports[`t-set > set from attribute literal 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['value']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`value\`, () => ('ok'));
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -221,14 +232,15 @@ exports[`t-set > set from attribute literal 1`] = `
 exports[`t-set > set from attribute lookup 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['stuff']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['stuff']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`stuff\`, () => (ctx['value']));
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -270,18 +282,19 @@ exports[`t-set > set from body literal 1`] = `
 exports[`t-set > set from body lookup 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, out, tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['stuff']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, lazy, out, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['stuff']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const lazy1 = lazy(() => {
     const c1 = out(() => (ctx['value']));
     return c1;
   });
     const ctx1 = tset(ctx, \`stuff\`, lazy1);
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -289,14 +302,15 @@ exports[`t-set > set from body lookup 1`] = `
 exports[`t-set > set from empty body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['stuff']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['stuff']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`stuff\`, null);
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -304,17 +318,17 @@ exports[`t-set > set from empty body 1`] = `
 exports[`t-set > t-set and t-if 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, tset, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`v\`, () => (ctx['value']));
     const c2 = toggle(() => (ctx1['v']==='ok') ? 0 : -1, [() => {
     const c1 = text(\`grimbergen\`);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -322,18 +336,23 @@ exports[`t-set > t-set and t-if 1`] = `
 exports[`t-set > t-set can't alter from within callee 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callTemplate, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['iter']))];
-  const texts2 = [(b, ctx1) => b.set(1, (ctx1['iter']))];
-  const block1 = createBlock(["div",null,[["p",null,[""]],"",["p",null,[""]]]], 4, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling; r[3] = r[2].nextSibling.firstChild; }, [[1], [3]], [[0,2]]);
+  const { cloneTemplate, tset, output, bind, insert, callTemplate } = helpers;
+  const binding1 = output((ctx1) => (ctx1['iter']));
+  const clone1 = cloneTemplate(["div",null,[["p",null,[""]],"",["p",null,[""]]]]);
+  const binding2 = output((ctx1) => (ctx1['iter']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_0.nextSibling;
+    const el1_3 = el1_2.nextSibling;
+    const el1_4 = el1_3.firstChild;
     const ctx1 = tset(ctx, \`iter\`, () => ('source'));
-    b1.bindText(ctx1, texts1);
+    bind(el1_1, ctx1, binding1);
     const c1 = callTemplate("sub", this, ctx1, node);
-    b1.insert(0, c1);
-    b1.bindText(ctx1, texts2);
-    return b1;
+    insert(c1, el1, el1_2);
+    bind(el1_4, ctx1, binding2);
+    return el1;
   }
 }"
 `;
@@ -341,14 +360,16 @@ exports[`t-set > t-set can't alter from within callee 1`] = `
 exports[`t-set > t-set can't alter from within callee 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, [ctx, ctx1]) => b.set(0, (ctx['iter'])), (b, [ctx, ctx1]) => b.set(1, (ctx1['iter']))];
-  const block1 = createBlock(["div",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, tset, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
+  const binding1 = [output(([ctx, ctx1]) => (ctx['iter'])), output(([ctx, ctx1]) => (ctx1['iter']))];
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
     const ctx1 = tset(ctx, \`iter\`, () => ('called'));
-    b1.bindText([ctx, ctx1], texts1);
-    return b1;
+    bindGroup([el1_0, el1_1], [ctx, ctx1], binding1);
+    return el1;
   }
 }"
 `;
@@ -356,23 +377,28 @@ exports[`t-set > t-set can't alter from within callee 2`] = `
 exports[`t-set > t-set can't alter in t-call body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, text, callCtx, callTemplate, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['iter']))];
-  const texts2 = [(b, ctx1) => b.set(1, (ctx1['iter']))];
-  const block1 = createBlock(["div",null,[["p",null,[""]],"",["p",null,[""]]]], 4, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling; r[3] = r[2].nextSibling.firstChild; }, [[1], [3]], [[0,2]]);
+  const { cloneTemplate, tset, output, bind, insert, text, callCtx, callTemplate } = helpers;
+  const binding1 = output((ctx1) => (ctx1['iter']));
+  const clone1 = cloneTemplate(["div",null,[["p",null,[""]],"",["p",null,[""]]]]);
+  const binding2 = output((ctx1) => (ctx1['iter']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_0.nextSibling;
+    const el1_3 = el1_2.nextSibling;
+    const el1_4 = el1_3.firstChild;
     const ctx1 = tset(ctx, \`iter\`, () => ('source'));
-    b1.bindText(ctx1, texts1);
+    bind(el1_1, ctx1, binding1);
     const ctx3 = callCtx(ctx1, {}, () => {
     const ctx2 = tset(ctx1, \`iter\`, () => ('inCall'));
     const c1 = text("");
     return c1;
   });
     const c2 = callTemplate("sub", this, ctx3, node);
-    b1.insert(0, c2);
-    b1.bindText(ctx1, texts2);
-    return b1;
+    insert(c2, el1, el1_2);
+    bind(el1_4, ctx1, binding2);
+    return el1;
   }
 }"
 `;
@@ -380,14 +406,16 @@ exports[`t-set > t-set can't alter in t-call body 1`] = `
 exports[`t-set > t-set can't alter in t-call body 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, [ctx, ctx1]) => b.set(0, (ctx['iter'])), (b, [ctx, ctx1]) => b.set(1, (ctx1['iter']))];
-  const block1 = createBlock(["div",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, tset, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
+  const binding1 = [output(([ctx, ctx1]) => (ctx['iter'])), output(([ctx, ctx1]) => (ctx1['iter']))];
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
     const ctx1 = tset(ctx, \`iter\`, () => ('called'));
-    b1.bindText([ctx, ctx1], texts1);
-    return b1;
+    bindGroup([el1_0, el1_1], [ctx, ctx1], binding1);
+    return el1;
   }
 }"
 `;
@@ -395,14 +423,15 @@ exports[`t-set > t-set can't alter in t-call body 2`] = `
 exports[`t-set > t-set does not modify render context existing key values 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['value']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`value\`, () => (35));
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -410,14 +439,16 @@ exports[`t-set > t-set does not modify render context existing key values 1`] = 
 exports[`t-set > t-set evaluates an expression only once 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['v'])), (b, ctx1) => b.set(1, (ctx1['v']))];
-  const block1 = createBlock(["div",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, tset, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
+  const binding1 = [output((ctx1) => (ctx1['v'])), output((ctx1) => (ctx1['v']))];
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
     const ctx1 = tset(ctx, \`v\`, () => (ctx['value']+' artois'));
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bindGroup([el1_0, el1_1], ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -425,11 +456,12 @@ exports[`t-set > t-set evaluates an expression only once 1`] = `
 exports[`t-set > t-set with content and sub t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, out, text, multi, tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['setvar']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, lazy, out, text, multi, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['setvar']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const lazy1 = lazy(() => {
     const c1 = out(() => (ctx['beep']));
     const c2 = text(\` boop\`);
@@ -437,8 +469,8 @@ exports[`t-set > t-set with content and sub t-out 1`] = `
     return c3;
   });
     const ctx1 = tset(ctx, \`setvar\`, lazy1);
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -446,25 +478,27 @@ exports[`t-set > t-set with content and sub t-out 1`] = `
 exports[`t-set > t-set with t-value (falsy) and body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, lazy, withDefault, createBlock } = helpers;
-  const texts1 = [(b, ctx2) => b.set(0, (ctx2['v1']))];
-  const texts2 = [(b, ctx5) => b.set(0, (ctx5['v2']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block2 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, lazy, output, bind, withDefault } = helpers;
+  const clone2 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx2) => (ctx2['v1']));
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding2 = output((ctx5) => (ctx5['v2']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`v3\`, () => (false));
     const ctx2 = tset(ctx1, \`v1\`, () => ('before'));
     const lazy1 = lazy(() => {
-    const b2 = block2();
-    b2.bindText(ctx2, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx2, binding1);
+    return el2;
   });
     const ctx3 = tset(ctx2, \`v2\`, () => (withDefault(ctx2['v3'], lazy1)));
     const ctx4 = tset(ctx3, \`v1\`, () => ('after'));
     const ctx5 = tset(ctx4, \`v3\`, () => (true));
-    b1.bindText(ctx5, texts2);
-    return b1;
+    bind(el1_0, ctx5, binding2);
+    return el1;
   }
 }"
 `;
@@ -472,25 +506,27 @@ exports[`t-set > t-set with t-value (falsy) and body 1`] = `
 exports[`t-set > t-set with t-value (truthy) and body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, lazy, withDefault, createBlock } = helpers;
-  const texts1 = [(b, ctx2) => b.set(0, (ctx2['v1']))];
-  const texts2 = [(b, ctx5) => b.set(0, (ctx5['v2']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block2 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, tset, lazy, output, bind, withDefault } = helpers;
+  const clone2 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx2) => (ctx2['v1']));
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding2 = output((ctx5) => (ctx5['v2']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`v3\`, () => ('Truthy'));
     const ctx2 = tset(ctx1, \`v1\`, () => ('before'));
     const lazy1 = lazy(() => {
-    const b2 = block2();
-    b2.bindText(ctx2, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx2, binding1);
+    return el2;
   });
     const ctx3 = tset(ctx2, \`v2\`, () => (withDefault(ctx2['v3'], lazy1)));
     const ctx4 = tset(ctx3, \`v1\`, () => ('after'));
     const ctx5 = tset(ctx4, \`v3\`, () => (false));
-    b1.bindText(ctx5, texts2);
-    return b1;
+    bind(el1_0, ctx5, binding2);
+    return el1;
   }
 }"
 `;
@@ -498,22 +534,24 @@ exports[`t-set > t-set with t-value (truthy) and body 1`] = `
 exports[`t-set > t-set, multiple t-ifs, and a specific configuration 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["p",null,[["div",null,["",["span",null,["First div"]]]],["div"]]], 3, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = r[0].firstChild; r[2] = n0.nextSibling; }, [], [[0,1],[2]]);
+  const { cloneTemplate, insert, tset, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["p",null,[["div",null,["",["span",null,["First div"]]]],["div"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
     const c2 = toggle(() => (ctx['flag']) ? 0 : -1, [() => {
     const ctx1 = tset(ctx, \`bouh\`, () => (2));
     const c1 = text("");
     return c1;
   }]);
-    b1.insert(0, c2);
+    insert(c2, el1_0, el1_0.firstChild);
     const c4 = toggle(() => (!ctx['flag']) ? 0 : -1, [() => {
     const c3 = text(\`Second\`);
     return c3;
   }]);
-    b1.insert(1, c4);
-    return b1;
+    insert(c4, el1_1, el1_1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -521,19 +559,20 @@ exports[`t-set > t-set, multiple t-ifs, and a specific configuration 1`] = `
 exports[`t-set > value priority (with non text body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, withDefault, tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block2 = createBlock(["span",null,["2"]]);
+  const { cloneTemplate, lazy, withDefault, tset, output, bind } = helpers;
+  const clone2 = cloneTemplate(["span",null,["2"]]);
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['value']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const lazy1 = lazy(() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   });
     const ctx1 = tset(ctx, \`value\`, () => (withDefault(1, lazy1)));
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -541,14 +580,15 @@ exports[`t-set > value priority (with non text body 1`] = `
 exports[`t-set > value priority 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { withDefault, tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, withDefault, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['value']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`value\`, () => (withDefault(1, \`2\`)));
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_0, ctx1, binding1);
+    return el1;
   }
 }"
 `;

@@ -3,13 +3,13 @@
 exports[`t-component > can switch between dynamic components without the need for a t-key 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { dynamicComponent, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, dynamicComponent } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].constructor.components[ctx['this'].state.child]), () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -17,11 +17,11 @@ exports[`t-component > can switch between dynamic components without the need fo
 exports[`t-component > can switch between dynamic components without the need for a t-key 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["child a"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child a"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -29,11 +29,11 @@ exports[`t-component > can switch between dynamic components without the need fo
 exports[`t-component > can switch between dynamic components without the need for a t-key 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["child b"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child b"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -55,11 +55,11 @@ exports[`t-component > can use dynamic components (the class) if given (with dif
 exports[`t-component > can use dynamic components (the class) if given (with different root tagname) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["child a"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child a"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -67,11 +67,11 @@ exports[`t-component > can use dynamic components (the class) if given (with dif
 exports[`t-component > can use dynamic components (the class) if given (with different root tagname) 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["child b"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child b"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -93,11 +93,11 @@ exports[`t-component > can use dynamic components (the class) if given 1`] = `
 exports[`t-component > can use dynamic components (the class) if given 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["child a"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child a"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -105,11 +105,11 @@ exports[`t-component > can use dynamic components (the class) if given 2`] = `
 exports[`t-component > can use dynamic components (the class) if given 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["child b"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child b"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -117,13 +117,13 @@ exports[`t-component > can use dynamic components (the class) if given 3`] = `
 exports[`t-component > modifying a sub widget 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { dynamicComponent, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, dynamicComponent } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].Counter), () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -131,15 +131,18 @@ exports[`t-component > modifying a sub widget 1`] = `
 exports[`t-component > modifying a sub widget 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler, output, bind } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
-  const block1 = createBlock(["div",null,["",["button",null,["Inc"]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["div",null,["",["button",null,["Inc"]]]]);
+  const binding1 = output((ctx) => (ctx['this'].state.counter));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(1, [hdlr_fn1, ctx]);
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    event1.setup.call(el1_1, [hdlr_fn1, ctx]);
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -158,11 +161,11 @@ exports[`t-component > switching dynamic component 1`] = `
 exports[`t-component > switching dynamic component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["child a"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child a"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -192,11 +195,11 @@ exports[`t-component > t-component works in simple case 1`] = `
 exports[`t-component > t-component works in simple case 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;

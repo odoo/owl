@@ -3,13 +3,14 @@
 exports[`t-esc is deprecated > should warn 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -17,13 +18,14 @@ exports[`t-esc is deprecated > should warn 1`] = `
 exports[`t-esc is deprecated > t-out is actually called in t-esc's place 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -31,19 +33,21 @@ exports[`t-esc is deprecated > t-out is actually called in t-esc's place 1`] = `
 exports[`t-out > a single output can alternate between a template body and markup 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['show']()?ctx1['body']:ctx1['html']))];
-  const block1 = createBlock(["div",null,[["span",null,[""]]]], 1, (el, r) => { r[0] = el.firstChild.firstChild; }, [[0]]);
-  const block2 = createBlock(["ol",null,["set"]]);
+  const { cloneTemplate, lazy, tset, output, bind } = helpers;
+  const clone2 = cloneTemplate(["ol",null,["set"]]);
+  const clone1 = cloneTemplate(["div",null,[["span",null,[""]]]]);
+  const binding1 = output((ctx1) => (ctx1['show']()?ctx1['body']:ctx1['html']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
     const lazy1 = lazy(() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   });
     const ctx1 = tset(ctx, \`body\`, lazy1);
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_1, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -51,19 +55,20 @@ exports[`t-out > a single output can alternate between a template body and marku
 exports[`t-out > a template body can insert a block inside an element 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['body']))];
-  const block1 = createBlock(["div",null,["block"]]);
-  const block2 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { lazy, cloneTemplate, tset, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,["block"]]);
+  const clone2 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['body']));
   return function template(ctx, node) {
     const lazy1 = lazy(() => {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   });
     const ctx1 = tset(ctx, \`body\`, lazy1);
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding1);
+    return el2;
   }
 }"
 `;
@@ -71,13 +76,14 @@ exports[`t-out > a template body can insert a block inside an element 1`] = `
 exports[`t-out > literal 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, ('ok'))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => ('ok'));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -96,18 +102,18 @@ exports[`t-out > literal, no outside html element 1`] = `
 exports[`t-out > multiple calls to t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["coucou"]]);
+  const { cloneTemplate, insert, callCtx, callTemplate } = helpers;
+  const clone2 = cloneTemplate(["span",null,["coucou"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {}, () => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   });
     const c1 = callTemplate("sub", this, ctx1, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -115,15 +121,16 @@ exports[`t-out > multiple calls to t-out 1`] = `
 exports[`t-out > multiple calls to t-out 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",["div",null,["Greeter"]],""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling.nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, callZero } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",["div",null,["Greeter"]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling.nextSibling;
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = callZero(ctx);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -131,13 +138,14 @@ exports[`t-out > multiple calls to t-out 2`] = `
 exports[`t-out > not escaping 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -145,13 +153,14 @@ exports[`t-out > not escaping 1`] = `
 exports[`t-out > number literal 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (1))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (1));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -159,13 +168,14 @@ exports[`t-out > number literal 1`] = `
 exports[`t-out > switch between escaped text and markup without replacing siblings 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['value']()))];
-  const block1 = createBlock(["span",null,["before","",["i",null,["after"]]]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,["before","",["i",null,["after"]]]]);
+  const binding1 = output((ctx) => (ctx['value']()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -173,18 +183,18 @@ exports[`t-out > switch between escaped text and markup without replacing siblin
 exports[`t-out > t-out 0 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["div",null,["zero"]]);
+  const { cloneTemplate, insert, callCtx, callTemplate } = helpers;
+  const clone2 = cloneTemplate(["div",null,["zero"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = callCtx(ctx, {}, () => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   });
     const c1 = callTemplate("_basic-callee", this, ctx1, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -192,13 +202,13 @@ exports[`t-out > t-out 0 1`] = `
 exports[`t-out > t-out 0 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callZero } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -206,13 +216,14 @@ exports[`t-out > t-out 0 2`] = `
 exports[`t-out > t-out and another sibling node 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["span",null,[["span",null,["hello"]],""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[["span",null,["hello"]],""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -220,19 +231,21 @@ exports[`t-out > t-out and another sibling node 1`] = `
 exports[`t-out > t-out bdom 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, tset, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['var']))];
-  const block1 = createBlock(["div",null,[["span",null,[""]]]], 1, (el, r) => { r[0] = el.firstChild.firstChild; }, [[0]]);
-  const block2 = createBlock(["ol",null,["set"]]);
+  const { cloneTemplate, lazy, tset, output, bind } = helpers;
+  const clone2 = cloneTemplate(["ol",null,["set"]]);
+  const clone1 = cloneTemplate(["div",null,[["span",null,[""]]]]);
+  const binding1 = output((ctx1) => (ctx1['var']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
     const lazy1 = lazy(() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   });
     const ctx1 = tset(ctx, \`var\`, lazy1);
-    b1.bindText(ctx1, texts1);
-    return b1;
+    bind(el1_1, ctx1, binding1);
+    return el1;
   }
 }"
 `;
@@ -240,13 +253,14 @@ exports[`t-out > t-out bdom 1`] = `
 exports[`t-out > t-out escaped 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -254,13 +268,14 @@ exports[`t-out > t-out escaped 1`] = `
 exports[`t-out > t-out markedup 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -268,16 +283,16 @@ exports[`t-out > t-out markedup 1`] = `
 exports[`t-out > t-out on a node with a body, as a default 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, text, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, out, text } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = out(() => (ctx['var']), () => {
     const c1 = text(\`nope\`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -285,17 +300,17 @@ exports[`t-out > t-out on a node with a body, as a default 1`] = `
 exports[`t-out > t-out on a node with a dom node in body, as a default 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["div",null,["nope"]]);
+  const { cloneTemplate, insert, out } = helpers;
+  const clone2 = cloneTemplate(["div",null,["nope"]]);
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = out(() => (ctx['var']), () => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   });
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -314,13 +329,14 @@ exports[`t-out > t-out with a <t/> in body 1`] = `
 exports[`t-out > t-out with arbitrary object 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -328,13 +344,14 @@ exports[`t-out > t-out with arbitrary object 1`] = `
 exports[`t-out > t-out with arbitrary object 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -342,13 +359,14 @@ exports[`t-out > t-out with arbitrary object 2 1`] = `
 exports[`t-out > t-out with comment 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -378,13 +396,14 @@ exports[`t-out > t-out with the 0 number 1`] = `
 exports[`t-out > t-out with the 0 number, in a p 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["p",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -414,13 +433,14 @@ exports[`t-out > top level t-out with undefined 1`] = `
 exports[`t-out > variable 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -428,13 +448,14 @@ exports[`t-out > variable 1`] = `
 exports[`t-out > with a String class 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -442,13 +463,14 @@ exports[`t-out > with a String class 1`] = `
 exports[`t-out > with an extended String class 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;

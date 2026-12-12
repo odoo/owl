@@ -14,13 +14,14 @@ exports[`basics > basic use 1`] = `
 exports[`basics > basic use 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p))];
-  const block1 = createBlock(["span",null,["child",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child",""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.p));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -47,11 +48,11 @@ exports[`basics > can select a sub widget  1`] = `
 exports[`basics > can select a sub widget  2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["CHILD 1"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["CHILD 1"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -59,11 +60,11 @@ exports[`basics > can select a sub widget  2`] = `
 exports[`basics > can select a sub widget  3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["CHILD 2"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["CHILD 2"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -90,11 +91,11 @@ exports[`basics > can select a sub widget, part 2 1`] = `
 exports[`basics > can select a sub widget, part 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["CHILD 1"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["CHILD 1"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -102,11 +103,11 @@ exports[`basics > can select a sub widget, part 2 2`] = `
 exports[`basics > can select a sub widget, part 2 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["CHILD 2"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["CHILD 2"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -125,15 +126,18 @@ exports[`basics > sub widget is interactive 1`] = `
 exports[`basics > sub widget is interactive 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, output, bind } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
-  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].state.val))];
-  const block1 = createBlock(["span",null,[["button",null,["click"]],"child",""]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling.nextSibling; }, [[0, ...eventSetters("click")], [1]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["span",null,[["button",null,["click"]],"child",""]]);
+  const binding1 = output((ctx) => (ctx['this'].state.val));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling.nextSibling;
+    event1.setup.call(el1_0, [hdlr_fn1, ctx]);
+    bind(el1_1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -141,13 +145,13 @@ exports[`basics > sub widget is interactive 2`] = `
 exports[`basics > top level sub widget with a parent 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`ComponentB\`, () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -166,11 +170,11 @@ exports[`basics > top level sub widget with a parent 2`] = `
 exports[`basics > top level sub widget with a parent 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["Hello"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["Hello"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;

@@ -7,7 +7,15 @@ import { diff } from "@vitest/utils/diff";
 import { App, onCleanup, effect } from "../src";
 import { type ComponentNode, getComponentScope } from "../src/component_node";
 import * as helpers from "../src/internal";
-import { Content, create, onInsertion, Branch, type RenderOwner } from "../src/rendering/content";
+import {
+  Content,
+  create,
+  firstNode,
+  insert,
+  onInsertion,
+  Branch,
+  type RenderOwner,
+} from "../src/rendering/content";
 import { TemplateSet } from "../src/template_set";
 import { compile } from "@odoo/owl-compiler";
 import { OwlError } from "@odoo/owl-core";
@@ -97,7 +105,7 @@ export const renderToBdom = renderToContent;
 export function renderToString(template: string, context: any = {}, node?: any): string {
   const fixture = makeTestFixture();
   const content = renderToContent(template, context, node);
-  content.mount(fixture, null);
+  insert(content, fixture);
   return fixture.innerHTML;
 }
 
@@ -107,7 +115,7 @@ export class TestContext extends TemplateSet {
     const owner = new Branch(null);
     const content = create(owner, () => renderFn.call(context, context, { app: this }));
     const fixture = makeTestFixture();
-    content.mount(fixture, null);
+    insert(content, fixture);
     return fixture.innerHTML;
   }
 }
@@ -199,7 +207,7 @@ export function isDirectChildOf(child: object, parent: object): boolean {
 }
 
 export function elem(component: object): any {
-  return nodeOf(component).content!.firstNode();
+  return firstNode(nodeOf(component).content!);
 }
 
 export async function editInput(input: HTMLInputElement | HTMLTextAreaElement, value: string) {

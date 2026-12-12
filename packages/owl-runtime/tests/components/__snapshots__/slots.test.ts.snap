@@ -26,13 +26,13 @@ exports[`slots > .translate slot props are translated 2`] = `
 exports[`slots > can define a default content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -40,16 +40,16 @@ exports[`slots > can define a default content 1`] = `
 exports[`slots > can define a default content 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = callSlot(ctx, node, 'default', null, null, () => {
     const c1 = text(\`default content\`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -57,22 +57,22 @@ exports[`slots > can define a default content 2`] = `
 exports[`slots > can define and call slots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["header"]]);
-  const block3 = createBlock(["span",null,["footer"]]);
+  const { cloneTemplate, insert, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["span",null,["header"]]);
+  const clone3 = cloneTemplate(["span",null,["footer"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'header': {__render: (ctx1, node) => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, __ctx: ctx}, 'footer': {__render: (ctx2, node) => {
-    const b3 = block3();
-    return b3;
+    const el3 = clone3();
+    return el3;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -80,15 +80,17 @@ exports[`slots > can define and call slots 1`] = `
 exports[`slots > can define and call slots 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["div"],["div"]]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling; }, [], [[0],[1]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["div"],["div"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
     const c1 = callSlot(ctx, node, 'header', null, null, null);
-    b1.insert(0, c1);
+    insert(c1, el1_0, el1_0.firstChild);
     const c2 = callSlot(ctx, node, 'footer', null, null, null);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1_1, el1_1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -124,22 +126,22 @@ exports[`slots > can define and call slots with bound params 2`] = `
 exports[`slots > can define and call slots with params 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["header"]]);
-  const block3 = createBlock(["span",null,["footer"]]);
+  const { cloneTemplate, insert, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["span",null,["header"]]);
+  const clone3 = cloneTemplate(["span",null,["footer"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'header': {__render: (ctx1, node) => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, __ctx: ctx, __attrs: {param: () => (ctx['this'].var)}}, 'footer': {__render: (ctx2, node) => {
-    const b3 = block3();
-    return b3;
+    const el3 = clone3();
+    return el3;
   }, __ctx: ctx, __attrs: {param: () => ('5')}}});
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -147,19 +149,23 @@ exports[`slots > can define and call slots with params 1`] = `
 exports[`slots > can define and call slots with params 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.slots['header'].param))];
-  const texts2 = [(b, ctx) => b.set(1, (ctx['this'].props.slots['footer'].param))];
-  const block1 = createBlock(["div",null,["",["div"],"",["div"]]], 4, (el, r) => { r[0] = el.firstChild; const n1 = r[0].nextSibling; r[1] = n1; r[2] = n1.nextSibling; r[3] = r[2].nextSibling; }, [[0], [2]], [[1],[3]]);
+  const { cloneTemplate, output, bind, insert, callSlot } = helpers;
+  const binding1 = output((ctx) => (ctx['this'].props.slots['header'].param));
+  const binding2 = output((ctx) => (ctx['this'].props.slots['footer'].param));
+  const clone1 = cloneTemplate(["div",null,["",["div"],"",["div"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    const el1_2 = el1_1.nextSibling;
+    const el1_3 = el1_2.nextSibling;
+    bind(el1_0, ctx, binding1);
     const c1 = callSlot(ctx, node, 'header', null, null, null);
-    b1.insert(0, c1);
-    b1.bindText(ctx, texts2);
+    insert(c1, el1_1, el1_1.firstChild);
+    bind(el1_2, ctx, binding2);
     const c2 = callSlot(ctx, node, 'footer', null, null, null);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1_3, el1_3.firstChild);
+    return el1;
   }
 }"
 `;
@@ -167,14 +173,14 @@ exports[`slots > can define and call slots with params 2`] = `
 exports[`slots > can render node with t-ref and Component in same slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, component, multi, makeSlots, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, component, multi, makeSlots } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx1['this'].ref, node));
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx1['this'].ref));
     const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
-    const c2 = multi([b1, c1]);
+    const c2 = multi([el1, c1]);
     return c2;
   }, __ctx: ctx}});
     const c3 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
@@ -303,12 +309,12 @@ exports[`slots > can use t-call in default-content of t-slot 3`] = `
 exports[`slots > content is the default slot (variation) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["sts rocks"]]);
+  const { cloneTemplate, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["span",null,["sts rocks"]]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
     return c1;
@@ -330,18 +336,18 @@ exports[`slots > content is the default slot (variation) 2`] = `
 exports[`slots > content is the default slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["sts rocks"]]);
+  const { cloneTemplate, insert, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["span",null,["sts rocks"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -349,13 +355,13 @@ exports[`slots > content is the default slot 1`] = `
 exports[`slots > content is the default slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -363,17 +369,17 @@ exports[`slots > content is the default slot 2`] = `
 exports[`slots > default content is not rendered if named slot is provided 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'header': {__render: (ctx1, node) => {
     const c1 = text(\`hey\`);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -381,16 +387,16 @@ exports[`slots > default content is not rendered if named slot is provided 1`] =
 exports[`slots > default content is not rendered if named slot is provided 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = callSlot(ctx, node, 'header', null, null, () => {
     const c1 = text(\`default content\`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -398,17 +404,17 @@ exports[`slots > default content is not rendered if named slot is provided 2`] =
 exports[`slots > default content is not rendered if slot is provided 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = text(\`hey\`);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -416,16 +422,16 @@ exports[`slots > default content is not rendered if slot is provided 1`] = `
 exports[`slots > default content is not rendered if slot is provided 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = callSlot(ctx, node, 'default', null, null, () => {
     const c1 = text(\`default content\`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -433,17 +439,17 @@ exports[`slots > default content is not rendered if slot is provided 2`] = `
 exports[`slots > default slot next to named slot, with default content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'footer': {__render: (ctx1, node) => {
     const c1 = text(\` Overridden footer \`);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -451,21 +457,23 @@ exports[`slots > default slot next to named slot, with default content 1`] = `
 exports[`slots > default slot next to named slot, with default content 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","Dialog"],[["div",["class","content"]],["div",["class","footer"]]]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling; }, [], [[0],[1]]);
+  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div",["class","Dialog"],[["div",["class","content"]],["div",["class","footer"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
     const c2 = callSlot(ctx, node, 'default', null, null, () => {
     const c1 = text(\` Default content \`);
     return c1;
   });
-    b1.insert(0, c2);
+    insert(c2, el1_0, el1_0.firstChild);
     const c4 = callSlot(ctx, node, 'footer', null, null, () => {
     const c3 = text(\` Default footer \`);
     return c3;
   });
-    b1.insert(1, c4);
-    return b1;
+    insert(c4, el1_1, el1_1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -520,13 +528,13 @@ exports[`slots > default slot with slot scope: shorthand syntax 1`] = `
 exports[`slots > default slot with slot scope: shorthand syntax 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', {bool: () => (ctx['this'].state.bool)}, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -560,17 +568,17 @@ exports[`slots > default slot work with text nodes (variation) 2`] = `
 exports[`slots > default slot work with text nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = text(\`sts rocks\`);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -578,13 +586,13 @@ exports[`slots > default slot work with text nodes 1`] = `
 exports[`slots > default slot work with text nodes 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -609,14 +617,14 @@ exports[`slots > dynamic slot in multiple locations 1`] = `
 exports[`slots > dynamic slot in multiple locations 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, keyed, toggle, multi, createBlock } = helpers;
-  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot, keyed, toggle, multi } = helpers;
+  const clone1 = cloneTemplate(["p"]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].props.location===1) ? 0 : -1, [() => {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = keyed(() => ('coffee'), (name) => callSlot(ctx, node, name, null, null, null));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }]);
     const c4 = toggle(() => (ctx['this'].props.location===2) ? 0 : -1, [() => {
     const c3 = keyed(() => ('coffee'), (name) => callSlot(ctx, node, name, null, null, null));
@@ -631,11 +639,11 @@ exports[`slots > dynamic slot in multiple locations 2`] = `
 exports[`slots > dynamic slot in multiple locations 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -643,25 +651,25 @@ exports[`slots > dynamic slot in multiple locations 3`] = `
 exports[`slots > dynamic t-call-slot call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["p",null,["slot1"]]);
-  const block3 = createBlock(["span",null,["content"]]);
-  const block4 = createBlock(["h1",null,["slot2"]]);
+  const { cloneTemplate, insert, multi, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["p",null,["slot1"]]);
+  const clone3 = cloneTemplate(["span",null,["content"]]);
+  const clone4 = cloneTemplate(["h1",null,["slot2"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'slot1': {__render: (ctx1, node) => {
-    const b2 = block2();
-    const b3 = block3();
-    const c1 = multi([b2, b3]);
+    const el2 = clone2();
+    const el3 = clone3();
+    const c1 = multi([el2, el3]);
     return c1;
   }, __ctx: ctx}, 'slot2': {__render: (ctx2, node) => {
-    const b4 = block4();
-    return b4;
+    const el4 = clone4();
+    return el4;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Toggler\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -669,15 +677,16 @@ exports[`slots > dynamic t-call-slot call 1`] = `
 exports[`slots > dynamic t-call-slot call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, callSlot, keyed, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, insert, callSlot, keyed } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].toggle, ctx, ev);
-  const block1 = createBlock(["button"], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]], [[0]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
     const c1 = keyed(() => (ctx['this'].current.slot), (name) => callSlot(ctx, node, name, null, null, null));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -685,25 +694,25 @@ exports[`slots > dynamic t-call-slot call 2`] = `
 exports[`slots > dynamic t-call-slot call with default 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["p",null,["slot1"]]);
-  const block3 = createBlock(["span",null,["content"]]);
-  const block4 = createBlock(["h1",null,["slot2"]]);
+  const { cloneTemplate, insert, multi, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["p",null,["slot1"]]);
+  const clone3 = cloneTemplate(["span",null,["content"]]);
+  const clone4 = cloneTemplate(["h1",null,["slot2"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'slot1': {__render: (ctx1, node) => {
-    const b2 = block2();
-    const b3 = block3();
-    const c1 = multi([b2, b3]);
+    const el2 = clone2();
+    const el3 = clone3();
+    const c1 = multi([el2, el3]);
     return c1;
   }, __ctx: ctx}, 'slot2': {__render: (ctx2, node) => {
-    const b4 = block4();
-    return b4;
+    const el4 = clone4();
+    return el4;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Toggler\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -711,18 +720,19 @@ exports[`slots > dynamic t-call-slot call with default 1`] = `
 exports[`slots > dynamic t-call-slot call with default 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, text, callSlot, keyed, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, insert, text, callSlot, keyed } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].toggle, ctx, ev);
-  const block1 = createBlock(["button"], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]], [[0]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
     const c2 = keyed(() => (ctx['this'].current.slot), (name) => callSlot(ctx, node, name, null, null, () => {
     const c1 = text(\` owl \`);
     return c1;
   }));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -758,13 +768,13 @@ exports[`slots > fun: two calls to the same slot 2`] = `
 exports[`slots > missing slots are ignored 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -772,15 +782,16 @@ exports[`slots > missing slots are ignored 1`] = `
 exports[`slots > missing slots are ignored 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["",["span",null,["some content"]],""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling.nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span",null,["",["span",null,["some content"]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling.nextSibling;
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = callSlot(ctx, node, 'footer', null, null, null);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -799,14 +810,15 @@ exports[`slots > mix of slots, t-call, t-call with body, and giving own props ch
 exports[`slots > mix of slots, t-call, t-call with body, and giving own props child 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, component, multi, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, component, multi } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
-  const block1 = createBlock(["button",null,["inc"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["inc"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
     const c1 = component(this, ctx, node, \`A\`, () => ({number: ctx['this'].state.number}));
-    const c2 = multi([b1, c1]);
+    const c2 = multi([el1, c1]);
     return c2;
   }
 }"
@@ -887,21 +899,21 @@ exports[`slots > mix of slots, t-call, t-call with body, and giving own props ch
 exports[`slots > multiple roots are allowed in a default slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["sts"]]);
-  const block3 = createBlock(["span",null,["rocks"]]);
+  const { cloneTemplate, insert, multi, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["span",null,["sts"]]);
+  const clone3 = cloneTemplate(["span",null,["rocks"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b2 = block2();
-    const b3 = block3();
-    const c1 = multi([b2, b3]);
+    const el2 = clone2();
+    const el3 = clone3();
+    const c1 = multi([el2, el3]);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -909,13 +921,13 @@ exports[`slots > multiple roots are allowed in a default slot 1`] = `
 exports[`slots > multiple roots are allowed in a default slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -923,21 +935,21 @@ exports[`slots > multiple roots are allowed in a default slot 2`] = `
 exports[`slots > multiple roots are allowed in a named slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["sts"]]);
-  const block3 = createBlock(["span",null,["rocks"]]);
+  const { cloneTemplate, insert, multi, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["span",null,["sts"]]);
+  const clone3 = cloneTemplate(["span",null,["rocks"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'content': {__render: (ctx1, node) => {
-    const b2 = block2();
-    const b3 = block3();
-    const c1 = multi([b2, b3]);
+    const el2 = clone2();
+    const el3 = clone3();
+    const c1 = multi([el2, el3]);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -945,13 +957,13 @@ exports[`slots > multiple roots are allowed in a named slot 1`] = `
 exports[`slots > multiple roots are allowed in a named slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'content', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -977,15 +989,16 @@ exports[`slots > multiple slots containing components 1`] = `
 exports[`slots > multiple slots containing components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = callSlot(ctx, node, 's1', null, null, null);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = callSlot(ctx, node, 's2', null, null, null);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -993,13 +1006,14 @@ exports[`slots > multiple slots containing components 2`] = `
 exports[`slots > multiple slots containing components 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.val));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1039,30 +1053,32 @@ exports[`slots > named slot inside named slot in t-component 2`] = `
 exports[`slots > named slot inside slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].value))];
-  const texts2 = [(b, ctx3) => b.set(0, (ctx3['this'].value))];
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["p",null,["A",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
-  const block3 = createBlock(["p",null,["B",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, insert, output, bind, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["p",null,["A",""]]);
+  const binding1 = output((ctx1) => (ctx1['this'].value));
+  const clone3 = cloneTemplate(["p",null,["B",""]]);
+  const binding2 = output((ctx3) => (ctx3['this'].value));
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots2 = makeSlots({'brol': {__render: (ctx1, node) => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild.nextSibling;
+    bind(el2_0, ctx1, binding1);
+    return el2;
   }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
     const slots1 = makeSlots({'brol': {__render: (ctx3, node) => {
-      const b3 = block3();
-      b3.bindText(ctx3, texts2);
-      return b3;
+      const el3 = clone3();
+      const el3_0 = el3.firstChild.nextSibling;
+      bind(el3_0, ctx3, binding2);
+      return el3;
     }, __ctx: ctx2}});
     const c1 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1070,15 +1086,16 @@ exports[`slots > named slot inside slot 1`] = `
 exports[`slots > named slot inside slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = callSlot(ctx, node, 'brol', null, null, null);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -1086,30 +1103,32 @@ exports[`slots > named slot inside slot 2`] = `
 exports[`slots > named slot inside slot, part 3 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].value))];
-  const texts2 = [(b, ctx3) => b.set(0, (ctx3['this'].value))];
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["p",null,["A",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
-  const block3 = createBlock(["p",null,["B",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, insert, output, bind, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["p",null,["A",""]]);
+  const binding1 = output((ctx1) => (ctx1['this'].value));
+  const clone3 = cloneTemplate(["p",null,["B",""]]);
+  const binding2 = output((ctx3) => (ctx3['this'].value));
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots2 = makeSlots({'brol': {__render: (ctx1, node) => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild.nextSibling;
+    bind(el2_0, ctx1, binding1);
+    return el2;
   }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
     const slots1 = makeSlots({'brol': {__render: (ctx3, node) => {
-      const b3 = block3();
-      b3.bindText(ctx3, texts2);
-      return b3;
+      const el3 = clone3();
+      const el3_0 = el3.firstChild.nextSibling;
+      bind(el3_0, ctx3, binding2);
+      return el3;
     }, __ctx: ctx2}});
     const c1 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1117,15 +1136,16 @@ exports[`slots > named slot inside slot, part 3 1`] = `
 exports[`slots > named slot inside slot, part 3 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = callSlot(ctx, node, 'brol', null, null, null);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -1133,13 +1153,13 @@ exports[`slots > named slot inside slot, part 3 2`] = `
 exports[`slots > named slots can define a default content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1147,16 +1167,16 @@ exports[`slots > named slots can define a default content 1`] = `
 exports[`slots > named slots can define a default content 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = callSlot(ctx, node, 'header', null, null, () => {
     const c1 = text(\`default content\`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1164,30 +1184,32 @@ exports[`slots > named slots can define a default content 2`] = `
 exports[`slots > named slots inside slot, again 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].value))];
-  const texts2 = [(b, ctx3) => b.set(0, (ctx3['this'].value))];
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["p",null,["A",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
-  const block3 = createBlock(["p",null,["B",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, insert, output, bind, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["p",null,["A",""]]);
+  const binding1 = output((ctx1) => (ctx1['this'].value));
+  const clone3 = cloneTemplate(["p",null,["B",""]]);
+  const binding2 = output((ctx3) => (ctx3['this'].value));
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots2 = makeSlots({'brol1': {__render: (ctx1, node) => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild.nextSibling;
+    bind(el2_0, ctx1, binding1);
+    return el2;
   }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
     const slots1 = makeSlots({'brol2': {__render: (ctx3, node) => {
-      const b3 = block3();
-      b3.bindText(ctx3, texts2);
-      return b3;
+      const el3 = clone3();
+      const el3_0 = el3.firstChild.nextSibling;
+      bind(el3_0, ctx3, binding2);
+      return el3;
     }, __ctx: ctx2}});
     const c1 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1195,23 +1217,25 @@ exports[`slots > named slots inside slot, again 1`] = `
 exports[`slots > named slots inside slot, again 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, callSlot, createBlock } = helpers;
-  const block1 = createBlock(["child",null,["","",""]], 4, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; r[3] = r[2].nextSibling; }, [], [[0,1],[0,2],[0,3]]);
+  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const clone1 = cloneTemplate(["child",null,["","",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    const el1_1 = el1_0.nextSibling;
     const c2 = callSlot(ctx, node, 'brol1', null, null, () => {
     const c1 = text(\`default1\`);
     return c1;
   });
-    b1.insert(0, c2);
+    insert(c2, el1, el1.firstChild);
     const c4 = callSlot(ctx, node, 'brol2', null, null, () => {
     const c3 = text(\`default2\`);
     return c3;
   });
-    b1.insert(1, c4);
+    insert(c4, el1, el1_0);
     const c5 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(2, c5);
-    return b1;
+    insert(c5, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -1219,10 +1243,10 @@ exports[`slots > named slots inside slot, again 2`] = `
 exports[`slots > nested slots in same template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, makeSlots, createBlock } = helpers;
-  const block1 = createBlock(["span",["id","parent"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component, makeSlots } = helpers;
+  const clone1 = cloneTemplate(["span",["id","parent"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots2 = makeSlots({'default': {__render: (ctx1, node) => {
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
       const c1 = component(this, ctx2, node, \`Child3\`, () => ({}));
@@ -1232,8 +1256,8 @@ exports[`slots > nested slots in same template 1`] = `
     return c2;
   }, __ctx: ctx}});
     const c3 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1241,13 +1265,14 @@ exports[`slots > nested slots in same template 1`] = `
 exports[`slots > nested slots in same template 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span",["id","c1"],[["div"]]], 1, (el, r) => { r[0] = el.firstChild; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span",["id","c1"],[["div"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1_0, el1_0.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1255,13 +1280,13 @@ exports[`slots > nested slots in same template 2`] = `
 exports[`slots > nested slots in same template 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span",["id","c2"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span",["id","c2"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1269,11 +1294,11 @@ exports[`slots > nested slots in same template 3`] = `
 exports[`slots > nested slots in same template 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["Child 3"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["Child 3"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1311,13 +1336,13 @@ exports[`slots > nested slots: evaluation context and parented relationship 2`] 
 exports[`slots > nested slots: evaluation context and parented relationship 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1325,13 +1350,14 @@ exports[`slots > nested slots: evaluation context and parented relationship 3`] 
 exports[`slots > nested slots: evaluation context and parented relationship 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.val));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1350,13 +1376,13 @@ exports[`slots > no named slot content => just no children 1`] = `
 exports[`slots > no named slot content => just no children 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'header', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1379,13 +1405,13 @@ exports[`slots > simple default slot 1`] = `
 exports[`slots > simple default slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1414,13 +1440,13 @@ exports[`slots > simple default slot with params 1`] = `
 exports[`slots > simple default slot with params 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', {bool: () => (ctx['this'].state.bool)}, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1501,13 +1527,13 @@ exports[`slots > simple dynamic slot with slot scope 1`] = `
 exports[`slots > simple dynamic slot with slot scope 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, keyed, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot, keyed } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = keyed(() => ('slotName'), (name) => callSlot(ctx, node, name, {bool: () => (ctx['this'].state.bool)}, null, null));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1527,16 +1553,16 @@ exports[`slots > simple named and empty slot -- 2 1`] = `
 exports[`slots > simple named and empty slot -- 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = callSlot(ctx, node, 'myEmptySlot', null, null, () => {
     const c1 = text(\`default empty\`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1559,15 +1585,16 @@ exports[`slots > simple named and empty slot 1`] = `
 exports[`slots > simple named and empty slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = callSlot(ctx, node, 'myEmptySlot', null, null, null);
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -1596,13 +1623,13 @@ exports[`slots > simple slot with slot scope 1`] = `
 exports[`slots > simple slot with slot scope 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'slotName', {bool: () => (ctx['this'].state.bool)}, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1610,17 +1637,17 @@ exports[`slots > simple slot with slot scope 2`] = `
 exports[`slots > slot and t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = callTemplate("__inline__0", this, ctx1, node, refs);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1628,13 +1655,13 @@ exports[`slots > slot and t-call 1`] = `
 exports[`slots > slot and t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1642,11 +1669,11 @@ exports[`slots > slot and t-call 2`] = `
 exports[`slots > slot and t-call 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["p",null,["sokka"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["p",null,["sokka"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1654,17 +1681,17 @@ exports[`slots > slot and t-call 3`] = `
 exports[`slots > slot and t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, out, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = out(() => ('toph'));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1672,13 +1699,13 @@ exports[`slots > slot and t-out 1`] = `
 exports[`slots > slot and t-out 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1686,21 +1713,25 @@ exports[`slots > slot and t-out 2`] = `
 exports[`slots > slot are properly rendered if inner props are changed 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, component, makeSlots, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, output, bind, insert, component, makeSlots } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
-  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].state.val))];
-  const block1 = createBlock(["div",null,[["button",null,["Inc[","","]"]],""]], 4, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1; r[2] = r[1].firstChild.nextSibling; r[3] = n1.nextSibling; }, [[1, ...eventSetters("click")], [2]], [[0,3]]);
+  const event1 = createEventHandler("click");
+  const binding1 = output((ctx) => (ctx['this'].state.val));
+  const clone1 = cloneTemplate(["div",null,[["button",null,["Inc[","","]"]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild.nextSibling;
+    const el1_2 = el1_0.nextSibling;
+    event1.setup.call(el1_0, [hdlr_fn1, ctx]);
+    bind(el1_1, ctx, binding1);
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = component(this, ctx1, node, \`SomeComponent\`, () => ({val: ctx1['this'].state.val}));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`GenericComponent\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_2);
+    return el1;
   }
 }"
 `;
@@ -1708,13 +1739,13 @@ exports[`slots > slot are properly rendered if inner props are changed 1`] = `
 exports[`slots > slot are properly rendered if inner props are changed 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1722,13 +1753,14 @@ exports[`slots > slot are properly rendered if inner props are changed 2`] = `
 exports[`slots > slot are properly rendered if inner props are changed 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
-  const block1 = createBlock(["div",null,[" SC:",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[" SC:",""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.val));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1764,13 +1796,14 @@ exports[`slots > slot content has different key from other content -- dynamic sl
 exports[`slots > slot content has different key from other content -- dynamic slot 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.parent))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.parent));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1806,13 +1839,14 @@ exports[`slots > slot content has different key from other content -- static slo
 exports[`slots > slot content has different key from other content -- static slot 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.parent))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.parent));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1820,15 +1854,16 @@ exports[`slots > slot content has different key from other content -- static slo
 exports[`slots > slot content is bound to caller (variation) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, makeSlots, component, eventSetters, createBlock } = helpers;
+  const { tset, cloneTemplate, createEventHandler, makeSlots, component } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].inc();
-  const block1 = createBlock(["button",null,["some text"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["some text"]]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const ctx2 = tset(ctx1, \`var\`, () => (1));
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx2]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx2]);
+    return el1;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
     return c1;
@@ -1839,13 +1874,13 @@ exports[`slots > slot content is bound to caller (variation) 1`] = `
 exports[`slots > slot content is bound to caller (variation) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1853,14 +1888,15 @@ exports[`slots > slot content is bound to caller (variation) 2`] = `
 exports[`slots > slot content is bound to caller 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, makeSlots, component, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, makeSlots, component } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
-  const block1 = createBlock(["button",null,["some text"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["some text"]]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx1]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx1]);
+    return el1;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
     return c1;
@@ -1871,13 +1907,13 @@ exports[`slots > slot content is bound to caller 1`] = `
 exports[`slots > slot content is bound to caller 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1902,14 +1938,14 @@ exports[`slots > slot in multiple locations 1`] = `
 exports[`slots > slot in multiple locations 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, toggle, multi, createBlock } = helpers;
-  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot, toggle, multi } = helpers;
+  const clone1 = cloneTemplate(["p"]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].props.location===1) ? 0 : -1, [() => {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }]);
     const c4 = toggle(() => (ctx['this'].props.location===2) ? 0 : -1, [() => {
     const c3 = callSlot(ctx, node, 'default', null, null, null);
@@ -1924,11 +1960,11 @@ exports[`slots > slot in multiple locations 2`] = `
 exports[`slots > slot in multiple locations 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1953,16 +1989,18 @@ exports[`slots > slot in t-foreach locations 1`] = `
 exports[`slots > slot in t-foreach locations 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, list, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['elem']))];
-  const block1 = createBlock(["p",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, callSlot, list } = helpers;
+  const binding1 = output((ctx1) => (ctx1['elem']));
+  const clone1 = cloneTemplate(["p",null,["",""]]);
   return function template(ctx, node) {
     const c2 = list(() => (ctx['this'].props.list), ctx, \`elem\`, (ctx1) => (ctx1['elem_index']), 0, (ctx1) => {
-    const b1 = block1();
-    b1.bindText(ctx1, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bind(el1_0, ctx1, binding1);
     const c1 = callSlot(ctx1, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_1);
+    return el1;
   }, false);
     return c2;
   }
@@ -1972,11 +2010,11 @@ exports[`slots > slot in t-foreach locations 2`] = `
 exports[`slots > slot in t-foreach locations 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1984,17 +2022,17 @@ exports[`slots > slot in t-foreach locations 3`] = `
 exports[`slots > slot preserves properly parented relationship 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, makeSlots, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component, makeSlots } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = component(this, ctx1, node, \`GrandChild\`, () => ({}));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2024,17 +2062,17 @@ exports[`slots > slot preserves properly parented relationship 3`] = `
 exports[`slots > slot preserves properly parented relationship, even through t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = callTemplate("sub", this, ctx1, node);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2075,22 +2113,24 @@ exports[`slots > slot preserves properly parented relationship, even through t-c
 exports[`slots > slot scope shadows an outer t-set and keeps explicit attributes reactive 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, makeSlots, component, multi, createBlock } = helpers;
-  const texts1 = [(b, ctx2) => b.set(0, (ctx2['item'].label))];
-  const texts2 = [(b, ctx1) => b.set(0, (ctx1['item']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block2 = createBlock(["b",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { tset, cloneTemplate, output, bind, makeSlots, component, multi } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx2) => (ctx2['item'].label));
+  const clone2 = cloneTemplate(["b",null,[""]]);
+  const binding2 = output((ctx1) => (ctx1['item']));
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`item\`, () => ('outside'));
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
-    const b1 = block1();
-    b1.bindText(ctx2, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx2, binding1);
+    return el1;
   }, __ctx: ctx1, __scope: "item"}});
     const c1 = component(this, ctx1, node, \`Child\`, () => ({slots: slots1}));
-    const b2 = block2();
-    b2.bindText(ctx1, texts2);
-    const c2 = multi([c1, b2]);
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding2);
+    const c2 = multi([c1, el2]);
     return c2;
   }
 }"
@@ -2110,14 +2150,16 @@ exports[`slots > slot scope shadows an outer t-set and keeps explicit attributes
 exports[`slots > slot t-props follows replacements and explicit attributes take priority 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['item'].label)), (b, ctx1) => b.set(1, (ctx1['item'].count))];
-  const block1 = createBlock(["span",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, output, bindGroup, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["span",null,["",""]]);
+  const binding1 = [output((ctx1) => (ctx1['item'].label)), output((ctx1) => (ctx1['item'].count))];
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b1 = block1();
-    b1.bindText(ctx1, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bindGroup([el1_0, el1_1], ctx1, binding1);
+    return el1;
   }, __ctx: ctx, __scope: "item"}});
     const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
     return c1;
@@ -2139,18 +2181,20 @@ exports[`slots > slot t-props follows replacements and explicit attributes take 
 exports[`slots > slot with slot scope and t-props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, makeSlots, component, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['info'].a))];
-  const texts2 = [(b, ctx1) => b.set(0, (ctx1['info'].b))];
-  const block1 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block2 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind, multi, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["p",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['info'].a));
+  const clone2 = cloneTemplate(["p",null,[""]]);
+  const binding2 = output((ctx1) => (ctx1['info'].b));
   return function template(ctx, node) {
     const slots1 = makeSlots({'slotName': {__render: (ctx1, node) => {
-    const b1 = block1();
-    b1.bindText(ctx1, texts1);
-    const b2 = block2();
-    b2.bindText(ctx1, texts2);
-    const c1 = multi([b1, b2]);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx1, binding1);
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding2);
+    const c1 = multi([el1, el2]);
     return c1;
   }, __ctx: ctx, __scope: "info"}});
     const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
@@ -2188,13 +2232,13 @@ exports[`slots > slots and wrapper components 1`] = `
 exports[`slots > slots and wrapper components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["a",["href","abc"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["a",["href","abc"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2213,17 +2257,19 @@ exports[`slots > slots are properly bound to correct component 1`] = `
 exports[`slots > slots are properly bound to correct component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, callSlot, eventSetters, createBlock } = helpers;
+  const { tset, cloneTemplate, createEventHandler, output, bind, callSlot } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].increment();
-  const texts1 = [(b, ctx1) => b.set(1, (ctx1['this'].state.value))];
-  const block1 = createBlock(["button",null,[""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, ...eventSetters("click")], [1]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['this'].state.value));
   return function template(ctx, node) {
     const c1 = callSlot(ctx, node, 'default', null, null, () => {
     const ctx1 = tset(ctx, \`var\`, () => (1));
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx1]);
-    b1.bindText(ctx1, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    event1.setup.call(el1, [hdlr_fn1, ctx1]);
+    bind(el1_0, ctx1, binding1);
+    return el1;
   });
     return c1;
   }
@@ -2233,22 +2279,26 @@ exports[`slots > slots are properly bound to correct component 2`] = `
 exports[`slots > slots are rendered with proper context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, makeSlots, component, createBlock, eventSetters } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val))];
+  const { cloneTemplate, output, bind, insert, callHandler, createEventHandler, makeSlots, component } = helpers;
+  const binding1 = output((ctx) => (ctx['this'].state.val));
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].doSomething, ctx, ev);
-  const block1 = createBlock(["div",null,[["span",["class","counter"],[""]],""]], 3, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling; }, [[1]], [[0,2]]);
-  const block2 = createBlock(["button",null,["do something"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone2 = cloneTemplate(["button",null,["do something"]]);
+  const clone1 = cloneTemplate(["div",null,[["span",["class","counter"],[""]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_0.nextSibling;
+    bind(el1_1, ctx, binding1);
     const slots1 = makeSlots({'footer': {__render: (ctx1, node) => {
-    const b2 = block2();
-    b2.set(0, [hdlr_fn1, ctx1]);
-    return b2;
+    const el2 = clone2();
+    event1.setup.call(el2, [hdlr_fn1, ctx1]);
+    return el2;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_2);
+    return el1;
   }
 }"
 `;
@@ -2256,13 +2306,13 @@ exports[`slots > slots are rendered with proper context 1`] = `
 exports[`slots > slots are rendered with proper context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'footer', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2270,13 +2320,14 @@ exports[`slots > slots are rendered with proper context 2`] = `
 exports[`slots > slots are rendered with proper context, part 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, out, multi, makeSlots, component, list, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["u"]]], 1, (el, r) => { r[0] = el.firstChild; }, [], [[0]]);
-  const block2 = createBlock(["li"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, out, multi, makeSlots, component, list } = helpers;
+  const clone2 = cloneTemplate(["li"]);
+  const clone1 = cloneTemplate(["div",null,[["u"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const c5 = list(() => (ctx['this'].state.users), ctx, \`user\`, (ctx1) => (ctx1['user'].id), 15, (ctx1) => {
-    const b2 = block2();
+    const el2 = clone2();
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
       const c1 = text(\`User \`);
       const c2 = out(() => (ctx2['user'].name));
@@ -2284,11 +2335,11 @@ exports[`slots > slots are rendered with proper context, part 2 1`] = `
       return c3;
     }, __ctx: ctx1}});
     const c4 = component(this, ctx1, node, \`Link\`, () => ({to: '/user/'+ctx1['user'].id, slots: slots1}));
-    b2.insert(0, c4);
-    return b2;
+    insert(c4, el2, el2.firstChild);
+    return el2;
   }, false);
-    b1.insert(0, c5);
-    return b1;
+    insert(c5, el1_0, el1_0.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2296,16 +2347,15 @@ exports[`slots > slots are rendered with proper context, part 2 1`] = `
 exports[`slots > slots are rendered with proper context, part 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["a"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("href")]], [[0]]);
+  const { cloneTemplate, createAttrUpdater, insert, callSlot, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["a"]);
+  const binding1 = attribute((ctx) => (ctx['this'].props.to), createAttrUpdater("href"));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    renderEffect(() => {
-      b1.set(0, ctx['this'].props.to);
-    });
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -2313,24 +2363,25 @@ exports[`slots > slots are rendered with proper context, part 2 2`] = `
 exports[`slots > slots are rendered with proper context, part 3 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, out, makeSlots, component, list, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["u"]]], 1, (el, r) => { r[0] = el.firstChild; }, [], [[0]]);
-  const block2 = createBlock(["li"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, tset, out, makeSlots, component, list } = helpers;
+  const clone2 = cloneTemplate(["li"]);
+  const clone1 = cloneTemplate(["div",null,[["u"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const c3 = list(() => (ctx['this'].state.users), ctx, \`user\`, (ctx1) => (ctx1['user'].id), 15, (ctx1) => {
-    const b2 = block2();
+    const el2 = clone2();
     const ctx2 = tset(ctx1, \`userdescr\`, () => ('User '+ctx1['user'].name));
     const slots1 = makeSlots({'default': {__render: (ctx3, node) => {
       const c1 = out(() => (ctx3['userdescr']));
       return c1;
     }, __ctx: ctx2}});
     const c2 = component(this, ctx2, node, \`Link\`, () => ({to: '/user/'+ctx2['user'].id, slots: slots1}));
-    b2.insert(0, c2);
-    return b2;
+    insert(c2, el2, el2.firstChild);
+    return el2;
   }, false);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1_0, el1_0.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2338,16 +2389,15 @@ exports[`slots > slots are rendered with proper context, part 3 1`] = `
 exports[`slots > slots are rendered with proper context, part 3 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["a"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("href")]], [[0]]);
+  const { cloneTemplate, createAttrUpdater, insert, callSlot, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["a"]);
+  const binding1 = attribute((ctx) => (ctx['this'].props.to), createAttrUpdater("href"));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    renderEffect(() => {
-      b1.set(0, ctx['this'].props.to);
-    });
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -2355,18 +2405,18 @@ exports[`slots > slots are rendered with proper context, part 3 2`] = `
 exports[`slots > slots are rendered with proper context, part 4 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, out, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, tset, insert, out, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`userdescr\`, () => ('User '+ctx['this'].state.user.name));
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
     const c1 = out(() => (ctx2['userdescr']));
     return c1;
   }, __ctx: ctx1}});
     const c2 = component(this, ctx1, node, \`Link\`, () => ({to: '/user/'+ctx1['this'].state.user.id, slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2374,16 +2424,15 @@ exports[`slots > slots are rendered with proper context, part 4 1`] = `
 exports[`slots > slots are rendered with proper context, part 4 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["a"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("href")]], [[0]]);
+  const { cloneTemplate, createAttrUpdater, insert, callSlot, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["a"]);
+  const binding1 = attribute((ctx) => (ctx['this'].props.to), createAttrUpdater("href"));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    renderEffect(() => {
-      b1.set(0, ctx['this'].props.to);
-    });
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -2391,21 +2440,22 @@ exports[`slots > slots are rendered with proper context, part 4 2`] = `
 exports[`slots > slots in slots, with vars 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, makeSlots, component, createBlock } = helpers;
-  const texts1 = [(b, ctx2) => b.set(0, (ctx2['test']))];
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["p",null,["hey",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, tset, insert, output, bind, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["p",null,["hey",""]]);
+  const binding1 = output((ctx2) => (ctx2['test']));
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`test\`, () => (ctx['this'].state.name));
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
-    const b2 = block2();
-    b2.bindText(ctx2, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild.nextSibling;
+    bind(el2_0, ctx2, binding1);
+    return el2;
   }, __ctx: ctx1}});
     const c1 = component(this, ctx1, node, \`A\`, () => ({slots: slots1}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2413,17 +2463,17 @@ exports[`slots > slots in slots, with vars 1`] = `
 exports[`slots > slots in slots, with vars 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = callSlot(ctx1, node, 'default', null, null, null);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`B\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2431,13 +2481,13 @@ exports[`slots > slots in slots, with vars 2`] = `
 exports[`slots > slots in slots, with vars 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2445,10 +2495,10 @@ exports[`slots > slots in slots, with vars 3`] = `
 exports[`slots > slots in t-foreach and re-rendering 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, makeSlots, component, list, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, out, makeSlots, component, list } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c3 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, (ctx1) => {
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
       const c1 = out(() => (ctx2['n_index']));
@@ -2457,8 +2507,8 @@ exports[`slots > slots in t-foreach and re-rendering 1`] = `
     const c2 = component(this, ctx1, node, \`Child\`, () => ({slots: slots1}));
     return c2;
   }, false);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2466,15 +2516,17 @@ exports[`slots > slots in t-foreach and re-rendering 1`] = `
 exports[`slots > slots in t-foreach and re-rendering 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val))];
-  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, callSlot } = helpers;
+  const binding1 = output((ctx) => (ctx['this'].state.val));
+  const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bind(el1_0, ctx, binding1);
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -2482,34 +2534,36 @@ exports[`slots > slots in t-foreach and re-rendering 2`] = `
 exports[`slots > slots in t-foreach in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, list, multi, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['node1'].value))];
-  const texts2 = [(b, ctx3) => b.set(0, (ctx3['node1'].value))];
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block3 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block4 = createBlock(["li",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, insert, output, bind, makeSlots, component, list, multi } = helpers;
+  const clone2 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['node1'].value));
+  const clone4 = cloneTemplate(["li",null,[""]]);
+  const binding2 = output((ctx3) => (ctx3['node1'].value));
+  const clone3 = cloneTemplate(["ul"]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c4 = list(() => (ctx['this'].tree), ctx, \`node1\`, (ctx1) => (ctx1['node1'].key), 15, (ctx1) => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    const b3 = block3();
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding1);
+    const el3 = clone3();
     const c2 = list(() => (ctx1['node1'].nodes), ctx1, \`node2\`, (ctx2) => (ctx2['node2'].key), 15, (ctx2) => {
       const slots1 = makeSlots({'default': {__render: (ctx3, node) => {
-        const b4 = block4();
-        b4.bindText(ctx3, texts2);
-        return b4;
+        const el4 = clone4();
+        const el4_0 = el4.firstChild;
+        bind(el4_0, ctx3, binding2);
+        return el4;
       }, __ctx: ctx2}});
       const c1 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
       return c1;
     }, false);
-    b3.insert(0, c2);
-    const c3 = multi([b2, b3]);
+    insert(c2, el3, el3.firstChild);
+    const c3 = multi([el2, el3]);
     return c3;
   }, false);
-    b1.insert(0, c4);
-    return b1;
+    insert(c4, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2517,13 +2571,13 @@ exports[`slots > slots in t-foreach in t-foreach 1`] = `
 exports[`slots > slots in t-foreach in t-foreach 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2531,10 +2585,10 @@ exports[`slots > slots in t-foreach in t-foreach 2`] = `
 exports[`slots > slots in t-foreach with t-set and re-rendering 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, out, makeSlots, component, list, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, tset, out, makeSlots, component, list } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c3 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, (ctx1) => {
     const ctx2 = tset(ctx1, \`dummy\`, () => (ctx1['n_index']));
     const slots1 = makeSlots({'default': {__render: (ctx3, node) => {
@@ -2544,8 +2598,8 @@ exports[`slots > slots in t-foreach with t-set and re-rendering 1`] = `
     const c2 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
     return c2;
   }, false);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2553,15 +2607,17 @@ exports[`slots > slots in t-foreach with t-set and re-rendering 1`] = `
 exports[`slots > slots in t-foreach with t-set and re-rendering 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val))];
-  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, callSlot } = helpers;
+  const binding1 = output((ctx) => (ctx['this'].state.val));
+  const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bind(el1_0, ctx, binding1);
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -2569,18 +2625,18 @@ exports[`slots > slots in t-foreach with t-set and re-rendering 2`] = `
 exports[`slots > t-debug on a t-set-slot (defining a slot) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'content': {__render: (ctx1, node) => {
     debugger;
     const c1 = text(\`abc\`);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2588,13 +2644,13 @@ exports[`slots > t-debug on a t-set-slot (defining a slot) 1`] = `
 exports[`slots > t-debug on a t-set-slot (defining a slot) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'content', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2602,18 +2658,18 @@ exports[`slots > t-debug on a t-set-slot (defining a slot) 2`] = `
 exports[`slots > t-set t-value in a slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, out, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, tset, out, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const ctx2 = tset(ctx1, \`rainbow\`, () => ('dash'));
     const c1 = out(() => (ctx2['rainbow']));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2621,13 +2677,13 @@ exports[`slots > t-set t-value in a slot 1`] = `
 exports[`slots > t-set t-value in a slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2688,13 +2744,13 @@ exports[`slots > t-slot in recursive templates 1`] = `
 exports[`slots > t-slot in recursive templates 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["wrapper"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["wrapper"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2702,17 +2758,17 @@ exports[`slots > t-slot in recursive templates 2`] = `
 exports[`slots > t-slot nested within another slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, makeSlots, createBlock } = helpers;
-  const block1 = createBlock(["span",["id","c1"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component, makeSlots } = helpers;
+  const clone1 = cloneTemplate(["span",["id","c1"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = component(this, ctx1, node, \`Child3\`, () => ({}));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2720,10 +2776,10 @@ exports[`slots > t-slot nested within another slot 1`] = `
 exports[`slots > t-slot nested within another slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["span",["id","c2"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["span",["id","c2"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots2 = makeSlots({'default': {__render: (ctx1, node) => {
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
       const c1 = callSlot(ctx2, node, 'default', null, null, null);
@@ -2733,8 +2789,8 @@ exports[`slots > t-slot nested within another slot 2`] = `
     return c2;
   }, __ctx: ctx}});
     const c3 = component(this, ctx, node, \`Modal\`, () => ({slots: slots2}));
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2742,13 +2798,13 @@ exports[`slots > t-slot nested within another slot 2`] = `
 exports[`slots > t-slot nested within another slot 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span",["id","modal"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span",["id","modal"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2756,13 +2812,13 @@ exports[`slots > t-slot nested within another slot 3`] = `
 exports[`slots > t-slot nested within another slot 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span",["id","portal"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span",["id","portal"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2770,11 +2826,11 @@ exports[`slots > t-slot nested within another slot 4`] = `
 exports[`slots > t-slot nested within another slot 5`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["Child 3"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["Child 3"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -2782,12 +2838,12 @@ exports[`slots > t-slot nested within another slot 5`] = `
 exports[`slots > t-slot scope context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["button",null,["The Button"]]);
+  const { cloneTemplate, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["button",null,["The Button"]]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
     return c1;
@@ -2798,16 +2854,17 @@ exports[`slots > t-slot scope context 1`] = `
 exports[`slots > t-slot scope context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, callSlot, makeSlots, component, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, insert, callSlot, makeSlots, component } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onClick, ctx, ev);
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]], [[0]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx1]);
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx1]);
     const c1 = callSlot(ctx1, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Wrapper\`, () => ({slots: slots1}));
     return c2;
@@ -2829,17 +2886,17 @@ exports[`slots > t-slot scope context 3`] = `
 exports[`slots > t-slot within dynamic t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, keyed, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate, keyed, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = keyed(() => (ctx1['this'].tcallTemplate), (name) => callTemplate(name, this, ctx1, node));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Slotted\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2847,13 +2904,13 @@ exports[`slots > t-slot within dynamic t-call 1`] = `
 exports[`slots > t-slot within dynamic t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","slotted"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div",["class","slotted"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2861,13 +2918,13 @@ exports[`slots > t-slot within dynamic t-call 2`] = `
 exports[`slots > t-slot within dynamic t-call 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","slot"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["div",["class","slot"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2875,11 +2932,11 @@ exports[`slots > t-slot within dynamic t-call 3`] = `
 exports[`slots > t-slot within dynamic t-call 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["class","child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["class","child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -2887,17 +2944,17 @@ exports[`slots > t-slot within dynamic t-call 4`] = `
 exports[`slots > template can just return a slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, makeSlots, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component, makeSlots } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = component(this, ctx1, node, \`Child\`, () => ({value: ctx1['this'].state.value}));
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`SlotComponent\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -2916,13 +2973,14 @@ exports[`slots > template can just return a slot 2`] = `
 exports[`slots > template can just return a slot 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;

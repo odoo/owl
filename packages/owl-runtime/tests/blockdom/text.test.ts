@@ -1,4 +1,4 @@
-import { text } from "../../src/rendering/content";
+import { insert, text } from "../../src/rendering/content";
 import { renderToContent, waitScheduler } from "../helpers";
 import { signal } from "../../src";
 
@@ -7,10 +7,10 @@ test("text inserts before a sibling, moves and detaches without a marker", () =>
   const other = document.createElement("div");
   const sibling = host.appendChild(document.createElement("i"));
   const node = text("<b>hi</b>");
-  node.mount(host, sibling);
+  insert(node, host, sibling);
   expect(host.innerHTML).toBe("&lt;b&gt;hi&lt;/b&gt;<i></i>");
   const initial = host.firstChild;
-  node.mount(other, null);
+  insert(node, other);
   expect(host.firstChild).toBe(sibling);
   expect(other.firstChild).toBe(initial);
   node.remove();
@@ -27,7 +27,7 @@ test.each([
   const host = document.createElement("div");
   const current = signal<unknown>("before");
   const content = renderToContent('<t t-out="current()"/>', { current });
-  content.mount(host, null);
+  insert(content, host);
   const initial = host.firstChild;
   current.set(value);
   await waitScheduler();

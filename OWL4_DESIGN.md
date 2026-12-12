@@ -354,23 +354,23 @@ uses `--global` to share the full browser script's runtime with its views.
 
 ## Rendering
 
-Both compiler paths emit the static tree, the code that finds binding
-locations on a clone, the required setters and the child anchors. The first
-use of a block builds its DOM prototype in an inert document. Later uses
-clone it. A dynamic tag caches one prototype per tag at that site.
+A block exists only during compilation. Both compiler paths emit a static
+tree description, DOM access paths, setters and insertion points. The first
+use builds an inert DOM prototype. Each instance gets a deep clone with
+`cloneNode(true)`. Dynamic tags cache one prototype per tag at that site.
 
-Instantiate a template once per live occurrence. Clone static DOM blocks,
-install handlers once and update dynamic locations through tracked effects.
-A plain `t-out` inside a block writes to a cloned text node. Adjacent text
-bindings share a render effect, separate from attributes. A change to one
-can reevaluate its neighbors. Only changed values reach the DOM. Inside
-`Loading`, each read gets its own effect so pending requests start together.
-Markup and template bodies allocate a region on demand.
+A template returns a native node or a range of sibling nodes. The generated
+function resolves its DOM references before inserting children. It installs
+handlers and refs once. Rows share compiled readers and setters. Each live
+effect keeps its targets, context and previous values.
 
-Compile text readers once per template. Pass each reader the block and the
-context in which its expression was written. Rows share the reader functions
-and keep their own subscriptions. A block stores DOM references and previous
-values in one array. Render effects and user effects share the same execution
+Group attributes and properties in one effect and text in another. Updating
+a class leaves the labels alone. Bindings in one group can reevaluate their
+neighbors, but only changed values reach the DOM. A plain `t-out` writes to
+a cloned text node. Markup and template bodies allocate a region on demand.
+A structural child ends a text group to preserve setup order. Inside
+`Loading`, give each binding its own effect so pending requests start together
+and retry independently. Render effects and user effects share execution
 and cleanup code.
 
 A keyed row is both its own branch and the reactive storage for its item.

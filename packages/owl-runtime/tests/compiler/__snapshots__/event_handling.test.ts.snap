@@ -3,13 +3,14 @@
 exports[`t-on > can bind event handler 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['add'], ctx, ev);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -17,13 +18,14 @@ exports[`t-on > can bind event handler 1`] = `
 exports[`t-on > can bind handlers with arguments 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['add'](5);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -31,13 +33,14 @@ exports[`t-on > can bind handlers with arguments 1`] = `
 exports[`t-on > can bind handlers with empty  object 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['doSomething']({});
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -45,13 +48,14 @@ exports[`t-on > can bind handlers with empty  object 1`] = `
 exports[`t-on > can bind handlers with empty object (with non empty inner string) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['doSomething']({});
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -59,19 +63,21 @@ exports[`t-on > can bind handlers with empty object (with non empty inner string
 exports[`t-on > can bind handlers with empty object (with non empty inner string) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { list, createBlock, eventSetters } = helpers;
+  const { cloneTemplate, insert, createEventHandler, list } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['activate'](ctx['action']);
-  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["li",null,[["a",null,["link"]]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone2 = cloneTemplate(["li",null,[["a",null,["link"]]]]);
+  const clone1 = cloneTemplate(["ul"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = list(() => (['someval']), ctx, \`action\`, (ctx1) => (ctx1['action_index']), 11, (ctx1) => {
-    const b2 = block2();
-    b2.set(0, [hdlr_fn1, ctx1]);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    event1.setup.call(el2_0, [hdlr_fn1, ctx1]);
+    return el2;
   }, false);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -79,13 +85,14 @@ exports[`t-on > can bind handlers with empty object (with non empty inner string
 exports[`t-on > can bind handlers with object arguments 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['add']({val:5});
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -93,15 +100,17 @@ exports[`t-on > can bind handlers with object arguments 1`] = `
 exports[`t-on > can bind two event handlers 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['handleClick'], ctx, ev);
+  const event1 = createEventHandler("click");
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['handleDblClick'], ctx, ev);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")], [0, ...eventSetters("dblclick")]]);
+  const event2 = createEventHandler("dblclick");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    b1.set(1, [hdlr_fn2, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    event2.setup.call(el1, [hdlr_fn2, ctx]);
+    return el1;
   }
 }"
 `;
@@ -109,13 +118,14 @@ exports[`t-on > can bind two event handlers 1`] = `
 exports[`t-on > handler is bound to proper owner 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['add'], ctx, ev);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -123,14 +133,15 @@ exports[`t-on > handler is bound to proper owner 1`] = `
 exports[`t-on > handler is bound to proper owner, part 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, list, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, list } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['add'], ctx, ev);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
     const c1 = list(() => ([1]), ctx, \`value\`, (ctx1) => (ctx1['value']), 15, (ctx1) => {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx1]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx1]);
+    return el1;
   }, false);
     return c1;
   }
@@ -151,13 +162,14 @@ exports[`t-on > handler is bound to proper owner, part 3 1`] = `
 exports[`t-on > handler is bound to proper owner, part 3 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['add'], ctx, ev);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -179,13 +191,14 @@ exports[`t-on > handler is bound to proper owner, part 4 1`] = `
 exports[`t-on > handler is bound to proper owner, part 4 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].add, ctx, ev);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -193,13 +206,14 @@ exports[`t-on > handler is bound to proper owner, part 4 2`] = `
 exports[`t-on > receive event in first argument 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['add'], ctx, ev);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -207,15 +221,18 @@ exports[`t-on > receive event in first argument 1`] = `
 exports[`t-on > t-on modifiers (native listener) > basic support for native listener 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['divClicked'], ctx, ev);
+  const event1 = createEventHandler("click");
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['btnClicked'], ctx, ev);
-  const block1 = createBlock(["div",["class","myClass"],[["button",null,["Button"]]]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, ...eventSetters("click")], [1, ...eventSetters("click")]]);
+  const event2 = createEventHandler("click");
+  const clone1 = cloneTemplate(["div",["class","myClass"],[["button",null,["Button"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    b1.set(1, [hdlr_fn2, ctx]);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    event2.setup.call(el1_0, [hdlr_fn2, ctx]);
+    return el1;
   }
 }"
 `;
@@ -223,15 +240,18 @@ exports[`t-on > t-on modifiers (native listener) > basic support for native list
 exports[`t-on > t-on modifiers (native listener) > t-on combined with t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler, output, bind } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['onClick'], ctx, ev);
-  const texts1 = [(b, ctx) => b.set(1, (ctx['html']))];
-  const block1 = createBlock(["div",null,[["button",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].firstChild; }, [[0, ...eventSetters("click")], [1]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["div",null,[["button",null,[""]]]]);
+  const binding1 = output((ctx) => (ctx['html']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    event1.setup.call(el1_0, [hdlr_fn1, ctx]);
+    bind(el1_1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -239,15 +259,18 @@ exports[`t-on > t-on modifiers (native listener) > t-on combined with t-out 1`] 
 exports[`t-on > t-on modifiers (native listener) > t-on with .capture modifier 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['onCapture'], ctx, ev);
+  const event1 = createEventHandler("click.capture");
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['doSomething'], ctx, ev);
-  const block1 = createBlock(["div",null,[["button",null,["Button"]]]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, ...eventSetters("click.capture")], [1, ...eventSetters("click")]]);
+  const event2 = createEventHandler("click");
+  const clone1 = cloneTemplate(["div",null,[["button",null,["Button"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, ["capture", hdlr_fn1, ctx]);
-    b1.set(1, [hdlr_fn2, ctx]);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    event1.setup.call(el1, ["capture", hdlr_fn1, ctx]);
+    event2.setup.call(el1_0, [hdlr_fn2, ctx]);
+    return el1;
   }
 }"
 `;
@@ -255,13 +278,14 @@ exports[`t-on > t-on modifiers (native listener) > t-on with .capture modifier 1
 exports[`t-on > t-on modifiers (native listener) > t-on with .passive and .capture modifiers 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onClick, ctx, ev);
-  const block1 = createBlock(["div",null,[["button",null,["Button"]]]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click.passive.capture")]]);
+  const event1 = createEventHandler("click.passive.capture");
+  const clone1 = cloneTemplate(["div",null,[["button",null,["Button"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, ["passive","capture", hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, ["passive","capture", hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -269,13 +293,14 @@ exports[`t-on > t-on modifiers (native listener) > t-on with .passive and .captu
 exports[`t-on > t-on modifiers (native listener) > t-on with .passive modifier 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onClick, ctx, ev);
-  const block1 = createBlock(["button",null,["Button"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click.passive")]]);
+  const event1 = createEventHandler("click.passive");
+  const clone1 = cloneTemplate(["button",null,["Button"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, ["passive", hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, ["passive", hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -283,12 +308,14 @@ exports[`t-on > t-on modifiers (native listener) > t-on with .passive modifier 1
 exports[`t-on > t-on modifiers (native listener) > t-on with empty handler (only modifiers) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["button",null,["Button"]]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, ...eventSetters("click.prevent")]]);
+  const { cloneTemplate, createEventHandler } = helpers;
+  const event1 = createEventHandler("click.prevent");
+  const clone1 = cloneTemplate(["div",null,[["button",null,["Button"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, ["prevent", , ctx]);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    event1.setup.call(el1_0, ["prevent", , ctx]);
+    return el1;
   }
 }"
 `;
@@ -296,13 +323,15 @@ exports[`t-on > t-on modifiers (native listener) > t-on with empty handler (only
 exports[`t-on > t-on modifiers (native listener) > t-on with prevent and self modifiers (order matters) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['onClick'], ctx, ev);
-  const block1 = createBlock(["div",null,[["button",null,[["span",null,["Button"]]]]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, ...eventSetters("click.prevent.self")]]);
+  const event1 = createEventHandler("click.prevent.self");
+  const clone1 = cloneTemplate(["div",null,[["button",null,[["span",null,["Button"]]]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, ["prevent","self", hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    event1.setup.call(el1_0, ["prevent","self", hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -310,17 +339,23 @@ exports[`t-on > t-on modifiers (native listener) > t-on with prevent and self mo
 exports[`t-on > t-on modifiers (native listener) > t-on with prevent and/or stop modifiers 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['onClickPrevented'], ctx, ev);
+  const event1 = createEventHandler("click.prevent");
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['onClickStopped'], ctx, ev);
+  const event2 = createEventHandler("click.stop");
   const hdlr_fn3 = (ctx, ev) => callHandler(ctx['onClickPreventedAndStopped'], ctx, ev);
-  const block1 = createBlock(["div",null,[["button",null,["Button 1"]],["button",null,["Button 2"]],["button",null,["Button 3"]]]], 3, (el, r) => { const n0 = el.firstChild; r[0] = n0; const n2 = n0.nextSibling; r[1] = n2; r[2] = n2.nextSibling; }, [[0, ...eventSetters("click.prevent")], [1, ...eventSetters("click.stop")], [2, ...eventSetters("click.prevent.stop")]]);
+  const event3 = createEventHandler("click.prevent.stop");
+  const clone1 = cloneTemplate(["div",null,[["button",null,["Button 1"]],["button",null,["Button 2"]],["button",null,["Button 3"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, ["prevent", hdlr_fn1, ctx]);
-    b1.set(1, ["stop", hdlr_fn2, ctx]);
-    b1.set(2, ["prevent","stop", hdlr_fn3, ctx]);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    const el1_2 = el1_1.nextSibling;
+    event1.setup.call(el1_0, ["prevent", hdlr_fn1, ctx]);
+    event2.setup.call(el1_1, ["stop", hdlr_fn2, ctx]);
+    event3.setup.call(el1_2, ["prevent","stop", hdlr_fn3, ctx]);
+    return el1;
   }
 }"
 `;
@@ -328,21 +363,23 @@ exports[`t-on > t-on modifiers (native listener) > t-on with prevent and/or stop
 exports[`t-on > t-on modifiers (native listener) > t-on with prevent modifier in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { list, createBlock, eventSetters } = helpers;
+  const { cloneTemplate, insert, createEventHandler, output, bind, list } = helpers;
   const hdlr_fn1 = (ctx,_ev)=>ctx['onEdit'](ctx['project'].id,_ev);
-  const texts1 = [(b, ctx1) => b.set(1, (ctx1['project'].name))];
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["a",["href","#"],[" Edit ",""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [[0, ...eventSetters("click.prevent")], [1]]);
+  const event1 = createEventHandler("click.prevent");
+  const clone2 = cloneTemplate(["a",["href","#"],[" Edit ",""]]);
+  const binding1 = output((ctx1) => (ctx1['project'].name));
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = list(() => (ctx['projects']), ctx, \`project\`, (ctx1) => (ctx1['project']), 15, (ctx1) => {
-    const b2 = block2();
-    b2.set(0, ["prevent", hdlr_fn1, ctx1]);
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild.nextSibling;
+    event1.setup.call(el2, ["prevent", hdlr_fn1, ctx1]);
+    bind(el2_0, ctx1, binding1);
+    return el2;
   }, false);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -350,13 +387,15 @@ exports[`t-on > t-on modifiers (native listener) > t-on with prevent modifier in
 exports[`t-on > t-on modifiers (native listener) > t-on with self and prevent modifiers (order matters) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['onClick'], ctx, ev);
-  const block1 = createBlock(["div",null,[["button",null,[["span",null,["Button"]]]]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, ...eventSetters("click.self.prevent")]]);
+  const event1 = createEventHandler("click.self.prevent");
+  const clone1 = cloneTemplate(["div",null,[["button",null,[["span",null,["Button"]]]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, ["self","prevent", hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    event1.setup.call(el1_0, ["self","prevent", hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -364,15 +403,19 @@ exports[`t-on > t-on modifiers (native listener) > t-on with self and prevent mo
 exports[`t-on > t-on modifiers (native listener) > t-on with self modifier 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['onClick'], ctx, ev);
+  const event1 = createEventHandler("click");
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['onClickSelf'], ctx, ev);
-  const block1 = createBlock(["div",null,[["button",null,[["span",null,["Button"]]]],["button",null,[["span",null,["Button"]]]]]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling; }, [[0, ...eventSetters("click")], [1, ...eventSetters("click.self")]]);
+  const event2 = createEventHandler("click.self");
+  const clone1 = cloneTemplate(["div",null,[["button",null,[["span",null,["Button"]]]],["button",null,[["span",null,["Button"]]]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    b1.set(1, ["self", hdlr_fn2, ctx]);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    event1.setup.call(el1_0, [hdlr_fn1, ctx]);
+    event2.setup.call(el1_1, ["self", hdlr_fn2, ctx]);
+    return el1;
   }
 }"
 `;
@@ -380,15 +423,18 @@ exports[`t-on > t-on modifiers (native listener) > t-on with self modifier 1`] =
 exports[`t-on > t-on modifiers (synthetic listener) > basic support for synthetic 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['divClicked'], ctx, ev);
+  const event1 = createEventHandler("click.synthetic");
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['btnClicked'], ctx, ev);
-  const block1 = createBlock(["div",null,[["button",null,["Button"]]]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, ...eventSetters("click.synthetic")], [1, ...eventSetters("click.synthetic")]]);
+  const event2 = createEventHandler("click.synthetic");
+  const clone1 = cloneTemplate(["div",null,[["button",null,["Button"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, ["synthetic", hdlr_fn1, ctx]);
-    b1.set(1, ["synthetic", hdlr_fn2, ctx]);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    event1.setup.call(el1, ["synthetic", hdlr_fn1, ctx]);
+    event2.setup.call(el1_0, ["synthetic", hdlr_fn2, ctx]);
+    return el1;
   }
 }"
 `;
@@ -396,13 +442,14 @@ exports[`t-on > t-on modifiers (synthetic listener) > basic support for syntheti
 exports[`t-on > t-on with inline statement (function call) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['state'].incrementCounter(2);
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -410,13 +457,14 @@ exports[`t-on > t-on with inline statement (function call) 1`] = `
 exports[`t-on > t-on with inline statement 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['state'].counter++;
-  const block1 = createBlock(["button",null,["Click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -424,13 +472,14 @@ exports[`t-on > t-on with inline statement 1`] = `
 exports[`t-on > t-on with inline statement, part 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['state'].flag=!ctx['state'].flag;
-  const block1 = createBlock(["button",null,["Toggle"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Toggle"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -438,13 +487,14 @@ exports[`t-on > t-on with inline statement, part 2 1`] = `
 exports[`t-on > t-on with inline statement, part 3 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['state'].n=ctx['someFunction'](3);
-  const block1 = createBlock(["button",null,["Toggle"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["Toggle"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -452,13 +502,13 @@ exports[`t-on > t-on with inline statement, part 3 1`] = `
 exports[`t-on > t-on with t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callTemplate("sub", this, ctx, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -466,13 +516,14 @@ exports[`t-on > t-on with t-call 1`] = `
 exports[`t-on > t-on with t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, callHandler, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['update'], ctx, ev);
-  const block1 = createBlock(["p",null,["lucas"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["p",null,["lucas"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;
@@ -480,13 +531,13 @@ exports[`t-on > t-on with t-call 2`] = `
 exports[`t-on > t-on, with arguments and t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callTemplate("sub", this, ctx, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -494,13 +545,14 @@ exports[`t-on > t-on, with arguments and t-call 1`] = `
 exports[`t-on > t-on, with arguments and t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].update(ctx['value']);
-  const block1 = createBlock(["p",null,["lucas"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["p",null,["lucas"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    return el1;
   }
 }"
 `;

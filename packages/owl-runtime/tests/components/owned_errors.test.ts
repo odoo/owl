@@ -28,7 +28,8 @@ test("template events run only while the host is mounted", async () => {
   const app = new App();
   const root = app.createRoot(Button);
   await root.prepare();
-  const button = root.node!.content!.firstNode() as HTMLButtonElement;
+  const button = root.node!.content as HTMLButtonElement;
+  expect(button).toBeInstanceOf(HTMLButtonElement);
   button.click();
   expect(click).not.toHaveBeenCalled();
   await root.mount(fixture);

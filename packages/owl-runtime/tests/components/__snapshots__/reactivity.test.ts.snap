@@ -40,19 +40,20 @@ exports[`components and computed > simple component and computed value 1`] = `
 exports[`computed with equals in components > a recompute with a shallow-equal result does not re-render 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { list, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['todo'].text))];
-  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["li",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, insert, output, bind, list } = helpers;
+  const clone2 = cloneTemplate(["li",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['todo'].text));
+  const clone1 = cloneTemplate(["ul"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = list(() => (ctx['this'].track()), ctx, \`todo\`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding1);
+    return el2;
   }, false);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -60,16 +61,17 @@ exports[`computed with equals in components > a recompute with a shallow-equal r
 exports[`reactive cleanup on component destruction > benchmark-like scenario: signal.Array rows with computed isSelected 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, list, createBlock } = helpers;
-  const block1 = createBlock(["table",null,[["tbody"]]], 1, (el, r) => { r[0] = el.firstChild; }, [], [[0]]);
+  const { cloneTemplate, insert, component, list } = helpers;
+  const clone1 = cloneTemplate(["table",null,[["tbody"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
     const c2 = list(() => (ctx['this'].rows()), ctx, \`row\`, (ctx1) => (ctx1['row'].id), 15, (ctx1) => {
     const c1 = component(this, ctx1, node, \`TableRow\`, () => ({row: ctx1['row'], selected: ctx1['this'].selectedId}));
     return c1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1_0, el1_0.firstChild);
+    return el1;
   }
 }"
 `;
@@ -77,16 +79,20 @@ exports[`reactive cleanup on component destruction > benchmark-like scenario: si
 exports[`reactive cleanup on component destruction > benchmark-like scenario: signal.Array rows with computed isSelected 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, setClass, updateClass, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].p.row.id)), (b, ctx) => b.set(2, (ctx['this'].p.row.label()))];
-  const block1 = createBlock(["tr",null,[["td",null,[""]],["td",null,[["a",null,[""]]]]]], 3, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling.firstChild.firstChild; }, [[0, setClass, updateClass], [1], [2]]);
+  const { cloneTemplate, setClass, updateClass, output, bindGroup, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["tr",null,[["td",null,[""]],["td",null,[["a",null,[""]]]]]]);
+  const binding1 = [output((ctx) => (ctx['this'].p.row.id)), output((ctx) => (ctx['this'].p.row.label()))];
+  const binding2 = attribute((ctx) => (ctx['this'].isSelected()?'danger':''), setClass, updateClass);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    renderEffect(() => {
-      b1.set(0, ctx['this'].isSelected()?'danger':'');
-    });
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_0.nextSibling;
+    const el1_3 = el1_2.firstChild;
+    const el1_4 = el1_3.firstChild;
+    bindGroup([el1_1, el1_4], ctx, binding1);
+    bind(el1, ctx, binding2);
+    return el1;
   }
 }"
 `;
@@ -94,16 +100,16 @@ exports[`reactive cleanup on component destruction > benchmark-like scenario: si
 exports[`reactive cleanup on component destruction > destroying a component with computed cleans up signal observers 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({selected: ctx['this'].selectedId}));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -111,13 +117,14 @@ exports[`reactive cleanup on component destruction > destroying a component with
 exports[`reactive cleanup on component destruction > destroying a component with computed cleans up signal observers 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].isSelected()))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].isSelected()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -125,16 +132,16 @@ exports[`reactive cleanup on component destruction > destroying a component with
 exports[`reactive cleanup on component destruction > destroying multiple children with computeds cleans up all signal observers 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, list, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component, list } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = list(() => (ctx['this'].rows()), ctx, \`row\`, (ctx1) => (ctx1['row']), 15, (ctx1) => {
     const c1 = component(this, ctx1, node, \`Row\`, () => ({id: ctx1['row'], selected: ctx1['this'].selectedId}));
     return c1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -142,13 +149,14 @@ exports[`reactive cleanup on component destruction > destroying multiple childre
 exports[`reactive cleanup on component destruction > destroying multiple children with computeds cleans up all signal observers 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].isSelected()))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].isSelected()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -232,15 +240,17 @@ exports[`reactivity in lifecycle > a shared signal updates both levels after a p
 exports[`reactivity in lifecycle > an external proxy object should be tracked 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].obj1.value))];
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
+  const { cloneTemplate, output, bind, insert, component } = helpers;
+  const binding1 = output((ctx) => (ctx['this'].obj1.value));
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bind(el1_0, ctx, binding1);
     const c1 = component(this, ctx, node, \`TestSubComponent\`, () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -248,13 +258,14 @@ exports[`reactivity in lifecycle > an external proxy object should be tracked 1`
 exports[`reactivity in lifecycle > an external proxy object should be tracked 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].obj2.value))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].obj2.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -262,13 +273,14 @@ exports[`reactivity in lifecycle > an external proxy object should be tracked 2`
 exports[`reactivity in lifecycle > can use a state hook 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].counter.value))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].counter.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -276,13 +288,14 @@ exports[`reactivity in lifecycle > can use a state hook 1`] = `
 exports[`reactivity in lifecycle > can use a state hook 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].read()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -290,13 +303,14 @@ exports[`reactivity in lifecycle > can use a state hook 2 1`] = `
 exports[`reactivity in lifecycle > can use a state hook on Map 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].counter.get('value')))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].counter.get('value')));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -304,13 +318,14 @@ exports[`reactivity in lifecycle > can use a state hook on Map 1`] = `
 exports[`reactivity in lifecycle > change state while mounting component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].read()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -318,16 +333,16 @@ exports[`reactivity in lifecycle > change state while mounting component 1`] = `
 exports[`reactivity in lifecycle > state changes in cleanup do not trigger rerender 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val}));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -335,13 +350,15 @@ exports[`reactivity in lifecycle > state changes in cleanup do not trigger reren
 exports[`reactivity in lifecycle > state changes in cleanup do not trigger rerender 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val)), (b, ctx) => b.set(1, (ctx['this'].read()))];
-  const block1 = createBlock(["span",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["span",null,["",""]]);
+  const binding1 = [output((ctx) => (ctx['this'].props.val)), output((ctx) => (ctx['this'].read()))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bindGroup([el1_0, el1_1], ctx, binding1);
+    return el1;
   }
 }"
 `;

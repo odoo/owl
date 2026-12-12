@@ -3,13 +3,14 @@
 exports[`loading templates > addTemplates does not modify its xml document in place 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['value']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['value']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -17,11 +18,11 @@ exports[`loading templates > addTemplates does not modify its xml document in pl
 exports[`loading templates > can initialize qweb with a string 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["jupiler"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["jupiler"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -29,11 +30,11 @@ exports[`loading templates > can initialize qweb with a string 1`] = `
 exports[`loading templates > can initialize qweb with an XMLDocument 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["jupiler"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["jupiler"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -41,13 +42,13 @@ exports[`loading templates > can initialize qweb with an XMLDocument 1`] = `
 exports[`loading templates > can load a few templates from a xml string 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["ul"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callTemplate("items", this, ctx, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -55,13 +56,13 @@ exports[`loading templates > can load a few templates from a xml string 1`] = `
 exports[`loading templates > can load a few templates from a xml string 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, createBlock } = helpers;
-  const block1 = createBlock(["li",null,["ok"]]);
-  const block2 = createBlock(["li",null,["foo"]]);
+  const { cloneTemplate, multi } = helpers;
+  const clone1 = cloneTemplate(["li",null,["ok"]]);
+  const clone2 = cloneTemplate(["li",null,["foo"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    const b2 = block2();
-    const c1 = multi([b1, b2]);
+    const el1 = clone1();
+    const el2 = clone2();
+    const c1 = multi([el1, el2]);
     return c1;
   }
 }"
@@ -70,13 +71,13 @@ exports[`loading templates > can load a few templates from a xml string 2`] = `
 exports[`loading templates > can load a few templates from an XMLDocument 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["ul"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callTemplate("items", this, ctx, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -84,13 +85,13 @@ exports[`loading templates > can load a few templates from an XMLDocument 1`] = 
 exports[`loading templates > can load a few templates from an XMLDocument 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, createBlock } = helpers;
-  const block1 = createBlock(["li",null,["ok"]]);
-  const block2 = createBlock(["li",null,["foo"]]);
+  const { cloneTemplate, multi } = helpers;
+  const clone1 = cloneTemplate(["li",null,["ok"]]);
+  const clone2 = cloneTemplate(["li",null,["foo"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    const b2 = block2();
-    const c1 = multi([b1, b2]);
+    const el1 = clone1();
+    const el2 = clone2();
+    const c1 = multi([el1, el2]);
     return c1;
   }
 }"
@@ -99,11 +100,11 @@ exports[`loading templates > can load a few templates from an XMLDocument 2`] = 
 exports[`loading templates > getTemplate: element returned (2) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["Hello World!"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["Hello World!"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -111,11 +112,11 @@ exports[`loading templates > getTemplate: element returned (2) 1`] = `
 exports[`loading templates > getTemplate: element returned 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["Hello World!"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["Hello World!"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -123,11 +124,11 @@ exports[`loading templates > getTemplate: element returned 1`] = `
 exports[`loading templates > getTemplate: template string returned 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["Hello World!"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["Hello World!"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -135,11 +136,11 @@ exports[`loading templates > getTemplate: template string returned 1`] = `
 exports[`loading templates > getTemplate: undefined returned 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["Hello World!"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["Hello World!"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;

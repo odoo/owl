@@ -17,16 +17,16 @@ exports[`translation context > body of t-sets are translated in context 1`] = `
 exports[`translation context > default slot params and content translated in context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = callSlot(ctx, node, 'default', {param: () => (\`param\`), title: () => (\`título\`)}, null, () => {
     const c1 = text(\` foo \`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -45,13 +45,14 @@ exports[`translation context > props with modifier .translate are translated in 
 exports[`translation context > props with modifier .translate are translated in context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.text))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.text));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -74,13 +75,13 @@ exports[`translation context > slot attrs and text contents are translated in co
 exports[`translation context > slot attrs and text contents are translated in context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'a', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -88,16 +89,17 @@ exports[`translation context > slot attrs and text contents are translated in co
 exports[`translation context > t-translation-context with several children 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["div"],["div"],""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["div"],["div"],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling.nextSibling;
     const c2 = toggle(() => (true) ? 0 : -1, [() => {
     const c1 = text(\`\`);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -105,11 +107,11 @@ exports[`translation context > t-translation-context with several children 1`] =
 exports[`translation context > translation of attributes in context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["title","titre","label","game"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["title","titre","label","game"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -117,13 +119,13 @@ exports[`translation context > translation of attributes in context 1`] = `
 exports[`translation context > translation of text in context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["word"]]);
-  const block2 = createBlock(["div",null,["mot"]]);
+  const { cloneTemplate, multi } = helpers;
+  const clone1 = cloneTemplate(["div",null,["word"]]);
+  const clone2 = cloneTemplate(["div",null,["mot"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    const b2 = block2();
-    const c1 = multi([b1, b2]);
+    const el1 = clone1();
+    const el2 = clone2();
+    const c1 = multi([el1, el2]);
     return c1;
   }
 }"
@@ -172,12 +174,12 @@ exports[`translation support > body of t-sets inside translation=off are not tra
 exports[`translation support > body of t-sets with html content are translated 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, tset, out, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["translated"]]);
+  const { lazy, cloneTemplate, tset, out } = helpers;
+  const clone1 = cloneTemplate(["div",null,["translated"]]);
   return function template(ctx, node) {
     const lazy1 = lazy(() => {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   });
     const ctx1 = tset(ctx, \`label\`, lazy1);
     const c1 = out(() => (ctx1['label']));
@@ -189,13 +191,13 @@ exports[`translation support > body of t-sets with html content are translated 1
 exports[`translation support > body of t-sets with text and html content are translated 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { lazy, text, multi, tset, out, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["translated"]]);
+  const { lazy, text, cloneTemplate, multi, tset, out } = helpers;
+  const clone1 = cloneTemplate(["div",null,["translated"]]);
   return function template(ctx, node) {
     const lazy1 = lazy(() => {
     const c1 = text(\` translated \`);
-    const b1 = block1();
-    const c2 = multi([c1, b1]);
+    const el1 = clone1();
+    const c2 = multi([c1, el1]);
     return c2;
   });
     const ctx1 = tset(ctx, \`label\`, lazy1);
@@ -208,11 +210,11 @@ exports[`translation support > body of t-sets with text and html content are tra
 exports[`translation support > can set and remove translatable attributes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["tomato","word","potato","mot","title","mot","label","word"],["text"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["tomato","word","potato","mot","title","mot","label","word"],["text"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -220,11 +222,11 @@ exports[`translation support > can set and remove translatable attributes 1`] = 
 exports[`translation support > can translate node content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["mot"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["mot"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -232,11 +234,11 @@ exports[`translation support > can translate node content 1`] = `
 exports[`translation support > does not translate node content if disabled 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["span",null,["mot"]],["span",null,["word"]]]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["span",null,["mot"]],["span",null,["word"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -244,11 +246,11 @@ exports[`translation support > does not translate node content if disabled 1`] =
 exports[`translation support > some attributes are translated 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["p",["label","mot"],["mot"]],["p",["title","mot"],["mot"]],["p",["placeholder","mot"],["mot"]],["p",["alt","mot"],["mot"]],["p",["something","word"],["mot"]]]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["p",["label","mot"],["mot"]],["p",["title","mot"],["mot"]],["p",["placeholder","mot"],["mot"]],["p",["alt","mot"],["mot"]],["p",["something","word"],["mot"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -268,16 +270,17 @@ exports[`translation support > t-set and falsy t-value: t-body are translated 1`
 exports[`translation support > t-translation with several children 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["div"],["div"],""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["div"],["div"],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling.nextSibling;
     const c2 = toggle(() => (true) ? 0 : -1, [() => {
     const c1 = text(\`\`);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -285,11 +288,11 @@ exports[`translation support > t-translation with several children 1`] = `
 exports[`translation support > translation is done on the trimmed text, with extra spaces readded after 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,[" mot "]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,[" mot "]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -297,11 +300,11 @@ exports[`translation support > translation is done on the trimmed text, with ext
 exports[`translation support > translation works, even if initial string has inner consecutive white space 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["un mot"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["un mot"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;

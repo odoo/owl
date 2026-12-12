@@ -3,15 +3,15 @@
 exports[`t-if > a t-if next to a div 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, multi, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["foo"]]);
+  const { cloneTemplate, text, toggle, multi } = helpers;
+  const clone1 = cloneTemplate(["div",null,["foo"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['cond']) ? 0 : -1, [() => {
     const c1 = text(\`1\`);
     return c1;
   }]);
-    const c3 = multi([b1, c2]);
+    const c3 = multi([el1, c2]);
     return c3;
   }
 }"
@@ -20,14 +20,14 @@ exports[`t-if > a t-if next to a div 1`] = `
 exports[`t-if > a t-if with two inner nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, toggle, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["yip"]]);
-  const block2 = createBlock(["div",null,["yip"]]);
+  const { cloneTemplate, multi, toggle } = helpers;
+  const clone1 = cloneTemplate(["span",null,["yip"]]);
+  const clone2 = cloneTemplate(["div",null,["yip"]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
-    const b1 = block1();
-    const b2 = block2();
-    const c1 = multi([b1, b2]);
+    const el1 = clone1();
+    const el2 = clone2();
+    const c1 = multi([el1, el2]);
     return c1;
   }]);
     return c2;
@@ -61,10 +61,10 @@ exports[`t-if > boolean value condition elif (no outside node) 1`] = `
 exports[`t-if > boolean value condition elif 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c5 = toggle(() => (ctx['color']=='black') ? 0 : (ctx['color']=='yellow') ? 1 : (ctx['color']=='red') ? 2 : 3, [() => {
     const c1 = text(\`black pearl\`);
     return c1;
@@ -78,8 +78,8 @@ exports[`t-if > boolean value condition elif 1`] = `
     const c4 = text(\`beer\`);
     return c4;
   }]);
-    b1.insert(0, c5);
-    return b1;
+    insert(c5, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -87,10 +87,11 @@ exports[`t-if > boolean value condition elif 1`] = `
 exports[`t-if > boolean value condition else 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["span",null,["begin"]],"",["span",null,["end"]]]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["span",null,["begin"]],"",["span",null,["end"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
     const c1 = text(\`ok\`);
     return c1;
@@ -98,8 +99,8 @@ exports[`t-if > boolean value condition else 1`] = `
     const c2 = text(\`ok-else\`);
     return c2;
   }]);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -107,10 +108,11 @@ exports[`t-if > boolean value condition else 1`] = `
 exports[`t-if > boolean value condition false else 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["span",null,["begin"]],"",["span",null,["end"]]]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["span",null,["begin"]],"",["span",null,["end"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
     const c1 = text(\`fail\`);
     return c1;
@@ -118,8 +120,8 @@ exports[`t-if > boolean value condition false else 1`] = `
     const c2 = text(\`fail-else\`);
     return c2;
   }]);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -127,16 +129,16 @@ exports[`t-if > boolean value condition false else 1`] = `
 exports[`t-if > boolean value condition missing 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const c1 = text(\`fail\`);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -144,51 +146,58 @@ exports[`t-if > boolean value condition missing 1`] = `
 exports[`t-if > can use some boolean operators in expressions 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["","","","","","","",""]], 9, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; r[3] = r[2].nextSibling; r[4] = r[3].nextSibling; r[5] = r[4].nextSibling; r[6] = r[5].nextSibling; r[7] = r[6].nextSibling; r[8] = r[7].nextSibling; }, [], [[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,["","","","","","","",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    const el1_1 = el1_0.nextSibling;
+    const el1_2 = el1_1.nextSibling;
+    const el1_3 = el1_2.nextSibling;
+    const el1_4 = el1_3.nextSibling;
+    const el1_5 = el1_4.nextSibling;
+    const el1_6 = el1_5.nextSibling;
     const c2 = toggle(() => (ctx['cond1']&&ctx['cond2']) ? 0 : -1, [() => {
     const c1 = text(\`and\`);
     return c1;
   }]);
-    b1.insert(0, c2);
+    insert(c2, el1, el1.firstChild);
     const c4 = toggle(() => (ctx['cond1']&&ctx['cond3']) ? 0 : -1, [() => {
     const c3 = text(\`nope\`);
     return c3;
   }]);
-    b1.insert(1, c4);
+    insert(c4, el1, el1_0);
     const c6 = toggle(() => (ctx['cond1']||ctx['cond3']) ? 0 : -1, [() => {
     const c5 = text(\`or\`);
     return c5;
   }]);
-    b1.insert(2, c6);
+    insert(c6, el1, el1_1);
     const c8 = toggle(() => (ctx['cond3']||ctx['cond4']) ? 0 : -1, [() => {
     const c7 = text(\`nope\`);
     return c7;
   }]);
-    b1.insert(3, c8);
+    insert(c8, el1, el1_2);
     const c10 = toggle(() => (ctx['m']>3) ? 0 : -1, [() => {
     const c9 = text(\`mgt\`);
     return c9;
   }]);
-    b1.insert(4, c10);
+    insert(c10, el1, el1_3);
     const c12 = toggle(() => (ctx['n']>3) ? 0 : -1, [() => {
     const c11 = text(\`ngt\`);
     return c11;
   }]);
-    b1.insert(5, c12);
+    insert(c12, el1, el1_4);
     const c14 = toggle(() => (ctx['m']<3) ? 0 : -1, [() => {
     const c13 = text(\`mlt\`);
     return c13;
   }]);
-    b1.insert(6, c14);
+    insert(c14, el1, el1_5);
     const c16 = toggle(() => (ctx['n']<3) ? 0 : -1, [() => {
     const c15 = text(\`nlt\`);
     return c15;
   }]);
-    b1.insert(7, c16);
-    return b1;
+    insert(c16, el1, el1_6);
+    return el1;
   }
 }"
 `;
@@ -196,20 +205,20 @@ exports[`t-if > can use some boolean operators in expressions 1`] = `
 exports[`t-if > div containing a t-if with two inner nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["yip"]]);
-  const block3 = createBlock(["div",null,["yip"]]);
+  const { cloneTemplate, insert, multi, toggle } = helpers;
+  const clone2 = cloneTemplate(["span",null,["yip"]]);
+  const clone3 = cloneTemplate(["div",null,["yip"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
-    const b2 = block2();
-    const b3 = block3();
-    const c1 = multi([b2, b3]);
+    const el2 = clone2();
+    const el3 = clone3();
+    const c1 = multi([el2, el3]);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -217,22 +226,23 @@ exports[`t-if > div containing a t-if with two inner nodes 1`] = `
 exports[`t-if > dynamic content after t-if with two children nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, toggle, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[2]], [[0,1]]);
-  const block2 = createBlock(["p",null,["1"]]);
-  const block3 = createBlock(["p",null,["2"]]);
+  const { cloneTemplate, insert, multi, toggle, output, bind } = helpers;
+  const clone2 = cloneTemplate(["p",null,["1"]]);
+  const clone3 = cloneTemplate(["p",null,["2"]]);
+  const clone1 = cloneTemplate(["div",null,["",""]]);
+  const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
-    const b2 = block2();
-    const b3 = block3();
-    const c1 = multi([b2, b3]);
+    const el2 = clone2();
+    const el3 = clone3();
+    const c1 = multi([el2, el3]);
     return c1;
   }]);
-    b1.insert(0, c2);
-    b1.bindText(ctx, texts1);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -271,10 +281,10 @@ exports[`t-if > simple t-if/t-else 1`] = `
 exports[`t-if > simple t-if/t-else in a div 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
     const c1 = text(\`1\`);
     return c1;
@@ -282,8 +292,8 @@ exports[`t-if > simple t-if/t-else in a div 1`] = `
     const c2 = text(\`2\`);
     return c2;
   }]);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -291,17 +301,17 @@ exports[`t-if > simple t-if/t-else in a div 1`] = `
 exports[`t-if > t-if and t-else with two nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, multi, toggle, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["a"]]);
-  const block2 = createBlock(["span",null,["b"]]);
+  const { text, cloneTemplate, multi, toggle } = helpers;
+  const clone1 = cloneTemplate(["span",null,["a"]]);
+  const clone2 = cloneTemplate(["span",null,["b"]]);
   return function template(ctx, node) {
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
     const c1 = text(\`1\`);
     return c1;
   }, () => {
-    const b1 = block1();
-    const b2 = block2();
-    const c2 = multi([b1, b2]);
+    const el1 = clone1();
+    const el2 = clone2();
+    const c2 = multi([el1, el2]);
     return c2;
   }]);
     return c3;
@@ -312,16 +322,16 @@ exports[`t-if > t-if and t-else with two nodes 1`] = `
 exports[`t-if > t-if in a div 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const c1 = text(\`ok\`);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -329,22 +339,23 @@ exports[`t-if > t-if in a div 1`] = `
 exports[`t-if > t-if in a t-if 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["1",""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone2 = cloneTemplate(["span",null,["1",""]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c3 = toggle(() => (ctx['cond1']) ? 0 : -1, [() => {
-    const b2 = block2();
+    const el2 = clone2();
+    const el2_0 = el2.firstChild.nextSibling;
     const c2 = toggle(() => (ctx['cond2']) ? 0 : -1, [() => {
       const c1 = text(\`2\`);
       return c1;
     }]);
-    b2.insert(0, c2);
-    return b2;
+    insert(c2, el2, el2_0);
+    return el2;
   }]);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -388,10 +399,10 @@ exports[`t-if > t-if/t-else with more content 1`] = `
 exports[`t-if > t-out with t-elif 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, out, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, text, out, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c3 = toggle(() => (false) ? 0 : 1, [() => {
     const c1 = text(\`abc\`);
     return c1;
@@ -399,8 +410,8 @@ exports[`t-if > t-out with t-elif 1`] = `
     const c2 = out(() => ('x'));
     return c2;
   }]);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -408,16 +419,16 @@ exports[`t-if > t-out with t-elif 1`] = `
 exports[`t-if > t-out with t-if 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, out, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (true) ? 0 : -1, [() => {
     const c1 = out(() => ('x'));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -425,17 +436,17 @@ exports[`t-if > t-out with t-if 1`] = `
 exports[`t-if > t-set, then t-if 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, out, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, tset, insert, out, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`title\`, () => ('test'));
     const c2 = toggle(() => (ctx1['title']) ? 0 : -1, [() => {
     const c1 = out(() => (ctx1['title']));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -443,19 +454,19 @@ exports[`t-if > t-set, then t-if 1`] = `
 exports[`t-if > t-set, then t-if, part 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["COUCOU"]]);
+  const { cloneTemplate, tset, insert, toggle } = helpers;
+  const clone2 = cloneTemplate(["span",null,["COUCOU"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`y\`, () => (true));
     const ctx2 = tset(ctx1, \`x\`, () => (ctx1['y']));
     const c1 = toggle(() => (ctx2['x']) ? 0 : -1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }]);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -463,23 +474,23 @@ exports[`t-if > t-set, then t-if, part 2 1`] = `
 exports[`t-if > t-set, then t-if, part 3 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["AAA"]]);
-  const block3 = createBlock(["span",null,["BBB"]]);
+  const { cloneTemplate, tset, insert, toggle } = helpers;
+  const clone2 = cloneTemplate(["span",null,["AAA"]]);
+  const clone3 = cloneTemplate(["span",null,["BBB"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`y\`, () => (false));
     const ctx2 = tset(ctx1, \`x\`, () => (ctx1['y']));
     const c1 = toggle(() => (ctx2['x']) ? 0 : (!ctx2['x']) ? 1 : -1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, () => {
-    const b3 = block3();
-    return b3;
+    const el3 = clone3();
+    return el3;
   }]);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -506,21 +517,22 @@ exports[`t-if > two consecutive t-if 1`] = `
 exports[`t-if > two consecutive t-if in a div 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c2 = toggle(() => (ctx['cond1']) ? 0 : -1, [() => {
     const c1 = text(\`1\`);
     return c1;
   }]);
-    b1.insert(0, c2);
+    insert(c2, el1, el1.firstChild);
     const c4 = toggle(() => (ctx['cond2']) ? 0 : -1, [() => {
     const c3 = text(\`2\`);
     return c3;
   }]);
-    b1.insert(1, c4);
-    return b1;
+    insert(c4, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -528,28 +540,30 @@ exports[`t-if > two consecutive t-if in a div 1`] = `
 exports[`t-if > two t-ifs next to each other 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { toggle, multi, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
-  const block2 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block3 = createBlock(["p",null,["1"]]);
-  const block4 = createBlock(["p",null,["2"]]);
+  const { cloneTemplate, insert, output, bind, toggle, multi } = helpers;
+  const clone2 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['text']));
+  const clone3 = cloneTemplate(["p",null,["1"]]);
+  const clone4 = cloneTemplate(["p",null,["2"]]);
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
-    const b2 = block2();
-    b2.bindText(ctx, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx, binding1);
+    return el2;
   }]);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c3 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
-    const b3 = block3();
-    const b4 = block4();
-    const c2 = multi([b3, b4]);
+    const el3 = clone3();
+    const el4 = clone4();
+    const c2 = multi([el3, el4]);
     return c2;
   }]);
-    b1.insert(1, c3);
-    return b1;
+    insert(c3, el1, el1_0);
+    return el1;
   }
 }"
 `;

@@ -3,18 +3,18 @@
 exports[`refs > a listener firing during the removal still sees its ref 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, insert, createRef, bindRef, toggle } = helpers;
+  const clone2 = cloneTemplate(["input"]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['this'].input, node));
-    return b2;
+    const el2 = clone2();
+    bindRef(el2, createRef(ctx['this'].input));
+    return el2;
   }]);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -22,12 +22,12 @@ exports[`refs > a listener firing during the removal still sees its ref 1`] = `
 exports[`refs > basic use 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].button, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].button));
+    return el1;
   }
 }"
 `;
@@ -35,12 +35,12 @@ exports[`refs > basic use 1`] = `
 exports[`refs > basic use with signal.ref 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, createBlock } = helpers;
-  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef } = helpers;
+  const clone1 = cloneTemplate(["input"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].input, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].input));
+    return el1;
   }
 }"
 `;
@@ -48,15 +48,15 @@ exports[`refs > basic use with signal.ref 1`] = `
 exports[`refs > ref in slot is unset across a t-if nested inside the slot content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, toggle, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["hi"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, toggle, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["span",null,["hi"]]);
   return function template(ctx, node) {
     const c3 = toggle(() => (ctx['this'].visible()) ? 0 : -1, [() => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
       const c1 = toggle(() => (ctx1['this'].inner()) ? 0 : -1, [() => {
-        const b1 = block1();
-        b1.ref(0, createRef(ctx1['this'].myRef, node));
-        return b1;
+        const el1 = clone1();
+        bindRef(el1, createRef(ctx1['this'].myRef));
+        return el1;
       }]);
       return c1;
     }, __ctx: ctx}});
@@ -71,13 +71,13 @@ exports[`refs > ref in slot is unset across a t-if nested inside the slot conten
 exports[`refs > ref in slot is unset across a t-if nested inside the slot content 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["section"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["section"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -85,20 +85,20 @@ exports[`refs > ref in slot is unset across a t-if nested inside the slot conten
 exports[`refs > ref in slot is unset when an intermediate host is removed in place 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["x"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, insert, createRef, bindRef, makeSlots, component, toggle } = helpers;
+  const clone2 = cloneTemplate(["span",null,["x"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-      const b2 = block2();
-      b2.ref(0, createRef(ctx1['this'].myRef, node));
-      return b2;
+      const el2 = clone2();
+      bindRef(el2, createRef(ctx1['this'].myRef));
+      return el2;
     }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Inner\`, () => ({slots: slots1}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }]);
     return c2;
   }
@@ -108,13 +108,13 @@ exports[`refs > ref in slot is unset when an intermediate host is removed in pla
 exports[`refs > ref in slot is unset when an intermediate host is removed in place 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["i"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["i"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -122,14 +122,14 @@ exports[`refs > ref in slot is unset when an intermediate host is removed in pla
 exports[`refs > ref in slot is unset when forwarded through a nested component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["b",null,["x"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, makeSlots, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["b",null,["x"]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].visible()) ? 0 : -1, [() => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-      const b1 = block1();
-      b1.ref(0, createRef(ctx1['this'].myRef, node));
-      return b1;
+      const el1 = clone1();
+      bindRef(el1, createRef(ctx1['this'].myRef));
+      return el1;
     }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Wrapper\`, () => ({slots: slots1}));
     return c1;
@@ -142,17 +142,17 @@ exports[`refs > ref in slot is unset when forwarded through a nested component 1
 exports[`refs > ref in slot is unset when forwarded through a nested component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c1 = callSlot(ctx1, node, 'default', null, null, null);
     return c1;
   }, __ctx: ctx}});
     const c2 = component(this, ctx, node, \`Inner\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -160,13 +160,13 @@ exports[`refs > ref in slot is unset when forwarded through a nested component 2
 exports[`refs > ref in slot is unset when forwarded through a nested component 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["i"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["i"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -174,13 +174,13 @@ exports[`refs > ref in slot is unset when forwarded through a nested component 3
 exports[`refs > ref in slot is unset when the host removes it in place (host survives) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, makeSlots, component, createBlock } = helpers;
-  const block1 = createBlock(["span",["class","slotted"],["hi"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, makeSlots, component } = helpers;
+  const clone1 = cloneTemplate(["span",["class","slotted"],["hi"]]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx1['this'].myRef, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx1['this'].myRef));
+    return el1;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Wrapper\`, () => ({slots: slots1}));
     return c1;
@@ -191,14 +191,14 @@ exports[`refs > ref in slot is unset when the host removes it in place (host sur
 exports[`refs > ref in slot is unset when the host removes it in place (host survives) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }]);
     return c2;
   }
@@ -208,14 +208,14 @@ exports[`refs > ref in slot is unset when the host removes it in place (host sur
 exports[`refs > ref in slot is unset when the slot host is removed 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","slotted"],["Coucou"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, makeSlots, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",["class","slotted"],["Coucou"]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].visible()) ? 0 : -1, [() => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-      const b1 = block1();
-      b1.ref(0, createRef(ctx1['this'].myRef, node));
-      return b1;
+      const el1 = clone1();
+      bindRef(el1, createRef(ctx1['this'].myRef));
+      return el1;
     }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Wrapper\`, () => ({slots: slots1}));
     return c1;
@@ -228,13 +228,13 @@ exports[`refs > ref in slot is unset when the slot host is removed 1`] = `
 exports[`refs > ref in slot is unset when the slot host is removed 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -253,12 +253,12 @@ exports[`refs > ref is set by child component 1`] = `
 exports[`refs > ref is set by child component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, createBlock } = helpers;
-  const block1 = createBlock(["div",["id","ref"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef } = helpers;
+  const clone1 = cloneTemplate(["div",["id","ref"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].props.ref, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].props.ref));
+    return el1;
   }
 }"
 `;
@@ -266,11 +266,11 @@ exports[`refs > ref is set by child component 2`] = `
 exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-removal 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["p",null,["sub"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["p",null,["sub"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -278,14 +278,14 @@ exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-
 exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-removal 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["hi"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, makeSlots, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["span",null,["hi"]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-      const b1 = block1();
-      b1.ref(0, createRef(ctx1['this'].myRef, node));
-      return b1;
+      const el1 = clone1();
+      bindRef(el1, createRef(ctx1['this'].myRef));
+      return el1;
     }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Wrapper\`, () => ({slots: slots1}));
     return c1;
@@ -298,13 +298,13 @@ exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-
 exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-removal 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -312,18 +312,18 @@ exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-
 exports[`refs > ref is unset only once its element is detached 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, insert, createRef, bindRef, toggle } = helpers;
+  const clone2 = cloneTemplate(["span"]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['this'].myRef, node));
-    return b2;
+    const el2 = clone2();
+    bindRef(el2, createRef(ctx['this'].myRef));
+    return el2;
   }]);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -331,16 +331,15 @@ exports[`refs > ref is unset only once its element is detached 1`] = `
 exports[`refs > ref is unset when t-if goes to false after unrelated render 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, renderEffect, toggle, setClass, updateClass, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass], [0]]);
+  const { cloneTemplate, setClass, updateClass, createRef, bindRef, attribute, bind, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['this'].state.class), setClass, updateClass);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].state.show) ? 0 : -1, [() => {
-    const b1 = block1();
-    b1.ref(1, createRef(ctx['this'].ref, node));
-    renderEffect(() => {
-      b1.set(0, ctx['this'].state.class);
-    });
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].ref));
+    bind(el1, ctx, binding1);
+    return el1;
   }]);
     return c1;
   }
@@ -350,18 +349,18 @@ exports[`refs > ref is unset when t-if goes to false after unrelated render 1`] 
 exports[`refs > ref shared between t-if and t-else, plain 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","ifbranch"]], 1, (el, r) => { r[0] = el; }, [[0]]);
-  const block2 = createBlock(["div",["class","elsebranch"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",["class","ifbranch"]]);
+  const clone2 = cloneTemplate(["div",["class","elsebranch"]]);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].cond()) ? 0 : 1, [() => {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].ref, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].ref));
+    return el1;
   }, () => {
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['this'].ref, node));
-    return b2;
+    const el2 = clone2();
+    bindRef(el2, createRef(ctx['this'].ref));
+    return el2;
   }]);
     return c1;
   }
@@ -371,19 +370,19 @@ exports[`refs > ref shared between t-if and t-else, plain 1`] = `
 exports[`refs > ref shared between t-if and t-else, t-else has a slotted component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",["class","ifbranch"]], 1, (el, r) => { r[0] = el; }, [[0]]);
-  const block2 = createBlock(["div",["class","elsebranch"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, makeSlots, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",["class","ifbranch"]]);
+  const clone2 = cloneTemplate(["div",["class","elsebranch"]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].cond()) ? 0 : 1, [() => {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].ref, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].ref));
+    return el1;
   }, () => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-      const b2 = block2();
-      b2.ref(0, createRef(ctx1['this'].ref, node));
-      return b2;
+      const el2 = clone2();
+      bindRef(el2, createRef(ctx1['this'].ref));
+      return el2;
     }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`SlotCp\`, () => ({slots: slots1}));
     return c1;
@@ -407,19 +406,21 @@ exports[`refs > ref shared between t-if and t-else, t-else has a slotted compone
 exports[`refs > refs and recursive templates 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, component, toggle, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].props.tree.value))];
-  const block1 = createBlock(["p",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[0], [1]], [[0,2]]);
+  const { cloneTemplate, createRef, bindRef, output, bind, insert, component, toggle } = helpers;
+  const binding1 = output((ctx) => (ctx['this'].props.tree.value));
+  const clone1 = cloneTemplate(["p",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].root, node));
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bindRef(el1, createRef(ctx['this'].root));
+    bind(el1_0, ctx, binding1);
     const c2 = toggle(() => (ctx['this'].props.tree.child) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Test\`, () => ({tree: ctx['this'].props.tree.child}));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -427,19 +428,20 @@ exports[`refs > refs and recursive templates 1`] = `
 exports[`refs > refs and t-key 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, createRef, multi, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler, keyed, createRef, bindRef, multi } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.renderId++;
-  const block1 = createBlock(["button"], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
-  const block2 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button"]);
+  const clone2 = cloneTemplate(["p"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
     const c1 = keyed(() => (ctx['this'].state.renderId), () => {
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['this'].root, node));
-    return b2;
+    const el2 = clone2();
+    bindRef(el2, createRef(ctx['this'].root));
+    return el2;
   });
-    const c2 = multi([b1, c1]);
+    const c2 = multi([el1, c1]);
     return c2;
   }
 }"
@@ -448,23 +450,27 @@ exports[`refs > refs and t-key 1`] = `
 exports[`refs > refs are properly bound in slots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, createRef, makeSlots, component, createBlock, eventSetters } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val))];
+  const { cloneTemplate, output, bind, insert, callHandler, createEventHandler, createRef, bindRef, makeSlots, component } = helpers;
+  const binding1 = output((ctx) => (ctx['this'].state.val));
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].doSomething, ctx, ev);
-  const block1 = createBlock(["div",null,[["span",["class","counter"],[""]],""]], 3, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling; }, [[1]], [[0,2]]);
-  const block2 = createBlock(["button",null,["do something"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")], [0]]);
+  const event1 = createEventHandler("click");
+  const clone2 = cloneTemplate(["button",null,["do something"]]);
+  const clone1 = cloneTemplate(["div",null,[["span",["class","counter"],[""]],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_0.nextSibling;
+    bind(el1_1, ctx, binding1);
     const slots1 = makeSlots({'footer': {__render: (ctx1, node) => {
-    const b2 = block2();
-    b2.set(0, [hdlr_fn1, ctx1]);
-    b2.ref(1, createRef(ctx1['this'].button, node));
-    return b2;
+    const el2 = clone2();
+    event1.setup.call(el2, [hdlr_fn1, ctx1]);
+    bindRef(el2, createRef(ctx1['this'].button));
+    return el2;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_2);
+    return el1;
   }
 }"
 `;
@@ -472,13 +478,13 @@ exports[`refs > refs are properly bound in slots 1`] = `
 exports[`refs > refs are properly bound in slots 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'footer', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -486,18 +492,18 @@ exports[`refs > refs are properly bound in slots 2`] = `
 exports[`refs > removing an earlier ref leaves the later element in the shared signal 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, toggle, multi, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
-  const block2 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, toggle, multi } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const clone2 = cloneTemplate(["span"]);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].first()) ? 0 : -1, [() => {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].ref, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].ref));
+    return el1;
   }]);
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['this'].ref, node));
-    const c2 = multi([c1, b2]);
+    const el2 = clone2();
+    bindRef(el2, createRef(ctx['this'].ref));
+    const c2 = multi([c1, el2]);
     return c2;
   }
 }"
@@ -506,16 +512,15 @@ exports[`refs > removing an earlier ref leaves the later element in the shared s
 exports[`refs > resource can be used for multi ref 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, renderEffect, list, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("id")], [0]]);
+  const { cloneTemplate, createAttrUpdater, createRef, bindRef, attribute, bind, list } = helpers;
+  const clone1 = cloneTemplate(["p"]);
+  const binding1 = attribute((ctx1) => (\`item-\${ctx1['item']}\`), createAttrUpdater("id"));
   return function template(ctx, node) {
     const c1 = list(() => (ctx['this'].items()), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
-    const b1 = block1();
-    b1.ref(1, createRef(ctx1['this'].refs, node));
-    renderEffect(() => {
-      b1.set(0, \`item-\${ctx1['item']}\`);
-    });
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx1['this'].refs));
+    bind(el1, ctx1, binding1);
+    return el1;
   }, false);
     return c1;
   }
@@ -525,18 +530,18 @@ exports[`refs > resource can be used for multi ref 1`] = `
 exports[`refs > use 2 refs in a t-if/t-else situation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
-  const block2 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const clone2 = cloneTemplate(["span"]);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].state.value) ? 0 : 1, [() => {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].ref1, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].ref1));
+    return el1;
   }, () => {
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['this'].ref2, node));
-    return b2;
+    const el2 = clone2();
+    bindRef(el2, createRef(ctx['this'].ref2));
+    return el2;
   }]);
     return c1;
   }

@@ -3,7 +3,7 @@ import { ComponentConstructor } from "./component";
 import { ComponentNode } from "./component_node";
 import { GetProps } from "./props";
 import { makeAbortError, provide, Providers, proxy, Scope, toRaw } from "@odoo/owl-core";
-import { mountTree } from "./rendering/content";
+import { insert, mountTree } from "./rendering/content";
 import { nodeErrorHandlers } from "./rendering/error_handling";
 import { TemplateSet, TemplateSetConfig } from "./template_set";
 import { validateTarget } from "./utils";
@@ -153,7 +153,7 @@ export class App extends TemplateSet {
         return promise;
       }
       App.validateTarget(target);
-      const insert = () => {
+      const insertRoot = () => {
         const n = node!;
         if (destroyed || this.destroyed || n.mounted || n.isDestroyed()) {
           return;
@@ -165,13 +165,13 @@ export class App extends TemplateSet {
         } else if (options.position === "first-child") {
           ref = target.firstChild;
         }
-        n.content!.mount(target, ref);
+        insert(n.content!, target, ref);
         mountTree(n);
         nodeErrorHandlers.get(n)!.shift(); // Drop the temporary mount rejection handler.
         mounted = true;
         resolve(n.instance as ComponentInstance<T>);
       };
-      prepare().then(insert).catch(reject);
+      prepare().then(insertRoot).catch(reject);
       return promise;
     };
 

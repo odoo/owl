@@ -1,6 +1,8 @@
 import { mount, config } from "../../src/blockdom";
 import { multi } from "../../src/rendering/content";
-import { createBlock, makeTestFixture } from "./helpers";
+import { cloneTemplate } from "../../src/blockdom/template";
+import { createEventHandler } from "../../src/blockdom/events";
+import { makeTestFixture } from "./helpers";
 
 //------------------------------------------------------------------------------
 // Setup and helpers
@@ -19,10 +21,11 @@ afterEach(() => {
 });
 
 test("simple event handling, with function", async () => {
-  const block = createBlock('<div block-handler-0="click"></div>');
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click");
   let n = 0;
-  const tree = block();
-  tree.set(0, () => n++);
+  const tree = clone();
+  event0.setup.call(tree, () => n++);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
@@ -34,13 +37,14 @@ test("simple event handling, with function", async () => {
 });
 
 test("simple event handling, with function and argument", async () => {
-  const block = createBlock('<div block-handler-0="click"></div>');
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click");
   let n = 0;
   const onClick = (arg: number) => {
     n += arg;
   };
-  const tree = block();
-  tree.set(0, [onClick, 3]);
+  const tree = clone();
+  event0.setup.call(tree, [onClick, 3]);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
@@ -50,7 +54,7 @@ test("simple event handling, with function and argument", async () => {
   (fixture.firstChild as HTMLDivElement).click();
   expect(n).toBe(3);
 
-  tree.set(0, [onClick, 5]);
+  event0.update.call(tree, [onClick, 5]);
   (fixture.firstChild as HTMLDivElement).click();
   expect(n).toBe(8);
 });
@@ -66,11 +70,12 @@ test("simple event handling ", async () => {
     return false;
   };
 
-  const block = createBlock('<div block-handler-0="click"></div>');
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click");
   let n = 0;
   const obj = { f: () => n++ };
-  const tree = block();
-  tree.set(0, [obj, "f"]);
+  const tree = clone();
+  event0.setup.call(tree, [obj, "f"]);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
@@ -82,13 +87,15 @@ test("simple event handling ", async () => {
 });
 
 test("can bind two handlers on same node", async () => {
-  const block = createBlock('<div block-handler-0="click" block-handler-1="dblclick"></div>');
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click");
+  const event1 = createEventHandler("dblclick");
   let steps: string[] = [];
   let handleClick = () => steps.push("click");
   let handleDblClick = () => steps.push("dblclick");
-  const tree = block();
-  tree.set(0, handleClick);
-  tree.set(1, handleDblClick);
+  const tree = clone();
+  event0.setup.call(tree, handleClick);
+  event1.setup.call(tree, handleDblClick);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
@@ -98,15 +105,16 @@ test("can bind two handlers on same node", async () => {
   expect(steps).toEqual(["click", "dblclick"]);
 });
 
-test("two same block nodes with different handlers", async () => {
-  const block = createBlock('<div block-handler-0="click"></div>');
+test("two clones with different handlers", async () => {
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click");
   let steps: string[] = [];
   let handler1 = () => steps.push("1");
   let handler2 = () => steps.push("2");
-  const first = block();
-  first.set(0, handler1);
-  const second = block();
-  second.set(0, handler2);
+  const first = clone();
+  event0.setup.call(first, handler1);
+  const second = clone();
+  event0.setup.call(second, handler2);
   const tree = multi([first, second]);
 
   mount(tree, fixture);
@@ -117,15 +125,16 @@ test("two same block nodes with different handlers", async () => {
   expect(steps).toEqual(["1", "2"]);
 });
 
-test("two same block nodes with different handlers (synthetic)", async () => {
-  const block = createBlock('<div block-handler-0="click.synthetic"></div>');
+test("two clones with different handlers (synthetic)", async () => {
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click.synthetic");
   let steps: string[] = [];
   let handler1 = () => steps.push("1");
   let handler2 = () => steps.push("2");
-  const first = block();
-  first.set(0, handler1);
-  const second = block();
-  second.set(0, handler2);
+  const first = clone();
+  event0.setup.call(first, handler1);
+  const second = clone();
+  event0.setup.call(second, handler2);
   const tree = multi([first, second]);
 
   mount(tree, fixture);
@@ -137,12 +146,14 @@ test("two same block nodes with different handlers (synthetic)", async () => {
 });
 
 test("two event handlers on same event", async () => {
-  const block = createBlock('<div block-handler-0="click" block-handler-1="click"></div>');
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click");
+  const event1 = createEventHandler("click");
   let n = 0;
   let m = 0;
-  const tree = block();
-  tree.set(0, () => m++);
-  tree.set(1, () => n++);
+  const tree = clone();
+  event0.setup.call(tree, () => m++);
+  event1.setup.call(tree, () => n++);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
@@ -155,14 +166,14 @@ test("two event handlers on same event", async () => {
 });
 
 test("two synthetic event handlers on same event", async () => {
-  const block = createBlock(
-    '<div block-handler-0="click.synthetic" block-handler-1="click.synthetic"></div>'
-  );
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click.synthetic");
+  const event1 = createEventHandler("click.synthetic");
   let n = 0;
   let m = 0;
-  const tree = block();
-  tree.set(0, () => m++);
-  tree.set(1, () => n++);
+  const tree = clone();
+  event0.setup.call(tree, () => m++);
+  event1.setup.call(tree, () => n++);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
@@ -175,15 +186,15 @@ test("two synthetic event handlers on same event", async () => {
 });
 
 test("synthetic and native handlers can cohabitate", async () => {
-  const block = createBlock(
-    '<div block-handler-0="click.synthetic"><div block-handler-1="click"/></div>'
-  );
+  const clone = cloneTemplate(["div", undefined, [["div"]]]);
+  const event0 = createEventHandler("click.synthetic");
+  const event1 = createEventHandler("click");
   let steps: string[] = [];
   let handler1 = () => steps.push("1");
   let handler2 = () => steps.push("2");
-  const tree = block();
-  tree.set(0, handler1);
-  tree.set(1, handler2);
+  const tree = clone();
+  event0.setup.call(tree, handler1);
+  event1.setup.call(tree.firstElementChild as HTMLElement, handler2);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div><div></div></div>");
@@ -195,15 +206,15 @@ test("synthetic and native handlers can cohabitate", async () => {
 });
 
 test("synthetic and native handlers can cohabitate (2)", async () => {
-  const block = createBlock(
-    '<div block-handler-0="click"><div block-handler-1="click.synthetic"/></div>'
-  );
+  const clone = cloneTemplate(["div", undefined, [["div"]]]);
+  const event0 = createEventHandler("click");
+  const event1 = createEventHandler("click.synthetic");
   let steps: string[] = [];
   let handler1 = () => steps.push("1");
   let handler2 = () => steps.push("2");
-  const tree = block();
-  tree.set(0, handler1);
-  tree.set(1, handler2);
+  const tree = clone();
+  event0.setup.call(tree, handler1);
+  event1.setup.call(tree.firstElementChild as HTMLElement, handler2);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div><div></div></div>");
@@ -215,21 +226,23 @@ test("synthetic and native handlers can cohabitate (2)", async () => {
 });
 
 test("synthetic and native handlers can cohabitate (3)", async () => {
-  const parent = createBlock(`<div block-handler-0="click"><block-child-0/><block-child-1/></div>`);
-  const block = createBlock('<div block-handler-0="click"/>');
-  const blockSynth = createBlock('<div block-handler-0="click.synthetic"/>');
+  const parent = cloneTemplate(["div"]);
+  const parentEvent = createEventHandler("click");
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click");
+  const cloneSynth = cloneTemplate(["div"]);
+  const synthetic = createEventHandler("click.synthetic");
   let steps: string[] = [];
   const handler0 = () => steps.push("0");
   let handler1 = () => steps.push("1");
   let handler2 = () => steps.push("2");
   const tree = parent();
-  tree.set(0, handler0);
-  const first = block();
-  first.set(0, handler1);
-  const second = blockSynth();
-  second.set(0, handler2);
-  tree.insert(0, first);
-  tree.insert(1, second);
+  parentEvent.setup.call(tree, handler0);
+  const first = clone();
+  event0.setup.call(first, handler1);
+  const second = cloneSynth();
+  synthetic.setup.call(second, handler2);
+  tree.append(first, second);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div><div></div><div></div></div>");
@@ -243,9 +256,12 @@ test("synthetic and native handlers can cohabitate (3)", async () => {
 });
 
 test("synthetic and native handlers can cohabitate (4)", async () => {
-  const parent = createBlock(`<div block-handler-0="click"><block-child-0/><block-child-1/></div>`);
-  const block = createBlock('<div block-handler-0="click"/>');
-  const blockSynth = createBlock('<div block-handler-0="click.synthetic"/>');
+  const parent = cloneTemplate(["div"]);
+  const parentEvent = createEventHandler("click");
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click");
+  const cloneSynth = cloneTemplate(["div"]);
+  const synthetic = createEventHandler("click.synthetic");
   let steps: string[] = [];
   const handler0 = (ev: Event) => {
     steps.push("0");
@@ -254,13 +270,12 @@ test("synthetic and native handlers can cohabitate (4)", async () => {
   let handler1 = () => steps.push("1");
   let handler2 = () => steps.push("2");
   const tree = parent();
-  tree.set(0, handler0);
-  const first = block();
-  first.set(0, handler1);
-  const second = blockSynth();
-  second.set(0, handler2);
-  tree.insert(0, first);
-  tree.insert(1, second);
+  parentEvent.setup.call(tree, handler0);
+  const first = clone();
+  event0.setup.call(first, handler1);
+  const second = cloneSynth();
+  synthetic.setup.call(second, handler2);
+  tree.append(first, second);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div><div></div><div></div></div>");
@@ -274,13 +289,15 @@ test("synthetic and native handlers can cohabitate (4)", async () => {
 });
 
 test("synthetic and native handlers can cohabitate (5)", async () => {
-  const block = createBlock('<div block-handler-0="click.synthetic" block-handler-1="click"/>');
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click.synthetic");
+  const event1 = createEventHandler("click");
   let steps: string[] = [];
   let handler1 = () => steps.push("1");
   let handler2 = () => steps.push("2");
-  const tree = block();
-  tree.set(0, handler1);
-  tree.set(1, handler2);
+  const tree = clone();
+  event0.setup.call(tree, handler1);
+  event1.setup.call(tree, handler2);
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
@@ -290,22 +307,21 @@ test("synthetic and native handlers can cohabitate (5)", async () => {
 });
 
 test("synthetic and native handlers can cohabitate (6)", async () => {
-  const block = createBlock(`<div
-    block-handler-0="click.synthetic"
-    block-handler-1="click"
-    block-handler-2="click.synthetic"
-    block-handler-3="click"
-  />`);
+  const clone = cloneTemplate(["div"]);
+  const event0 = createEventHandler("click.synthetic");
+  const event1 = createEventHandler("click");
+  const event2 = createEventHandler("click.synthetic");
+  const event3 = createEventHandler("click");
   let steps: string[] = [];
   const handler1 = () => steps.push("1");
   const handler2 = () => steps.push("2");
   const handler3 = () => steps.push("3");
   const handler4 = () => steps.push("4");
-  const tree = block();
-  tree.set(0, handler1);
-  tree.set(1, handler2);
-  tree.set(2, handler3);
-  tree.set(3, handler4);
+  const tree = clone();
+  event0.setup.call(tree, handler1);
+  event1.setup.call(tree, handler2);
+  event2.setup.call(tree, handler3);
+  event3.setup.call(tree, handler4);
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
 

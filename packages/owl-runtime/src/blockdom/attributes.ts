@@ -1,4 +1,4 @@
-import type { Setter } from "./block_compiler";
+export type Setter = (this: HTMLElement, value: any) => void;
 
 let elemSetAttribute: typeof Element.prototype.setAttribute;
 let removeAttribute: typeof Element.prototype.removeAttribute;
@@ -35,7 +35,14 @@ function setAttribute(this: HTMLElement, key: string, value: any) {
   }
 }
 
-export function createAttrUpdater(attr: string): Setter<HTMLElement> {
+export function makePropSetter(name: string): Setter {
+  return function setProp(this: HTMLElement, value: any) {
+    // support 0, fallback to empty string for other falsy values
+    (this as any)[name] = value === 0 ? 0 : value ? value.valueOf() : "";
+  };
+}
+
+export function createAttrUpdater(attr: string): Setter {
   return function (this: HTMLElement, value: any) {
     setAttribute.call(this, attr, value);
   };

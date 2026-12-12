@@ -72,13 +72,13 @@ exports[`a child can change its own input during setup without being recreated 3
 exports[`child props change at each microtask 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`ChildA\`, () => ({val: ctx['this'].state.valA}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -86,13 +86,14 @@ exports[`child props change at each microtask 1`] = `
 exports[`child props change at each microtask 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].val()))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].val()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -203,18 +204,19 @@ exports[`destroying a child can invalidate a sibling in the same removed branch 
 exports[`mounted children can update a sibling 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c3 = toggle(() => (ctx['this'].state.bool) ? 0 : -1, [() => {
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
     return c2;
   }]);
-    b1.insert(1, c3);
-    return b1;
+    insert(c3, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -222,13 +224,14 @@ exports[`mounted children can update a sibling 1`] = `
 exports[`mounted children can update a sibling 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].state.val));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -236,13 +239,13 @@ exports[`mounted children can update a sibling 2`] = `
 exports[`parent and child changes reach the grandchild in one flush 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["p"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`B\`, () => ({fromA: ctx['this'].state.fromA}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -250,13 +253,13 @@ exports[`parent and child changes reach the grandchild in one flush 1`] = `
 exports[`parent and child changes reach the grandchild in one flush 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["p"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`C\`, () => ({fromB: ctx['this'].state.fromB, fromA: ctx['this'].props.fromA}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -264,13 +267,19 @@ exports[`parent and child changes reach the grandchild in one flush 2`] = `
 exports[`parent and child changes reach the grandchild in one flush 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.fromA)), (b, ctx) => b.set(1, (ctx['this'].props.fromB)), (b, ctx) => b.set(2, (ctx['this'].state.fromC))];
-  const block1 = createBlock(["p",null,[["span",null,[""]],["span",null,[""]],["span",null,[""]]]], 3, (el, r) => { const n0 = el.firstChild; r[0] = n0.firstChild; const n2 = n0.nextSibling; r[1] = n2.firstChild; r[2] = n2.nextSibling.firstChild; }, [[0], [1], [2]]);
+  const { cloneTemplate, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["p",null,[["span",null,[""]],["span",null,[""]],["span",null,[""]]]]);
+  const binding1 = [output((ctx) => (ctx['this'].props.fromA)), output((ctx) => (ctx['this'].props.fromB)), output((ctx) => (ctx['this'].state.fromC))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_0.nextSibling;
+    const el1_3 = el1_2.firstChild;
+    const el1_4 = el1_2.nextSibling;
+    const el1_5 = el1_4.firstChild;
+    bindGroup([el1_1, el1_3, el1_5], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -278,22 +287,24 @@ exports[`parent and child changes reach the grandchild in one flush 3`] = `
 exports[`slot content renders synchronously 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { makeSlots, component, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].log()))];
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
-  const block2 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, insert, output, bind, makeSlots, component } = helpers;
+  const clone2 = cloneTemplate(["p",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['this'].log()));
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding1);
+    return el2;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = component(this, ctx, node, \`Sibling\`, () => ({}));
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -301,13 +312,13 @@ exports[`slot content renders synchronously 1`] = `
 exports[`slot content renders synchronously 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callSlot, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callSlot } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -315,13 +326,14 @@ exports[`slot content renders synchronously 2`] = `
 exports[`slot content renders synchronously 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].log()))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].log()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;

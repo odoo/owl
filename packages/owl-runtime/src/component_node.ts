@@ -8,6 +8,7 @@ import {
   Content,
   create,
   disposeTree,
+  remove,
   LoadingRegion,
   RenderOwner,
 } from "./rendering/content";
@@ -85,7 +86,7 @@ export class ComponentNode extends Scope {
   }
 
   destroy() {
-    this.content?.remove();
+    if (this.content) remove(this.content);
     disposeTree(this);
   }
 }

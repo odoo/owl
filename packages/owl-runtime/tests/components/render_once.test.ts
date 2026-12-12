@@ -574,6 +574,42 @@ test("sibling text bindings in a loading boundary start both requests immediatel
   expect(fixture.innerHTML).toBe("<p>A/B</p>");
 });
 
+test("sibling attributes in Loading start together and retry independently", async () => {
+  const title = makeDeferred<string>();
+  const id = makeDeferred<string>();
+  const reads: string[] = [];
+  class Root {
+    static components = { Loading };
+    static template = xml`
+      <Loading>
+        <t t-set-slot="fallback">wait</t>
+        <p t-att-title="this.readTitle()" t-att-id="this.readId()"/>
+      </Loading>`;
+    title = computed(() => title);
+    id = computed(() => id);
+    readTitle() {
+      reads.push("title");
+      return this.title();
+    }
+    readId() {
+      reads.push("id");
+      return this.id();
+    }
+  }
+  await mount(Root, fixture);
+  expect(reads).toEqual(["title", "id"]);
+  expect(fixture.textContent).toBe("wait");
+  id.resolve("a");
+  await nextTick();
+  expect(reads).toEqual(["title", "id", "id"]);
+  expect(fixture.textContent).toBe("wait");
+  title.resolve("A");
+  await nextTick();
+  expect(reads).toEqual(["title", "id", "id", "title"]);
+  expect(fixture.querySelector("p")!.id).toBe("a");
+  expect(fixture.querySelector("p")!.title).toBe("A");
+});
+
 test("a t-out containing a component runs before its next sibling", async () => {
   const calls: string[] = [];
   class Child {
@@ -592,6 +628,26 @@ test("a t-out containing a component runs before its next sibling", async () => 
   await mount(Root, fixture);
   expect(fixture.innerHTML).toBe("<div><i>first</i><i>second</i></div>");
   expect(calls).toEqual(["first", "second"]);
+});
+
+test("grouped attributes keep their own locals across t-set", async () => {
+  class Root {
+    static template = xml`
+      <section>
+        <t t-set="title" t-value="this.label()"/>
+        <b t-att-title="title"/>
+        <t t-set="title" t-value="title.toUpperCase()"/>
+        <i t-att-title="title"/>
+      </section>`;
+    label = signal("a");
+  }
+  const root = await mount(Root, fixture);
+  const titles = () =>
+    Array.from(fixture.querySelectorAll("[title]"), (el) => el.getAttribute("title"));
+  expect(titles()).toEqual(["a", "A"]);
+  root.label.set("b");
+  await nextTick();
+  expect(titles()).toEqual(["b", "B"]);
 });
 
 test("attribute updates leave text reads alone and unchanged text stays in place", async () => {

@@ -31,8 +31,8 @@ import { handleError } from "./error_handling";
 // A template is instantiated once, and produces a Content: a range of sibling
 // DOM nodes. What changes afterwards is handled by render effects:
 //
-// - a block (cloned static DOM) has one render effect, which keeps its
-//   attributes and properties up to date;
+// - cloned elements and text nodes are their own content. The enclosing
+//   owner keeps the effects that update text and attributes;
 // - a structural node (t-if, t-foreach, t-out, a component, ...) is a region:
 //   its render effect decides which sub-contents exist, creates the missing
 //   ones and disposes the others.
@@ -44,7 +44,29 @@ import { handleError } from "./error_handling";
 // See README.md (in this folder) for the whole design.
 // -----------------------------------------------------------------------------
 
-export interface Content {
+export type Content = ChildNode | ContentRange;
+
+// Call native methods directly since named form controls can shadow them.
+// Use nodeType so that a node from a different window works too.
+export function insert(content: Content, parent: Node, ref: Node | null = null) {
+  if ("nodeType" in content) Node.prototype.insertBefore.call(parent, content, ref);
+  else content.mount(parent, ref);
+}
+
+export function remove(content: Content) {
+  if ("nodeType" in content && content.nodeType === 1) Element.prototype.remove.call(content);
+  else content.remove();
+}
+
+export function firstNode(content: Content): Node {
+  return "nodeType" in content ? content : content.firstNode();
+}
+
+export function lastNode(content: Content): Node {
+  return "nodeType" in content ? content : content.lastNode();
+}
+
+interface ContentRange {
   /** Inserts (or moves) the nodes of the content before `ref`, in `parent`. */
   mount(parent: Node, ref: Node | null): void;
   /** Detaches the nodes of the content. */
@@ -205,7 +227,7 @@ function disposeChild(child: RenderOwner, errors?: unknown[]) {
 
 /** Release children first, even if an earlier sibling failed to clean up. */
 export function disposeTree(owner: RenderOwner) {
-  if (owner instanceof Branch) owner.remote?.remove();
+  if (owner instanceof Branch && owner.remote) remove(owner.remote);
   const children = owner.children;
   if (owner.pending) owner.pending = undefined;
   let errors: unknown[] | undefined;
@@ -249,35 +271,11 @@ export function mountBranch(owner: Branch) {
 // Static contents
 // -----------------------------------------------------------------------------
 
-export class TextContent implements Content {
-  node: Text;
-
-  constructor(value: string) {
-    this.node = document.createTextNode(value);
-  }
-
-  mount(parent: Node, ref: Node | null) {
-    parent.insertBefore(this.node, ref);
-  }
-
-  remove() {
-    this.node.remove();
-  }
-
-  firstNode(): Node {
-    return this.node;
-  }
-
-  lastNode(): Node {
-    return this.node;
-  }
+export function text(value: string): Text {
+  return document.createTextNode(value);
 }
 
-export function text(value: string): Content {
-  return new TextContent(value);
-}
-
-export class Multi implements Content {
+export class Multi implements ContentRange {
   contents: Content[];
 
   constructor(contents: Content[]) {
@@ -286,30 +284,30 @@ export class Multi implements Content {
 
   mount(parent: Node, ref: Node | null) {
     for (const content of this.contents) {
-      content.mount(parent, ref);
+      insert(content, parent, ref);
     }
   }
 
   remove() {
     for (const content of this.contents) {
-      content.remove();
+      remove(content);
     }
   }
 
   firstNode(): Node {
-    return this.contents[0].firstNode();
+    return firstNode(this.contents[0]);
   }
 
   lastNode(): Node {
-    return this.contents[this.contents.length - 1].lastNode();
+    return lastNode(this.contents[this.contents.length - 1]);
   }
 }
 
-export function multi(contents: Content[]): Content {
+export function multi(contents: Content[]): Multi {
   return new Multi(contents);
 }
 
-export class HtmlContent implements Content {
+export class HtmlContent implements ContentRange {
   nodes: ChildNode[];
 
   constructor(html: string) {
@@ -360,7 +358,7 @@ export class LazyValue {
     try {
       const content = create(owner, this.fn);
       const div = document.createElement("div");
-      content.mount(div, null);
+      insert(content, div, null);
       return div.innerHTML;
     } finally {
       disposeTree(owner);
@@ -375,7 +373,7 @@ export class LazyValue {
 const NO_KEY = {};
 
 /** A region replaces its current DOM range in place, without a separate anchor. */
-export abstract class Region implements Content {
+export abstract class Region implements ContentRange {
   owner: RenderOwner;
   content: Content = null as any;
   contentOwner: Branch | null = null;
@@ -389,24 +387,24 @@ export abstract class Region implements Content {
   init(fn: () => void, kind = EffectKind.STRUCTURAL) {
     const effect = renderEffect(fn, kind);
     // A suspended or failed first read still needs a position in the DOM.
-    this.content ||= new TextContent("");
+    this.content ||= text("");
     return effect;
   }
 
   mount(parent: Node, ref: Node | null) {
-    this.content.mount(parent, ref);
+    insert(this.content, parent, ref);
   }
 
   remove() {
-    this.content.remove();
+    remove(this.content);
   }
 
   firstNode(): Node {
-    return this.content.firstNode();
+    return firstNode(this.content);
   }
 
   lastNode(): Node {
-    return this.content.lastNode();
+    return lastNode(this.content);
   }
 
   replace(key: any, build: (() => Content) | null, withOwner = true) {
@@ -435,12 +433,12 @@ export abstract class Region implements Content {
     this.content = content;
     this.contentOwner = owner;
     if (previous) {
-      const first = previous.firstNode();
+      const first = firstNode(previous);
       const parent = first.parentNode;
       if (parent) {
-        content.mount(parent, first);
+        insert(content, parent, first);
       }
-      previous.remove();
+      remove(previous);
       if (previousOwner) disposeTree(previousOwner);
       if (parent && owner) {
         mountBranch(owner);
@@ -511,7 +509,7 @@ export class LoadingRegion extends Region {
 
   show(loading: boolean, content: Content, owner: Branch | null) {
     if (loading && this.content) {
-      const active = this.content.firstNode().ownerDocument?.activeElement;
+      const active = firstNode(this.content).ownerDocument?.activeElement;
       if (active instanceof HTMLElement && contains(this.content, active)) this.focused = active;
     }
     const revealing = this.key === true && !loading;
@@ -591,11 +589,11 @@ class Out extends Region {
       if (this.key === OUT_TEXT) {
         if (this.text !== str) {
           this.text = str;
-          (this.content as TextContent).node.data = str;
+          (this.content as Text).data = str;
         }
       } else {
         this.text = str;
-        this.replace(OUT_TEXT, () => new TextContent(str), false);
+        this.replace(OUT_TEXT, () => text(str), false);
       }
     }
   }
@@ -607,7 +605,7 @@ export function out(valueFn: () => any, defaultContent?: () => Content): Content
   return region;
 }
 
-/** A block already has a text node. Only rich output needs a replaceable range. */
+/** The clone already has a text node. Only rich output needs a replaceable range. */
 export function updateOutput(node: Text, previous: any, value: any, owner?: RenderOwner) {
   if (previous instanceof Out) {
     previous.update(value);
@@ -701,7 +699,7 @@ const EMPTY_ROWS: readonly Row[] = [];
  * rows are created once, and their loop variables are reactive, so a kept row
  * only updates what depends on a changed variable.
  */
-class List implements Content {
+class List implements ContentRange {
   anchor: Text = document.createTextNode("");
   owner: RenderOwner;
   ctx: any;
@@ -795,7 +793,7 @@ class List implements Content {
       parent.textContent = "";
       parent.appendChild(this.anchor);
     } else {
-      for (const row of this.rows) row.content.remove();
+      for (const row of this.rows) remove(row.content);
     }
     for (const row of this.rows) disposeTree(row);
     this.rows = EMPTY_ROWS;
@@ -817,7 +815,7 @@ class List implements Content {
       }
       this.rows = rows;
       if (parent) {
-        for (const row of rows) row.content.mount(parent, this.anchor);
+        for (const row of rows) insert(row.content, parent, this.anchor);
         for (const row of rows) mountBranch(row);
       }
       return;
@@ -842,7 +840,7 @@ class List implements Content {
     for (let i = 0; i < n; i++) {
       if (!rows[i].isNew) rows[i].update(keys[i], values[i], i, n);
     }
-    for (const row of unmatched.values()) row.content.remove();
+    for (const row of unmatched.values()) remove(row.content);
     for (const row of unmatched.values()) disposeTree(row);
     this.rows = rows;
 
@@ -852,10 +850,10 @@ class List implements Content {
       let next: Node = this.anchor;
       for (let i = n - 1; i >= 0; i--) {
         const row = rows[i];
-        if (row !== previous[i] && (row.isNew || row.content.lastNode().nextSibling !== next)) {
-          row.content.mount(parent, next);
+        if (row !== previous[i] && (row.isNew || lastNode(row.content).nextSibling !== next)) {
+          insert(row.content, parent, next);
         }
-        next = row.content.firstNode();
+        next = firstNode(row.content);
       }
     }
     for (const row of rows) {
@@ -875,20 +873,20 @@ class List implements Content {
 
   mount(parent: Node, ref: Node | null) {
     for (const row of this.rows) {
-      row.content.mount(parent, ref);
+      insert(row.content, parent, ref);
     }
     parent.insertBefore(this.anchor, ref);
   }
 
   remove() {
     for (const row of this.rows) {
-      row.content.remove();
+      remove(row.content);
     }
     this.anchor.remove();
   }
 
   firstNode(): Node {
-    return this.rows.length ? this.rows[0].content.firstNode() : this.anchor;
+    return this.rows.length ? firstNode(this.rows[0].content) : this.anchor;
   }
 
   lastNode(): Node {
@@ -913,8 +911,8 @@ export function list(
 // -----------------------------------------------------------------------------
 
 function contains(content: Content, target: Node) {
-  const last = content.lastNode();
-  let current: Node | null = content.firstNode();
+  const last = lastNode(content);
+  let current: Node | null = firstNode(content);
   while (current) {
     if (current.contains(target)) return true;
     if (current === last) break;
@@ -928,7 +926,7 @@ function contains(content: Content, target: Node) {
  * target is inside the nodes of its child content (checked when the event
  * happens, so the child content may change).
  */
-class Catcher implements Content {
+class Catcher implements ContentRange {
   child: Content;
   handlers: { [event: string]: any[] };
   parentEl: Node | null = null;
@@ -948,7 +946,7 @@ class Catcher implements Content {
   }
 
   mount(parent: Node, ref: Node | null) {
-    this.child.mount(parent, ref);
+    insert(this.child, parent, ref);
     if (parent !== this.parentEl) {
       this.parentEl = parent;
       for (const event in this.handlers) {
@@ -958,15 +956,15 @@ class Catcher implements Content {
   }
 
   remove() {
-    this.child.remove();
+    remove(this.child);
   }
 
   firstNode(): Node {
-    return this.child.firstNode();
+    return firstNode(this.child);
   }
 
   lastNode(): Node {
-    return this.child.lastNode();
+    return lastNode(this.child);
   }
 }
 

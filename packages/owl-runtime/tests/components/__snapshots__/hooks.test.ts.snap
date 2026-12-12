@@ -3,18 +3,19 @@
 exports[`hooks > autofocus hook > input in a t-if 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["input"],""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
-  const block2 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, insert, createRef, bindRef, toggle } = helpers;
+  const clone2 = cloneTemplate(["input"]);
+  const clone1 = cloneTemplate(["div",null,[["input"],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['this'].input, node));
-    return b2;
+    const el2 = clone2();
+    bindRef(el2, createRef(ctx['this'].input));
+    return el2;
   }]);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -22,12 +23,13 @@ exports[`hooks > autofocus hook > input in a t-if 1`] = `
 exports[`hooks > autofocus hook > simple input 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["input"],["input"]]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["input"],["input"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].input, node));
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bindRef(el1_0, createRef(ctx['this'].input));
+    return el1;
   }
 }"
 `;
@@ -35,13 +37,14 @@ exports[`hooks > autofocus hook > simple input 1`] = `
 exports[`hooks > each effect cleans up its own previous execution before observing the update 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].value()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -49,11 +52,11 @@ exports[`hooks > each effect cleans up its own previous execution before observi
 exports[`hooks > effect > dependencies prevent effects from rerunning when unchanged 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -61,13 +64,13 @@ exports[`hooks > effect > dependencies prevent effects from rerunning when uncha
 exports[`hooks > effect > effect can depend on stuff in dom 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const { cloneTemplate, createRef, bindRef, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].state.value) ? 0 : -1, [() => {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].ref, node));
-    return b1;
+    const el1 = clone1();
+    bindRef(el1, createRef(ctx['this'].ref));
+    return el1;
   }]);
     return c1;
   }
@@ -77,11 +80,11 @@ exports[`hooks > effect > effect can depend on stuff in dom 1`] = `
 exports[`hooks > effect > effect runs immediately and cleans up before each rerun and on disposal 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -89,13 +92,14 @@ exports[`hooks > effect > effect runs immediately and cleans up before each reru
 exports[`hooks > effect > effect that depends on a value is rerun if value changes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].state.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -103,13 +107,14 @@ exports[`hooks > effect > effect that depends on a value is rerun if value chang
 exports[`hooks > immediateEffect > effect re-runs synchronously on change and is cleaned up on destroy 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].state.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -117,13 +122,14 @@ exports[`hooks > immediateEffect > effect re-runs synchronously on change and is
 exports[`hooks > insertion follows registration order and cleanup runs in reverse 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  const block1 = createBlock(["div",null,["hey",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,["hey",""]]);
+  const binding1 = output((ctx) => (ctx['this'].state.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -145,13 +151,14 @@ exports[`hooks > useListener 1`] = `
 exports[`hooks > useListener 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -159,17 +166,18 @@ exports[`hooks > useListener 2`] = `
 exports[`hooks > useListener ignores the event that created its component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, multi, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler, component, toggle, multi } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].show.set(true);
-  const block1 = createBlock(["button",null,["open"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["open"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   }]);
-    const c3 = multi([b1, c2]);
+    const c3 = multi([el1, c2]);
     return c3;
   }
 }"
@@ -178,11 +186,11 @@ exports[`hooks > useListener ignores the event that created its component 1`] = 
 exports[`hooks > useListener ignores the event that created its component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -204,11 +212,11 @@ exports[`hooks > useListener ignores the event that created its component, from 
 exports[`hooks > useListener ignores the event that created its component, from another useListener 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -216,11 +224,11 @@ exports[`hooks > useListener ignores the event that created its component, from 
 exports[`hooks > useListener keeps the event target as \`this\` 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -228,17 +236,18 @@ exports[`hooks > useListener keeps the event target as \`this\` 1`] = `
 exports[`hooks > useListener still receives an event dispatched while it is being attached 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, multi, eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler, component, toggle, multi } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].show.set(true);
-  const block1 = createBlock(["button",null,["open"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["button",null,["open"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(0, [hdlr_fn1, ctx]);
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, ctx]);
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`MyComponent\`, () => ({}));
     return c1;
   }]);
-    const c3 = multi([b1, c2]);
+    const c3 = multi([el1, c2]);
     return c3;
   }
 }"
@@ -247,11 +256,11 @@ exports[`hooks > useListener still receives an event dispatched while it is bein
 exports[`hooks > useListener still receives an event dispatched while it is being attached 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -259,14 +268,15 @@ exports[`hooks > useListener still receives an event dispatched while it is bein
 exports[`hooks > useListener work with references 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createRef, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].value()))];
-  const block1 = createBlock(["span",null,[""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0], [1]]);
+  const { cloneTemplate, createRef, bindRef, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].value()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].span, node));
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bindRef(el1, createRef(ctx['this'].span));
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -274,11 +284,11 @@ exports[`hooks > useListener work with references 1`] = `
 exports[`hooks > useOnChange hook > callback destroying its app does not run again 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -286,11 +296,11 @@ exports[`hooks > useOnChange hook > callback destroying its app does not run aga
 exports[`hooks > useOnChange hook > callback does not run if the dependency values are unchanged 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -298,11 +308,11 @@ exports[`hooks > useOnChange hook > callback does not run if the dependency valu
 exports[`hooks > useOnChange hook > callback receives each dependency as an argument 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -310,11 +320,11 @@ exports[`hooks > useOnChange hook > callback receives each dependency as an argu
 exports[`hooks > useOnChange hook > callback runs on mount, on dependency change and is cleaned up 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -322,11 +332,11 @@ exports[`hooks > useOnChange hook > callback runs on mount, on dependency change
 exports[`hooks > useOnChange hook > callback writing one of its dependencies keeps running on the next changes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -334,11 +344,11 @@ exports[`hooks > useOnChange hook > callback writing one of its dependencies kee
 exports[`hooks > useOnChange hook > does not run the callback on mount with initialRun=false 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -346,11 +356,11 @@ exports[`hooks > useOnChange hook > does not run the callback on mount with init
 exports[`hooks > useOnChange hook > reactive values read in the callback are not dependencies 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;

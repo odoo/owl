@@ -3,14 +3,15 @@
 exports[`t-key > can use t-key directive on a node 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['beer'].name))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { keyed, cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['beer'].name));
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['beer'].id), () => {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   });
     return c1;
   }
@@ -20,14 +21,15 @@ exports[`t-key > can use t-key directive on a node 1`] = `
 exports[`t-key > can use t-key directive on a node 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['beer'].name))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { keyed, cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['beer'].name));
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['beer'].id), () => {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   });
     return c1;
   }
@@ -37,14 +39,15 @@ exports[`t-key > can use t-key directive on a node 2 1`] = `
 exports[`t-key > can use t-key directive on a node as a function 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['beer'].name))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { keyed, cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['beer'].name));
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['getKey'](ctx['beer'])), () => {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   });
     return c1;
   }
@@ -54,19 +57,20 @@ exports[`t-key > can use t-key directive on a node as a function 1`] = `
 exports[`t-key > t-key directive in a list 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { list, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['beer'].name))];
-  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["li",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, insert, output, bind, list } = helpers;
+  const clone2 = cloneTemplate(["li",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['beer'].name));
+  const clone1 = cloneTemplate(["ul"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = list(() => (ctx['beers']), ctx, \`beer\`, (ctx1) => (ctx1['beer'].id), 15, (ctx1) => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding1);
+    return el2;
   }, false);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -74,23 +78,24 @@ exports[`t-key > t-key directive in a list 1`] = `
 exports[`t-key > t-key on sub dom node pushes a child block in its parent 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { toggle, keyed, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
-  const block2 = createBlock(["span"]);
-  const block3 = createBlock(["div",null,[["h1"]]]);
+  const { cloneTemplate, insert, toggle, keyed } = helpers;
+  const clone2 = cloneTemplate(["span"]);
+  const clone3 = cloneTemplate(["div",null,[["h1"]]]);
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = toggle(() => (ctx['hasSpan']) ? 0 : -1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }]);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = keyed(() => (ctx['key']), () => {
-    const b3 = block3();
-    return b3;
+    const el3 = clone3();
+    return el3;
   });
-    b1.insert(1, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -98,12 +103,12 @@ exports[`t-key > t-key on sub dom node pushes a child block in its parent 1`] = 
 exports[`t-key > t-key on sub dom node pushes a child block in its parent 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["h1"]]]);
+  const { keyed, cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["h1"]]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['key']), () => {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   });
     return c1;
   }
@@ -113,14 +118,15 @@ exports[`t-key > t-key on sub dom node pushes a child block in its parent 2`] = 
 exports[`t-key > t-key: interaction with t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  const block1 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { keyed, cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["p",null,[""]]);
+  const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['key']), () => {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   });
     return c1;
   }

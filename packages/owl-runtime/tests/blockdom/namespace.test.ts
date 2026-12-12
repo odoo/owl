@@ -1,5 +1,6 @@
 import { mount } from "../../src/blockdom";
-import { createBlock, makeTestFixture } from "./helpers";
+import { renderToContent } from "../helpers";
+import { makeTestFixture } from "./helpers";
 
 //------------------------------------------------------------------------------
 // Setup and helpers
@@ -23,26 +24,23 @@ afterEach(() => {
 
 describe("namespace", () => {
   test("default namespace is xhtml", () => {
-    const block = createBlock(`<tag/>`);
-    const tree = block();
+    const tree = renderToContent(`<tag/>`);
     mount(tree, fixture);
     expect(fixture.innerHTML).toBe("<tag></tag>");
     expect(fixture.firstElementChild!.namespaceURI).toBe(XHTML_URI);
   });
 
   test("namespace can be changed with xmlns", () => {
-    const block = createBlock(`<tag xmlns="${SVG_URI}"/>`);
-    const tree = block();
+    const tree = renderToContent(`<tag xmlns="${SVG_URI}"/>`);
     mount(tree, fixture);
     expect(fixture.innerHTML).toBe(`<tag xmlns="${SVG_URI}"></tag>`);
     expect(fixture.firstElementChild!.namespaceURI).toBe(SVG_URI);
   });
 
   test("namespace is kept for children", () => {
-    const block = createBlock(
+    const tree = renderToContent(
       `<parent xmlns="${SVG_URI}"><child><subchild/></child><child/></parent>`
     );
-    const tree = block();
     mount(tree, fixture);
     expect(fixture.innerHTML).toBe(
       `<parent xmlns="${SVG_URI}"><child><subchild></subchild></child><child></child></parent>`
@@ -58,8 +56,7 @@ describe("namespace", () => {
   });
 
   test("various namespaces in same block", () => {
-    const block = createBlock(`<none><one xmlns="one"/><two xmlns="two"/></none>`);
-    const tree = block();
+    const tree = renderToContent(`<none><one xmlns="one"/><two xmlns="two"/></none>`);
     mount(tree, fixture);
     expect(fixture.innerHTML).toBe('<none><one xmlns="one"></one><two xmlns="two"></two></none>');
     const none = fixture.firstElementChild!;

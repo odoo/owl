@@ -1,10 +1,14 @@
 // Private ABI shared by the runtime compiler and generated ES modules.
 export * from "./rendering/template_helpers";
-export * from "./blockdom/block_compiler";
+export { cloneTemplate, dynamicTemplate } from "./blockdom/template";
+export { createEventHandler } from "./blockdom/events";
+export { bind, bindGroup, attribute, output } from "./rendering/bindings";
+export { bindRef, insert } from "./rendering/content";
 export {
   attrsSetter,
   attrsUpdater,
   createAttrUpdater,
+  makePropSetter,
   setClass,
   setStyle,
   updateClass,

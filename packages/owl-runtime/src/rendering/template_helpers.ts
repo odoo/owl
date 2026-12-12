@@ -12,7 +12,6 @@ import {
   multi,
   out,
   Region,
-  renderEffect,
   text,
   toggle,
 } from "./content";
@@ -322,7 +321,6 @@ export {
   list,
   out,
   catcher,
-  renderEffect,
   callZero,
   callTemplate,
   callCtx,

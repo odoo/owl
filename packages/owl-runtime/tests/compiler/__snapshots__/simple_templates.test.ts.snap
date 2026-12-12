@@ -3,11 +3,11 @@
 exports[`simple templates, mostly static > can render a table row 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["tr",null,[["td",null,["cell"]]]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["tr",null,[["td",null,["cell"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -15,11 +15,11 @@ exports[`simple templates, mostly static > can render a table row 1`] = `
 exports[`simple templates, mostly static > div with a class attribute 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["class","abc"],["foo"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["class","abc"],["foo"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -27,11 +27,11 @@ exports[`simple templates, mostly static > div with a class attribute 1`] = `
 exports[`simple templates, mostly static > div with a class attribute with a quote 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["class","a'bc"],["word"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["class","a'bc"],["word"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -39,11 +39,11 @@ exports[`simple templates, mostly static > div with a class attribute with a quo
 exports[`simple templates, mostly static > div with a span child node 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["span",null,["word"]]]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["span",null,["word"]]]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -51,11 +51,11 @@ exports[`simple templates, mostly static > div with a span child node 1`] = `
 exports[`simple templates, mostly static > div with an arbitrary attribute with a quote 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",["abc","a'bc"],["word"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",["abc","a'bc"],["word"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -63,11 +63,11 @@ exports[`simple templates, mostly static > div with an arbitrary attribute with 
 exports[`simple templates, mostly static > div with an empty class attribute 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["word"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["word"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -75,11 +75,11 @@ exports[`simple templates, mostly static > div with an empty class attribute 1`]
 exports[`simple templates, mostly static > div with content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["foo"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["foo"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -87,13 +87,14 @@ exports[`simple templates, mostly static > div with content 1`] = `
 exports[`simple templates, mostly static > dom node with t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -101,13 +102,14 @@ exports[`simple templates, mostly static > dom node with t-out 1`] = `
 exports[`simple templates, mostly static > dom node with t-out 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -126,11 +128,11 @@ exports[`simple templates, mostly static > dynamic text value 1`] = `
 exports[`simple templates, mostly static > empty div 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -194,13 +196,13 @@ exports[`simple templates, mostly static > inline template string with variable 
 exports[`simple templates, mostly static > multiple root nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["foo"]]);
-  const block2 = createBlock(["span",null,["hey"]]);
+  const { cloneTemplate, multi } = helpers;
+  const clone1 = cloneTemplate(["div",null,["foo"]]);
+  const clone2 = cloneTemplate(["span",null,["hey"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    const b2 = block2();
-    const c1 = multi([b1, b2]);
+    const el1 = clone1();
+    const el2 = clone2();
+    const c1 = multi([el1, el2]);
     return c1;
   }
 }"
@@ -257,13 +259,14 @@ exports[`simple templates, mostly static > static text and dynamic text 1`] = `
 exports[`simple templates, mostly static > t-out in dom node 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -271,13 +274,14 @@ exports[`simple templates, mostly static > t-out in dom node 1`] = `
 exports[`simple templates, mostly static > t-out in dom node, variations 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  const block1 = createBlock(["div",null,["hello ",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,["hello ",""]]);
+  const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -285,13 +289,14 @@ exports[`simple templates, mostly static > t-out in dom node, variations 1`] = `
 exports[`simple templates, mostly static > t-out in dom node, variations 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  const block1 = createBlock(["div",null,["hello ",""," world"]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,["hello ",""," world"]]);
+  const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -299,13 +304,16 @@ exports[`simple templates, mostly static > t-out in dom node, variations 2`] = `
 exports[`simple templates, mostly static > template with multiple t tag with multiple content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['a'])), (b, ctx) => b.set(1, (ctx['b'])), (b, ctx) => b.set(2, (ctx['c']))];
-  const block1 = createBlock(["div",null,["","","Loading",""]], 3, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; r[2] = r[1].nextSibling.nextSibling; }, [[0], [1], [2]]);
+  const { cloneTemplate, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",null,["","","Loading",""]]);
+  const binding1 = [output((ctx) => (ctx['a'])), output((ctx) => (ctx['b'])), output((ctx) => (ctx['c']))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    const el1_2 = el1_1.nextSibling.nextSibling;
+    bindGroup([el1_0, el1_1, el1_2], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -313,16 +321,17 @@ exports[`simple templates, mostly static > template with multiple t tag with mul
 exports[`simple templates, mostly static > template with t tag with multiple content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["Loading",""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,["Loading",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c2 = toggle(() => (false) ? 0 : -1, [() => {
     const c1 = text(\`\`);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -389,13 +398,15 @@ exports[`simple templates, mostly static > two t-outs next to each other 2`] = `
 exports[`simple templates, mostly static > two t-outs next to each other, in a div 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['text1'])), (b, ctx) => b.set(1, (ctx['text2']))];
-  const block1 = createBlock(["div",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
+  const binding1 = [output((ctx) => (ctx['text1'])), output((ctx) => (ctx['text2']))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    bindGroup([el1_0, el1_1], ctx, binding1);
+    return el1;
   }
 }"
 `;

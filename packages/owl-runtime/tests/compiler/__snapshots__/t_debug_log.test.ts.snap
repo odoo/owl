@@ -3,19 +3,19 @@
 exports[`debugging > t-debug 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["hey"]]);
+  const { cloneTemplate, insert, toggle } = helpers;
+  const clone2 = cloneTemplate(["span",null,["hey"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
     debugger;
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = toggle(() => (true) ? 0 : -1, [() => {
     debugger;
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }]);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -23,12 +23,12 @@ exports[`debugging > t-debug 1`] = `
 exports[`debugging > t-debug on sub template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["p",null,["coucou"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["p",null,["coucou"]]);
   return function template(ctx, node) {
     debugger;
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -36,13 +36,13 @@ exports[`debugging > t-debug on sub template 1`] = `
 exports[`debugging > t-debug on sub template 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callTemplate, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, callTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callTemplate("sub", this, ctx, node);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -50,9 +50,9 @@ exports[`debugging > t-debug on sub template 2`] = `
 exports[`debugging > t-debug: interaction with t-set 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, text, multi, createBlock } = helpers;
-  const texts1 = [(b, ctx2) => b.set(0, (ctx2['foo']+ctx2['bar']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { tset, text, cloneTemplate, output, bind, multi } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx2) => (ctx2['foo']+ctx2['bar']));
   return function template(ctx, node) {
     debugger;
     const ctx1 = tset(ctx, \`foo\`, () => (42));
@@ -60,9 +60,10 @@ exports[`debugging > t-debug: interaction with t-set 1`] = `
     debugger;
     const ctx2 = tset(ctx1, \`bar\`, () => (49));
     const c2 = text("");
-    const b1 = block1();
-    b1.bindText(ctx2, texts1);
-    const c3 = multi([c1, c2, b1]);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx2, binding1);
+    const c3 = multi([c1, c2, el1]);
     return c3;
   }
 }"
@@ -71,13 +72,13 @@ exports[`debugging > t-debug: interaction with t-set 1`] = `
 exports[`debugging > t-log 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate, tset } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const ctx1 = tset(ctx, \`foo\`, () => (42));
     console.log(ctx1['foo']+3);
-    return b1;
+    return el1;
   }
 }"
 `;
@@ -85,9 +86,9 @@ exports[`debugging > t-log 1`] = `
 exports[`debugging > t-log: interaction with t-set 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, text, multi, createBlock } = helpers;
-  const texts1 = [(b, ctx2) => b.set(0, (ctx2['foo']+ctx2['bar']))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { tset, text, cloneTemplate, output, bind, multi } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx2) => (ctx2['foo']+ctx2['bar']));
   return function template(ctx, node) {
     console.log(ctx['foo']);
     const ctx1 = tset(ctx, \`foo\`, () => (42));
@@ -95,9 +96,10 @@ exports[`debugging > t-log: interaction with t-set 1`] = `
     console.log(ctx1['bar']);
     const ctx2 = tset(ctx1, \`bar\`, () => (49));
     const c2 = text("");
-    const b1 = block1();
-    b1.bindText(ctx2, texts1);
-    const c3 = multi([c1, c2, b1]);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx2, binding1);
+    const c3 = multi([c1, c2, el1]);
     return c3;
   }
 }"

@@ -1,4 +1,4 @@
-import { compileBlock } from "./block";
+import { type Binding, Block, DomRef, type ElementSpec } from "./block";
 import { OwlError } from "@odoo/owl-core";
 import { compileExpr, INTERP_REGEXP, interpolate, withCtxName } from "./inline_expressions";
 import {
@@ -26,7 +26,7 @@ import {
 // list row, a slot, ...) and returns a "content": a range of DOM nodes that the
 // runtime inserts, moves and removes. Nothing is re-rendered:
 //
-// - static DOM is cloned from block templates (createBlock);
+// - static DOM is cloned from a shared prototype;
 // - the dynamic values of a block (attributes, properties) are kept up to date
 //   by one render effect per block, which re-runs when a value it read
 //   changes, and only writes the values that changed;
@@ -53,12 +53,6 @@ interface CodeGenOptions extends Config {
 }
 
 const whitespaceRE = /\s+/g;
-
-// Preserve case-sensitive tag and attribute names.
-let xmlDoc: Document;
-if (typeof document !== "undefined") {
-  xmlDoc = document.implementation.createDocument(null, null, null);
-}
 
 const MODS = new Set(["stop", "capture", "prevent", "self", "synthetic", "passive"]);
 
@@ -111,43 +105,6 @@ function thunk(expr: string, params: string = ""): string {
 }
 
 // -----------------------------------------------------------------------------
-// BlockDescription
-// -----------------------------------------------------------------------------
-
-class BlockDescription {
-  static nextBlockId = 1;
-
-  id: number;
-  varName: string;
-  blockName: string;
-  dom?: Node;
-  currentDom?: Element;
-  // next block-child-N index
-  childNumber = 0;
-  // next data location index (text, attributes, properties, handlers, refs)
-  dataNumber = 0;
-  // Attribute updates and text reads are tracked independently.
-  dynamic: string[] = [];
-  texts: string[] = [];
-  textContexts = new Set<string>();
-  hasDynamicTag = false;
-
-  constructor() {
-    this.id = BlockDescription.nextBlockId++;
-    this.varName = "b" + this.id;
-    this.blockName = "block" + this.id;
-  }
-
-  insert(dom: Node) {
-    if (this.currentDom) {
-      this.currentDom.appendChild(dom);
-    } else {
-      this.dom = dom;
-    }
-  }
-}
-
-// -----------------------------------------------------------------------------
 // Compiler code
 // -----------------------------------------------------------------------------
 
@@ -156,7 +113,7 @@ interface State {
   translationCtx: string;
   inPreTag: boolean;
   nameSpace: string | null;
-  tModelSelectedExpr: string | null;
+  tModelSelectedExpr: { expr: string; ctx: string } | null;
 }
 
 const TRANSLATABLE_ATTRS = [
@@ -172,7 +129,6 @@ const TRANSLATABLE_ATTRS = [
 const translationRE = /^(\s*)([\s\S]+?)(\s*)$/;
 
 export class CodeGenerator {
-  blocks: BlockDescription[] = [];
   isDebug: boolean = false;
   fnName = "template";
   hasReferences: boolean;
@@ -180,7 +136,7 @@ export class CodeGenerator {
   translateFn: (s: string, translationCtx: string) => string;
   translatableAttributes: string[] = TRANSLATABLE_ATTRS;
   ast: AST;
-  staticDefs: { id: string; expr: string }[] = [];
+  staticDefs: { id: string; expr: string; reader?: boolean }[] = [];
   helpers: Set<string> = new Set();
 
   // generation state
@@ -220,20 +176,15 @@ export class CodeGenerator {
   generateCode(module = false): string {
     const ast = this.ast;
     this.isDebug = ast.type === ASTType.TDebug;
-    BlockDescription.nextBlockId = 1;
     nextDataIds = {};
     const result = this.genContent(ast);
 
     const mainCode: string[] = [];
     const localDefs: string[] = [];
-    for (const { id, expr } of this.staticDefs) {
+    for (const { id, expr, reader } of this.staticDefs) {
       // Only readers that close over app globals need to live inside render.
-      const defs = expr.includes("__globals__") ? localDefs : mainCode;
+      const defs = reader && expr.includes("__globals__") ? localDefs : mainCode;
       defs.push(`const ${id} = ${expr};`);
-    }
-    for (const block of this.blocks) {
-      const factory = compileBlock(block.dom as Element, this.helpers, block.hasDynamicTag);
-      mainCode.push(`const ${block.blockName} = ${factory};`);
     }
     mainCode.push(`${module ? "" : "return "}function ${this.fnName}(ctx, node) {`);
     if (localDefs.length || this.lines.some((line) => line.includes("__globals__"))) {
@@ -426,22 +377,45 @@ export class CodeGenerator {
   }
 
   genBlock(ast: ASTDomNode, tagVar: string | null): string {
-    const block = new BlockDescription();
-    this.blocks.push(block);
-    block.hasDynamicTag = !!tagVar;
-    const factory = tagVar ? `${block.blockName}(${tagVar})` : block.blockName;
-    this.addLine(`const ${block.varName} = ${factory}();`);
-    this.genDomNode(ast, block);
-    this.bindText(block);
-    if (block.dynamic.length) {
-      this.helpers.add("renderEffect");
-      this.addLine(`renderEffect(() => {`);
-      for (const statement of block.dynamic) {
-        this.addLine(`  ${statement}`);
-      }
-      this.addLine(`});`);
+    const block = new Block(generateId("el"));
+    const spec: ElementSpec = [ast.tag];
+    const clone = generateId("clone");
+    const helper = tagVar ? "dynamicTemplate" : "cloneTemplate";
+    this.helpers.add(helper);
+    this.addLine(`const ${block.root} = ${clone}(${tagVar ?? ""});`);
+    const start = this.lines.length;
+    this.genDomNode(ast, new DomRef(block, spec));
+    this.staticDefs.push({ id: clone, expr: `${helper}(${JSON.stringify(spec)})` });
+    const pad = "  ".repeat(this.indent + 1);
+    this.lines.splice(start, 0, ...block.refs.map((line) => pad + line));
+    this.bind(block.texts);
+    this.bind(block.attributes);
+    return block.root;
+  }
+
+  // Hoist the expressions and setter choices. Instances pass just the
+  // target nodes and the context layers in which the expressions were written.
+  bind(bindings: Binding[]) {
+    if (!bindings.length) return;
+    const contexts = new Set<string>();
+    for (const binding of bindings) {
+      contexts.add(binding.ctx);
+      if (binding.outer) contexts.add(binding.outer);
     }
-    return block.varName;
+    const grouped = bindings.length > 1;
+    const ctx = contexts.size === 1 ? bindings[0].ctx : `[${[...contexts].join(", ")}]`;
+    const readers = bindings.map(({ expr, setters }) => {
+      const helper = setters ? "attribute" : "output";
+      this.helpers.add(helper);
+      return `${helper}(${thunk(expr, ctx)}${setters ? ", " + setters : ""})`;
+    });
+    const id = generateId("binding");
+    const arg = (items: string[]) => (grouped ? `[${items.join(", ")}]` : items[0]);
+    this.staticDefs.push({ id, expr: arg(readers), reader: true });
+    const helper = grouped ? "bindGroup" : "bind";
+    this.helpers.add(helper);
+    this.addLine(`${helper}(${arg(bindings.map((b) => b.target))}, ${ctx}, ${id});`);
+    bindings.length = 0;
   }
 
   generateHandlerCode(rawEvent: string, handler: string): string {
@@ -482,7 +456,7 @@ export class CodeGenerator {
     }
 
     const id = generateId("hdlr_fn");
-    this.staticDefs.push({ id, expr: hoistedExpr });
+    this.staticDefs.push({ id, expr: hoistedExpr, reader: true });
     return `[${modifiersCode}${id}, ${this.ctxVar}]`;
   }
 
@@ -490,33 +464,44 @@ export class CodeGenerator {
    * Adds the element of `ast` (and its static descendants) to the template of
    * `block`, and generates the code setting its dynamic parts.
    */
-  genDomNode(ast: ASTDomNode, block: BlockDescription) {
-    const bv = block.varName;
-    // a value kept up to date by the render effect of the block
-    const dynamic = (expr: string): number => {
-      const idx = block.dataNumber++;
-      block.dynamic.push(`${bv}.set(${idx}, ${expr});`);
-      return idx;
+  genDomNode(ast: ASTDomNode, el: DomRef) {
+    const { block, spec } = el;
+    const dynamic = (expr: string, set: string, arg?: string, update?: string) => {
+      this.helpers.add(set);
+      if (update) this.helpers.add(update);
+      const setters =
+        arg !== undefined ? `${set}(${JSON.stringify(arg)})` : update ? `${set}, ${update}` : set;
+      const binding: Binding = { target: el.ref, ctx: this.ctxVar, expr, setters };
+      block.attributes.push(binding);
+      return binding;
     };
-    // a value set once
-    const once = (expr: string): number => {
-      const idx = block.dataNumber++;
-      this.addLine(`${bv}.set(${idx}, ${expr});`);
-      return idx;
+    const attr = (name: string, expr: string) => {
+      if (name === "class") dynamic(expr, "setClass", undefined, "updateClass");
+      else if (name === "style") dynamic(expr, "setStyle", undefined, "updateStyle");
+      else dynamic(expr, "createAttrUpdater", name);
     };
-
+    const listen = (event: string, data: string) => {
+      this.helpers.add("createEventHandler");
+      const id = generateId("event");
+      this.staticDefs.push({ id, expr: `createEventHandler(${JSON.stringify(event)})` });
+      this.addLine(`${id}.setup.call(${el.ref}, ${data});`);
+    };
+    const nameSpace = ast.ns || this.state.nameSpace;
+    if (nameSpace && !el.parent) {
+      spec[3] = nameSpace;
+      spec[1] = ["xmlns", nameSpace];
+    }
     // attributes
-    const attrs: Attrs = {};
-    for (let key in ast.attrs) {
+    const attrs = ast.attrs || {};
+    for (const key in attrs) {
       let expr, attrName;
       if (key.startsWith("t-attf")) {
-        expr = this.interp(ast.attrs[key]);
-        const idx = dynamic(expr);
+        expr = this.interp(attrs[key]);
         attrName = key.slice(7);
-        attrs["block-attribute-" + idx] = attrName;
+        attr(attrName, expr);
       } else if (key.startsWith("t-att")) {
         attrName = key === "t-att" ? null : key.slice(6);
-        expr = this.expr(ast.attrs[key]);
+        expr = this.expr(attrs[key]);
         if (attrName && isProp(ast.tag, attrName)) {
           if (attrName === "readonly") {
             // the property has a different name than the attribute
@@ -528,33 +513,32 @@ export class CodeGenerator {
           } else {
             expr = `new Boolean(${expr})`;
           }
-          const idx = dynamic(expr);
-          attrs[`block-property-${idx}`] = attrName!;
+          dynamic(expr, "makePropSetter", attrName);
         } else {
-          const idx = dynamic(expr);
-          if (key === "t-att") {
-            attrs[`block-attributes`] = String(idx);
-          } else {
-            attrs[`block-attribute-${idx}`] = attrName!;
-          }
+          if (key === "t-att") dynamic(expr, "attrsSetter", undefined, "attrsUpdater");
+          else attr(attrName!, expr);
         }
-      } else if (this.translatableAttributes.includes(key)) {
-        const attrTranslationCtx = ast.attrsTranslationCtx?.[key] || this.state.translationCtx;
-        attrs[key] = this.translateFn(ast.attrs[key], attrTranslationCtx);
       } else {
-        expr = `"${ast.attrs[key]}"`;
+        const value = this.translatableAttributes.includes(key)
+          ? this.translateFn(
+              attrs[key],
+              ast.attrsTranslationCtx?.[key] || this.state.translationCtx
+            )
+          : attrs[key];
+        if (key !== "class" || value !== "") (spec[1] ??= []).push(key, value);
+        expr = JSON.stringify(value);
         attrName = key;
-        attrs[key] = ast.attrs[key];
       }
 
       if (attrName === "value" && this.state.tModelSelectedExpr) {
-        const idx = dynamic(`${this.state.tModelSelectedExpr} === ${expr}`);
-        attrs[`block-attribute-${idx}`] = "selected";
+        const selected = this.state.tModelSelectedExpr;
+        dynamic(`${selected.expr} === ${expr}`, "createAttrUpdater", "selected").outer =
+          selected.ctx;
       }
     }
 
     // t-model
-    let tModelSelectedExpr: string | null = null;
+    let tModelSelectedExpr: State["tModelSelectedExpr"] = null;
     if (ast.model) {
       const {
         hasDynamicChildren,
@@ -583,59 +567,38 @@ export class CodeGenerator {
       }
 
       if (specialInitTargetAttr) {
-        let targetExpr = targetAttr in attrs && `'${attrs[targetAttr]}'`;
-        if (!targetExpr && ast.attrs) {
+        let targetExpr = targetAttr in attrs && JSON.stringify(attrs[targetAttr]);
+        if (!targetExpr) {
           // look at the dynamic attribute counterpart
-          const dynamicTgExpr = ast.attrs[`t-att-${targetAttr}`];
+          const dynamicTgExpr = attrs[`t-att-${targetAttr}`];
           if (dynamicTgExpr) {
             targetExpr = this.expr(dynamicTgExpr);
           }
         }
-        const idx = dynamic(`${readExpr} === ${targetExpr}`);
-        attrs[`block-property-${idx}`] = specialInitTargetAttr;
+        dynamic(`${readExpr} === ${targetExpr}`, "makePropSetter", specialInitTargetAttr);
       } else if (hasDynamicChildren) {
         // evaluated by the render effect of each option
-        tModelSelectedExpr = readExpr;
+        tModelSelectedExpr = { expr: readExpr, ctx: this.ctxVar };
       } else {
-        const idx = dynamic(readExpr);
-        attrs[`block-property-${idx}`] = targetAttr;
+        dynamic(readExpr, "makePropSetter", targetAttr);
       }
       this.helpers.add("toNumber");
       let valueCode = `ev.target.${targetAttr}`;
       valueCode = shouldTrim ? `${valueCode}.trim()` : valueCode;
       valueCode = shouldNumberize ? `toNumber(${valueCode})` : valueCode;
 
-      const idx = once(`[(_ctx, ev) => { ${writeExpr(valueCode)}; }, ${this.ctxVar}]`);
-      attrs[`block-handler-${idx}`] = eventType;
+      listen(eventType, `[(_ctx, ev) => { ${writeExpr(valueCode)}; }, ${this.ctxVar}]`);
     }
 
-    // event handlers
-    for (let ev in ast.on) {
-      const idx = once(this.generateHandlerCode(ev, ast.on[ev]));
-      attrs[`block-handler-${idx}`] = ev;
-    }
+    for (const ev in ast.on) listen(ev, this.generateHandlerCode(ev, ast.on[ev]));
 
-    // t-ref
     if (ast.ref) {
       this.helpers.add("createRef");
-      const idx = block.dataNumber++;
-      this.addLine(`${bv}.ref(${idx}, createRef(${this.expr(ast.ref)}, node));`);
-      attrs["block-ref"] = String(idx);
+      this.helpers.add("bindRef");
+      this.addLine(`bindRef(${el.ref}, createRef(${this.expr(ast.ref)}));`);
     }
 
-    const nameSpace = ast.ns || this.state.nameSpace;
-    const dom = nameSpace
-      ? xmlDoc.createElementNS(nameSpace, ast.tag)
-      : xmlDoc.createElement(ast.tag);
-    for (const [attr, val] of Object.entries(attrs)) {
-      if (!(attr === "class" && val === "")) {
-        dom.setAttribute(attr, val);
-      }
-    }
-    block.insert(dom);
     if (ast.content.length) {
-      const initialDom = block.currentDom;
-      block.currentDom = dom;
       this.withState(
         {
           nameSpace,
@@ -643,91 +606,75 @@ export class CodeGenerator {
           inPreTag: this.state.inPreTag || ast.tag === "pre",
         },
         () => {
-          for (const child of ast.content) {
-            this.genChildInBlock(child, block);
-          }
+          for (const child of ast.content) this.genChildInBlock(child, el);
         }
       );
-      block.currentDom = initialDom;
     }
   }
 
-  bindText(block: BlockDescription) {
-    if (!block.texts.length) return;
-    // A t-set can change the context between reads in the same group.
-    // Pass the usual single context directly, or destructure the layers.
-    const contexts = [...block.textContexts].join(", ");
-    const arg = block.textContexts.size === 1 ? contexts : `[${contexts}]`;
-    const reads = block.texts.map((text) => `(b, ${arg}) => b.set(${text})`);
-    const id = generateId("texts");
-    this.staticDefs.push({ id, expr: `[${reads.join(", ")}]` });
-    this.addLine(`${block.varName}.bindText(${arg}, ${id});`);
-    block.texts.length = 0;
-    block.textContexts.clear();
-  }
-
-  genChildInBlock(child: AST, block: BlockDescription) {
+  genChildInBlock(child: AST, parent: DomRef) {
+    const block = parent.block;
     switch (child.type) {
       case ASTType.DomNode:
         if (!child.dynamicTag && !child.ns) {
-          this.genDomNode(child, block);
+          this.genDomNode(child, parent.append([child.tag]));
           return;
         }
         break;
       case ASTType.TOut:
         if (!child.body && child.expr !== "0") {
-          const index = block.dataNumber++;
-          block.insert(xmlDoc.createElement(`block-text-${index}`));
-          block.textContexts.add(this.ctxVar);
-          block.texts.push(`${index}, (${this.expr(child.expr)})`);
+          block.texts.push({
+            target: parent.append("").ref,
+            ctx: this.ctxVar,
+            expr: this.expr(child.expr),
+          });
           return;
         }
         break;
       case ASTType.Text:
-        block.insert(xmlDoc.createTextNode(this.textValue(child)));
+        parent.append(this.textValue(child));
         return;
       case ASTType.TSet:
         this.genTSet(child);
         return;
       case ASTType.Multi:
         for (const c of child.content) {
-          this.genChildInBlock(c, block);
+          this.genChildInBlock(c, parent);
         }
         return;
       case ASTType.TDebug:
         this.addLine(`debugger;`);
         if (child.content) {
-          this.genChildInBlock(child.content, block);
+          this.genChildInBlock(child.content, parent);
         }
         return;
       case ASTType.TLog:
         this.addLine(`console.log(${this.expr(child.expr)});`);
         if (child.content) {
-          this.genChildInBlock(child.content, block);
+          this.genChildInBlock(child.content, parent);
         }
         return;
       case ASTType.TTranslation:
         if (child.content) {
           const content = child.content;
-          this.withState({ translate: false }, () => this.genChildInBlock(content, block));
+          this.withState({ translate: false }, () => this.genChildInBlock(content, parent));
         }
         return;
       case ASTType.TTranslationContext:
         if (child.content) {
           const content = child.content;
           this.withState({ translationCtx: child.translationCtx }, () =>
-            this.genChildInBlock(content, block)
+            this.genChildInBlock(content, parent)
           );
         }
         return;
     }
     // A t-out can itself create components. Keep setup in template order.
-    this.bindText(block);
-    // a structural child: inserted at an anchor in the template
-    const index = block.childNumber++;
-    block.insert(xmlDoc.createElement(`block-child-${index}`));
+    this.bind(block.texts);
+    this.helpers.add("insert");
+    const anchor = parent.anchor();
     const content = this.genContent(child);
-    this.addLine(`${block.varName}.insert(${index}, ${content});`);
+    this.addLine(`insert(${content}, ${parent.ref}, ${anchor});`);
   }
 
   // ---------------------------------------------------------------------------

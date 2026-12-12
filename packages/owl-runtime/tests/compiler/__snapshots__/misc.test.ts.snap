@@ -3,79 +3,89 @@
 exports[`misc > complex template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { toggle, component, list, renderEffect, setClass, updateClass, createAttrUpdater, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(4, (ctx['batch'].formated_age))];
-  const texts2 = [(b, ctx3) => b.set(2, (ctx3['commit_link'].commit_dname)), (b, ctx3) => b.set(4, (ctx3['commit_link'].commit_subject))];
-  const block1 = createBlock(["div",null,[["div",null,[["div",["class","batch_header"],[["a",["title","View Batch"],["","",["i",["class","arrow fa fa-window-maximize"]]]]]],"",["div",["class","batch_slots"],["",""]],["div",["class","batch_commits"]]]]]], 10, (el, r) => { r[0] = el; r[1] = r[0].firstChild; const n2 = r[1].firstChild; r[2] = n2.firstChild; r[3] = r[2].firstChild; r[4] = r[3].nextSibling; r[5] = n2.nextSibling; const n7 = r[5].nextSibling; r[6] = n7; r[7] = r[6].firstChild; r[8] = r[7].nextSibling; r[9] = n7.nextSibling; }, [[0, setClass, updateClass], [1, setClass, updateClass], [2, createAttrUpdater("href")], [2, setClass, updateClass], [3]], [[2,4],[1,5],[6,7],[6,8],[9]]);
-  const block2 = createBlock(["i",["class","fa fa-exclamation-triangle"]]);
-  const block3 = createBlock(["span",null,[["i",["class","fa fa-cog fa-spin fa-fw"]]," preparing"]]);
-  const block4 = createBlock(["div",["class","slot_filler"]]);
-  const block5 = createBlock(["div",["class","one_line"],[["a",null,["","","","",""]],["a",["class","badge badge-light","title","View Commit on Github"],[["i",["class","fa fa-github"]]]],["span",null,[""]]]], 8, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; r[3] = r[2].nextSibling; r[4] = r[3].nextSibling; r[5] = r[4].nextSibling; const n7 = n0.nextSibling; r[6] = n7; r[7] = n7.nextSibling.firstChild; }, [[0, createAttrUpdater("href")], [0, setClass, updateClass], [5], [6, createAttrUpdater("href")], [7]], [[0,1],[0,2],[0,3],[0,4]]);
-  const block6 = createBlock(["i",["class","fa fa-fw fa-hashtag","title","This commit is a new head"]]);
-  const block7 = createBlock(["i",["class","fa fa-fw fa-link","title","This commit is an existing head from bundle branches"]]);
-  const block8 = createBlock(["i",["class","fa fa-fw fa-code-fork","title","This commit is matched from a base batch with matching merge_base"]]);
-  const block9 = createBlock(["i",["class","fa fa-fw fa-clock-o","title","This commit is the head of a base branch"]]);
+  const { cloneTemplate, setClass, updateClass, createAttrUpdater, output, bind, insert, toggle, component, list, bindGroup, attribute } = helpers;
+  const binding1 = output((ctx) => (ctx['batch'].formated_age));
+  const clone2 = cloneTemplate(["i",["class","fa fa-exclamation-triangle"]]);
+  const clone3 = cloneTemplate(["span",null,[["i",["class","fa fa-cog fa-spin fa-fw"]]," preparing"]]);
+  const clone4 = cloneTemplate(["div",["class","slot_filler"]]);
+  const clone6 = cloneTemplate(["i",["class","fa fa-fw fa-hashtag","title","This commit is a new head"]]);
+  const clone7 = cloneTemplate(["i",["class","fa fa-fw fa-link","title","This commit is an existing head from bundle branches"]]);
+  const clone8 = cloneTemplate(["i",["class","fa fa-fw fa-code-fork","title","This commit is matched from a base batch with matching merge_base"]]);
+  const clone9 = cloneTemplate(["i",["class","fa fa-fw fa-clock-o","title","This commit is the head of a base branch"]]);
+  const clone5 = cloneTemplate(["div",["class","one_line"],[["a",null,["","","","",""]],["a",["class","badge badge-light","title","View Commit on Github"],[["i",["class","fa fa-github"]]]],["span",null,[""]]]]);
+  const binding2 = [output((ctx3) => (ctx3['commit_link'].commit_dname)), output((ctx3) => (ctx3['commit_link'].commit_subject))];
+  const binding3 = [attribute((ctx3) => (\`/runbot/commit/\${ctx3['commit_link'].commit_id}\`), createAttrUpdater("href")), attribute((ctx3) => (\`badge badge-light batch_commit match_type_\${ctx3['commit_link'].match_type}\`), setClass, updateClass), attribute((ctx3) => ('https://%s/commit/%s'%(ctx3['commit_link'].commit_remote_url,ctx3['commit_link'].commit_name)), createAttrUpdater("href"))];
+  const clone1 = cloneTemplate(["div",null,[["div",null,[["div",["class","batch_header"],[["a",["title","View Batch"],["","",["i",["class","arrow fa fa-window-maximize"]]]]]],"",["div",["class","batch_slots"],["",""]],["div",["class","batch_commits"]]]]]]);
+  const binding4 = [attribute((ctx) => (\`batch_tile \${ctx['options'].more?'more':'nomore'}\`), setClass, updateClass), attribute((ctx) => (\`card bg-\${ctx['klass']}-light\`), setClass, updateClass), attribute((ctx) => (\`/runbot/batch/\${ctx['batch'].id}\`), createAttrUpdater("href")), attribute((ctx) => (\`badge badge-\${ctx['batch'].has_warning?'warning':'light'}\`), setClass, updateClass)];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_1.firstChild;
+    const el1_3 = el1_2.firstChild;
+    const el1_4 = el1_3.nextSibling;
+    const el1_5 = el1_1.nextSibling;
+    const el1_6 = el1_5.nextSibling;
+    const el1_7 = el1_6.firstChild.nextSibling;
+    const el1_8 = el1_6.nextSibling;
+    bind(el1_3, ctx, binding1);
     const c1 = toggle(() => (ctx['batch'].has_warning) ? 0 : -1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }]);
-    b1.insert(0, c1);
+    insert(c1, el1_2, el1_4);
     const c2 = toggle(() => (ctx['batch'].state=='preparing') ? 0 : -1, [() => {
-    const b3 = block3();
-    return b3;
+    const el3 = clone3();
+    return el3;
   }]);
-    b1.insert(1, c2);
+    insert(c2, el1_0, el1_5);
     const c4 = list(() => (ctx['batch'].slot_ids.filter(_slot=>_slot.build_id.id&&!_slot.trigger_id.manual&&(ctx['options'].trigger_display[_slot.trigger_id.id]))), ctx, \`slot\`, (ctx1) => (ctx1['slot'].id), 15, (ctx1) => {
     const c3 = component(this, ctx1, node, \`SlotButton\`, () => ({class: ctx1['slot_container'], slot: ctx1['slot']}));
     return c3;
   }, false);
-    b1.insert(2, c4);
+    insert(c4, el1_6, el1_6.firstChild);
     const c5 = list(() => ([1,2,3,4]), ctx, \`x\`, (ctx2) => (ctx2['x']), 15, (ctx2) => {
-    const b4 = block4();
-    return b4;
+    const el4 = clone4();
+    return el4;
   }, false);
-    b1.insert(3, c5);
+    insert(c5, el1_6, el1_7);
     const c10 = list(() => (ctx['commit_links']), ctx, \`commit_link\`, (ctx3) => (ctx3['commit_link'].id), 15, (ctx3) => {
-    const b5 = block5();
+    const el5 = clone5();
+    const el5_0 = el5.firstChild;
+    const el5_1 = el5_0.firstChild.nextSibling;
+    const el5_2 = el5_1.nextSibling;
+    const el5_3 = el5_2.nextSibling;
+    const el5_4 = el5_3.nextSibling;
+    const el5_5 = el5_0.nextSibling;
+    const el5_6 = el5_5.nextSibling;
+    const el5_7 = el5_6.firstChild;
     const c6 = toggle(() => (ctx3['commit_link'].match_type=='new') ? 0 : -1, [() => {
-      const b6 = block6();
-      return b6;
+      const el6 = clone6();
+      return el6;
     }]);
-    b5.insert(0, c6);
+    insert(c6, el5_0, el5_0.firstChild);
     const c7 = toggle(() => (ctx3['commit_link'].match_type=='head') ? 0 : -1, [() => {
-      const b7 = block7();
-      return b7;
+      const el7 = clone7();
+      return el7;
     }]);
-    b5.insert(1, c7);
+    insert(c7, el5_0, el5_1);
     const c8 = toggle(() => (ctx3['commit_link'].match_type=='base_match') ? 0 : -1, [() => {
-      const b8 = block8();
-      return b8;
+      const el8 = clone8();
+      return el8;
     }]);
-    b5.insert(2, c8);
+    insert(c8, el5_0, el5_2);
     const c9 = toggle(() => (ctx3['commit_link'].match_type=='base_head') ? 0 : -1, [() => {
-      const b9 = block9();
-      return b9;
+      const el9 = clone9();
+      return el9;
     }]);
-    b5.insert(3, c9);
-    b5.bindText(ctx3, texts2);
-    renderEffect(() => {
-      b5.set(0, \`/runbot/commit/\${ctx3['commit_link'].commit_id}\`);
-      b5.set(1, \`badge badge-light batch_commit match_type_\${ctx3['commit_link'].match_type}\`);
-      b5.set(3, 'https://%s/commit/%s'%(ctx3['commit_link'].commit_remote_url,ctx3['commit_link'].commit_name));
-    });
-    return b5;
+    insert(c9, el5_0, el5_3);
+    bindGroup([el5_4, el5_7], ctx3, binding2);
+    bindGroup([el5_0, el5_0, el5_5], ctx3, binding3);
+    return el5;
   }, false);
-    b1.insert(4, c10);
-    renderEffect(() => {
-      b1.set(0, \`batch_tile \${ctx['options'].more?'more':'nomore'}\`);
-      b1.set(1, \`card bg-\${ctx['klass']}-light\`);
-      b1.set(2, \`/runbot/batch/\${ctx['batch'].id}\`);
-      b1.set(3, \`badge badge-\${ctx['batch'].has_warning?'warning':'light'}\`);
-    });
-    return b1;
+    insert(c10, el1_8, el1_8.firstChild);
+    bindGroup([el1, el1_0, el1_2, el1_2], ctx, binding4);
+    return el1;
   }
 }"
 `;
@@ -83,15 +93,17 @@ exports[`misc > complex template 1`] = `
 exports[`misc > global 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callCtx, callTemplate, tset, multi, list, createBlock } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
-  const block2 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, insert, output, bind, callCtx, callTemplate, tset, multi, list } = helpers;
+  const clone2 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx1) => (ctx1['value']));
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c7 = list(() => ([4,5,6]), ctx, \`value\`, (ctx1) => (ctx1['value']), 0, (ctx1) => {
-    const b2 = block2();
-    b2.bindText(ctx1, texts1);
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    bind(el2_0, ctx1, binding1);
     const ctx4 = callCtx(ctx1, {}, () => {
       const ctx2 = callCtx(ctx1, {foo: () => ('aaa')}, null);
       const c1 = callTemplate("_callee-uses-foo", this, ctx2, node);
@@ -102,13 +114,13 @@ exports[`misc > global 1`] = `
       return c4;
     });
     const c5 = callTemplate("_callee-asc", this, ctx4, node);
-    const c6 = multi([b2, c5]);
+    const c6 = multi([el2, c5]);
     return c6;
   }, false);
-    b1.insert(0, c7);
+    insert(c7, el1, el1.firstChild);
     const c8 = callTemplate("_callee-asc-toto", this, ctx, node);
-    b1.insert(1, c8);
-    return b1;
+    insert(c8, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -116,16 +128,15 @@ exports[`misc > global 1`] = `
 exports[`misc > global 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callZero, renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["año"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("falló")]], [[0]]);
+  const { cloneTemplate, createAttrUpdater, insert, callZero, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["año"]);
+  const binding1 = attribute((ctx) => ('agüero'), createAttrUpdater("falló"));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = callZero(ctx);
-    b1.insert(0, c1);
-    renderEffect(() => {
-      b1.set(0, 'agüero');
-    });
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -133,16 +144,16 @@ exports[`misc > global 2`] = `
 exports[`misc > global 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, text, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, out, text } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = out(() => (ctx['foo']), () => {
     const c1 = text(\`foo default\`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -150,16 +161,16 @@ exports[`misc > global 3`] = `
 exports[`misc > global 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, text, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, out, text } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = out(() => (ctx['toto']), () => {
     const c1 = text(\`toto default\`);
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -167,161 +178,208 @@ exports[`misc > global 4`] = `
 exports[`misc > other complex template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { callHandler, list, renderEffect, multi, toggle, createRef, callTemplate, component, createAttrUpdater, eventSetters, makePropSetter, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(1, (ctx['project'].name))];
+  const { cloneTemplate, createAttrUpdater, output, bind, insert, callHandler, createEventHandler, list, attribute, multi, toggle, bindGroup, makePropSetter, createRef, bindRef, callTemplate, component } = helpers;
+  const binding1 = output((ctx) => (ctx['project'].name));
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['selectProject'](ctx['project']), ctx, ev);
-  const texts2 = [(b, ctx1) => b.set(1, (ctx1['project'].name))];
-  const texts3 = [(b, ctx) => b.set(1, (ctx['nb_assigned_errors']))];
-  const texts4 = [(b, ctx) => b.set(0, (ctx['user'].name.length>25?ctx['user'].namesubstring(0,23)+'...':ctx['user'].name))];
+  const event1 = createEventHandler("click");
+  const clone2 = cloneTemplate(["li",["class","nav-item"],[["a",["class","nav-link","href","#"],[""]]]]);
+  const binding2 = output((ctx1) => (ctx1['project'].name));
+  const clone3 = cloneTemplate(["li",["class","nav-item dropdown"],[["b",null,[["a",["class","nav-link"],["Login"]]]]]]);
+  const binding3 = attribute((ctx) => (\`/web/login?redirect=/\`), createAttrUpdater("href"));
+  const clone4 = cloneTemplate(["li",["class","nav-item"],[["a",["href","/runbot/errors","class","nav-link text-danger"],[["i",["class","fa fa-bug"]],""]]]]);
+  const binding4 = output((ctx) => (ctx['nb_assigned_errors']));
+  const binding5 = attribute((ctx) => (\`You have \${ctx['nb_assigned_errors']} random bug assigned\`), createAttrUpdater("title"));
+  const clone5 = cloneTemplate(["li",["class","nav-item divider"]]);
+  const clone6 = cloneTemplate(["li",["class","nav-item"],[["a",["href","/runbot/errors","class","nav-link","title","Random Bugs"],[["i",["class","fa fa-bug"]]]]]]);
+  const clone7 = cloneTemplate(["li",["class","nav-item divider"]]);
+  const clone8 = cloneTemplate(["li",["class","nav-item dropdown"],[["a",["href","#","class","nav-link dropdown-toggle","data-toggle","dropdown"],[["b",null,[["span",null,[""]]]]]],["div",["class","dropdown-menu js_usermenu","role","menu"],[["a",["class","dropdown-item","id","o_logout","role","menuitem"],["Logout"]],["a",["class","dropdown-item","role","menuitem"],["Web"]]]]]]);
+  const binding6 = output((ctx) => (ctx['user'].name.length>25?ctx['user'].namesubstring(0,23)+'...':ctx['user'].name));
+  const binding7 = [attribute((ctx) => (\`/web/session/logout?redirect=/\`), createAttrUpdater("href")), attribute((ctx) => (\`/web\`), createAttrUpdater("href"))];
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
+  const event2 = createEventHandler("click");
   const hdlr_fn3 = (ctx, ev) => callHandler(ctx['toggleMore'], ctx, ev);
-  const texts5 = [(b, ctx2) => b.set(2, (ctx2['category'].name))];
+  const event3 = createEventHandler("click");
+  const clone10 = cloneTemplate(["option",null,[""]]);
+  const binding8 = output((ctx2) => (ctx2['category'].name));
+  const binding9 = [attribute((ctx2) => (ctx2['category'].id), createAttrUpdater("value")), attribute((ctx2) => (new Boolean(ctx2['category'].id==ctx2['options'].active_category_id)), makePropSetter("selected"))];
+  const clone9 = cloneTemplate(["select",["class","custom-select","name","category","id","category"]]);
   const hdlr_fn4 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
+  const event4 = createEventHandler("keyup");
   const hdlr_fn5 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
+  const event5 = createEventHandler("change");
   const hdlr_fn6 = (ctx, ev) => callHandler(ctx['clearSearch'], ctx, ev);
+  const event6 = createEventHandler("click");
   const hdlr_fn7 = (ctx, ev) => callHandler(ctx['updateTriggerDisplay'], ctx, ev);
-  const texts6 = [(b, ctx3) => b.set(6, (ctx3['trigger'].name))];
+  const event7 = createEventHandler("change");
+  const clone11 = cloneTemplate(["div",["class","form-check"],[["input",["class","form-check-input","type","checkbox"]],["label",["class","form-check-label"],[""]]]]);
+  const binding10 = output((ctx3) => (ctx3['trigger'].name));
+  const binding11 = [attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("name")), attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("id")), attribute((ctx3) => (new Boolean(ctx3['options'].trigger_display[ctx3['trigger'].id])), makePropSetter("checked")), attribute((ctx3) => (ctx3['trigger'].id), createAttrUpdater("data-trigger_id")), attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("for"))];
   const hdlr_fn8 = (ctx, ev) => callHandler(ctx['triggerAll'], ctx, ev);
+  const event8 = createEventHandler("click");
   const hdlr_fn9 = (ctx, ev) => callHandler(ctx['triggerNone'], ctx, ev);
+  const event9 = createEventHandler("click");
   const hdlr_fn10 = (ctx, ev) => callHandler(ctx['triggerDefault'], ctx, ev);
+  const event10 = createEventHandler("click");
   const hdlr_fn11 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
-  const texts7 = [(b, ctx) => b.set(0, (ctx['message']))];
-  const block1 = createBlock(["div",null,[["header",null,[["nav",["class","navbar navbar-expand-md navbar-light bg-light"],[["a",null,[["b",["style","color:#777;"],[""]]]],["button",["type","button","class","navbar-toggler","data-toggle","collapse","data-target","#top_menu_collapse"],[["span",["class","navbar-toggler-icon"]]]],["div",["class","collapse navbar-collapse","id","top_menu_collapse","aria-expanded","false"],[["ul",["class","nav navbar-nav ml-auto text-right","id","top_menu"],["",["li",["class","nav-item divider"]],""]],["div",null,[["div",["class","input-group input-group-sm"],[["div",["class","input-group-prepend input-group-sm"],[["button",["class","btn btn-default fa fa-cog","title","Settings"]],["button",["class","btn btn-default"],[" More "]],""]],["input",["class","form-control","type","text","placeholder","Search","aria-label","Search","name","search"]],["div",["class","input-group-append"],[["button",["class","btn btn-default fa fa-eraser"]]]]]]]]]]]]]],["div",["class","container-fluid"],[["div",["class","row"],[["div",["class","form-group col-md-6"],[["h5",null,["Triggers"]],""]]]]]],["div",["class","container-fluid frontend"],[["div",["class","row"],[["div",["class","col-md-12"]],["div",["class","col-md-12"],["",""]]]]]]]], 18, (el, r) => { const n0 = el.firstChild; const n1 = n0.firstChild.firstChild; r[0] = n1; r[1] = r[0].firstChild.firstChild; const n5 = n1.nextSibling.nextSibling.firstChild; r[2] = n5; r[3] = r[2].firstChild; r[4] = r[3].nextSibling.nextSibling; const n9 = n5.nextSibling.firstChild.firstChild; r[5] = n9; r[6] = r[5].firstChild; const n12 = r[6].nextSibling; r[7] = n12; r[8] = n12.nextSibling; r[9] = n9.nextSibling; r[10] = r[9].nextSibling.firstChild; const n17 = n0.nextSibling; r[11] = n17; r[12] = r[11].firstChild.firstChild; r[13] = r[12].firstChild.nextSibling; const n22 = n17.nextSibling.firstChild.firstChild; r[14] = n22; r[15] = n22.nextSibling; r[16] = r[15].firstChild; r[17] = r[16].nextSibling; }, [[0, createAttrUpdater("href")], [1], [6, ...eventSetters("click")], [7, ...eventSetters("click")], [9, makePropSetter("value")], [9, ...eventSetters("keyup")], [9, ...eventSetters("change")], [9], [10, ...eventSetters("click")], [11]], [[2,3],[2,4],[5,8],[12,13],[14],[15,16],[15,17]]);
-  const block2 = createBlock(["li",["class","nav-item"],[["a",["class","nav-link","href","#"],[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].firstChild; }, [[0, ...eventSetters("click")], [1]]);
-  const block3 = createBlock(["li",["class","nav-item dropdown"],[["b",null,[["a",["class","nav-link"],["Login"]]]]]], 1, (el, r) => { r[0] = el.firstChild.firstChild; }, [[0, createAttrUpdater("href")]]);
-  const block4 = createBlock(["li",["class","nav-item"],[["a",["href","/runbot/errors","class","nav-link text-danger"],[["i",["class","fa fa-bug"]],""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].firstChild.nextSibling; }, [[0, createAttrUpdater("title")], [1]]);
-  const block5 = createBlock(["li",["class","nav-item divider"]]);
-  const block6 = createBlock(["li",["class","nav-item"],[["a",["href","/runbot/errors","class","nav-link","title","Random Bugs"],[["i",["class","fa fa-bug"]]]]]]);
-  const block7 = createBlock(["li",["class","nav-item divider"]]);
-  const block8 = createBlock(["li",["class","nav-item dropdown"],[["a",["href","#","class","nav-link dropdown-toggle","data-toggle","dropdown"],[["b",null,[["span",null,[""]]]]]],["div",["class","dropdown-menu js_usermenu","role","menu"],[["a",["class","dropdown-item","id","o_logout","role","menuitem"],["Logout"]],["a",["class","dropdown-item","role","menuitem"],["Web"]]]]]], 3, (el, r) => { const n0 = el.firstChild; r[0] = n0.firstChild.firstChild.firstChild; const n2 = n0.nextSibling.firstChild; r[1] = n2; r[2] = n2.nextSibling; }, [[0], [1, createAttrUpdater("href")], [2, createAttrUpdater("href")]]);
-  const block9 = createBlock(["select",["class","custom-select","name","category","id","category"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block10 = createBlock(["option",null,[""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, createAttrUpdater("value")], [0, makePropSetter("selected")], [1]]);
-  const block11 = createBlock(["div",["class","form-check"],[["input",["class","form-check-input","type","checkbox"]],["label",["class","form-check-label"],[""]]]], 3, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; r[2] = r[1].firstChild; }, [[0, createAttrUpdater("name")], [0, createAttrUpdater("id")], [0, makePropSetter("checked")], [0, createAttrUpdater("data-trigger_id")], [0, ...eventSetters("change")], [1, createAttrUpdater("for")], [2]]);
-  const block12 = createBlock(["div",null,[["button",["class","btn btn-sm btn-default"],["All"]],["button",["class","btn btn-sm btn-default"],["None"]],["button",["class","btn btn-sm btn-info"],["Default"]],["button",["class","btn btn-sm btn-default"],["Close"]]]], 4, (el, r) => { const n0 = el.firstChild; r[0] = n0; const n2 = n0.nextSibling; r[1] = n2; const n4 = n2.nextSibling; r[2] = n4; r[3] = n4.nextSibling; }, [[0, ...eventSetters("click")], [1, ...eventSetters("click")], [2, ...eventSetters("click")], [3, ...eventSetters("click")]]);
-  const block13 = createBlock(["div",["class","alert alert-warning","role","alert"],[""," "]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
-  const block14 = createBlock(["div",["class","mb32"],[["h1",null,["No project"]]]]);
-  const block15 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const event11 = createEventHandler("click");
+  const clone12 = cloneTemplate(["div",null,[["button",["class","btn btn-sm btn-default"],["All"]],["button",["class","btn btn-sm btn-default"],["None"]],["button",["class","btn btn-sm btn-info"],["Default"]],["button",["class","btn btn-sm btn-default"],["Close"]]]]);
+  const clone13 = cloneTemplate(["div",["class","alert alert-warning","role","alert"],[""," "]]);
+  const binding12 = output((ctx) => (ctx['message']));
+  const clone14 = cloneTemplate(["div",["class","mb32"],[["h1",null,["No project"]]]]);
+  const clone15 = cloneTemplate(["div",null,["",""]]);
+  const clone1 = cloneTemplate(["div",null,[["header",null,[["nav",["class","navbar navbar-expand-md navbar-light bg-light"],[["a",null,[["b",["style","color:#777;"],[""]]]],["button",["type","button","class","navbar-toggler","data-toggle","collapse","data-target","#top_menu_collapse"],[["span",["class","navbar-toggler-icon"]]]],["div",["class","collapse navbar-collapse","id","top_menu_collapse","aria-expanded","false"],[["ul",["class","nav navbar-nav ml-auto text-right","id","top_menu"],["",["li",["class","nav-item divider"]],""]],["div",null,[["div",["class","input-group input-group-sm"],[["div",["class","input-group-prepend input-group-sm"],[["button",["class","btn btn-default fa fa-cog","title","Settings"]],["button",["class","btn btn-default"],[" More "]],""]],["input",["class","form-control","type","text","placeholder","Search","aria-label","Search","name","search"]],["div",["class","input-group-append"],[["button",["class","btn btn-default fa fa-eraser"]]]]]]]]]]]]]],["div",["class","container-fluid"],[["div",["class","row"],[["div",["class","form-group col-md-6"],[["h5",null,["Triggers"]],""]]]]]],["div",["class","container-fluid frontend"],[["div",["class","row"],[["div",["class","col-md-12"]],["div",["class","col-md-12"],["",""]]]]]]]]);
+  const binding13 = [attribute((ctx) => (\`/runbot/\${ctx['project'].slug}\`), createAttrUpdater("href")), attribute((ctx) => (new String((ctx['search'].value) === 0 ? 0 : ((ctx['search'].value) || ""))), makePropSetter("value"))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.firstChild;
+    const el1_2 = el1_1.firstChild;
+    const el1_3 = el1_2.firstChild;
+    const el1_4 = el1_3.firstChild;
+    const el1_5 = el1_2.nextSibling.nextSibling;
+    const el1_6 = el1_5.firstChild;
+    const el1_7 = el1_6.firstChild.nextSibling.nextSibling;
+    const el1_8 = el1_6.nextSibling;
+    const el1_9 = el1_8.firstChild;
+    const el1_10 = el1_9.firstChild;
+    const el1_11 = el1_10.firstChild;
+    const el1_12 = el1_11.nextSibling;
+    const el1_13 = el1_12.nextSibling;
+    const el1_14 = el1_10.nextSibling;
+    const el1_15 = el1_14.nextSibling;
+    const el1_16 = el1_15.firstChild;
+    const el1_17 = el1_0.nextSibling;
+    const el1_18 = el1_17.firstChild;
+    const el1_19 = el1_18.firstChild;
+    const el1_20 = el1_19.firstChild.nextSibling;
+    const el1_21 = el1_17.nextSibling;
+    const el1_22 = el1_21.firstChild;
+    const el1_23 = el1_22.firstChild;
+    const el1_24 = el1_23.nextSibling;
+    const el1_25 = el1_24.firstChild.nextSibling;
+    bind(el1_4, ctx, binding1);
     const c1 = list(() => (ctx['projects']), ctx, \`project\`, (ctx1) => (ctx1['project'].id), 15, (ctx1) => {
-    const b2 = block2();
-    b2.set(0, [hdlr_fn1, ctx1]);
-    b2.bindText(ctx1, texts2);
-    return b2;
+    const el2 = clone2();
+    const el2_0 = el2.firstChild;
+    const el2_1 = el2_0.firstChild;
+    event1.setup.call(el2_0, [hdlr_fn1, ctx1]);
+    bind(el2_1, ctx1, binding2);
+    return el2;
   }, false);
-    b1.insert(0, c1);
+    insert(c1, el1_6, el1_6.firstChild);
     const c7 = toggle(() => (ctx['user']) ? 0 : -1, [() => {
     const c6 = toggle(() => (ctx['user'].public) ? 0 : 1, [() => {
-      const b3 = block3();
-      renderEffect(() => {
-        b3.set(0, \`/web/login?redirect=/\`);
-      });
-      return b3;
+      const el3 = clone3();
+      const el3_0 = el3.firstChild;
+      const el3_1 = el3_0.firstChild;
+      bind(el3_1, ctx, binding3);
+      return el3;
     }, () => {
       const c4 = toggle(() => (ctx['nb_assigned_errors']&&ctx['nb_assigned_errors']>0) ? 0 : (ctx['nb_build_errors']&&ctx['nb_build_errors']>0) ? 1 : -1, [() => {
-        const b4 = block4();
-        b4.bindText(ctx, texts3);
-        renderEffect(() => {
-          b4.set(0, \`You have \${ctx['nb_assigned_errors']} random bug assigned\`);
-        });
-        const b5 = block5();
-        const c2 = multi([b4, b5]);
+        const el4 = clone4();
+        const el4_0 = el4.firstChild;
+        const el4_1 = el4_0.firstChild.nextSibling;
+        bind(el4_1, ctx, binding4);
+        bind(el4_0, ctx, binding5);
+        const el5 = clone5();
+        const c2 = multi([el4, el5]);
         return c2;
       }, () => {
-        const b6 = block6();
-        const b7 = block7();
-        const c3 = multi([b6, b7]);
+        const el6 = clone6();
+        const el7 = clone7();
+        const c3 = multi([el6, el7]);
         return c3;
       }]);
-      const b8 = block8();
-      b8.bindText(ctx, texts4);
-      renderEffect(() => {
-        b8.set(1, \`/web/session/logout?redirect=/\`);
-        b8.set(2, \`/web\`);
-      });
-      const c5 = multi([c4, b8]);
+      const el8 = clone8();
+      const el8_0 = el8.firstChild;
+      const el8_1 = el8_0.firstChild;
+      const el8_2 = el8_1.firstChild;
+      const el8_3 = el8_2.firstChild;
+      const el8_4 = el8_0.nextSibling;
+      const el8_5 = el8_4.firstChild;
+      const el8_6 = el8_5.nextSibling;
+      bind(el8_3, ctx, binding6);
+      bindGroup([el8_5, el8_6], ctx, binding7);
+      const c5 = multi([c4, el8]);
       return c5;
     }]);
     return c6;
   }]);
-    b1.insert(1, c7);
-    b1.set(2, [hdlr_fn2, ctx]);
-    b1.set(3, [hdlr_fn3, ctx]);
+    insert(c7, el1_6, el1_7);
+    event2.setup.call(el1_11, [hdlr_fn2, ctx]);
+    event3.setup.call(el1_12, [hdlr_fn3, ctx]);
     const c9 = toggle(() => (ctx['categories']&&ctx['categories'].length>1) ? 0 : -1, [() => {
-    const b9 = block9();
+    const el9 = clone9();
     const c8 = list(() => (ctx['categories']), ctx, \`category\`, (ctx2) => (ctx2['category'].id), 15, (ctx2) => {
-      const b10 = block10();
-      b10.bindText(ctx2, texts5);
-      renderEffect(() => {
-        b10.set(0, ctx2['category'].id);
-        b10.set(1, new Boolean(ctx2['category'].id==ctx2['options'].active_category_id));
-      });
-      return b10;
+      const el10 = clone10();
+      const el10_0 = el10.firstChild;
+      bind(el10_0, ctx2, binding8);
+      bindGroup([el10, el10], ctx2, binding9);
+      return el10;
     }, false);
-    b9.insert(0, c8);
-    return b9;
+    insert(c8, el9, el9.firstChild);
+    return el9;
   }]);
-    b1.insert(2, c9);
-    b1.set(5, [hdlr_fn4, ctx]);
-    b1.set(6, [hdlr_fn5, ctx]);
-    b1.ref(7, createRef(ctx['search_input'], node));
-    b1.set(8, [hdlr_fn6, ctx]);
-    b1.ref(9, createRef(ctx['settings_menu'], node));
+    insert(c9, el1_10, el1_13);
+    event4.setup.call(el1_14, [hdlr_fn4, ctx]);
+    event5.setup.call(el1_14, [hdlr_fn5, ctx]);
+    bindRef(el1_14, createRef(ctx['search_input']));
+    event6.setup.call(el1_16, [hdlr_fn6, ctx]);
+    bindRef(el1_17, createRef(ctx['settings_menu']));
     const c13 = toggle(() => (ctx['triggers']) ? 0 : -1, [() => {
     const c11 = list(() => (ctx['triggers']), ctx, \`trigger\`, (ctx3) => (ctx3['trigger'].id), 15, (ctx3) => {
       const c10 = toggle(() => (!ctx3['trigger'].manual&&ctx3['trigger'].project_id===ctx3['project'].id&&ctx3['trigger'].category_id===ctx3['options'].active_category_id) ? 0 : -1, [() => {
-        const b11 = block11();
-        b11.set(4, [hdlr_fn7, ctx3]);
-        b11.bindText(ctx3, texts6);
-        renderEffect(() => {
-          b11.set(0, \`trigger_\${ctx3['trigger'].id}\`);
-          b11.set(1, \`trigger_\${ctx3['trigger'].id}\`);
-          b11.set(2, new Boolean(ctx3['options'].trigger_display[ctx3['trigger'].id]));
-          b11.set(3, ctx3['trigger'].id);
-          b11.set(5, \`trigger_\${ctx3['trigger'].id}\`);
-        });
-        return b11;
+        const el11 = clone11();
+        const el11_0 = el11.firstChild;
+        const el11_1 = el11_0.nextSibling;
+        const el11_2 = el11_1.firstChild;
+        event7.setup.call(el11_0, [hdlr_fn7, ctx3]);
+        bind(el11_2, ctx3, binding10);
+        bindGroup([el11_0, el11_0, el11_0, el11_0, el11_1], ctx3, binding11);
+        return el11;
       }]);
       return c10;
     }, false);
-    const b12 = block12();
-    b12.set(0, [hdlr_fn8, ctx]);
-    b12.set(1, [hdlr_fn9, ctx]);
-    b12.set(2, [hdlr_fn10, ctx]);
-    b12.set(3, [hdlr_fn11, ctx]);
-    const c12 = multi([c11, b12]);
+    const el12 = clone12();
+    const el12_0 = el12.firstChild;
+    const el12_1 = el12_0.nextSibling;
+    const el12_2 = el12_1.nextSibling;
+    const el12_3 = el12_2.nextSibling;
+    event8.setup.call(el12_0, [hdlr_fn8, ctx]);
+    event9.setup.call(el12_1, [hdlr_fn9, ctx]);
+    event10.setup.call(el12_2, [hdlr_fn10, ctx]);
+    event11.setup.call(el12_3, [hdlr_fn11, ctx]);
+    const c12 = multi([c11, el12]);
     return c12;
   }]);
-    b1.insert(3, c13);
+    insert(c13, el1_19, el1_20);
     const c15 = toggle(() => (ctx['load_infos']) ? 0 : -1, [() => {
     const c14 = callTemplate("LOAD_INFOS_TEMPLATE", this, ctx, node);
     return c14;
   }]);
-    b1.insert(4, c15);
+    insert(c15, el1_23, el1_23.firstChild);
     const c16 = toggle(() => (ctx['message']) ? 0 : -1, [() => {
-    const b13 = block13();
-    b13.bindText(ctx, texts7);
-    return b13;
+    const el13 = clone13();
+    const el13_0 = el13.firstChild;
+    bind(el13_0, ctx, binding12);
+    return el13;
   }]);
-    b1.insert(5, c16);
+    insert(c16, el1_24, el1_24.firstChild);
     const c19 = toggle(() => (!ctx['project']) ? 0 : 1, [() => {
-    const b14 = block14();
-    return b14;
+    const el14 = clone14();
+    return el14;
   }, () => {
-    const b15 = block15();
+    const el15 = clone15();
+    const el15_0 = el15.firstChild.nextSibling;
     const c17 = component(this, ctx, node, \`BundlesList\`, () => ({bundles: ctx['bundles'].sticky, category_custom_views: ctx['category_custom_views'], search: ctx['search']}));
-    b15.insert(0, c17);
+    insert(c17, el15, el15.firstChild);
     const c18 = component(this, ctx, node, \`BundlesList\`, () => ({bundles: ctx['bundles'].dev, search: ctx['search']}));
-    b15.insert(1, c18);
-    return b15;
+    insert(c18, el15, el15_0);
+    return el15;
   }]);
-    b1.insert(6, c19);
-    renderEffect(() => {
-      b1.set(0, \`/runbot/\${ctx['project'].slug}\`);
-      b1.set(4, new String((ctx['search'].value) === 0 ? 0 : ((ctx['search'].value) || "")));
-    });
-    return b1;
+    insert(c19, el1_24, el1_25);
+    bindGroup([el1_2, el1_14], ctx, binding13);
+    return el1;
   }
 }"
 `;

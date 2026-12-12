@@ -1,5 +1,7 @@
+import { signal } from "@odoo/owl-core";
 import { mount } from "../../src/blockdom";
-import { createBlock, makeTestFixture } from "./helpers";
+import { renderToContent, waitScheduler } from "../helpers";
+import { makeTestFixture } from "./helpers";
 
 //------------------------------------------------------------------------------
 // Setup and helpers
@@ -16,175 +18,173 @@ afterEach(() => {
 });
 
 test("simple attribute", async () => {
-  const block = createBlock('<div block-attribute-0="hello"></div>');
-  const tree = block();
-  tree.set(0, "world");
-
+  const value = signal("world");
+  const tree = renderToContent('<div t-att-hello="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div hello="world"></div>`);
 
-  tree.set(0, "owl");
+  value.set("owl");
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div hello="owl"></div>`);
 });
 
 test("updating attribute with falsy value", async () => {
-  const block = createBlock('<div block-attribute-0="hello"></div>');
-  const tree = block();
-  tree.set(0, false);
-
+  const value = signal<string | boolean | undefined>(false);
+  const tree = renderToContent('<div t-att-hello="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div></div>`);
 
-  tree.set(0, "owl");
+  value.set("owl");
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div hello="owl"></div>`);
 
-  tree.set(0, false);
+  value.set(false);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div></div>`);
 
-  tree.set(0, "owl");
+  value.set("owl");
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div hello="owl"></div>`);
 
-  tree.set(0, undefined);
+  value.set(undefined);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div></div>`);
 });
 
 test("dynamic attribute (pair)", async () => {
-  const block = createBlock('<div block-attributes="0"></div>');
-  const tree = block();
-  tree.set(0, ["hello", "world"]);
-
+  const value = signal(["hello", "world"]);
+  const tree = renderToContent('<div t-att="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div hello="world"></div>`);
 
-  tree.set(0, ["ola", "mundo"]);
+  value.set(["ola", "mundo"]);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div ola="mundo"></div>`);
 });
 
 test("dynamic attribute (pair, with false value)", async () => {
-  const block = createBlock('<div block-attributes="0"></div>');
-  const tree = block();
-  tree.set(0, ["hello", false]);
-
+  const value = signal<[string, string | boolean]>(["hello", false]);
+  const tree = renderToContent('<div t-att="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div></div>`);
 
-  tree.set(0, ["hello", "world"]);
+  value.set(["hello", "world"]);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div hello="world"></div>`);
 
-  tree.set(0, ["hello", false]);
+  value.set(["hello", false]);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div></div>`);
 });
 
 test("dynamic attribute (object)", async () => {
-  const block = createBlock('<div block-attributes="0"></div>');
-  const tree = block();
-  tree.set(0, { hello: "world" });
-
+  const value = signal<Record<string, string>>({ hello: "world" });
+  const tree = renderToContent('<div t-att="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div hello="world"></div>`);
 
-  tree.set(0, { ola: "mundo" });
+  value.set({ ola: "mundo" });
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div ola="mundo"></div>`);
 });
 
 test("dynamic attribute (object), with falsy values", async () => {
-  const block = createBlock('<div block-attributes="0"></div>');
-  const tree = block();
-  tree.set(0, { hello: "world", blip: false });
-
+  const value = signal<Record<string, unknown>>({ hello: "world", blip: false });
+  const tree = renderToContent('<div t-att="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div hello="world"></div>`);
 
-  tree.set(0, { ola: "mundo", blip: undefined });
+  value.set({ ola: "mundo", blip: undefined });
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div ola="mundo"></div>`);
 
-  tree.set(0, { ola: false, blip: 1 });
+  value.set({ ola: false, blip: 1 });
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div blip="1"></div>`);
 
-  tree.set(0, { ola: undefined, blip: undefined });
+  value.set({ ola: undefined, blip: undefined });
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div></div>`);
 });
 
 test("class attribute", async () => {
-  const block = createBlock('<div block-attribute-0="class"></div>');
-  const tree = block();
-  tree.set(0, "fire");
-
+  const value = signal<string | number>("fire");
+  const tree = renderToContent('<div t-att-class="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div class="fire"></div>`);
 
-  tree.set(0, "water");
+  value.set("water");
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="water"></div>`);
 
-  tree.set(0, "");
+  value.set("");
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class=""></div>`);
 
-  tree.set(0, 0);
+  value.set(0);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="0"></div>`);
 });
 
 test("attribute with undefined value", async () => {
-  const block = createBlock('<div block-attribute-0="abc"></div>');
-  const tree = block();
-  tree.set(0, undefined);
-
+  const value = signal(undefined);
+  const tree = renderToContent('<div t-att-abc="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div></div>`);
 });
 
 test("class attribute with undefined value", async () => {
-  const block = createBlock('<div block-attribute-0="class"></div>');
-  const tree = block();
-  tree.set(0, undefined);
-
+  const value = signal(undefined);
+  const tree = renderToContent('<div t-att-class="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div></div>`);
 });
 
 test("class attribute (with a preexisting value", async () => {
-  const block = createBlock('<div class="tomato" block-attribute-0="class"></div>');
-  const tree = block();
-  tree.set(0, "potato");
-
+  const value = signal("potato");
+  const tree = renderToContent('<div class="tomato" t-att-class="value()"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div class="tomato potato"></div>`);
 
-  tree.set(0, "squash");
+  value.set("squash");
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="tomato squash"></div>`);
 
-  tree.set(0, "");
+  value.set("");
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="tomato"></div>`);
 });
 
 test("block-class attributes with preexisting class attribute", async () => {
-  const block = createBlock('<div block-attributes="0" class="owl"></div>');
-  const tree = block();
-  tree.set(0, { class: "eagle" });
-
+  const value = signal<{ class?: string }>({ class: "eagle" });
+  const tree = renderToContent('<div t-att="value()" class="owl"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div class="owl eagle"></div>`);
 
-  tree.set(0, { class: "falcon" });
+  value.set({ class: "falcon" });
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="owl falcon"></div>`);
 
-  tree.set(0, {});
+  value.set({});
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="owl"></div>`);
 });
 
 test("block-class attributes (array syntax) with preexisting class attribute", async () => {
-  const block = createBlock('<div block-attributes="0" class="owl"></div>');
-  const tree = block();
-  tree.set(0, ["class", "eagle"]);
-
+  const value = signal(["class", "eagle"]);
+  const tree = renderToContent('<div t-att="value()" class="owl"></div>', { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<div class="owl eagle"></div>`);
 
-  tree.set(0, ["class", "falcon"]);
+  value.set(["class", "falcon"]);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="owl falcon"></div>`);
 
-  tree.set(0, ["class", ""]);
+  value.set(["class", ""]);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="owl"></div>`);
 
-  tree.set(0, ["class", "buzzard"]);
+  value.set(["class", "buzzard"]);
+  await waitScheduler();
   expect(fixture.innerHTML).toBe(`<div class="owl buzzard"></div>`);
 });

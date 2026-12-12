@@ -1,5 +1,7 @@
+import { signal } from "@odoo/owl-core";
 import { mount } from "../../src/blockdom";
-import { createBlock, makeTestFixture } from "./helpers";
+import { renderToContent, waitScheduler } from "../helpers";
+import { makeTestFixture } from "./helpers";
 
 //------------------------------------------------------------------------------
 // Setup and helpers
@@ -15,12 +17,10 @@ afterEach(() => {
   fixture.remove();
 });
 
-test("input with value property", () => {
+test("input with value property", async () => {
   // render input with initial value
-  const block = createBlock(`<input block-property-0="value"/>`);
-
-  const tree = block();
-  tree.set(0, "zucchini");
+  const value = signal("zucchini");
+  const tree = renderToContent(`<input t-att-value="value()"/>`, { value });
   mount(tree, fixture);
   const input = fixture.querySelector("input")!;
   expect(input.value).toBe("zucchini");
@@ -29,53 +29,51 @@ test("input with value property", () => {
   input.value = "tomato";
   expect(input.value).toBe("tomato");
 
-  tree.set(0, "potato");
+  value.set("potato");
+  await waitScheduler();
   expect(input.value).toBe("potato");
 });
 
-test("input with value property, and falsy value given", () => {
-  const block = createBlock(`<input block-property-0="value"/>`);
-
-  const tree = block();
-  tree.set(0, undefined);
+test("input with value property, and falsy value given", async () => {
+  const value = signal<unknown>(undefined);
+  const tree = renderToContent(`<input t-att-value="value()"/>`, { value });
   mount(tree, fixture);
   const input = fixture.querySelector("input")!;
   expect(input.value).toBe("");
 
-  tree.set(0, null);
+  value.set(null);
+  await waitScheduler();
   expect(input.value).toBe("");
 
-  tree.set(0, 0);
+  value.set(0);
+  await waitScheduler();
   expect(input.value).toBe("0");
 
-  tree.set(0, "");
+  value.set("");
+  await waitScheduler();
   expect(input.value).toBe("");
 
-  tree.set(0, false);
+  value.set(false);
+  await waitScheduler();
   expect(input.value).toBe("");
 });
 
-test("input type=checkbox with checked property", () => {
+test("input type=checkbox with checked property", async () => {
   // render input with initial value
-  const block = createBlock(`<input type="checkbox" block-property-0="checked"/>`);
-
-  const tree = block();
-  tree.set(0, true);
+  const value = signal(true);
+  const tree = renderToContent(`<input type="checkbox" t-att-checked="value()"/>`, { value });
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<input type="checkbox">`);
   const input = fixture.querySelector("input")!;
   expect(input.checked).toBe(true);
 });
 
-test("select with value property and options in child block", () => {
-  const block = createBlock(
-    `<select block-property-0="value"><option value="a"/><block-child-0/></select>`
+test("select with value property and options in child block", async () => {
+  const value = signal("b");
+  const tree = renderToContent(
+    `<select t-att-value="value()"><option value="a"/><option t-if="true" value="b">b</option></select>`,
+    { value }
   );
-  const childBlock = createBlock(`<option value="b">b</option>`);
-
-  const tree = block();
-  tree.insert(0, childBlock());
-  tree.set(0, "b");
   mount(tree, fixture);
   const select = fixture.querySelector("select")!;
   expect(select.value).toBe("b");

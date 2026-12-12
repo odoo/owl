@@ -1,111 +1,76 @@
-# Render-once rendering (prototype)
+# Render-once rendering
 
-Owl renders each template **once**. There is no virtual dom and no
-re-rendering: when a value read by the template changes, a render effect
-updates the part of the dom that depends on it.
-
-The runtime lives in `content.ts` (contents, owners, render effects, regions,
-lists), `../blockdom/block_compiler.ts` (blocks), `template_helpers.ts` (the
-helpers used by compiled templates) and `../component_node.ts` (components).
-The code generator is `owl-compiler/src/code_generator.ts`.
+Owl instantiates each template once. When a value changes, a render effect
+updates the part of the DOM that depends on it.
 
 ## Contents
 
-Instantiating a template returns a **content**: a range of sibling dom nodes
-that can be inserted (or moved) before a node, removed, and asked for its first
-and last nodes.
+A template returns a DOM node or a range of sibling nodes.
 
 ```ts
-interface Content {
-  mount(parent: Node, ref: Node | null): void; // insert or move
+type Content = ChildNode | ContentRange;
+
+interface ContentRange {
+  mount(parent: Node, ref: Node | null): void;
   remove(): void;
   firstNode(): Node;
   lastNode(): Node;
 }
 ```
 
-The kinds of content:
+In [content.ts](content.ts), `insert`, `remove`, `firstNode` and `lastNode`
+work with either kind of content. An element or a text node stands on its
+own. Multiple siblings, raw HTML, replaceable regions, keyed lists and event
+catchers implement the range operations. A component site uses the content
+returned by its child.
 
-- a **block**: a cloned element (see below);
-- a text, some markup (`t-out` of a `markup()` value), several contents side by
-  side;
-- a **region**: a structural node (`t-if`, `t-out`, `t-key`, dynamic tags,
-  dynamic `t-call` and slots, dynamic components) holding one sub-content;
-- a **list** (`t-foreach`), holding one sub-content per row;
-- a component site that holds the range rendered by its child,
-- an event catcher (`t-on` on a component or a slot).
+## Cloning and binding
 
-## Blocks
+A block is the largest static subtree the compiler can clone in one operation.
+[block.ts](../../../owl-compiler/src/block.ts) tracks the subtree and the
+paths to its dynamic parts during compilation. The compiler emits the paths
+as local variables, resolved before any insertion can change sibling positions.
+An only structural child can use a null insertion point. Other positions
+get empty text anchors.
 
-The compiler splits a template into blocks. `owl-compiler/src/block.ts` emits
-the static tree, a function to collect DOM references and the setters for each
-binding. `createBlock` builds an inert prototype on first use and deep-clones
-it for every instance. Each **location** holds the reference index and any
-setters it needs. Each **child slot** identifies a parent and an optional
-anchor. An only child needs just the parent.
+[cloneTemplate](../blockdom/template.ts) builds an inert DOM prototype on
+first use. Each call returns a deep clone made with `cloneNode(true)`.
+A dynamic tag caches one prototype per tag at that site.
 
-A block instance has:
-
-- `set(i, value)`: sets location `i`, and writes to the dom only if the value
-  changed;
-- `ref(i, fn)`: binds a `t-ref`, unbound when its owner is disposed;
-- `insert(i, content)`: inserts a content at child slot `i`.
-
-Event handlers and refs are set once. One render effect updates attributes
-and properties. `bindText` groups text reads separately so changing a class
-does not reevaluate labels. It starts another group at a structural child to
-preserve setup order if a `t-out` renders a component. Under a loading boundary
-each binding runs independently so one pending read cannot delay the next.
-
-The compiler defines text readers once per template. Instances pass their
-block and context to these readers. When a group spans a `t-set`, it passes
-the context layers together so each expression still reads its original
-locals. The block keeps DOM references at the start of one array and the last
-value of location `i` at `refN + i`.
-
-For example:
+For example, the compiler translates this template
 
 ```xml
-<ul>
-  <t t-foreach="this.todos" t-as="todo" t-key="todo.id">
-    <li t-att-class="{done: todo.done}" t-on-click="() => this.toggle(todo)">
-      <t t-out="todo.text"/>
-    </li>
-  </t>
-</ul>
+<li t-att-class="{done: todo.done}"><t t-out="todo.text"/></li>
 ```
 
-compiles to:
+into code equivalent to
 
 ```js
-const hdlr_fn1 = (ctx) => ctx['this'].toggle(ctx['todo']);
-const texts1 = [(b, ctx1) => b.set(2, (ctx1['todo'].text))];
-const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-const block2 = createBlock(
-  ["li", null, [""]],
-  2,
-  (el, r) => { r[0] = el; r[1] = r[0].firstChild; },
-  [[0, setClass, updateClass], [0, ...eventSetters("click")], [1]]
-);
+const clone1 = cloneTemplate(["li", null, [""]]);
+const binding1 = output(ctx => ctx.todo.text);
+const binding2 = attribute(ctx => ({ done: ctx.todo.done }), setClass, updateClass);
 
-return function template(ctx, node) {
-  const b1 = block1();
-  const c1 = list(() => (ctx['this'].todos), ctx, `todo`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
-    const b2 = block2();
-    b2.set(1, [hdlr_fn1, ctx1]);              // handler: set once
-    b2.bindText(ctx1, texts1);
-    renderEffect(() => {
-      b2.set(0, {done:ctx1['todo'].done});
-    });
-    return b2;
-  }, false);
-  b1.insert(0, c1);
-  return b1;
+function template(ctx, node) {
+  const el1 = clone1();
+  const el1_0 = el1.firstChild;
+  bind(el1_0, ctx, binding1);
+  bind(el1, ctx, binding2);
+  return el1;
 }
 ```
 
-The template function runs once per instance. Toggling `todo.done` re-runs one
-render effect, which updates one `class` attribute.
+The readers and setters are shared by all instances. Each effect keeps the
+target, context and previous value for its own instance. Toggling `todo.done`
+updates the class without reading the label. Event handlers and refs are
+installed once.
+
+[bindings.ts](bindings.ts) provides `bind` for one binding and `bindGroup`
+for several. Attributes and properties share one effect. Text bindings share
+a separate effect. A structural child ends a text group to preserve setup
+order when a `t-out` renders a component. A group spanning a `t-set` receives
+the context layers together so each expression reads its original locals.
+Inside `Loading`, each binding runs independently. A pending read can then
+suspend and retry while sibling requests start immediately.
 
 ## Owners
 
@@ -130,7 +95,7 @@ the boundary publishes its refs when it decides visibility. This lets a
 sibling suspend in the same update. Ordinary effects that read refs run after
 render effects.
 
-1. `content.remove()` detaches the range. Handlers for a focused input can
+1. `remove(content)` detaches the range. Handlers for a focused input can
    still read its ref during removal.
 2. `disposeTree(owner)` detaches any remote portal content and visits children
    first, then releases the owner's resources in reverse registration order.
@@ -178,9 +143,9 @@ without tracking what the creation reads), inserts it before the current one,
 then removes and disposes the current one. A region always has a sub-content (an
 empty text when there is nothing to show), so it needs no anchor node.
 
-Top-level `t-out` and outputs with fallback bodies use `Out`. Inside a block,
+Top-level `t-out` and outputs with fallback bodies use `Out`. Inside a clone,
 a plain `t-out` starts with a cloned text node. If the binding yields markup
-or a lazy template body, the block stores an `Out` at that location and
+or a lazy template body, the binding keeps an `Out` as its previous value and
 continues driving it from the same effect. Replacing a body disposes its branch.
 
 ## Lists

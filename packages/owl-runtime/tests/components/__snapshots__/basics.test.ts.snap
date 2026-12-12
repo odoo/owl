@@ -28,11 +28,11 @@ exports[`basics > GrandChild display is controlled by its GrandParent 2`] = `
 exports[`basics > GrandChild display is controlled by its GrandParent 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -40,14 +40,14 @@ exports[`basics > GrandChild display is controlled by its GrandParent 3`] = `
 exports[`basics > Multi root component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, multi, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["1"]]);
-  const block2 = createBlock(["span",null,["2"]]);
+  const { cloneTemplate, text, multi } = helpers;
+  const clone1 = cloneTemplate(["span",null,["1"]]);
+  const clone2 = cloneTemplate(["span",null,["2"]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = text(\`text\`);
-    const b2 = block2();
-    const c2 = multi([b1, c1, b2]);
+    const el2 = clone2();
+    const c2 = multi([el1, c1, el2]);
     return c2;
   }
 }"
@@ -67,11 +67,11 @@ exports[`basics > a class component inside a class component, no external dom 1`
 exports[`basics > a class component inside a class component, no external dom 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -79,11 +79,11 @@ exports[`basics > a class component inside a class component, no external dom 2`
 exports[`basics > a component cannot be mounted in a detached node (even if node is detached later) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -91,13 +91,13 @@ exports[`basics > a component cannot be mounted in a detached node (even if node
 exports[`basics > a component inside a component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["span"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -105,11 +105,11 @@ exports[`basics > a component inside a component 1`] = `
 exports[`basics > a component inside a component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -128,15 +128,18 @@ exports[`basics > a parent prop update preserves child state and DOM 1`] = `
 exports[`basics > a parent prop update preserves child state and DOM 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler, output, bind } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
-  const block1 = createBlock(["div",null,["",["button",null,["Inc"]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["div",null,["",["button",null,["Inc"]]]]);
+  const binding1 = output((ctx) => (ctx['this'].state.counter));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(1, [hdlr_fn1, ctx]);
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    event1.setup.call(el1_1, [hdlr_fn1, ctx]);
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -144,15 +147,18 @@ exports[`basics > a parent prop update preserves child state and DOM 2`] = `
 exports[`basics > can be clicked on and updated 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { eventSetters, createBlock } = helpers;
+  const { cloneTemplate, createEventHandler, output, bind } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
-  const block1 = createBlock(["div",null,["",["button",null,["Inc"]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1, ...eventSetters("click")]]);
+  const event1 = createEventHandler("click");
+  const clone1 = cloneTemplate(["div",null,["",["button",null,["Inc"]]]]);
+  const binding1 = output((ctx) => (ctx['this'].state.counter));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(1, [hdlr_fn1, ctx]);
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
+    event1.setup.call(el1_1, [hdlr_fn1, ctx]);
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -160,13 +166,13 @@ exports[`basics > can be clicked on and updated 1`] = `
 exports[`basics > can handle empty props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({val: undefined}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -174,13 +180,14 @@ exports[`basics > can handle empty props 1`] = `
 exports[`basics > can handle empty props 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.val));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -199,13 +206,14 @@ exports[`basics > can inject values in tagged templates 1`] = `
 exports[`basics > can inject values in tagged templates 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.n))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].state.n));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -235,11 +243,11 @@ exports[`basics > can mount a component with no text 1`] = `
 exports[`basics > can mount a simple component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -247,13 +255,13 @@ exports[`basics > can mount a simple component 1`] = `
 exports[`basics > can mount a simple component with multiple roots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { multi, createBlock } = helpers;
-  const block1 = createBlock(["span"]);
-  const block2 = createBlock(["div"]);
+  const { cloneTemplate, multi } = helpers;
+  const clone1 = cloneTemplate(["span"]);
+  const clone2 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    const b2 = block2();
-    const c1 = multi([b1, b2]);
+    const el1 = clone1();
+    const el2 = clone2();
+    const c1 = multi([el1, el2]);
     return c1;
   }
 }"
@@ -262,13 +270,14 @@ exports[`basics > can mount a simple component with multiple roots 1`] = `
 exports[`basics > can mount a simple component with props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -298,13 +307,14 @@ exports[`basics > child can be updated 2`] = `
 exports[`basics > class component with dynamic text 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value))];
-  const block1 = createBlock(["span",null,["My value: ",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,["My value: ",""]]);
+  const binding1 = output((ctx) => (ctx['this'].value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -323,13 +333,14 @@ exports[`basics > class parent, class child component with props 1`] = `
 exports[`basics > class parent, class child component with props 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -351,11 +362,11 @@ exports[`basics > component children doesn't leak (if case) 1`] = `
 exports[`basics > component children doesn't leak (if case) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -377,11 +388,11 @@ exports[`basics > component children doesn't leak (t-key case) 1`] = `
 exports[`basics > component children doesn't leak (t-key case) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -389,13 +400,14 @@ exports[`basics > component children doesn't leak (t-key case) 2`] = `
 exports[`basics > component with dynamic content can be updated 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].value()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -403,14 +415,13 @@ exports[`basics > component with dynamic content can be updated 1`] = `
 exports[`basics > do not remove previously rendered dom if not necessary 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { renderEffect, createAttrUpdater, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("title")]]);
+  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
+  const clone1 = cloneTemplate(["div"]);
+  const binding1 = attribute((ctx) => (ctx['this'].title()), createAttrUpdater("title"));
   return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, ctx['this'].title());
-    });
-    return b1;
+    const el1 = clone1();
+    bind(el1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -418,13 +429,15 @@ exports[`basics > do not remove previously rendered dom if not necessary 1`] = `
 exports[`basics > do not remove previously rendered dom if not necessary, variation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  const block1 = createBlock(["div",null,[["h1",null,["h1"]],["span",null,[""]]]], 1, (el, r) => { r[0] = el.firstChild.nextSibling.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["h1",null,["h1"]],["span",null,[""]]]]);
+  const binding1 = output((ctx) => (ctx['this'].state.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    const el1_1 = el1_0.firstChild;
+    bind(el1_1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -460,11 +473,11 @@ exports[`basics > higher order components parent and child 2`] = `
 exports[`basics > higher order components parent and child 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["a"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["a"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -472,11 +485,11 @@ exports[`basics > higher order components parent and child 3`] = `
 exports[`basics > higher order components parent and child 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["b"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["b"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -484,21 +497,22 @@ exports[`basics > higher order components parent and child 4`] = `
 exports[`basics > list of two sub components inside other nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, list, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, component, list } = helpers;
+  const clone2 = cloneTemplate(["div",null,["",""]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c3 = list(() => (ctx['this'].state.blips), ctx, \`blip\`, (ctx1) => (ctx1['blip'].id), 15, (ctx1) => {
-    const b2 = block2();
+    const el2 = clone2();
+    const el2_0 = el2.firstChild.nextSibling;
     const c1 = component(this, ctx1, node, \`SubWidget\`, () => ({}));
-    b2.insert(0, c1);
+    insert(c1, el2, el2.firstChild);
     const c2 = component(this, ctx1, node, \`SubWidget\`, () => ({}));
-    b2.insert(1, c2);
-    return b2;
+    insert(c2, el2, el2_0);
+    return el2;
   }, false);
-    b1.insert(0, c3);
-    return b1;
+    insert(c3, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -506,11 +520,11 @@ exports[`basics > list of two sub components inside other nodes 1`] = `
 exports[`basics > list of two sub components inside other nodes 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["asdf"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["asdf"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -540,11 +554,11 @@ exports[`basics > parent, child and grandchild 2`] = `
 exports[`basics > parent, child and grandchild 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["hey"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["hey"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -552,11 +566,11 @@ exports[`basics > parent, child and grandchild 3`] = `
 exports[`basics > props is set on root component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -564,11 +578,11 @@ exports[`basics > props is set on root component 1`] = `
 exports[`basics > props value are own property of props object 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -576,11 +590,11 @@ exports[`basics > props value are own property of props object 1`] = `
 exports[`basics > props value are own property of props object, even with default values 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -613,18 +627,19 @@ exports[`basics > provide extends the explicit scope of a root 2`] = `
 exports[`basics > reconciliation alg is not confused in some specific situation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, keyed, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, component, keyed } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c3 = keyed(() => (4), () => {
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
     return c2;
   });
-    b1.insert(1, c3);
-    return b1;
+    insert(c3, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -632,11 +647,11 @@ exports[`basics > reconciliation alg is not confused in some specific situation 
 exports[`basics > reconciliation alg is not confused in some specific situation 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -644,21 +659,23 @@ exports[`basics > reconciliation alg is not confused in some specific situation 
 exports[`basics > same t-keys in two different places 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, component, createBlock } = helpers;
-  const block1 = createBlock(["div",null,[["div"],["div"]]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling; }, [], [[0],[1]]);
+  const { cloneTemplate, insert, keyed, component } = helpers;
+  const clone1 = cloneTemplate(["div",null,[["div"],["div"]]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling;
     const c2 = keyed(() => (1), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({blip: '1'}));
     return c1;
   });
-    b1.insert(0, c2);
+    insert(c2, el1_0, el1_0.firstChild);
     const c4 = keyed(() => (1), () => {
     const c3 = component(this, ctx, node, \`Child\`, () => ({blip: '2'}));
     return c3;
   });
-    b1.insert(1, c4);
-    return b1;
+    insert(c4, el1_1, el1_1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -666,13 +683,14 @@ exports[`basics > same t-keys in two different places 1`] = `
 exports[`basics > same t-keys in two different places 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.blip))];
-  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["span",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].props.blip));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -680,13 +698,14 @@ exports[`basics > same t-keys in two different places 2`] = `
 exports[`basics > simple component with a dynamic text 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].value()));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -694,13 +713,14 @@ exports[`basics > simple component with a dynamic text 1`] = `
 exports[`basics > simple component, proxy 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].state.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -708,11 +728,11 @@ exports[`basics > simple component, proxy 1`] = `
 exports[`basics > simple scope stays live during setup and after insertion 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -720,29 +740,31 @@ exports[`basics > simple scope stays live during setup and after insertion 1`] =
 exports[`basics > sub components between t-ifs 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { toggle, component, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",["span"],""]], 4, (el, r) => { r[0] = el; r[1] = r[0].firstChild; const n2 = r[1].nextSibling; r[2] = n2; r[3] = n2.nextSibling; }, [], [[0,1],[2],[0,3]]);
-  const block2 = createBlock(["h1",null,["hey"]]);
-  const block3 = createBlock(["h2",null,["noo"]]);
-  const block4 = createBlock(["span",null,["test"]]);
+  const { cloneTemplate, insert, toggle, component } = helpers;
+  const clone2 = cloneTemplate(["h1",null,["hey"]]);
+  const clone3 = cloneTemplate(["h2",null,["noo"]]);
+  const clone4 = cloneTemplate(["span",null,["test"]]);
+  const clone1 = cloneTemplate(["div",null,["",["span"],""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    const el1_1 = el1_0.nextSibling;
     const c1 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, () => {
-    const b3 = block3();
-    return b3;
+    const el3 = clone3();
+    return el3;
   }]);
-    b1.insert(0, c1);
+    insert(c1, el1, el1.firstChild);
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
-    b1.insert(1, c2);
+    insert(c2, el1_0, el1_0.firstChild);
     const c3 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
-    const b4 = block4();
-    return b4;
+    const el4 = clone4();
+    return el4;
   }]);
-    b1.insert(2, c3);
-    return b1;
+    insert(c3, el1, el1_1);
+    return el1;
   }
 }"
 `;
@@ -750,11 +772,11 @@ exports[`basics > sub components between t-ifs 1`] = `
 exports[`basics > sub components between t-ifs 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -762,20 +784,20 @@ exports[`basics > sub components between t-ifs 2`] = `
 exports[`basics > t-elif works with t-component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["div",null,["somediv"]]);
+  const { cloneTemplate, insert, component, toggle } = helpers;
+  const clone2 = cloneTemplate(["div",null,["somediv"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : (!ctx['this'].state.flag) ? 1 : -1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -783,11 +805,11 @@ exports[`basics > t-elif works with t-component 1`] = `
 exports[`basics > t-elif works with t-component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["hey"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["hey"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -795,20 +817,20 @@ exports[`basics > t-elif works with t-component 2`] = `
 exports[`basics > t-else with empty string works with t-component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["div",null,["somediv"]]);
+  const { cloneTemplate, insert, component, toggle } = helpers;
+  const clone2 = cloneTemplate(["div",null,["somediv"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -816,11 +838,11 @@ exports[`basics > t-else with empty string works with t-component 1`] = `
 exports[`basics > t-else with empty string works with t-component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["hey"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["hey"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -828,20 +850,20 @@ exports[`basics > t-else with empty string works with t-component 2`] = `
 exports[`basics > t-else works with t-component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["div",null,["somediv"]]);
+  const { cloneTemplate, insert, component, toggle } = helpers;
+  const clone2 = cloneTemplate(["div",null,["somediv"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -849,11 +871,11 @@ exports[`basics > t-else works with t-component 1`] = `
 exports[`basics > t-else works with t-component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["hey"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["hey"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -861,16 +883,16 @@ exports[`basics > t-else works with t-component 2`] = `
 exports[`basics > t-if works with t-component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -878,11 +900,11 @@ exports[`basics > t-if works with t-component 1`] = `
 exports[`basics > t-if works with t-component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["hey"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["hey"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -890,10 +912,11 @@ exports[`basics > t-if works with t-component 2`] = `
 exports[`basics > t-key on a component with t-if, and a sibling component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, component, toggle, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, keyed, component, toggle } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c3 = toggle(() => (false) ? 0 : -1, [() => {
     const c2 = keyed(() => ('str'), () => {
       const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -901,10 +924,10 @@ exports[`basics > t-key on a component with t-if, and a sibling component 1`] = 
     });
     return c2;
   }]);
-    b1.insert(0, c3);
+    insert(c3, el1, el1.firstChild);
     const c4 = component(this, ctx, node, \`Child\`, () => ({}));
-    b1.insert(1, c4);
-    return b1;
+    insert(c4, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -912,11 +935,11 @@ exports[`basics > t-key on a component with t-if, and a sibling component 1`] = 
 exports[`basics > t-key on a component with t-if, and a sibling component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["span",null,["child"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -924,18 +947,20 @@ exports[`basics > t-key on a component with t-if, and a sibling component 2`] = 
 exports[`basics > text after a conditional component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, toggle, createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.text))];
-  const block1 = createBlock(["div",null,["",["span",null,[""]]]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling.firstChild; }, [[2]], [[0,1]]);
+  const { cloneTemplate, insert, component, toggle, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",["span",null,[""]]]]);
+  const binding1 = output((ctx) => (ctx['this'].state.text));
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    const el1_1 = el1_0.firstChild;
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   }]);
-    b1.insert(0, c2);
-    b1.bindText(ctx, texts1);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    bind(el1_1, ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -943,11 +968,11 @@ exports[`basics > text after a conditional component 1`] = `
 exports[`basics > text after a conditional component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["p",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["p",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -977,11 +1002,11 @@ exports[`basics > three level of components with collapsing root nodes 2`] = `
 exports[`basics > three level of components with collapsing root nodes 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["2"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["2"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1002,11 +1027,11 @@ exports[`basics > two child components 1`] = `
 exports[`basics > two child components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1014,16 +1039,16 @@ exports[`basics > two child components 2`] = `
 exports[`basics > update props of component without concrete own node 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, component, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, keyed, component } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = keyed(() => (ctx['this'].childProps.key), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].childProps)));
     return c1;
   });
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1045,13 +1070,15 @@ exports[`basics > update props of component without concrete own node 2`] = `
 exports[`basics > update props of component without concrete own node 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key)), (b, ctx) => b.set(1, (ctx['this'].props.subKey))];
-  const block1 = createBlock(["div",["class","widget-subkey"],["","__",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.nextSibling; }, [[0], [1]]);
+  const { cloneTemplate, output, bindGroup } = helpers;
+  const clone1 = cloneTemplate(["div",["class","widget-subkey"],["","__",""]]);
+  const binding1 = [output((ctx) => (ctx['this'].props.key)), output((ctx) => (ctx['this'].props.subKey))];
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    const el1_1 = el1_0.nextSibling.nextSibling;
+    bindGroup([el1_0, el1_1], ctx, binding1);
+    return el1;
   }
 }"
 `;
@@ -1084,16 +1111,17 @@ exports[`basics > updating widget immediately 1`] = `
 exports[`basics > updating widget immediately 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, toggle, createBlock } = helpers;
-  const block1 = createBlock(["span",null,["abc",""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
+  const { cloneTemplate, insert, text, toggle } = helpers;
+  const clone1 = cloneTemplate(["span",null,["abc",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c2 = toggle(() => (ctx['this'].props.flag) ? 0 : -1, [() => {
     const c1 = text(\`def\`);
     return c1;
   }]);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -1101,18 +1129,19 @@ exports[`basics > updating widget immediately 2`] = `
 exports[`basics > widget after a t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, list, component, createBlock } = helpers;
-  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const { cloneTemplate, insert, text, list, component } = helpers;
+  const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
     const c2 = list(() => (Array(2)), ctx, \`elem\`, (ctx1) => (ctx1['elem_index']), 11, (ctx1) => {
     const c1 = text(\`txt\`);
     return c1;
   }, false);
-    b1.insert(0, c2);
+    insert(c2, el1, el1.firstChild);
     const c3 = component(this, ctx, node, \`SomeComponent\`, () => ({}));
-    b1.insert(1, c3);
-    return b1;
+    insert(c3, el1, el1_0);
+    return el1;
   }
 }"
 `;
@@ -1120,11 +1149,11 @@ exports[`basics > widget after a t-foreach 1`] = `
 exports[`basics > widget after a t-foreach 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1146,11 +1175,11 @@ exports[`basics > zero or one child components 1`] = `
 exports[`basics > zero or one child components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["simple vnode"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1158,11 +1187,11 @@ exports[`basics > zero or one child components 2`] = `
 exports[`mount targets > can mount a component (with default position='last-child') 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["app"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["app"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1170,11 +1199,11 @@ exports[`mount targets > can mount a component (with default position='last-chil
 exports[`mount targets > can mount a component (with position='first-child') 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["app"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["app"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1182,11 +1211,11 @@ exports[`mount targets > can mount a component (with position='first-child') 1`]
 exports[`mount targets > default mount option is 'last-child' 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["app"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["app"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1194,11 +1223,11 @@ exports[`mount targets > default mount option is 'last-child' 1`] = `
 exports[`mount targets > mount function: can mount a component (with default position='last-child') 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["app"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["app"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1206,13 +1235,13 @@ exports[`mount targets > mount function: can mount a component (with default pos
 exports[`support svg components > add proper namespace to svg 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, createBlock } = helpers;
-  const block1 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, component } = helpers;
+  const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = component(this, ctx, node, \`GComp\`, () => ({}));
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1220,11 +1249,11 @@ exports[`support svg components > add proper namespace to svg 1`] = `
 exports[`support svg components > add proper namespace to svg 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["g",["xmlns","http://www.w3.org/2000/svg"],[["circle",["cx","50","cy","50","r","4","stroke","green","stroke-width","1","fill","yellow"]]],"http://www.w3.org/2000/svg"]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["g",["xmlns","http://www.w3.org/2000/svg"],[["circle",["cx","50","cy","50","r","4","stroke","green","stroke-width","1","fill","yellow"]]],"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -1232,16 +1261,16 @@ exports[`support svg components > add proper namespace to svg 2`] = `
 exports[`t-out in components > can render list of t-out  1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, list, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const { cloneTemplate, insert, out, list } = helpers;
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c2 = list(() => (ctx['this'].state.items), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
     const c1 = out(() => (ctx1['item']));
     return c1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
+    insert(c2, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;
@@ -1273,13 +1302,14 @@ exports[`t-out in components > t-out and updating falsy values,  1`] = `
 exports[`t-out in components > update properly on state changes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const { cloneTemplate, output, bind } = helpers;
+  const clone1 = cloneTemplate(["div",null,[""]]);
+  const binding1 = output((ctx) => (ctx['this'].state.value));
   return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild;
+    bind(el1_0, ctx, binding1);
+    return el1;
   }
 }"
 `;

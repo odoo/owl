@@ -3,11 +3,11 @@
 exports[`comments > comments are ignored 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { createBlock } = helpers;
-  const block1 = createBlock(["div",null,["hello ","owl"]]);
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["hello ","owl"]]);
   return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
+    const el1 = clone1();
+    return el1;
   }
 }"
 `;
@@ -26,21 +26,21 @@ exports[`comments > only a comment 1`] = `
 exports[`comments > properly handle comments between t-if/t-else 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { toggle, createBlock } = helpers;
-  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
-  const block2 = createBlock(["span",null,["true"]]);
-  const block3 = createBlock(["span",null,["owl"]]);
+  const { cloneTemplate, insert, toggle } = helpers;
+  const clone2 = cloneTemplate(["span",null,["true"]]);
+  const clone3 = cloneTemplate(["span",null,["owl"]]);
+  const clone1 = cloneTemplate(["div"]);
   return function template(ctx, node) {
-    const b1 = block1();
+    const el1 = clone1();
     const c1 = toggle(() => (true) ? 0 : 1, [() => {
-    const b2 = block2();
-    return b2;
+    const el2 = clone2();
+    return el2;
   }, () => {
-    const b3 = block3();
-    return b3;
+    const el3 = clone3();
+    return el3;
   }]);
-    b1.insert(0, c1);
-    return b1;
+    insert(c1, el1, el1.firstChild);
+    return el1;
   }
 }"
 `;

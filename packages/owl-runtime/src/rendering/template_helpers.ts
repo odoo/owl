@@ -184,7 +184,9 @@ class ComponentSite implements Content {
       const child = this.child;
       if (child) {
         untrack(() =>
-          child.status === STATUS.NEW ? this.recreate(props) : child.updateProps(props)
+          child.status === STATUS.NEW && (child.pending || !child.owner.boundary?.hidden)
+            ? this.recreate(props)
+            : child.updateProps(props)
         );
         return;
       }
@@ -193,7 +195,14 @@ class ComponentSite implements Content {
       }
       untrack(() => {
         try {
-          this.create(props, null);
+          const child = this.create(props, null);
+          // The props themselves may have suspended on the first read.
+          if (this.empty) {
+            const placeholder = this.empty.firstNode();
+            if (placeholder.parentNode) child.mount(placeholder.parentNode, placeholder);
+            this.empty.remove();
+            this.empty = null;
+          }
         } catch (e) {
           failed = true;
           throw e;

@@ -13,6 +13,7 @@ export type { TemplateSetConfig } from "./template_set";
 export { use } from "./component_node";
 export { Component } from "./component";
 export type { ComponentConstructor } from "./component";
+export { Loading } from "./loading";
 export { ErrorBoundary } from "./error_boundary";
 export { Portal } from "./portal";
 export { useProps } from "./props";

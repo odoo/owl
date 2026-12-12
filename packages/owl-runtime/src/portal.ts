@@ -3,7 +3,16 @@ import { Component } from "./component";
 import { useEffect } from "./hooks";
 import { onMounted, onWillDestroy } from "./lifecycle_hooks";
 import { useProps } from "./props";
-import { Content, create, inTransition, mountOwner, Owner, Transition } from "./rendering/content";
+import {
+  addCleanup,
+  Content,
+  create,
+  inTransition,
+  mountOwner,
+  Owner,
+  renderEffect,
+  Transition,
+} from "./rendering/content";
 import { helpers } from "./rendering/template_helpers";
 import { xml } from "./template_set";
 import { types as t } from "./types";
@@ -61,7 +70,19 @@ export class Portal extends Component {
       transition.onReady(() => {
         if (current === entry) {
           transition.committed = true;
-          content.mount(target, null);
+          const boundary = owner.boundary;
+          if (boundary) {
+            create(owner, () => {
+              const anchor = target.appendChild(document.createTextNode(""));
+              addCleanup(() => anchor.remove());
+              renderEffect(() => {
+                if (boundary.isLoading()) content.remove();
+                else content.mount(target, anchor);
+              });
+            });
+          } else {
+            content.mount(target, null);
+          }
           if (node.status === STATUS.MOUNTED) {
             mountOwner(owner);
           }

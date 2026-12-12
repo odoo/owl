@@ -5,6 +5,7 @@ import {
   flushRenderEffects,
   getCurrentComputation,
   invalidateComputation,
+  isSuspension,
   OwlError,
   disposeComputation,
   setComputation,
@@ -449,6 +450,7 @@ export class Owner {
   // the component hosting what this owner owns (null for some test helpers)
   node: ComponentNode;
   parent: Owner | null;
+  boundary?: LoadingRegion;
   depth: number;
   effects: ComputationAtom[] = [];
   // components created directly in this owner
@@ -469,6 +471,7 @@ export class Owner {
   constructor(node: ComponentNode, parent: Owner | null, register = true) {
     this.node = node;
     this.parent = register ? parent : null;
+    this.boundary = parent?.boundary;
     this.depth = parent ? parent.depth + 1 : 0;
     if (parent && register) {
       (parent.children ||= new Set()).add(this);
@@ -504,6 +507,7 @@ export class Owner {
     for (const effect of this.effects) {
       // executed and disposed: a queued run is skipped
       disposeComputation(effect);
+      this.boundary?.release(effect);
       effect.flags = ComputationFlags.DISPOSED;
     }
     if (this.cleanups) {
@@ -568,12 +572,14 @@ export function addCleanup(fn: () => void) {
  * - PROPS: computes the props of a child component (whose updateProps waits
  *   for the transition of its parent). Runs before the LEAF ones, as an async
  *   onWillUpdateProps starts a transition.
- * Each kind runs parents first.
+ * These run parents first. BOUNDARY effects decide visibility last, inside out.
  */
 export const enum EffectKind {
   LEAF = 0,
   STRUCTURAL = 1,
   PROPS = 2,
+  // Decide visibility after all bindings have had a chance to suspend.
+  BOUNDARY = 3,
 }
 
 const KIND_DEPTH = 1 << 20;
@@ -598,10 +604,20 @@ export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF)
     try {
       fn();
     } catch (error) {
+      if (isSuspension(error)) {
+        if (owner.boundary) {
+          owner.boundary.wait(effect);
+          return;
+        }
+        error = new OwlError("This template has no loading boundary for a pending computed");
+      }
       handleError({ node: owner.node, error });
     }
+    owner.boundary?.release(effect);
   }, ComputationFlags.RENDER | ComputationFlags.STALE);
-  effect.depth = owner.depth + kindDepth[kind];
+  // Nested boundaries settle first, since their fallback may suspend too.
+  effect.depth =
+    kind === EffectKind.BOUNDARY ? 4 * KIND_DEPTH - owner.depth : owner.depth + kindDepth[kind];
   owner.effects.push(effect);
   updateComputation(effect);
   created = true;
@@ -615,14 +631,22 @@ export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF)
  * Marks a rendered component tree as mounted, in reverse creation order (so
  * children before their parent, and the last sibling first).
  */
-export function mountTree(node: ComponentNode) {
-  if (node.status !== STATUS.NEW || node.pending) {
+export function mountTree(node: ComponentNode, reveal = false) {
+  if (
+    node.status === STATUS.DESTROYED ||
+    (node.status === STATUS.MOUNTED && !reveal) ||
+    node.pending ||
+    node.owner.boundary?.hidden
+  ) {
     return;
   }
-  const children = [...node.children];
-  for (let i = children.length - 1; i >= 0; i--) {
-    mountTree(children[i]);
+  if (node.children.size) {
+    const children = [...node.children];
+    for (let i = children.length - 1; i >= 0; i--) {
+      mountTree(children[i], reveal);
+    }
   }
+  if (node.status !== STATUS.NEW) return;
   node.status = STATUS.MOUNTED;
   for (const cb of node.mounted) {
     try {
@@ -933,6 +957,69 @@ abstract class Region implements Content, Holder {
       previousOwner?.dispose();
       if (parent && owner) {
         mountOwner(owner);
+      }
+    }
+  }
+}
+
+/**
+ * The body has one lifetime, independent of which branch is visible.
+ * Region.show detaches its DOM but only owns and disposes the fallback.
+ */
+export class LoadingRegion extends Region {
+  private readers = 0;
+  private loading = signal(false);
+  private focused?: HTMLElement;
+
+  constructor(build: () => Content, fallback: () => Content) {
+    super();
+    const owner = new Owner(this.owner.node, this.owner);
+    owner.boundary = this;
+    const body = create(owner, build);
+    this.init(() => {
+      const loading = this.loading();
+      if (loading !== this.key) {
+        this.replace(loading, loading ? fallback : () => body, loading);
+      }
+    }, EffectKind.BOUNDARY);
+  }
+
+  get hidden(): boolean {
+    return this.shownKey === true || this.readers > 0 || !!this.owner.boundary?.hidden;
+  }
+
+  // A portal lives outside the default slot's DOM range. Its render effect
+  // follows the same visibility decision, including any enclosing boundaries.
+  isLoading(): boolean {
+    return this.loading() || !!this.owner.boundary?.isLoading();
+  }
+
+  wait(effect: ComputationAtom) {
+    // The same binding can retry and suspend on another dependency.
+    if (effect.flags & ComputationFlags.BLOCKED) return;
+    effect.flags |= ComputationFlags.BLOCKED;
+    if (++this.readers === 1) this.loading.set(true);
+  }
+
+  release(effect: ComputationAtom) {
+    if (!(effect.flags & ComputationFlags.BLOCKED)) return;
+    effect.flags &= ~ComputationFlags.BLOCKED;
+    if (--this.readers === 0) this.loading.set(false);
+  }
+
+  show(loading: boolean, content: Content, owner: Owner | null) {
+    if (loading && this.content) {
+      const active = this.content.firstNode().ownerDocument?.activeElement;
+      if (active instanceof HTMLElement && contains(this.content, active)) this.focused = active;
+    }
+    super.show(loading, content, owner);
+    // Children created while detached get their first mount on reveal.
+    if (!loading && this.owner.node.status === STATUS.MOUNTED) {
+      mountTree(this.owner.node, true);
+      const el = this.focused;
+      this.focused = undefined;
+      if (el?.isConnected && el.ownerDocument.activeElement === el.ownerDocument.body) {
+        el.focus({ preventScroll: true });
       }
     }
   }
@@ -1396,6 +1483,17 @@ export function list(
 // Event catcher (t-on on a component or a slot)
 // -----------------------------------------------------------------------------
 
+function contains(content: Content, target: Node) {
+  const last = content.lastNode();
+  let current: Node | null = content.firstNode();
+  while (current) {
+    if (current.contains(target)) return true;
+    if (current === last) break;
+    current = current.nextSibling;
+  }
+  return false;
+}
+
 /**
  * Listens on the parent element, and calls the handlers for events whose
  * target is inside the nodes of its child content (checked when the event
@@ -1415,18 +1513,7 @@ class Catcher implements Content {
       const idx = data.length - 2;
       const fn = data[idx];
       data[idx] = (ctx: any, ev: Event) => {
-        const target = ev.target as Node;
-        let current: Node | null = child.firstNode();
-        const last = child.lastNode();
-        while (current) {
-          if (current.contains(target)) {
-            return fn(ctx, ev);
-          }
-          if (current === last) {
-            break;
-          }
-          current = current.nextSibling;
-        }
+        if (contains(child, ev.target as Node)) return fn(ctx, ev);
       };
     }
   }

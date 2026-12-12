@@ -33,6 +33,7 @@ export {
   removeSources,
   disposeComputation,
   invalidateComputation,
+  isSuspension,
   flushRenderEffects,
 } from "./computations";
 

@@ -3,9 +3,10 @@
 Working draft based on the [render-once prototype](packages/owl-runtime/src/rendering/README.md)
 at `master-no-vdom` (`834de6d7`). The examples describe proposed Owl 4 behavior.
 Implementation is incremental. The [ownership tests](packages/owl-core/tests/ownership.test.ts),
-[async tests](packages/owl-core/tests/async_computed.test.ts) and
-[view tests](packages/owl-runtime/tests/components/views.test.ts) exercise the
-first three steps. The prototype renderer still lacks loading boundaries.
+[async tests](packages/owl-core/tests/async_computed.test.ts),
+[view tests](packages/owl-runtime/tests/components/views.test.ts) and
+[loading tests](packages/owl-runtime/tests/components/loading.test.ts) exercise
+the first four steps.
 
 ## Design criterion
 
@@ -36,8 +37,8 @@ it. Prefer a small working implementation to speculative generality.
 - `computed` automatically unwraps promises. Keep getters pure. Forbid creating
   effects or acquiring resources inside them, even inside `untrack`. Owl can
   supply cancellation for work that produces the value.
-- Show a loading fallback on first load and refresh. Reconsider retaining the
-  previous UI only if a simple implementation keeps it coherent.
+- Show a loading fallback on first load and refresh. Detach the default slot
+  while waiting and preserve its instances, local state and DOM.
 - Make a clean break. Remove APIs and machinery wherever the primitives cover
   the use case. Preserve the ability to patch `setup()` throughout.
 - Minimize work and allocation on the common path. Measure the cost of ownership
@@ -282,19 +283,43 @@ through normal reads, including after a refresh with an equal result.
 
 ### What the user sees
 
-First load and refresh are separate design problems. On first load, a loading
-boundary can show fallback content. Real failures go to an error boundary.
+Use `Loading` around the smallest part of the screen that needs to appear
+together. Register it in `static components` like any other class.
 
-On refresh, consider switching from record A to B. The old name must never be
-combined with the new ID in a dependent request. If A remains visible, clicking
-an action on A must still target A. Keeping the old DOM while event handlers
-read the newest state would violate this rule.
+```js
+class Screen {
+  static components = { Loading, Editor };
+  id = signal(1);
+  user = computed(() => fetchUser(this.id(), getAbortSignal()));
 
-Show the fallback again for the affected boundary. Keep unrelated inputs
-responsive. A simple test for retaining A is to click its action while B loads.
-If keeping that action coherent requires versioning the state read by handlers
-and effects, stay with the fallback. Add pending, refresh or stale-read helpers
-only for demonstrated needs.
+  static template = xml`
+    <Loading>
+      <t t-set-slot="fallback">Loading record…</t>
+      <h1 t-out="this.id()"/>
+      <Editor user="this.user()"/>
+    </Loading>`;
+}
+```
+
+On first load and refresh, a pending template read shows the nearest
+boundary's fallback. Omitting the fallback leaves an empty position.
+A pending fallback can suspend an enclosing boundary. Outside a boundary,
+a pending template read raises `OwlError`. A rejection follows normal error
+handling and can be caught by `ErrorBoundary`.
+
+**Hiding is independent of disposal.** When switching from record A to B,
+detach the whole default slot so the old actions are unavailable. Keep its
+instances, DOM, refs and reactive subscriptions alive. Its bindings continue
+updating while detached. Reveal it once every waiting binding has succeeded
+or left the tree. Removing a branch with `t-if` or changing a key still
+ends the corresponding lifetime. Key the editor by record ID if changing
+records should discard its local state.
+
+An existing child keeps its setup and mount lifetime. A new child waits for
+its first visible insertion before `onMounted`. Restore focus to a surviving
+control when focus would otherwise stay on the document body. Portals follow
+their enclosing boundaries. Removing the boundary disposes both the retained
+body and any visible fallback.
 
 ## Implementation order
 

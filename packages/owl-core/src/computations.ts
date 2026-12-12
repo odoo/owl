@@ -83,7 +83,8 @@ export enum ComputationFlags {
   // executed computation is notified.
   RUNNING = 64,
   DIRTY = 128,
-  // A getter read an unavailable dependency, even if it caught the token.
+  // A getter read an unavailable dependency, or a render effect is waiting
+  // at its loading boundary.
   BLOCKED = 256,
 }
 
@@ -136,14 +137,16 @@ export function createComputation(
   };
 }
 
+/** For the renderer. The token stays private to the reactive core. */
+export function isSuspension(error: unknown): boolean {
+  return error === suspended;
+}
+
 export function suspendReader(source: ComputationAtom): never {
   if (!currentComputation) {
     // A direct read can restart a request before the previous run's cleanup.
     pendingDisposals.delete(source);
     throw new OwlError("Cannot read a pending computed outside a tracked computation");
-  }
-  if (currentComputation.flags & ComputationFlags.RENDER) {
-    throw new OwlError("This template has no loading boundary for a pending computed");
   }
   if (currentComputation.flags & ComputationFlags.DERIVED) {
     currentComputation.flags |= ComputationFlags.BLOCKED;

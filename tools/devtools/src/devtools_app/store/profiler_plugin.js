@@ -1,10 +1,10 @@
-const { Plugin, signal, proxy, toRaw, usePlugin } = owl;
+const { signal, proxy, toRaw, use } = owl;
 import { browserInstance } from "../../utils";
 import { StorePlugin, evalFunctionInWindow } from "./store";
 
 // Plugin handling all profiler-tab state and logic: event recording, event tree,
 // tracing, and subscription tracing.
-export class ProfilerPlugin extends Plugin {
+export class ProfilerPlugin {
   // --- Profiler state ---
   events = signal(proxy([]));
   eventsTree = signal(proxy([]));
@@ -16,7 +16,7 @@ export class ProfilerPlugin extends Plugin {
   subscriptionTracingSupported = signal(true);
 
   setup() {
-    this._store = usePlugin(StorePlugin);
+    this._store = use(StorePlugin);
   }
 
   // -------------------------------------------------------------------------

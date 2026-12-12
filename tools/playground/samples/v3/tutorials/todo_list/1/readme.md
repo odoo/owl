@@ -40,9 +40,9 @@ documentation for more details.
 To define and validate props on `TodoItem`, use the `useProps` helper:
 
 ```js
-import { Component, useProps, t } from "@odoo/owl";
+import { useProps, t } from "@odoo/owl";
 
-class TodoItem extends Component {
+class TodoItem {
     props = useProps({
         todo: t.object({ id: t.number(), text: t.string(), completed: t.boolean() }),
     });

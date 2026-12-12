@@ -1,13 +1,13 @@
-import { Component, usePlugin } from "@odoo/owl";
+import { use } from "@odoo/owl";
 import { Clock } from "./clock";
 import { WindowManagerPlugin } from "./window_manager_plugin";
 import { HelloApp } from "./hello_app";
 
-export class Taskbar extends Component {
+export class Taskbar {
     static template = "hibou.Taskbar";
     static components = { Clock };
 
-    wm = usePlugin(WindowManagerPlugin);
+    wm = use(WindowManagerPlugin);
 
     openClock() {
         this.wm.open("Clock", HelloApp);

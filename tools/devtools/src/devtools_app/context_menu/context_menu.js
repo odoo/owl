@@ -1,14 +1,14 @@
 import { StorePlugin } from "../store/store";
 
-const { Component, useEffect, signal, usePlugin, useProps, types: t } = owl;
+const { useEffect, signal, use, useProps, types: t } = owl;
 
-export class ContextMenu extends Component {
+export class ContextMenu {
   static template = "devtools.ContextMenu";
 
   props = useProps({ items: t.array() });
 
   setup() {
-    this.store = usePlugin(StorePlugin);
+    this.store = use(StorePlugin);
     this.contextMenu = signal(null);
     useEffect(() => {
       const position = this.store.contextMenu()?.position;

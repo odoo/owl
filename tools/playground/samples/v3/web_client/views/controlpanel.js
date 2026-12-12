@@ -1,5 +1,3 @@
-import { Component } from "@odoo/owl";
-
-export class ControlPanel extends Component {
+export class ControlPanel {
   static template = "demo.ControlPanel";
 }

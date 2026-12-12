@@ -1,6 +1,6 @@
-import { Component, xml, signal, useProps, t, onMounted, onWillUnmount } from "@odoo/owl";
+import { xml, signal, useProps, t, onMounted, onWillUnmount } from "@odoo/owl";
 
-export class Timer extends Component {
+export class Timer {
     static template = xml`
       <div class="timer">
         <span t-out="this.value()"/>

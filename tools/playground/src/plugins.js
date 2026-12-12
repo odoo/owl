@@ -1,10 +1,8 @@
-import { Plugin, computed, usePlugin, signal } from "@odoo/owl";
+import { computed, use, signal } from "@odoo/owl";
 import { generateId, getFileType, makeFileEntry } from "./file_utils.js";
-import { EXAMPLES, HELLO_WORLD_JS, TUTORIALS, WELCOME_STATE, loadFilesFromMapping } from "./samples.js";
+import { EXAMPLES, helloWorld, TUTORIALS, WELCOME_STATE, loadFilesFromMapping } from "./samples.js";
 import { VERSIONS } from "./versions.js";
-class CodePlugin extends Plugin {
-  static id = "code";
-
+class CodePlugin {
   files = signal([]);
   contents = signal({});
   primaryFile = signal("");
@@ -196,11 +194,8 @@ class CodePlugin extends Plugin {
   }
 }
 
-class VersionPlugin extends Plugin {
-  static id = "version";
-  static sequence = 10;
-
-  version = signal("v3");
+class VersionPlugin {
+  version = signal("v4");
   versions = VERSIONS;
 
   switchVersion(ver) {
@@ -218,11 +213,13 @@ class VersionPlugin extends Plugin {
   }
 }
 
-class TemplatePlugin extends Plugin {
-  static id = "templates";
+class TemplatePlugin {
+  version = use(VersionPlugin);
+  code = use(CodePlugin);
 
-  version = usePlugin(VersionPlugin);
-  code = usePlugin(CodePlugin);
+  helloWorld() {
+    return helloWorld(this.version.version());
+  }
 
   examples = computed(() => {
     const version = this.version.version();
@@ -230,7 +227,7 @@ class TemplatePlugin extends Plugin {
       ...example,
       code:
         Object.keys(example.files).length === 0
-          ? () => Promise.resolve({ "main.js": HELLO_WORLD_JS })
+          ? () => Promise.resolve({ "main.js": helloWorld(version) })
           : () => loadFilesFromMapping(example.files),
     })) ?? [];
   });
@@ -266,7 +263,7 @@ class TemplatePlugin extends Plugin {
   });
 
   setup() {
-    this.project = usePlugin(ProjectPlugin);
+    this.project = use(ProjectPlugin);
   }
 
   async openTutorial(tutorial) {
@@ -306,12 +303,10 @@ class TemplatePlugin extends Plugin {
   }
 }
 
-class ProjectPlugin extends Plugin {
-  static id = "project";
-
-  code = usePlugin(CodePlugin);
-  version = usePlugin(VersionPlugin);
-  templates = usePlugin(TemplatePlugin);
+class ProjectPlugin {
+  code = use(CodePlugin);
+  version = use(VersionPlugin);
+  templates = use(TemplatePlugin);
 
   projects = signal([]);
   activeProjectId = signal(null);
@@ -874,11 +869,9 @@ class ProjectPlugin extends Plugin {
   }
 }
 
-class LocalStoragePlugin extends Plugin {
-  static id = "localStorage";
-
-  code = usePlugin(CodePlugin);
-  project = usePlugin(ProjectPlugin);
+class LocalStoragePlugin {
+  code = use(CodePlugin);
+  project = use(ProjectPlugin);
   version = signal(0);
 
   setup() { }
@@ -1023,9 +1016,7 @@ class LocalStoragePlugin extends Plugin {
   }
 }
 
-class SettingsPlugin extends Plugin {
-  static id = "settings";
-
+class SettingsPlugin {
   fontSize = signal(parseInt(localStorage.getItem("owl-playground-font-size")) || 13);
   autoRun = signal(localStorage.getItem("owl-playground-auto-run") === "true");
   darkMode = signal(localStorage.getItem("owl-playground-dark-mode") !== "false");
@@ -1082,9 +1073,7 @@ class SettingsPlugin extends Plugin {
   }
 }
 
-class DialogPlugin extends Plugin {
-  static id = "dialog";
-
+class DialogPlugin {
   dialogComponent = signal(null);
   dialogProps = signal({});
 
@@ -1099,9 +1088,7 @@ class DialogPlugin extends Plugin {
   }
 }
 
-class ViewPlugin extends Plugin {
-  static id = "view";
-
+class ViewPlugin {
   showProjectManager = signal(false);
   toggleProjectManager() {
     this.showProjectManager.set(!this.showProjectManager());
@@ -1118,7 +1105,6 @@ export {
   VersionPlugin,
   DialogPlugin,
   LocalStoragePlugin,
-  Plugin,
   ProjectPlugin,
   SettingsPlugin,
   TemplatePlugin,

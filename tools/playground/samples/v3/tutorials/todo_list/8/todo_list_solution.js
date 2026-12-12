@@ -1,17 +1,17 @@
-import { Component, signal, providePlugins, usePlugin } from "@odoo/owl";
+import { signal, provide, use } from "@odoo/owl";
 import { TodoItem } from "./todo_item";
 import { TodoListPlugin } from "./todo_list_plugin";
 import { useAutofocus } from "./utils";
 
-export class TodoList extends Component {
+export class TodoList {
     static template = "tutorial.TodoList";
     static components = { TodoItem };
 
     input = signal.ref();
 
     setup() {
-        providePlugins([TodoListPlugin]);
-        this.todoList = usePlugin(TodoListPlugin);
+        provide([TodoListPlugin]);
+        this.todoList = use(TodoListPlugin);
         useAutofocus(this.input);
     }
 

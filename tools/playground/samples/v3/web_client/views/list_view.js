@@ -1,5 +1,3 @@
-import { Component } from "@odoo/owl";
-
-export class ListView extends Component {
+export class ListView {
   static template = "demo.ListView";
 }

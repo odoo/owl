@@ -1,6 +1,6 @@
-import { Component, mount, xml, signal, computed } from "@odoo/owl";
+import { mount, xml, signal, computed } from "@odoo/owl";
 
-class Root extends Component {
+class Root {
     static template = xml`
       <div class="form">
         <input t-model="this.name" placeholder="Name"/>

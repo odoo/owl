@@ -1,6 +1,6 @@
-import { Component, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 
-export class Counter extends Component {
+export class Counter {
     static template = "tutorial.Counter";
 
     count = signal(0);

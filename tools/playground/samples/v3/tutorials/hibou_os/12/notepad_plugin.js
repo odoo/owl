@@ -1,5 +1,5 @@
-import { Plugin, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 
-export class NotepadPlugin extends Plugin {
+export class NotepadPlugin {
     text = signal("");
 }

@@ -1,10 +1,9 @@
 import {
   __info__,
-  Component,
   computed,
   onMounted,
   onWillUnmount,
-  usePlugin,
+  use,
   useProps,
   signal,
   t,
@@ -24,17 +23,16 @@ import {
   VersionPlugin,
   ViewPlugin,
 } from "./plugins.js";
-import { HELLO_WORLD_JS } from "./samples.js";
 import { debounce } from "./utils.js";
 
-class CodeEditor extends Component {
+class CodeEditor {
   static template = "CodeEditor";
 
-  code = usePlugin(CodePlugin);
-  owlVersion = usePlugin(VersionPlugin);
-  settings = usePlugin(SettingsPlugin);
-  project = usePlugin(ProjectPlugin);
-  view = usePlugin(ViewPlugin);
+  code = use(CodePlugin);
+  owlVersion = use(VersionPlugin);
+  settings = use(SettingsPlugin);
+  project = use(ProjectPlugin);
+  view = use(ViewPlugin);
 
   setup() {
     this.primaryEditorNode = signal(null);
@@ -499,7 +497,7 @@ class CodeEditor extends Component {
   }
 }
 
-class ConfirmDialog extends Component {
+class ConfirmDialog {
   static template = "ConfirmDialog";
   props = useProps({
     message: t.any(),
@@ -507,7 +505,7 @@ class ConfirmDialog extends Component {
     confirmClass: t.string().optional("primary"),
     onConfirm: t.function(),
   });
-  dialog = usePlugin(DialogPlugin);
+  dialog = use(DialogPlugin);
 
   confirm() {
     this.props.onConfirm();
@@ -518,10 +516,10 @@ class ConfirmDialog extends Component {
   }
 }
 
-class ProjectDialog extends Component {
+class ProjectDialog {
   static template = "ProjectDialog";
   props = useProps(["name", "canDelete", "onRename", "onDelete"]);
-  dialog = usePlugin(DialogPlugin);
+  dialog = use(DialogPlugin);
 
   setup() {
     this.nameRef = signal(null);
@@ -555,10 +553,10 @@ class ProjectDialog extends Component {
   }
 }
 
-class NewProjectDialog extends Component {
+class NewProjectDialog {
   static template = "NewProjectDialog";
   props = useProps(["templates", "onConfirm"]);
-  dialog = usePlugin(DialogPlugin);
+  dialog = use(DialogPlugin);
 
   setup() {
     this.nameRef = signal(null);
@@ -590,10 +588,10 @@ class NewProjectDialog extends Component {
   }
 }
 
-class SettingsDialog extends Component {
+class SettingsDialog {
   static template = "SettingsDialog";
-  dialog = usePlugin(DialogPlugin);
-  settings = usePlugin(SettingsPlugin);
+  dialog = use(DialogPlugin);
+  settings = use(SettingsPlugin);
 
   onFontSizeChange(ev) {
     this.settings.setFontSize(parseInt(ev.target.value));
@@ -609,16 +607,16 @@ class SettingsDialog extends Component {
   }
 }
 
-class ProjectManager extends Component {
+class ProjectManager {
   static template = "ProjectManager";
-  project = usePlugin(ProjectPlugin);
-  code = usePlugin(CodePlugin);
-  localStorage = usePlugin(LocalStoragePlugin);
-  dialog = usePlugin(DialogPlugin);
-  view = usePlugin(ViewPlugin);
+  project = use(ProjectPlugin);
+  code = use(CodePlugin);
+  localStorage = use(LocalStoragePlugin);
+  dialog = use(DialogPlugin);
+  view = use(ViewPlugin);
 
   setup() {
-    this.templatePlugin = usePlugin(TemplatePlugin);
+    this.templatePlugin = use(TemplatePlugin);
   }
 
   storedProjects = computed(() => {
@@ -782,7 +780,7 @@ class ProjectManager extends Component {
       templates: this.templatePlugin.list(),
       onConfirm: async (name, templateDesc) => {
         const template = this.templatePlugin.list().find((t) => t.description === templateDesc);
-        const contents = template ? await template.code() : { "main.js": HELLO_WORLD_JS };
+        const contents = template ? await template.code() : { "main.js": this.templatePlugin.helloWorld() };
         const fileNames = Object.keys(contents);
         this.project.createProject(name, fileNames, contents, templateDesc);
       },
@@ -790,14 +788,14 @@ class ProjectManager extends Component {
   }
 }
 
-class NewFileDialog extends Component {
+class NewFileDialog {
   static template = "NewFileDialog";
   props = useProps({
     existingFiles: t.any(),
     onConfirm: t.function(),
     folder: t.string().optional(""),
   });
-  dialog = usePlugin(DialogPlugin);
+  dialog = use(DialogPlugin);
 
   setup() {
     this.fileName = signal("");
@@ -838,10 +836,10 @@ class NewFileDialog extends Component {
   }
 }
 
-class NewFolderDialog extends Component {
+class NewFolderDialog {
   static template = "NewFolderDialog";
   props = useProps(["existingFiles", "onConfirm"]);
-  dialog = usePlugin(DialogPlugin);
+  dialog = use(DialogPlugin);
 
   setup() {
     this.nameRef = signal(null);
@@ -885,14 +883,14 @@ class NewFolderDialog extends Component {
   }
 }
 
-class NewComponentDialog extends Component {
+class NewComponentDialog {
   static template = "NewComponentDialog";
   props = useProps({
     existingFiles: t.any(),
     onConfirm: t.function(),
     folder: t.string().optional(),
   });
-  dialog = usePlugin(DialogPlugin);
+  dialog = use(DialogPlugin);
 
   setup() {
     this.nameRef = signal(null);
@@ -962,10 +960,10 @@ class NewComponentDialog extends Component {
   }
 }
 
-class FileDialog extends Component {
+class FileDialog {
   static template = "FileDialog";
   props = useProps(["fileName", "existingFiles", "canDelete", "onRename", "onDelete"]);
-  dialog = usePlugin(DialogPlugin);
+  dialog = use(DialogPlugin);
 
   setup() {
     this.nameRef = signal(null);
@@ -1016,15 +1014,15 @@ class FileDialog extends Component {
   }
 }
 
-class Explorer extends Component {
+class Explorer {
   static template = "Explorer";
 
-  code = usePlugin(CodePlugin);
-  project = usePlugin(ProjectPlugin);
-  dialog = usePlugin(DialogPlugin);
-  localStorage = usePlugin(LocalStoragePlugin);
-  templatePlugin = usePlugin(TemplatePlugin);
-  view = usePlugin(ViewPlugin);
+  code = use(CodePlugin);
+  project = use(ProjectPlugin);
+  dialog = use(DialogPlugin);
+  localStorage = use(LocalStoragePlugin);
+  templatePlugin = use(TemplatePlugin);
+  view = use(ViewPlugin);
 
   setup() {
     this.expandedFolders = signal(new Set());
@@ -1333,7 +1331,7 @@ class Explorer extends Component {
       templates: this.templatePlugin.list(),
       onConfirm: async (name, templateDesc) => {
         const template = this.templatePlugin.list().find((t) => t.description === templateDesc);
-        const contents = template ? await template.code() : { "main.js": HELLO_WORLD_JS };
+        const contents = template ? await template.code() : { "main.js": this.templatePlugin.helloWorld() };
         const fileNames = Object.keys(contents);
         this.project.createProject(name, fileNames, contents, templateDesc);
       },
@@ -1404,9 +1402,7 @@ class Explorer extends Component {
   }
 
   createComponent(componentName, jsFileName, xmlFileName) {
-    const jsContent = `import { Component } from "@odoo/owl";
-
-export class ${componentName} extends Component {
+    const jsContent = `export class ${componentName} {
     static template = "example.${componentName}";
 }
 `;
@@ -1636,16 +1632,16 @@ function useAutoscroll() {
   return target;
 }
 
-class ContentView extends Component {
+class ContentView {
   static template = "ContentView";
 
-  code = usePlugin(CodePlugin);
-  owlVersion = usePlugin(VersionPlugin);
-  settings = usePlugin(SettingsPlugin);
-  project = usePlugin(ProjectPlugin);
-  dialog = usePlugin(DialogPlugin);
-  view = usePlugin(ViewPlugin);
-  templatePlugin = usePlugin(TemplatePlugin);
+  code = use(CodePlugin);
+  owlVersion = use(VersionPlugin);
+  settings = use(SettingsPlugin);
+  project = use(ProjectPlugin);
+  dialog = use(DialogPlugin);
+  view = use(ViewPlugin);
+  templatePlugin = use(TemplatePlugin);
 
   messageList = useAutoscroll();
 
@@ -1948,11 +1944,11 @@ class ContentView extends Component {
   }
 }
 
-class TutorialBar extends Component {
+class TutorialBar {
   static template = "TutorialBar";
 
-  project = usePlugin(ProjectPlugin);
-  dialog = usePlugin(DialogPlugin);
+  project = use(ProjectPlugin);
+  dialog = use(DialogPlugin);
 
   get steps() {
     return this.project.tutorialSteps();

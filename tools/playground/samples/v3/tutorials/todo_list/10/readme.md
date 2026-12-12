@@ -16,7 +16,7 @@ Here is what you need to do:
   `StoragePlugin` that has two methods:
   - `save(key, data)` — saves a string to `localStorage`
   - `load(key)` — returns the stored string, or `null`
-- In `TodoListPlugin`, import the `StoragePlugin` using `usePlugin(StoragePlugin)`
+- In `TodoListPlugin`, import the `StoragePlugin` using `use(StoragePlugin)`
 - In `setup`, load the saved data and parse it to initialize the todos
 - In the existing `useEffect`, instead of logging, save the todos as a JSON
   string using the `StoragePlugin`
@@ -26,9 +26,8 @@ Here is what you need to do:
 The `StoragePlugin` is straightforward:
 
 ```js
-import { Plugin } from "@odoo/owl";
 
-export class StoragePlugin extends Plugin {
+export class StoragePlugin {
     save(key, data) {
         localStorage.setItem(key, data);
     }
@@ -39,14 +38,14 @@ export class StoragePlugin extends Plugin {
 }
 ```
 
-In the `TodoListPlugin`, use `usePlugin()` to access it. Note that a plugin can
+In the `TodoListPlugin`, use `use()` to access it. Note that a plugin can
 use other plugins — this is how you compose logic:
 
 ```js
-import { usePlugin } from "@odoo/owl";
+import { use } from "@odoo/owl";
 import { StoragePlugin } from "../storage_plugin";
 
-storage = usePlugin(StoragePlugin);
+storage = use(StoragePlugin);
 ```
 
 To serialize todos for storage, you need to read the signal values:
@@ -71,16 +70,16 @@ if (saved) {
 ```
 
 The `StoragePlugin` is a global service — it should be provided at the app
-level via the `plugins` option in the `mount` call:
+level via the `providers` option in the `mount` call:
 
 ```js
 import { StoragePlugin } from "./storage_plugin";
 
-mount(Root, document.body, { templates: TEMPLATES, dev: true, plugins: [StoragePlugin] });
+mount(Root, document.body, { templates: TEMPLATES, dev: true, providers: [StoragePlugin] });
 ```
 
 This illustrates the difference between global plugins (available to the
-entire app) and component-scoped plugins (provided via `providePlugins` inside
+entire app) and component-scoped plugins (provided via `provide` inside
 a component).
 
 ## Notes

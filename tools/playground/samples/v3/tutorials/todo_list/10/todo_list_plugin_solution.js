@@ -1,7 +1,7 @@
-import { Plugin, signal, computed, useEffect, usePlugin } from "@odoo/owl";
+import { signal, computed, useEffect, use } from "@odoo/owl";
 import { StoragePlugin } from "../storage_plugin";
 
-export class TodoListPlugin extends Plugin {
+export class TodoListPlugin {
     nextId = 4;
 
     todos = signal.Array([
@@ -14,7 +14,7 @@ export class TodoListPlugin extends Plugin {
         return this.todos().filter((todo) => !todo.completed()).length;
     });
 
-    storage = usePlugin(StoragePlugin);
+    storage = use(StoragePlugin);
 
     setup() {
         const saved = this.storage.load("todos");

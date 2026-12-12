@@ -44,9 +44,9 @@ Here is what you need to do:
 The `WindowManagerPlugin` manages a list of open windows:
 
 ```js
-import { Plugin, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 
-export class WindowManagerPlugin extends Plugin {
+export class WindowManagerPlugin {
     nextId = 1;
     windows = signal.Array([]);
 
@@ -99,10 +99,10 @@ In `Hibou`, iterate over the windows:
 In the `Taskbar`, use the plugin directly to open windows:
 
 ```js
-import { usePlugin } from "@odoo/owl";
+import { use } from "@odoo/owl";
 import { WindowManagerPlugin } from "./window_manager_plugin";
 
-wm = usePlugin(WindowManagerPlugin);
+wm = use(WindowManagerPlugin);
 
 openApp() {
     this.wm.open("My App", SomePlaceholderComponent);

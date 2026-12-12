@@ -1,6 +1,6 @@
-import { Component, signal, onMounted, onWillUnmount } from "@odoo/owl";
+import { signal, onMounted, onWillUnmount } from "@odoo/owl";
 
-export class Clock extends Component {
+export class Clock {
     static template = "hibou.Clock";
 
     time = signal("");

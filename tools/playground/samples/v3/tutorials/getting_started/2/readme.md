@@ -22,7 +22,7 @@ Here is what you need to do:
 To export a component from its own file:
 
 ```js
-export class Counter extends Component {
+export class Counter {
     ...
 }
 ```
@@ -32,7 +32,7 @@ To import and register it in a parent component:
 ```js
 import { Counter } from "./counter";
 
-class Root extends Component {
+class Root {
     static components = { Counter };
     static template = xml`
         <Counter />

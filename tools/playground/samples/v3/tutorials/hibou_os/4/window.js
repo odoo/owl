@@ -1,6 +1,6 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { useProps, t } from "@odoo/owl";
 
-export class Window extends Component {
+export class Window {
     static template = "hibou.Window";
 
     props = useProps({

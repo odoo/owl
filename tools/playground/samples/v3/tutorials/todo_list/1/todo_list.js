@@ -1,6 +1,4 @@
-import { Component } from "@odoo/owl";
-
-export class TodoList extends Component {
+export class TodoList {
     static template = "tutorial.TodoList";
 
     todos = [

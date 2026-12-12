@@ -1,4 +1,4 @@
-import { Component, Plugin, providePlugins, useProps, t, assertType } from "@odoo/owl";
+import { provide, useProps, t, assertType } from "@odoo/owl";
 import { Taskbar } from "./taskbar";
 import { WindowManager } from "./window/window_manager";
 import { WindowManagerPlugin } from "./window/window_manager_plugin";
@@ -6,12 +6,12 @@ import { WindowManagerPlugin } from "./window/window_manager_plugin";
 const APP_SCHEMA = t.object({
     name: t.string(),
     icon: t.string(),
-    window: t.constructor(Component),
-    systrayItems: t.array(t.constructor(Component)).optional(),
-    plugins: t.array(t.constructor(Plugin)).optional(),
+    window: t.component(),
+    systrayItems: t.array(t.component()).optional(),
+    plugins: t.array(t.component()).optional(),
 });
 
-export class Hibou extends Component {
+export class Hibou {
     static template = "hibou.Hibou";
     static components = { Taskbar, WindowManager };
 
@@ -24,6 +24,6 @@ export class Hibou extends Component {
             assertType(app, APP_SCHEMA);
         }
         const appPlugins = this.props.apps.flatMap((app) => app.plugins || []);
-        providePlugins([WindowManagerPlugin, ...appPlugins]);
+        provide([WindowManagerPlugin, ...appPlugins]);
     }
 }

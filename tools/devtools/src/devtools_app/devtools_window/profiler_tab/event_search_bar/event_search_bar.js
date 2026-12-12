@@ -1,12 +1,12 @@
 import { StorePlugin } from "../../../store/store";
 
-const { Component, usePlugin } = owl;
+const { use } = owl;
 
-export class EventSearchBar extends Component {
+export class EventSearchBar {
   static template = "devtools.EventSearchBar";
 
   setup() {
-    this.store = usePlugin(StorePlugin);
+    this.store = use(StorePlugin);
   }
 
   // On keyup

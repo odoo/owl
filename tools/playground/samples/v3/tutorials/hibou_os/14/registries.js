@@ -1,11 +1,11 @@
-import { Registry, Component, Plugin, t } from "@odoo/owl";
+import { Registry, t } from "@odoo/owl";
 
 export const menuItemRegistry = new Registry({
     name: "menuItem",
     validation: t.object({
         name: t.string(),
         icon: t.string(),
-        window: t.constructor(Component),
+        window: t.component(),
         width: t.number().optional(),
         height: t.number().optional(),
     }),

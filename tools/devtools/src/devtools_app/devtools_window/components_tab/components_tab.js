@@ -1,18 +1,18 @@
-const { Component, onWillDestroy, useListener, usePlugin } = owl;
+const { onWillDestroy, useListener, use } = owl;
 import { TreeElement } from "./tree_element/tree_element";
 import { DetailsWindow } from "./details_window/details_window";
 import { ComponentSearchBar } from "./component_search_bar/component_search_bar";
 import { StorePlugin } from "../../store/store";
 import { ComponentsPlugin } from "../../store/components_plugin";
 
-export class ComponentsTab extends Component {
+export class ComponentsTab {
   static template = "devtools.ComponentsTab";
 
   static components = { TreeElement, DetailsWindow, ComponentSearchBar };
 
   setup() {
-    this.store = usePlugin(StorePlugin);
-    this.components = usePlugin(ComponentsPlugin);
+    this.store = use(StorePlugin);
+    this.components = use(ComponentsPlugin);
     this.flushRendersTimeout = false;
     useListener(document, "keydown", this.onKeyboardEvent.bind(this));
     useListener(window, "resize", this.onWindowResize);

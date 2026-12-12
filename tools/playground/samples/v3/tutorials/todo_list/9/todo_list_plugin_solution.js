@@ -1,6 +1,6 @@
-import { Plugin, signal, computed, useEffect } from "@odoo/owl";
+import { signal, computed, useEffect } from "@odoo/owl";
 
-export class TodoListPlugin extends Plugin {
+export class TodoListPlugin {
     nextId = 4;
 
     todos = signal.Array([

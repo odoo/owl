@@ -1,11 +1,11 @@
-import { Component, mount, signal, useProps, t } from "@odoo/owl";
+import { mount, signal, useProps, t } from "@odoo/owl";
 
-class KanbanCard extends Component {
+class KanbanCard {
   static template = "tutorial.KanbanCard";
   props = useProps({ title: t.string(), onDelete: t.function() });
 }
 
-class KanbanColumn extends Component {
+class KanbanColumn {
   static template = "tutorial.KanbanColumn";
   static components = { KanbanCard };
   props = useProps({ column: t.object(), onAddCard: t.function(), onDeleteCard: t.function() });
@@ -18,7 +18,7 @@ class KanbanColumn extends Component {
   }
 }
 
-class Root extends Component {
+class Root {
   static template = "tutorial.Root";
   static components = { KanbanColumn };
 

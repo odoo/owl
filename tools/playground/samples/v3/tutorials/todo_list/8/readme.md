@@ -4,13 +4,9 @@ The `TodoList` component currently mixes two concerns: managing the list of
 todos (adding, deleting) and managing the UI (rendering, autofocus). As an
 application grows, this becomes harder to maintain.
 
-Owl 3 introduces **plugins** — reusable units of code that encapsulate logic
-independently from any component. A plugin can hold reactive state (like our
-todo list), provide a service (like a notification system or a storage layer),
-or both. They allow you to separate business logic from UI code, and to share
-that logic across multiple components. See the
-[Plugins documentation](https://odoo.github.io/owl/documentation/v3/owl/reference/plugins.html)
-for more details.
+A plain class can hold reactive state and share it with a whole subtree.
+Each `TodoList` will own one such instance. Its rows can access it with
+`use(TodoListPlugin)`, so they no longer need callback props.
 
 In this step, you will extract the todo list management into a
 `TodoListPlugin`.
@@ -20,22 +16,22 @@ Here is what you need to do:
 - Create a `todo_list_plugin.js` file with a `TodoListPlugin` class
 - Move the `todos` array, `nextId`, `addTodo`, and `deleteTodo` logic into
   the plugin
-- In `TodoList`, provide the plugin using `providePlugins` from `@odoo/owl`,
-  and access it using `usePlugin(TodoListPlugin)`
+- In `TodoList`, provide the plugin using `provide` from `@odoo/owl`,
+  and access it using `use(TodoListPlugin)`
 - In `TodoItem`, instead of receiving an `onDelete` callback prop, import
-  the plugin directly using `usePlugin(TodoListPlugin)` and call
+  the plugin directly using `use(TodoListPlugin)` and call
   `deleteTodo` on it
 - Move the `useEffect` logging into the plugin's `setup` method — plugins
   can use hooks just like components
 
 ### Hints
 
-A plugin extends the `Plugin` class:
+Define the shared state on a plain class.
 
 ```js
-import { Plugin, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 
-export class TodoListPlugin extends Plugin {
+export class TodoListPlugin {
     nextId = 4;
 
     todos = signal.Array([...]);
@@ -45,16 +41,16 @@ export class TodoListPlugin extends Plugin {
 }
 ```
 
-To provide a plugin from a component, use `providePlugins` in the `setup`
+To provide a plugin from a component, use `provide` in the `setup`
 method. This makes the plugin available to all descendant components:
 
 ```js
-import { providePlugins, usePlugin } from "@odoo/owl";
+import { provide, use } from "@odoo/owl";
 
-class TodoList extends Component {
+class TodoList {
     setup() {
-        providePlugins([TodoListPlugin]);
-        this.todoList = usePlugin(TodoListPlugin);
+        provide([TodoListPlugin]);
+        this.todoList = use(TodoListPlugin);
     }
 }
 ```
@@ -62,8 +58,8 @@ class TodoList extends Component {
 Any descendant component can then access the same plugin instance:
 
 ```js
-class TodoItem extends Component {
-    todoList = usePlugin(TodoListPlugin);
+class TodoItem {
+    todoList = use(TodoListPlugin);
 }
 ```
 

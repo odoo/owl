@@ -25,9 +25,9 @@ Lifecycle hooks are imported from `@odoo/owl` and called in the constructor
 (or as class field initializers):
 
 ```js
-import { Component, onMounted, onWillUnmount } from "@odoo/owl";
+import { onMounted, onWillUnmount } from "@odoo/owl";
 
-class Timer extends Component {
+class Timer {
     setup() {
         let intervalId;
         onMounted(() => {

@@ -1,7 +1,7 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { useProps, t } from "@odoo/owl";
 import { Clock } from "./clock";
 
-export class Taskbar extends Component {
+export class Taskbar {
     static template = "hibou.Taskbar";
     static components = { Clock };
 

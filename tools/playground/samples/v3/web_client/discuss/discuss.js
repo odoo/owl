@@ -1,5 +1,3 @@
-import { Component } from "@odoo/owl";
-
-export class Discuss extends Component {
+export class Discuss {
   static template = "demo.Discuss";
 }

@@ -26,9 +26,9 @@ Here is what you need to do:
 The component is straightforward:
 
 ```js
-import { Component, xml, signal } from "@odoo/owl";
+import { xml, signal } from "@odoo/owl";
 
-export class BrowserApp extends Component {
+export class BrowserApp {
     static template = xml`
       <div class="browser-app">
         <input class="browser-url" t-model="this.url"/>

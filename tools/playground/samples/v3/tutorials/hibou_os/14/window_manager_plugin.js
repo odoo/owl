@@ -1,6 +1,6 @@
-import { Plugin, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 
-export class WindowManagerPlugin extends Plugin {
+export class WindowManagerPlugin {
     nextId = 1;
     nextZIndex = 1;
     windows = signal.Array([]);

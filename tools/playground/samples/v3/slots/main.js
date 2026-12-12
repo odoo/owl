@@ -1,4 +1,4 @@
-import { Component, mount, xml, signal } from "@odoo/owl";
+import { mount, xml, signal } from "@odoo/owl";
 import { Dialog } from "./dialog";
 
 // Slots: a Dialog is a generic shell that the parent fills in.
@@ -9,7 +9,7 @@ import { Dialog } from "./dialog";
 // Slot content is evaluated in the *parent's* scope (Counter is the parent's
 // component, `this.toggle` refers to the parent's method).
 
-class Counter extends Component {
+class Counter {
     static template = xml`<button t-on-click="this.increment" t-out="this.value()"/>`;
     
     value = signal(0);
@@ -19,7 +19,7 @@ class Counter extends Component {
     }
 }
 
-class Root extends Component {
+class Root {
     static components = { Dialog, Counter };
     static template = xml`
         <button t-on-click="() => this.toggle(true)">Show Dialog</button>

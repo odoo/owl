@@ -1,6 +1,6 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { useProps, t } from "@odoo/owl";
 
-export class Dialog extends Component {
+export class Dialog {
     static template = "example.Dialog";
     props = useProps({ title: t.string(), onClose: t.function().optional() })
 

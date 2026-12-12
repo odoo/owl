@@ -3,16 +3,19 @@ const withVersion = (version, files) => {
   return Object.fromEntries(filesWithVersionPath);
 }
 
-const HELLO_WORLD_JS = `import { Component, mount, xml } from "@odoo/owl";
+function helloWorld(version) {
+  const legacy = version === "v2";
+  return `import { ${legacy ? "Component, " : ""}mount, xml } from "@odoo/owl";
 
-class Root extends Component {
+class Root${legacy ? " extends Component" : ""} {
     static template = xml\`<div>Hello Owl!</div>\`;
 }
 
 mount(Root, document.body, { templates: TEMPLATES, dev: true });
 `;
+}
 
-const EXAMPLES_V3 = [
+const EXAMPLES_V4 = [
   { id: "hello_world", category: "Examples", description: "Hello World", files: {} },
   {
     id: "sub_component",
@@ -66,13 +69,13 @@ const EXAMPLES_V3 = [
   {
     id: "plugins",
     category: "Examples",
-    description: "Plugins (shared state)",
+    description: "One clock, two views",
     files: { "main.js": "plugins/main.js" },
   },
   {
     id: "async_suspense",
     category: "Examples",
-    description: "Async + Suspense",
+    description: "Async computed and Loading",
     files: { "main.js": "async_suspense/main.js" },
   },
   // NOTE: the "kanban_board" and "web_client" demos are not ready yet, so they
@@ -221,7 +224,7 @@ const EXAMPLES_V2 = [
   },
 ];
 
-const TUTORIALS_V3 = [
+const TUTORIALS_V4 = [
   {
     id: "getting_started",
     name: "Getting Started",
@@ -1033,7 +1036,7 @@ const TUTORIALS_V3 = [
 ];
 
 const EXAMPLES = {
-  v3: EXAMPLES_V3.map((example) => ({
+  v4: EXAMPLES_V4.map((example) => ({
     ...example,
     files: withVersion("v3", example.files)
   })),
@@ -1044,7 +1047,7 @@ const EXAMPLES = {
 };
 
 const TUTORIALS = {
-  v3: TUTORIALS_V3.map((item) => ({
+  v4: TUTORIALS_V4.map((item) => ({
     ...item,
     steps: item.steps.map((step) => ({
       ...step,
@@ -1054,14 +1057,14 @@ const TUTORIALS = {
   })),
 };
 
-const WELCOME_STATE_V3 = {
+const WELCOME_STATE_V4 = {
   pills: [
     'Class Component',
     'Signal-based Reactivity',
     'Hooks',
-    'Plugin System'
+    'Shared instances'
   ],
-  version: "v3.0.0 beta",
+  version: "Owl 4 prototype",
 };
 
 const WELCOME_STATE_V2 = {
@@ -1075,7 +1078,7 @@ const WELCOME_STATE_V2 = {
 };
 
 const WELCOME_STATE = {
-  v3: WELCOME_STATE_V3,
+  v4: WELCOME_STATE_V4,
   v2: WELCOME_STATE_V2
 };
 
@@ -1109,4 +1112,4 @@ async function loadFilesFromMapping(fileMapping) {
   return Object.fromEntries(entries.filter(Boolean));
 }
 
-export { HELLO_WORLD_JS, WELCOME_STATE, EXAMPLES, TUTORIALS, fileCache, loadFile, loadFilesFromMapping };
+export { helloWorld, WELCOME_STATE, EXAMPLES, TUTORIALS, fileCache, loadFile, loadFilesFromMapping };

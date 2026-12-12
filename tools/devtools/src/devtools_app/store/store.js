@@ -1,4 +1,4 @@
-const { Plugin, signal, proxy, usePlugin } = owl;
+const { signal, proxy, use } = owl;
 import { IS_FIREFOX, getActiveTabURL, browserInstance } from "../../utils";
 import globalHook from "../../page_scripts/owl_devtools_global_hook";
 import { ComponentsPlugin } from "./components_plugin";
@@ -6,7 +6,7 @@ import { ProfilerPlugin } from "./profiler_plugin";
 
 // Core plugin: initialization, port listener, settings, frame management,
 // context menu, tab navigation, and shared UI state.
-export class StorePlugin extends Plugin {
+export class StorePlugin {
   // --- Primitive state ---
   devtoolsId = signal(0);
   contextMenu = signal(null);
@@ -27,8 +27,8 @@ export class StorePlugin extends Plugin {
   isFirefox = IS_FIREFOX;
 
   setup() {
-    this._components = usePlugin(ComponentsPlugin);
-    this._profiler = usePlugin(ProfilerPlugin);
+    this._components = use(ComponentsPlugin);
+    this._profiler = use(ProfilerPlugin);
     this._init();
     this._setupPortListener();
   }

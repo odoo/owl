@@ -1,12 +1,12 @@
 import { ComponentsPlugin } from "../../../store/components_plugin";
 
-const { Component, usePlugin } = owl;
+const { use } = owl;
 
-export class ComponentSearchBar extends Component {
+export class ComponentSearchBar {
   static template = "devtools.ComponentSearchBar";
 
   setup() {
-    this.components = usePlugin(ComponentsPlugin);
+    this.components = use(ComponentsPlugin);
   }
 
   updateSearch(event) {

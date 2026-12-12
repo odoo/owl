@@ -1,4 +1,4 @@
-import { Component, signal, computed, mount, useEffect, proxy } from "@odoo/owl";
+import { signal, computed, mount, useEffect, proxy } from "@odoo/owl";
 
 // Two-way binding via `t-model` on inputs, selects, checkboxes, radios.
 // Both `t-model="this.color"` controls stay in sync.
@@ -7,7 +7,7 @@ import { Component, signal, computed, mount, useEffect, proxy } from "@odoo/owl"
 //
 // Try: type into the text input, change selects, edit "Double Amount".
 
-class Form extends Component {
+class Form {
     static template = "example.Form";
 
     text = signal("some text");

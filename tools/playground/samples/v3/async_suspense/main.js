@@ -1,10 +1,6 @@
-import { Component, mount, Suspense, onWillStart, signal, xml } from "@odoo/owl";
+import { mount, Loading, computed, signal, xml } from "@odoo/owl";
 
-// Suspense: declarative loading state.
-// While a child's `onWillStart` is pending, Owl renders the fallback slot.
-// When the promise resolves, Owl swaps in the real content.
-//
-// Try: increase DELAY_MS, throw inside fakeFetch, toggle multiple times.
+// Reading the pending computed shows the fallback until the article arrives.
 
 const DELAY_MS = 1000;
 const fakeFetch = () =>
@@ -12,29 +8,23 @@ const fakeFetch = () =>
         setTimeout(() => res(`fetched at ${new Date().toLocaleTimeString()}`), DELAY_MS)
     );
 
-class Article extends Component {
-    static template = xml`<article style="padding:8px;border:1px solid #ccc"><t t-out="this.body"/></article>`;
-    body = "";
-
-    setup() {
-        onWillStart(async () => {
-            this.body = await fakeFetch();
-        });
-    }
+class Article {
+    static template = xml`<article style="padding:8px;border:1px solid #ccc"><t t-out="this.body()"/></article>`;
+    body = computed(fakeFetch);
 }
 
-class Root extends Component {
-    static components = { Suspense, Article };
+class Root {
+    static components = { Loading, Article };
     static template = xml`
         <button t-on-click="this.toggle">
           <t t-if="this.visible()">unmount</t>
           <t t-else="">mount</t>
         </button>
         <t t-if="this.visible()">
-          <Suspense>
+          <Loading>
             <t t-set-slot="fallback">⏳ loading...</t>
             <Article/>
-          </Suspense>
+          </Loading>
         </t>`;
 
     visible = signal(false);

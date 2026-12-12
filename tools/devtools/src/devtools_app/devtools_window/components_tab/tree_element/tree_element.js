@@ -3,9 +3,9 @@ import { StorePlugin } from "../../../store/store";
 import { ComponentsPlugin } from "../../../store/components_plugin";
 import { HighlightText } from "./highlight_text/highlight_text";
 
-const { Component, signal, proxy, useEffect, onMounted, usePlugin, useProps, types: t } = owl;
+const { signal, proxy, useEffect, onMounted, use, useProps, types: t } = owl;
 
-export class TreeElement extends Component {
+export class TreeElement {
   static template = "devtools.TreeElement";
   static components = { TreeElement, HighlightText };
 
@@ -15,8 +15,8 @@ export class TreeElement extends Component {
     this.state = proxy({
       searched: false,
     });
-    this.store = usePlugin(StorePlugin);
-    this.components = usePlugin(ComponentsPlugin);
+    this.store = use(StorePlugin);
+    this.components = use(ComponentsPlugin);
     this.element = signal(null);
     this.stringifiedPath = JSON.stringify(this.props.component.path);
     // Scroll to the selected element when it changes

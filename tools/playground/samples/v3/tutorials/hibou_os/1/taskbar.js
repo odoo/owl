@@ -1,5 +1,3 @@
-import { Component } from "@odoo/owl";
-
-export class Taskbar extends Component {
+export class Taskbar {
     static template = "hibou.Taskbar";
 }

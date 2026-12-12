@@ -1,6 +1,4 @@
-import { Plugin } from "@odoo/owl";
-
-export class StoragePlugin extends Plugin {
+export class StoragePlugin {
     save(key, data) {
         localStorage.setItem(key, data);
     }

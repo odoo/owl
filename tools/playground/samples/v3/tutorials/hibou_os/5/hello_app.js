@@ -1,5 +1,5 @@
-import { Component, xml } from "@odoo/owl";
+import { xml } from "@odoo/owl";
 
-export class HelloApp extends Component {
+export class HelloApp {
     static template = xml`<div>Hello!</div>`;
 }

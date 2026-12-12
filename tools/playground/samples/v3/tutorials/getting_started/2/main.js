@@ -1,7 +1,7 @@
-import { Component, mount, xml } from "@odoo/owl";
+import { mount, xml } from "@odoo/owl";
 import { Counter } from "./counter";
 
-class Root extends Component {
+class Root {
     static components = { Counter };
     static template = xml`
       <Counter />

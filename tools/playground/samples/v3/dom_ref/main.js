@@ -1,4 +1,4 @@
-import { Component, mount, xml, signal, computed, useEffect } from "@odoo/owl";
+import { mount, xml, signal, computed, useEffect } from "@odoo/owl";
 
 // Accessing the dom is done in two steps:
 // 1. creating a signal (see here line 18)
@@ -6,7 +6,7 @@ import { Component, mount, xml, signal, computed, useEffect } from "@odoo/owl";
 // Whenever owl creates or remove an element, it will set the signal
 // accordingly
 
-class CanvasPaint extends Component {
+class CanvasPaint {
     static template = xml`
         <p>click on the canvas to draw (<t t-out="this.numberOfDots()"/> dots)</p>
         <canvas t-ref="this.canvas"

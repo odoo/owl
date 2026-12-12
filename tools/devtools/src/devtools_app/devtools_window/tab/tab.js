@@ -1,14 +1,14 @@
 import { StorePlugin } from "../../store/store";
 
-const { Component, usePlugin, useProps, types: t } = owl;
+const { use, useProps, types: t } = owl;
 
-export class Tab extends Component {
+export class Tab {
   static template = "devtools.Tab";
 
   props = useProps({ tabName: t.string });
 
   setup() {
-    this.store = usePlugin(StorePlugin);
+    this.store = use(StorePlugin);
   }
 
   get active() {

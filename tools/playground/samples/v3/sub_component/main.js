@@ -1,6 +1,6 @@
-import { Component, mount, signal, useProps, xml, t } from "@odoo/owl";
+import { mount, signal, useProps, xml, t } from "@odoo/owl";
 
-class Counter extends Component {
+class Counter {
     static template = xml`
         <button t-on-click="this.increment">
           <t t-out="this.label"/>: <t t-out="this.value()"/>
@@ -15,7 +15,7 @@ class Counter extends Component {
     }
 }
 
-class Root extends Component {
+class Root {
     static components = { Counter };
     static template = xml`
         <Counter label="'Apples'"/>

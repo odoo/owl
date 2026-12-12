@@ -1,14 +1,14 @@
-const { Component, usePlugin } = owl;
+const { use } = owl;
 import { StorePlugin } from "../../../store/store";
 import { ComponentsPlugin } from "../../../store/components_plugin";
 import { ObjectTreeElement } from "./object_tree_element/object_tree_element";
 
-export class DetailsWindow extends Component {
+export class DetailsWindow {
   static template = "devtools.DetailsWindow";
   static components = { ObjectTreeElement };
   setup() {
-    this.store = usePlugin(StorePlugin);
-    this.components = usePlugin(ComponentsPlugin);
+    this.store = use(StorePlugin);
+    this.components = use(ComponentsPlugin);
   }
 
   get contextMenuItems() {

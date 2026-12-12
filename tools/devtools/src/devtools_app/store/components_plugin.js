@@ -1,10 +1,10 @@
-const { Plugin, signal, proxy, toRaw, usePlugin } = owl;
+const { signal, proxy, toRaw, use } = owl;
 import { fuzzySearch, IS_FIREFOX, browserInstance } from "../../utils";
 import { StorePlugin, evalFunctionInWindow, evalInWindow } from "./store";
 
 // Plugin handling all components-tab state and logic: tree, search, navigation,
 // selector/highlight, details panel, inspect/debug, and observed variables.
-export class ComponentsPlugin extends Plugin {
+export class ComponentsPlugin {
   // --- Component tree state ---
   apps = signal(proxy([]));
   activeComponent = signal(
@@ -34,7 +34,7 @@ export class ComponentsPlugin extends Plugin {
   observedVariables = signal(proxy([]));
 
   setup() {
-    this._store = usePlugin(StorePlugin);
+    this._store = use(StorePlugin);
   }
 
   // -------------------------------------------------------------------------

@@ -1,12 +1,11 @@
 import {
   __info__,
-  Component,
   computed,
   mount,
   onWillDestroy,
   Loading,
-  usePlugin,
-  providePlugins,
+  use,
+  provide,
   signal,
   useEffect,
 } from "@odoo/owl";
@@ -29,18 +28,18 @@ import {
   VersionPlugin,
   ViewPlugin,
 } from "./plugins.js";
-import { HELLO_WORLD_JS, loadFile } from "./samples.js";
+import { loadFile } from "./samples.js";
 import * as monaco from "@libs/monaco";
 import { initiateMonaco } from "./monaco/initialize_monaco.js";
 import { debounce, loadJS } from "./utils.js";
 
-class Playground extends Component {
+class Playground {
   static template = "Playground";
   static components = { Loading, CodeEditor, ContentView, Explorer, ProjectManager, TutorialBar };
 
   setup() {
     this.version = __info__.version;
-    providePlugins([
+    provide([
       CodePlugin,
       VersionPlugin,
       TemplatePlugin,
@@ -51,14 +50,14 @@ class Playground extends Component {
       ViewPlugin,
     ]);
 
-    this.code = usePlugin(CodePlugin);
-    this.owlVersion = usePlugin(VersionPlugin);
-    this.project = usePlugin(ProjectPlugin);
-    this.templatePlugin = usePlugin(TemplatePlugin);
-    this.localStorage = usePlugin(LocalStoragePlugin);
-    this.settings = usePlugin(SettingsPlugin);
-    this.dialog = usePlugin(DialogPlugin);
-    this.view = usePlugin(ViewPlugin);
+    this.code = use(CodePlugin);
+    this.owlVersion = use(VersionPlugin);
+    this.project = use(ProjectPlugin);
+    this.templatePlugin = use(TemplatePlugin);
+    this.localStorage = use(LocalStoragePlugin);
+    this.settings = use(SettingsPlugin);
+    this.dialog = use(DialogPlugin);
+    this.view = use(ViewPlugin);
 
     this.templates = this.templatePlugin.list();
     this.categories = this.templatePlugin.categories();
@@ -178,7 +177,7 @@ class Playground extends Component {
         "hello_world",
         ["main.js"],
         {
-          "main.js": HELLO_WORLD_JS,
+          "main.js": this.templatePlugin.helloWorld(),
         },
         "Hello World"
       );

@@ -1,6 +1,6 @@
 export const VERSIONS = [
-    { label: "v3 (current)",
-        value: "v3",
+    { label: "v4 (prototype)",
+        value: "v4",
         path: "../owl.js",
         types: "../owl.d.ts",
     },

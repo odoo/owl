@@ -31,14 +31,14 @@ Here is what you need to do:
 Owl provides a `Registry` class with built-in validation and ordering:
 
 ```js
-import { Registry, Component, t } from "@odoo/owl";
+import { Registry, t } from "@odoo/owl";
 
 export const menuItemRegistry = new Registry({
     name: "menuItem",
     validation: t.object({
         name: t.string(),
         icon: t.string(),
-        window: t.constructor(Component),
+        window: t.component(),
     }),
 });
 

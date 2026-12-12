@@ -1,45 +1,3 @@
-function getOwlImportEdit(monaco, model, symbol) {
-	const doc = model.getValue();
-
-	const importRegex =
-		/import\s*\{([^}]*)\}\s*from\s*["']@odoo\/owl["'];?/m;
-
-	const match = importRegex.exec(doc);
-
-	if (match) {
-		const imports = match[1]
-			.split(",")
-			.map((s) => s.trim())
-			.filter(Boolean);
-
-		if (imports.includes(symbol)) {
-			return null;
-		}
-
-		imports.push(symbol);
-
-		const start = model.getPositionAt(match.index);
-		const end = model.getPositionAt(
-			match.index + match[0].length
-		);
-
-		return {
-			range: new monaco.Range(
-				start.lineNumber,
-				start.column,
-				end.lineNumber,
-				end.column
-			),
-			text: `import { ${imports.join(", ")} } from "@odoo/owl";`,
-		};
-	}
-
-	return {
-		range: new monaco.Range(1, 1, 1, 1),
-		text: `import { ${symbol} } from "@odoo/owl";\n`,
-	};
-}
-
 function isInsideComponentClass(monaco, model, position) {
 	const text = model.getValueInRange(
 		new monaco.Range(
@@ -52,7 +10,7 @@ function isInsideComponentClass(monaco, model, position) {
 
 	const matches = [
 		...text.matchAll(
-			/class\s+\w+\s+extends\s+Component\s*\{/g
+			/class\s+\w+(?:\s+extends\s+\w+)?\s*\{/g
 		),
 	];
 
@@ -99,7 +57,7 @@ export function registerOwlSnippets(monaco) {
 							.InsertAsSnippet,
 
 					insertText: [
-						"class ${1:MyComponent} extends Component {",
+						"class ${1:MyComponent} {",
 						'  static template = "${2:my.template}";',
 						"",
 						"  setup() {",
@@ -107,22 +65,12 @@ export function registerOwlSnippets(monaco) {
 						"  }",
 						"}",
 					].join("\n"),
-
-					additionalTextEdits: (() => {
-						const edit = getOwlImportEdit(
-							monaco,
-							model,
-							"Component"
-						);
-
-						return edit ? [edit] : [];
-					})(),
 				});
 
 				suggestions.push({
-					label: "Plugin class",
+					label: "Provider class",
 
-					detail: "OWL Plugin",
+					detail: "OWL provider",
 
 					kind:
 						monaco.languages.CompletionItemKind.Snippet,
@@ -133,24 +81,12 @@ export function registerOwlSnippets(monaco) {
 							.InsertAsSnippet,
 
 					insertText: [
-						"class ${1:MyPlugin} extends Plugin {",
-						'  static id = "${2:myPlugin}";',
-						"",
+						"class ${1:MyProvider} {",
 						"  setup() {",
-						"    ${3}",
+						"    ${2}",
 						"  }",
 						"}",
 					].join("\n"),
-
-					additionalTextEdits: (() => {
-						const edit = getOwlImportEdit(
-							monaco,
-							model,
-							"Plugin"
-						);
-
-						return edit ? [edit] : [];
-					})(),
 				});
 
 				if (

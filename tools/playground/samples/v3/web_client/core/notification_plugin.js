@@ -1,6 +1,6 @@
-import { Plugin, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 
-export class NotificationPlugin extends Plugin {
+export class NotificationPlugin {
   notifications = signal.Array([]);
 
   showNotification(title, description) {

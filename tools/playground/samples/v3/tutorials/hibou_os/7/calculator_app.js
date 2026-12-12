@@ -1,6 +1,6 @@
-import { Component, xml, signal } from "@odoo/owl";
+import { xml, signal } from "@odoo/owl";
 
-export class CalculatorApp extends Component {
+export class CalculatorApp {
     static template = xml`
       <div class="calculator">
         <div class="calc-display" t-out="this.display()"/>

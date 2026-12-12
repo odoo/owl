@@ -1,4 +1,4 @@
-import { Component, mount, signal, computed, proxy, shallowEqual, xml } from "@odoo/owl";
+import { mount, signal, computed, proxy, shallowEqual, xml } from "@odoo/owl";
 
 // Reactive list: a `proxy` array + a `computed` filter + `t-foreach` with `t-key`.
 // Mutate the array (push, splice, property assignment) and the view updates.
@@ -9,7 +9,7 @@ import { Component, mount, signal, computed, proxy, shallowEqual, xml } from "@o
 let _nextId = 1;
 const getId = () => _nextId++;
 
-class TodoList extends Component {
+class TodoList {
     static template = xml`
         <div>
           <input placeholder="filter..." t-model="this.query"/>

@@ -24,9 +24,9 @@ The property name you assign it to is how you access it in the template. See the
 documentation for more details.
 
 ```js
-import { Component, useProps, t } from "@odoo/owl";
+import { useProps, t } from "@odoo/owl";
 
-class ProductCard extends Component {
+class ProductCard {
   props = useProps({
     name: t.string(),
     price: t.number(),

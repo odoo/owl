@@ -1,8 +1,8 @@
-import { Component, useProps, t, usePlugin } from "@odoo/owl";
+import { useProps, t, use } from "@odoo/owl";
 import { Window } from "./window";
 import { WindowManagerPlugin } from "./window_manager_plugin";
 
-export class ManagedWindow extends Component {
+export class ManagedWindow {
     static template = "hibou.ManagedWindow";
     static components = { Window };
 
@@ -10,5 +10,5 @@ export class ManagedWindow extends Component {
         window: t.object(),
     });
 
-    wm = usePlugin(WindowManagerPlugin);
+    wm = use(WindowManagerPlugin);
 }

@@ -1,16 +1,16 @@
-const { Component, usePlugin } = owl;
+const { use } = owl;
 import { ProfilerPlugin } from "../../store/profiler_plugin";
 import { Event } from "./event/event";
 import { EventNode } from "./event_node/event_node";
 import { EventSearchBar } from "./event_search_bar/event_search_bar";
 
-export class ProfilerTab extends Component {
+export class ProfilerTab {
   static template = "devtools.ProfilerTab";
 
   static components = { Event, EventNode, EventSearchBar };
 
   setup() {
-    this.profiler = usePlugin(ProfilerPlugin);
+    this.profiler = use(ProfilerPlugin);
   }
 
   showHelp() {

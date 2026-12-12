@@ -1,7 +1,7 @@
-import { Component, usePlugin, xml } from "@odoo/owl";
+import { use, xml } from "@odoo/owl";
 import { NotificationPlugin } from "./notification_plugin";
 
-export class NotificationContainer extends Component {
+export class NotificationContainer {
   static template = xml`
         <t t-if="this.notificationPlugin.notifications().length">
             <div class="notification-container">
@@ -14,5 +14,5 @@ export class NotificationContainer extends Component {
             </div>
         </t>
     `;
-  notificationPlugin = usePlugin(NotificationPlugin);
+  notificationPlugin = use(NotificationPlugin);
 }

@@ -1,6 +1,6 @@
-const { Component, useProps, types: t } = owl;
+const { useProps, types: t } = owl;
 
-export class HighlightText extends Component {
+export class HighlightText {
   static template = "utils.HighlightText";
   static highlightClass = "highlight-search";
 

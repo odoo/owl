@@ -28,7 +28,7 @@
         return data;
       }
 
-      class Bench extends Component {
+      class Bench extends (Component ?? class {}) {
         static template = xml`
           <table><tbody>
             <t t-foreach="this.rows" t-as="row" t-key="row.id">
@@ -63,7 +63,7 @@
         // A vdom build commits on animation frames: commit in a microtask
         // instead, to compare the work done, not the time spent waiting for a
         // frame.
-        const scheduler = comp.__owl__.app.scheduler;
+        const scheduler = comp.__owl__?.app.scheduler;
         if (scheduler) {
           scheduler.requestAnimationFrame = (cb) => {
             Promise.resolve().then(cb);

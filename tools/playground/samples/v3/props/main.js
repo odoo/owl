@@ -1,4 +1,4 @@
-import { Component, mount, xml } from "@odoo/owl";
+import { mount, xml } from "@odoo/owl";
 import { ProductCard } from "./product_card";
 
 // Props with validation: `useProps()` + `types`.
@@ -7,7 +7,7 @@ import { ProductCard } from "./product_card";
 //
 // Try: omit `name` from a product, pass a number as `image`, mark `image` required.
 
-class Root extends Component {
+class Root {
     static components = { ProductCard };
     static template = xml`
         <div class="product-grid">

@@ -1,7 +1,7 @@
-import { Plugin, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 import { rpc } from "../core/rpc";
 
-export class MenuPlugin extends Plugin {
+export class MenuPlugin {
     menus = signal([]);
     activeMenuId = signal(null);
 

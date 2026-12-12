@@ -1,12 +1,12 @@
-import { Component, usePlugin, computed } from "@odoo/owl";
+import { use, computed } from "@odoo/owl";
 import { Window } from "./window";
 import { WindowManagerPlugin } from "./window_manager_plugin";
 
-export class WindowManager extends Component {
+export class WindowManager {
     static template = "hibou.WindowManager";
     static components = { Window };
 
-    wm = usePlugin(WindowManagerPlugin);
+    wm = use(WindowManagerPlugin);
 
     cubeStyle = computed(() => {
         const angle = (this.wm.currentWorkspace() - 1) * -90;

@@ -1,7 +1,7 @@
-import { Component, useProps, t, useEffect, onMounted } from "@odoo/owl";
+import { useProps, t, useEffect, onMounted } from "@odoo/owl";
 import { useDragAndDrop } from "../utils/drag_and_drop";
 
-export class Window extends Component {
+export class Window {
     static template = "hibou.Window";
 
     props = useProps({

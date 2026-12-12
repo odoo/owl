@@ -1,7 +1,7 @@
-import { Component, mount, xml } from "@odoo/owl";
+import { mount, xml } from "@odoo/owl";
 import { ProductCard } from "./product_card";
 
-class Root extends Component {
+class Root {
     static components = { ProductCard };
     static template = xml`
       <div class="product-grid">

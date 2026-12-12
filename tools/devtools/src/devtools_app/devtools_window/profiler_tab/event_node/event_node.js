@@ -3,18 +3,18 @@ import { StorePlugin } from "../../../store/store";
 import { ComponentsPlugin } from "../../../store/components_plugin";
 import { ProfilerPlugin } from "../../../store/profiler_plugin";
 
-const { Component, usePlugin, useProps, types: t } = owl;
+const { use, useProps, types: t } = owl;
 
-export class EventNode extends Component {
+export class EventNode {
   static template = "devtools.EventNode";
   static components = { EventNode };
 
   props = useProps({ event: t.object() });
 
   setup() {
-    this.store = usePlugin(StorePlugin);
-    this.components = usePlugin(ComponentsPlugin);
-    this.profiler = usePlugin(ProfilerPlugin);
+    this.store = use(StorePlugin);
+    this.components = use(ComponentsPlugin);
+    this.profiler = use(ProfilerPlugin);
   }
 
   get eventPadding() {

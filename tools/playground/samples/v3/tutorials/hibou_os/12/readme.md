@@ -13,7 +13,7 @@ Here is what you need to do:
 
 - Create a `NotepadPlugin` (`notepad_plugin.js`) in `apps/notepad/` with a
   `text` signal to hold the notepad content
-- Update `NotepadApp` to use the plugin via `usePlugin(NotepadPlugin)` and bind
+- Update `NotepadApp` to use the plugin via `use(NotepadPlugin)` and bind
   its `text` signal with `t-model`
 - Add an optional `plugins` key to the app descriptor — an array of plugin
   classes that the app needs
@@ -33,9 +33,9 @@ Here is what you need to do:
 The `NotepadPlugin` is simple:
 
 ```js
-import { Plugin, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 
-export class NotepadPlugin extends Plugin {
+export class NotepadPlugin {
     text = signal("");
 }
 ```
@@ -43,10 +43,10 @@ export class NotepadPlugin extends Plugin {
 The `NotepadApp` uses it:
 
 ```js
-import { usePlugin } from "@odoo/owl";
+import { use } from "@odoo/owl";
 import { NotepadPlugin } from "./notepad_plugin";
 
-notepad = usePlugin(NotepadPlugin);
+notepad = use(NotepadPlugin);
 ```
 
 ```xml
@@ -61,9 +61,9 @@ import { t } from "@odoo/owl";
 const APP_SCHEMA = t.object({
     name: t.string(),
     icon: t.string(),
-    window: t.constructor(Component),
-    systrayItems: t.array(t.constructor(Component)).optional(),
-    plugins: t.array(t.constructor(Plugin)).optional(),
+    window: t.component(),
+    systrayItems: t.array(t.component()).optional(),
+    plugins: t.array(t.component()).optional(),
 });
 ```
 
@@ -77,7 +77,7 @@ setup() {
         assertType(app, APP_SCHEMA);
     }
     const appPlugins = this.props.apps.flatMap((app) => app.plugins || []);
-    providePlugins([WindowManagerPlugin, ...appPlugins]);
+    provide([WindowManagerPlugin, ...appPlugins]);
     ...
 }
 ```

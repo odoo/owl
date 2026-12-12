@@ -1,6 +1,6 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { useProps, t } from "@odoo/owl";
 
-export class TodoItem extends Component {
+export class TodoItem {
     static template = "tutorial.TodoItem";
 
     props = useProps({

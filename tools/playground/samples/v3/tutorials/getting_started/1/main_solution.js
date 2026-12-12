@@ -1,6 +1,6 @@
-import { Component, mount, xml, signal } from "@odoo/owl";
+import { mount, xml, signal } from "@odoo/owl";
 
-class Counter extends Component {
+class Counter {
     static template = xml`
       <div>
         <h2>Counter</h2>

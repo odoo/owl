@@ -13,7 +13,7 @@ In this step, you will clean things up:
   in `core/window/` that encapsulates the window iteration logic
 - It should access the `WindowManagerPlugin`, iterate over its windows, and
   render a `ManagedWindow` for each
-- `Hibou` must still provide the plugin (via `providePlugins`) because both
+- `Hibou` must still provide the plugin (via `provide`) because both
   `WindowManager` and `Taskbar` need access to it — and they are siblings,
   so the plugin must be provided by their common ancestor
 - Simplify `Hibou` so it just provides the plugin and renders
@@ -26,15 +26,15 @@ In this step, you will clean things up:
 The `WindowManager` component takes over the iteration logic:
 
 ```js
-import { Component, usePlugin } from "@odoo/owl";
+import { use } from "@odoo/owl";
 import { ManagedWindow } from "./managed_window";
 import { WindowManagerPlugin } from "./window_manager_plugin";
 
-export class WindowManager extends Component {
+export class WindowManager {
     static template = "hibou.WindowManager";
     static components = { ManagedWindow };
 
-    wm = usePlugin(WindowManagerPlugin);
+    wm = use(WindowManagerPlugin);
 }
 ```
 
@@ -51,17 +51,17 @@ export class WindowManager extends Component {
 The `Hibou` component becomes much simpler:
 
 ```js
-import { Component, providePlugins } from "@odoo/owl";
+import { provide } from "@odoo/owl";
 import { Taskbar } from "./taskbar";
 import { WindowManager } from "./window/window_manager";
 import { WindowManagerPlugin } from "./window/window_manager_plugin";
 
-export class Hibou extends Component {
+export class Hibou {
     static template = "hibou.Hibou";
     static components = { Taskbar, WindowManager };
 
     setup() {
-        providePlugins([WindowManagerPlugin]);
+        provide([WindowManagerPlugin]);
     }
 }
 ```

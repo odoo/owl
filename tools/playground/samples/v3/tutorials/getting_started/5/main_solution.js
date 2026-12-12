@@ -1,7 +1,7 @@
-import { Component, mount, xml } from "@odoo/owl";
+import { mount, xml } from "@odoo/owl";
 import { Timer } from "./timer";
 
-class Root extends Component {
+class Root {
     static components = { Timer };
     static template = xml`
       <div class="root">

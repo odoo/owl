@@ -40,8 +40,8 @@
             <p>Explicit, composable, and debuggable state management. Read signals by calling them, making dependencies visible and bugs easier to trace.</p>
           </div>
           <div class="feature-card">
-            <h3>Plugin System</h3>
-            <p>Type-safe, composable sharing of state and services across components. Plugins replace the env pattern with something more powerful.</p>
+            <h3>Shared instances</h3>
+            <p>Provide a class at the app level or inside a subtree. Descendants can share its state and render its views.</p>
           </div>
           <div class="feature-card">
             <h3>Class Components</h3>
@@ -69,9 +69,9 @@
         <div class="example-layout">
           <div class="code-block">
             <div class="code-header">main.js</div>
-            <pre><code>import { Component, signal, mount, xml } from "@odoo/owl";
+            <pre><code>import { signal, mount, xml } from "@odoo/owl";
 
-class Counter extends Component {
+class Counter {
     static template = xml`
         &lt;div class="counter"&gt;
             &lt;button t-on-click="this.decrement"&gt;-&lt;/button&gt;

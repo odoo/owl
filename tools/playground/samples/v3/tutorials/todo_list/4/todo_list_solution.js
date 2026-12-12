@@ -1,8 +1,8 @@
-import { Component, signal } from "@odoo/owl";
+import { signal } from "@odoo/owl";
 import { TodoItem } from "./todo_item";
 import { useAutofocus } from "./utils";
 
-export class TodoList extends Component {
+export class TodoList {
     static template = "tutorial.TodoList";
     static components = { TodoItem };
 

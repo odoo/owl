@@ -2,16 +2,16 @@ import { minimizeKey } from "../../../../utils";
 import { StorePlugin } from "../../../store/store";
 import { ComponentsPlugin } from "../../../store/components_plugin";
 
-const { Component, usePlugin, useProps, types: t } = owl;
+const { use, useProps, types: t } = owl;
 
-export class Event extends Component {
+export class Event {
   static template = "devtools.Event";
 
   props = useProps({ event: t.object() });
 
   setup() {
-    this.store = usePlugin(StorePlugin);
-    this.components = usePlugin(ComponentsPlugin);
+    this.store = use(StorePlugin);
+    this.components = use(ComponentsPlugin);
   }
 
   // Formatting for displaying the key of the component

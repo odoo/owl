@@ -23,8 +23,6 @@ export class ComponentNode extends Scope {
   template!: Function;
   content: Content | null = null;
   validateProps?: ((props: Record<string, any>) => void)[];
-  // Fired right after `props` is applied to `node.props`, so reactive prop
-  // notifications happen once the new values are observable.
   propsUpdated?: (() => void)[];
   pending?: (() => void)[];
 
@@ -63,9 +61,8 @@ export class ComponentNode extends Scope {
     return content;
   }
 
-  /** Props are applied once, then their signals notify the affected bindings. */
+  /** Validate before publishing. Even synchronous readers see the whole new snapshot. */
   updateProps(props: Record<string, any>) {
-    if (!propsChanged(this.props, props)) return;
     if (this.validateProps) {
       for (const validate of this.validateProps) validate(props);
     }
@@ -77,20 +74,6 @@ export class ComponentNode extends Scope {
     this.content?.remove();
     disposeTree(this);
   }
-}
-
-function propsChanged(props1: Record<string, any>, props2: Record<string, any>): boolean {
-  for (const k in props2) {
-    if (props1[k] !== props2[k]) {
-      return true;
-    }
-  }
-  for (const k in props1) {
-    if (!(k in props2)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 /**

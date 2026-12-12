@@ -1,5 +1,5 @@
 import { mount, proxy, useProps, xml } from "../../src";
-import { makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
+import { makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
 
@@ -44,12 +44,14 @@ describe("t-props", () => {
         a: "first",
         b: "second",
       });
-      a? = "third";
+      overrides = proxy<{ a?: string }>({ a: "third" });
+      get a() {
+        return this.overrides.a;
+      }
     }
     const parent = await mount(Parent, fixture);
     expect(fixture.textContent).toBe("thirdsecond");
-    delete parent.a;
-    render(parent);
+    delete parent.overrides.a;
     await nextTick();
     expect(fixture.textContent).toBe("second");
   });
@@ -110,13 +112,13 @@ describe("t-props", () => {
     await mount(Parent, fixture);
   });
 
-  test("child receives a copy of the t-props object, not the original", async () => {
+  test("child receives a readonly view of t-props", async () => {
     class Child {
       static template = xml`<div/>`;
       props = useProps();
       setup() {
         expect(this.props).toEqual({ a: 1, b: 2 });
-        this.props.d = 5;
+        expect(Reflect.set(this.props, "d", 5)).toBe(false);
       }
     }
     class Parent {

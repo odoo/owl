@@ -16,7 +16,7 @@ export { ErrorBoundary } from "./error_boundary";
 export { Portal } from "./portal";
 export { useProps } from "./props";
 // `isProps` is a phantom (declare const) brand symbol referenced by the public
-// `Props`/`PropsWithDefaults`/`GetProps` types. It must be exported from the
+// `Props`/`GetProps` types. It must be exported from the
 // package's type surface so downstream projects can name it when emitting their
 // own declaration files (see owl#1958). Type-only export: it has no runtime
 // value, so this adds nothing to the JS bundle.

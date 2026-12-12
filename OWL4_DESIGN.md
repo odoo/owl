@@ -203,6 +203,27 @@ insertion site. A caller-authored slot keeps the caller's template namespace
 and can see the providers around its insertion site. A subclass can override a
 static view.
 
+### Reactive props
+
+```js
+class Total {
+  static template = xml`<b t-out="this.total()"/>`;
+  props = useProps();
+  total = computed(() => this.props.price * (this.props.quantity ?? 1));
+}
+```
+
+With `<Total price="this.price()" quantity="this.count()"/>`, either input
+can change the total. `useProps()` tracks a missing key too, so `t-props`
+can supply `quantity` later. Reading a prop in setup gives its current value.
+Keep the read inside a computed, an effect or the template to follow updates.
+
+Use `useProps(["price", "quantity"])` to select keys, or a schema to add
+types, validation and defaults. Each default factory runs once per declaration
+per instance. Props are shallow and readonly. Objects and signals retain
+their identity. Passing an actual signal lets the child share that signal.
+`useProps.static` explicitly requests an invariant input.
+
 ### Providing an instance without rendering it
 
 Use `new App({ providers: [Selection] })` to share an instance across roots.

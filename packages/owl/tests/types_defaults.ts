@@ -16,6 +16,11 @@ class Comp {
 }
 declare const comp: Comp;
 void comp;
+// @ts-expect-error a component cannot assign its parent’s input
+comp.props.r = "changed";
+const open = useProps();
+// @ts-expect-error dynamic inputs are readonly too
+open.name = "changed";
 
 // reader view: defaulted keys are required and stripped of the brand,
 // optional keys may be undefined

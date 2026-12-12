@@ -1,0 +1,136 @@
+import { App, computed, effect, immediateEffect, signal, t, useProps, xml } from "../../src";
+import { makeTestFixture, nextTick } from "../helpers";
+
+let fixture: HTMLElement;
+beforeEach(() => {
+  fixture = makeTestFixture();
+});
+
+test("a missing prop can appear, disappear and return without reading the keys", async () => {
+  const values: unknown[] = [];
+  class Child {
+    static template = xml`<span t-out="this.label()"/>`;
+    props = useProps();
+    label = computed(() => this.props.name ?? "missing");
+    setup() {
+      effect(() => values.push(this.props.name));
+    }
+  }
+  class Parent {
+    static components = { Child };
+    static template = xml`<Child t-props="this.inputs()"/>`;
+    inputs = signal<Record<string, unknown>>({});
+  }
+  const app = new App();
+  const parent = await app.createRoot(Parent).mount(fixture);
+  for (const name of ["A", undefined, "B"]) {
+    parent.inputs.set(name ? { name } : {});
+    await nextTick();
+    expect(fixture.textContent).toBe(name ?? "missing");
+  }
+  expect(values).toEqual([undefined, "A", undefined, "B"]);
+  app.destroy();
+});
+
+test("key membership and enumeration distinguish absent from explicit undefined", async () => {
+  const keys: string[][] = [];
+  const present: boolean[] = [];
+  class Child {
+    static template = xml``;
+    props = useProps();
+    setup() {
+      effect(() => keys.push(Object.keys(this.props)));
+      effect(() => present.push("name" in this.props));
+    }
+  }
+  class Parent {
+    static components = { Child };
+    static template = xml`<Child t-props="this.inputs()"/>`;
+    inputs = signal<Record<string, unknown>>({});
+  }
+  const app = new App();
+  const parent = await app.createRoot(Parent).mount(fixture);
+  for (const inputs of [{ name: undefined }, { name: 1 }, {}]) {
+    parent.inputs.set(inputs);
+    await nextTick();
+    expect(keys.at(-1)).toEqual(Object.keys(inputs));
+  }
+  expect(keys).toEqual([[], ["name"], []]);
+  expect(present).toEqual([false, true, false]);
+  app.destroy();
+});
+
+test("an immediate reader sees the entire new snapshot", async () => {
+  const values: string[] = [];
+  class Child {
+    static template = xml``;
+    props = useProps(["a", "b"]);
+    setup() {
+      immediateEffect(() => values.push(this.props.a + this.props.b));
+    }
+  }
+  class Parent {
+    static components = { Child };
+    static template = xml`<Child a="this.value()" b="this.value()"/>`;
+    value = signal("a");
+  }
+  const app = new App();
+  const parent = await app.createRoot(Parent).mount(fixture);
+  parent.value.set("b");
+  await nextTick();
+  expect(values[0]).toBe("aa");
+  expect(values.slice(1).length).toBeGreaterThan(0);
+  expect(new Set(values.slice(1))).toEqual(new Set(["bb"]));
+  app.destroy();
+});
+
+test("only changes to the value read by each consumer trigger an effect", async () => {
+  const raw: unknown[] = [];
+  const resolved: unknown[] = [];
+  class Child {
+    static template = xml``;
+    all = useProps();
+    props = useProps({ name: t.string().optional("default") });
+    setup() {
+      effect(() => raw.push(this.all.name));
+      effect(() => resolved.push(this.props.name));
+    }
+  }
+  class Parent {
+    static components = { Child };
+    static template = xml`<Child t-props="this.inputs()"/>`;
+    inputs = signal<Record<string, unknown>>({});
+  }
+  const app = new App({ test: true });
+  const parent = await app.createRoot(Parent).mount(fixture);
+  for (const inputs of [{ unused: 1 }, { name: "default" }, { name: "new" }, {}]) {
+    parent.inputs.set(inputs);
+    await nextTick();
+  }
+  expect(raw).toEqual([undefined, "default", "new", undefined]);
+  expect(resolved).toEqual(["default", "new", "default"]);
+  app.destroy();
+});
+
+test("props are shallow and readonly with or without a schema", async () => {
+  const model = { count: 1 };
+  const shared = signal(0);
+  class Form {
+    static template = xml``;
+    all = useProps();
+    fields = useProps(["model", "shared"]);
+    typed = useProps({ model: t.object(), shared: t.signal() });
+  }
+  const app = new App();
+  const form = await app.createRoot(Form, { props: { model, shared } }).mount(fixture);
+  for (const props of [form.all, form.fields, form.typed]) {
+    expect(props.model).toBe(model);
+    expect(props.shared).toBe(shared);
+    expect(Reflect.set(props, "model", {})).toBe(false);
+    expect(Reflect.set(props, "extra", 1)).toBe(false);
+    expect(Reflect.deleteProperty(props, "model")).toBe(false);
+    expect(Reflect.defineProperty(props, "shared", { value: null })).toBe(false);
+    expect(props.model).toBe(model);
+  }
+  app.destroy();
+});

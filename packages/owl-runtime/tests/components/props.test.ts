@@ -293,9 +293,12 @@ test("bound functions is not referentially equal after update", async () => {
 });
 
 test("bound functions are considered 'alike'", async () => {
+  const bound: Function[] = [];
   class Child {
     static template = xml`child`;
+    props = useProps(["fn"]);
     setup() {
+      effect(() => bound.push(this.props.fn));
       useLogLifecycle();
     }
   }
@@ -324,13 +327,9 @@ test("bound functions are considered 'alike'", async () => {
   `);
   parent.state.val = 3;
   await nextTick();
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Parent:patched",
-    ]
-  `);
+  expect(steps.splice(0)).toEqual([]);
   expect(fixture.innerHTML).toBe("3child");
+  expect(bound).toHaveLength(1);
 });
 
 test("can use .translate suffix", async () => {
@@ -380,10 +379,12 @@ test("throw if prop uses an unknown suffix", async () => {
 });
 
 test(".alike suffix in a simple case", async () => {
+  const callbacks: Function[] = [];
   class Child {
     static template = xml`<t t-out="this.props.fn()"/>`;
     props = useProps();
     setup() {
+      effect(() => callbacks.push(this.props.fn));
       useLogLifecycle();
     }
   }
@@ -413,15 +414,12 @@ test(".alike suffix in a simple case", async () => {
   parent.state.counter++;
   await nextTick();
   expect(fixture.innerHTML).toBe("11");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Parent:patched",
-    ]
-  `);
+  expect(callbacks).toHaveLength(1);
+  expect(steps.splice(0)).toEqual([]);
 });
 
 test(".alike suffix in a list", async () => {
+  const callbacks: number[] = [];
   class Todo {
     static template = xml`
       <button t-on-click="this.props.toggle">
@@ -429,6 +427,10 @@ test(".alike suffix in a list", async () => {
       </button>`;
     props = useProps();
     setup() {
+      const id = this.props.todo.id;
+      effect(() => {
+        if (this.props.toggle) callbacks.push(id);
+      });
       useLogLifecycle();
     }
   }
@@ -470,19 +472,17 @@ test(".alike suffix in a list", async () => {
   fixture.querySelector("button")?.click();
   await nextTick();
   expect(fixture.innerHTML).toBe("<button>1V</button><button>2V</button>");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Todo:willPatch",
-      "Todo:patched",
-    ]
-  `);
+  expect(callbacks).toEqual([1, 2]);
+  expect(steps.splice(0)).toEqual([]);
 });
 
 test("arrow function props auto-skip re-render when captured variables don't change", async () => {
+  const callbacks: Function[] = [];
   class Child {
     static template = xml`<t t-out="this.props.fn()"/>`;
     props = useProps();
     setup() {
+      effect(() => callbacks.push(this.props.fn));
       useLogLifecycle();
     }
   }
@@ -512,15 +512,12 @@ test("arrow function props auto-skip re-render when captured variables don't cha
   parent.state.counter++;
   await nextTick();
   expect(fixture.innerHTML).toBe("11");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Parent:patched",
-    ]
-  `);
+  expect(callbacks).toHaveLength(1);
+  expect(steps.splice(0)).toEqual([]);
 });
 
 test("arrow function props re-render when captured variable changes", async () => {
+  const callbacks: number[] = [];
   class Todo {
     static template = xml`
       <button t-on-click="this.props.toggle">
@@ -528,6 +525,10 @@ test("arrow function props re-render when captured variable changes", async () =
       </button>`;
     props = useProps();
     setup() {
+      const id = this.props.todo.id;
+      effect(() => {
+        if (this.props.toggle) callbacks.push(id);
+      });
       useLogLifecycle();
     }
   }
@@ -570,15 +571,9 @@ test("arrow function props re-render when captured variable changes", async () =
   fixture.querySelector("button")?.click();
   await nextTick();
   expect(fixture.innerHTML).toBe("<button>1V</button><button>2V</button>");
-  // elem changed (replaced object), so the child with that elem re-renders
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-   [
-     "Parent:willPatch",
-     "Todo:willPatch",
-     "Todo:patched",
-     "Parent:patched",
-   ]
-  `);
+  // Only the replaced row gets a new callback and a new todo.
+  expect(callbacks).toEqual([1, 2, 1]);
+  expect(steps.splice(0)).toEqual([]);
 });
 
 test("schema defaults and signal-driven props", async () => {

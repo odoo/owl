@@ -183,8 +183,11 @@ getters on per-row signals. When the collection changes:
 A props effect creates its child on the first successful read. If a prop is
 pending, the site holds an empty text node until that read succeeds. Later
 updates apply props to the same instance, including while its DOM is detached.
-Development mode validates the incoming values first. Each `useProps` applies
-its own defaults and updates its signals.
+Development mode validates incoming props before replacing the snapshot.
+Each `useProps` applies its own defaults. The first tracked read of a key
+allocates its dependency. Updates compare the values readers actually see.
+An open `useProps()` also tracks missing keys and enumeration, so adding a
+key can update a binding that read it while absent.
 
 Construction and `setup()` are synchronous. A slot uses the caller's context
 and the child as host. Components in the slot are children of that host.

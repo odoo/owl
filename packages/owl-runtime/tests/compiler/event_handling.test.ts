@@ -158,7 +158,7 @@ describe("t-on", () => {
       },
     };
     owner.this = owner;
-    const node = { component: owner, mounted: true };
+    const node = { app: context, component: owner, mounted: true };
     owner.__owl__ = node;
     const fixture = makeTestFixture();
     const render = context.getTemplate("main");
@@ -184,7 +184,7 @@ describe("t-on", () => {
       },
     };
     owner.this = owner;
-    const node = { component: owner, mounted: true };
+    const node = { app: context, component: owner, mounted: true };
     owner.__owl__ = node;
     const fixture = makeTestFixture();
     const render = context.getTemplate("main");
@@ -264,7 +264,7 @@ describe("t-on", () => {
       },
     };
     owner.this = owner;
-    const node = { component: owner, mounted: true };
+    const node = { app, component: owner, mounted: true };
     owner.__owl__ = node;
 
     const fixture = makeTestFixture();
@@ -293,7 +293,7 @@ describe("t-on", () => {
       value: 444,
     };
 
-    const node = { component: owner, mounted: true };
+    const node = { app, component: owner, mounted: true };
     owner.__owl__ = node;
 
     const fixture = makeTestFixture();

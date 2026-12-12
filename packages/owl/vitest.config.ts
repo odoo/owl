@@ -8,18 +8,12 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@odoo/owl-core": fileURLToPath(
-        new URL("../owl-core/src/index.ts", import.meta.url)
+      "@odoo/owl-core": fileURLToPath(new URL("../owl-core/src/index.ts", import.meta.url)),
+      "@odoo/owl-compiler": fileURLToPath(new URL("../owl-compiler/src/index.ts", import.meta.url)),
+      "@odoo/owl-runtime/internal": fileURLToPath(
+        new URL("../owl-runtime/src/internal.ts", import.meta.url)
       ),
-      "@odoo/owl-blockdom": fileURLToPath(
-        new URL("../owl-blockdom/src/index.ts", import.meta.url)
-      ),
-      "@odoo/owl-compiler": fileURLToPath(
-        new URL("../owl-compiler/src/index.ts", import.meta.url)
-      ),
-      "@odoo/owl-runtime": fileURLToPath(
-        new URL("../owl-runtime/src/index.ts", import.meta.url)
-      ),
+      "@odoo/owl-runtime": fileURLToPath(new URL("../owl-runtime/src/index.ts", import.meta.url)),
     },
   },
   test: {

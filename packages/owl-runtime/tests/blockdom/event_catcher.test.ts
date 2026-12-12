@@ -1,6 +1,6 @@
 import { catcher } from "../../src/rendering/content";
-import { config, createBlock, mount } from "../../src/blockdom";
-import { makeTestFixture } from "./helpers";
+import { config, mount } from "../../src/blockdom";
+import { createBlock, makeTestFixture } from "./helpers";
 import { mainEventHandler } from "../../src/event_handling";
 
 //------------------------------------------------------------------------------

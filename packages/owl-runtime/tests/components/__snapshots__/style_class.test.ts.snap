@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`style and class handling > can set class on multi root component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'fromparent'}));
     return c1;
@@ -14,14 +12,11 @@ exports[`style and class handling > can set class on multi root component 1`] = 
 `;
 
 exports[`style and class handling > can set class on multi root component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect, multi } = helpers;
-  
-  let block1 = createBlock(\`<div>a</div>\`);
-  let block2 = createBlock(\`<span block-attribute-0="class">b</span>\`);
-  
+  const { renderEffect, multi, createBlock, setClass, updateClass } = helpers;
+  const block1 = createBlock(["div",null,["a"]]);
+  const block2 = createBlock(["span",null,["b"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     const b2 = block2();
@@ -35,11 +30,9 @@ exports[`style and class handling > can set class on multi root component 2`] = 
 `;
 
 exports[`style and class handling > can set class on sub component, as prop 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'some-class'}));
     return c1;
@@ -48,13 +41,10 @@ exports[`style and class handling > can set class on sub component, as prop 1`] 
 `;
 
 exports[`style and class handling > can set class on sub component, as prop 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class">child</div>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["child"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -66,11 +56,9 @@ exports[`style and class handling > can set class on sub component, as prop 2`] 
 `;
 
 exports[`style and class handling > can set class on sub sub component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'fromparent'}));
     return c1;
@@ -79,11 +67,9 @@ exports[`style and class handling > can set class on sub sub component 1`] = `
 `;
 
 exports[`style and class handling > can set class on sub sub component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`ChildChild\`, () => ({class: (ctx['this'].props.class||'')+' fromchild'}));
     return c1;
@@ -92,13 +78,10 @@ exports[`style and class handling > can set class on sub sub component 2`] = `
 `;
 
 exports[`style and class handling > can set class on sub sub component 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class">childchild</div>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["childchild"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -110,11 +93,9 @@ exports[`style and class handling > can set class on sub sub component 3`] = `
 `;
 
 exports[`style and class handling > can set more than one class on sub component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'a  b'}));
     return c1;
@@ -123,13 +104,10 @@ exports[`style and class handling > can set more than one class on sub component
 `;
 
 exports[`style and class handling > can set more than one class on sub component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class">child</div>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["child"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -141,12 +119,10 @@ exports[`style and class handling > can set more than one class on sub component
 `;
 
 exports[`style and class handling > can set style and class inside component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div style="font-weight:bold;" class="some-class">world</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["style","font-weight:bold;","class","some-class"],["world"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -155,13 +131,10 @@ exports[`style and class handling > can set style and class inside component 1`]
 `;
 
 exports[`style and class handling > class on components do not interfere with user defined classes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -173,11 +146,9 @@ exports[`style and class handling > class on components do not interfere with us
 `;
 
 exports[`style and class handling > class on sub component, which is switched to another 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'someclass', child: ctx['this'].state.child}));
     return c1;
@@ -186,11 +157,9 @@ exports[`style and class handling > class on sub component, which is switched to
 `;
 
 exports[`style and class handling > class on sub component, which is switched to another 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c3 = toggle(() => (ctx['this'].props.child==='a') ? 0 : 1, [() => {
     const c1 = component(this, ctx, node, \`ChildA\`, () => ({class: ctx['this'].props.class}));
@@ -205,13 +174,10 @@ exports[`style and class handling > class on sub component, which is switched to
 `;
 
 exports[`style and class handling > class on sub component, which is switched to another 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class">a</div>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["a"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -223,13 +189,10 @@ exports[`style and class handling > class on sub component, which is switched to
 `;
 
 exports[`style and class handling > class on sub component, which is switched to another 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<span block-attribute-0="class">b</span>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["span",null,["b"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -241,13 +204,10 @@ exports[`style and class handling > class on sub component, which is switched to
 `;
 
 exports[`style and class handling > class with extra whitespaces (variation) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'a  b c   d'}));
@@ -258,13 +218,10 @@ exports[`style and class handling > class with extra whitespaces (variation) 1`]
 `;
 
 exports[`style and class handling > class with extra whitespaces (variation) 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -276,11 +233,9 @@ exports[`style and class handling > class with extra whitespaces (variation) 2`]
 `;
 
 exports[`style and class handling > class with extra whitespaces 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'a  b c   d'}));
     return c1;
@@ -289,13 +244,10 @@ exports[`style and class handling > class with extra whitespaces 1`] = `
 `;
 
 exports[`style and class handling > class with extra whitespaces 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -307,11 +259,9 @@ exports[`style and class handling > class with extra whitespaces 2`] = `
 `;
 
 exports[`style and class handling > component class and parent class combine together 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'from parent'}));
     return c1;
@@ -320,13 +270,10 @@ exports[`style and class handling > component class and parent class combine tog
 `;
 
 exports[`style and class handling > component class and parent class combine together 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="child" block-attribute-0="class">child</div>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","child"],["child"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -338,11 +285,9 @@ exports[`style and class handling > component class and parent class combine tog
 `;
 
 exports[`style and class handling > component static style and dynamic t-att-style combine together 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({style: 'font-weight: bold;'}));
     return c1;
@@ -351,13 +296,10 @@ exports[`style and class handling > component static style and dynamic t-att-sty
 `;
 
 exports[`style and class handling > component static style and dynamic t-att-style combine together 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div style="color: red;" block-attribute-0="style">child</div>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div",["style","color: red;"],["child"]], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -369,11 +311,9 @@ exports[`style and class handling > component static style and dynamic t-att-sty
 `;
 
 exports[`style and class handling > dynamic t-att-style is properly added and updated on widget root el 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({style: ctx['this'].state.style}));
     return c1;
@@ -382,13 +322,10 @@ exports[`style and class handling > dynamic t-att-style is properly added and up
 `;
 
 exports[`style and class handling > dynamic t-att-style is properly added and updated on widget root el 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -400,13 +337,10 @@ exports[`style and class handling > dynamic t-att-style is properly added and up
 `;
 
 exports[`style and class handling > empty class attribute is not added on widget root el 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: undefined}));
@@ -417,13 +351,10 @@ exports[`style and class handling > empty class attribute is not added on widget
 `;
 
 exports[`style and class handling > empty class attribute is not added on widget root el 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<span block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -435,11 +366,9 @@ exports[`style and class handling > empty class attribute is not added on widget
 `;
 
 exports[`style and class handling > error in subcomponent with class 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'a'}));
     return c1;
@@ -448,14 +377,11 @@ exports[`style and class handling > error in subcomponent with class 1`] = `
 `;
 
 exports[`style and class handling > error in subcomponent with class 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(1, (ctx['this'].will.crash))];
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"><block-text-1/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, setClass, updateClass], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -468,13 +394,10 @@ exports[`style and class handling > error in subcomponent with class 2`] = `
 `;
 
 exports[`style and class handling > longhand override is preserved when a preceding shorthand changes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -486,11 +409,9 @@ exports[`style and class handling > longhand override is preserved when a preced
 `;
 
 exports[`style and class handling > no class is set is child ignores it 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: 'hey'}));
     return c1;
@@ -499,12 +420,10 @@ exports[`style and class handling > no class is set is child ignores it 1`] = `
 `;
 
 exports[`style and class handling > no class is set is child ignores it 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>child</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["child"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -513,11 +432,9 @@ exports[`style and class handling > no class is set is child ignores it 2`] = `
 `;
 
 exports[`style and class handling > no class is set is parent does not give it as prop 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
@@ -526,13 +443,10 @@ exports[`style and class handling > no class is set is parent does not give it a
 `;
 
 exports[`style and class handling > no class is set is parent does not give it as prop 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class">child</div>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["child"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -544,11 +458,9 @@ exports[`style and class handling > no class is set is parent does not give it a
 `;
 
 exports[`style and class handling > static style and dynamic t-att-style with object combine together 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({style: {fontSize:ctx['this'].state.size}}));
     return c1;
@@ -557,13 +469,10 @@ exports[`style and class handling > static style and dynamic t-att-style with ob
 `;
 
 exports[`style and class handling > static style and dynamic t-att-style with object combine together 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div style="color: red;" block-attribute-0="style">child</div>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div",["style","color: red;"],["child"]], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -575,11 +484,9 @@ exports[`style and class handling > static style and dynamic t-att-style with ob
 `;
 
 exports[`style and class handling > style is properly added on widget root el 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({style: 'font-weight: bold;'}));
     return c1;
@@ -588,13 +495,10 @@ exports[`style and class handling > style is properly added on widget root el 1`
 `;
 
 exports[`style and class handling > style is properly added on widget root el 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -606,13 +510,10 @@ exports[`style and class handling > style is properly added on widget root el 2`
 `;
 
 exports[`style and class handling > t-att-class is properly added/removed on widget root el (v2) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: {b:ctx['this'].state.b}}));
@@ -623,13 +524,10 @@ exports[`style and class handling > t-att-class is properly added/removed on wid
 `;
 
 exports[`style and class handling > t-att-class is properly added/removed on widget root el (v2) 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<span class="c" block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["span",["class","c"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -641,11 +539,9 @@ exports[`style and class handling > t-att-class is properly added/removed on wid
 `;
 
 exports[`style and class handling > t-att-class is properly added/removed on widget root el (v3) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({class: {a:true,b:ctx['this'].state.b}}));
     return c1;
@@ -654,13 +550,10 @@ exports[`style and class handling > t-att-class is properly added/removed on wid
 `;
 
 exports[`style and class handling > t-att-class is properly added/removed on widget root el (v3) 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<span class="c" block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["span",["class","c"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -672,13 +565,10 @@ exports[`style and class handling > t-att-class is properly added/removed on wid
 `;
 
 exports[`style and class handling > t-att-style is cleared when interpolated prop becomes undefined 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<span block-attribute-0="style">text</span>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["span",null,["text"]], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -690,13 +580,10 @@ exports[`style and class handling > t-att-style is cleared when interpolated pro
 `;
 
 exports[`style and class handling > t-att-style is cleared when value becomes undefined 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -708,13 +595,10 @@ exports[`style and class handling > t-att-style is cleared when value becomes un
 `;
 
 exports[`style and class handling > t-att-style object value with !important applies priority 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -726,13 +610,10 @@ exports[`style and class handling > t-att-style object value with !important app
 `;
 
 exports[`style and class handling > t-att-style string value with !important applies priority 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -744,13 +625,10 @@ exports[`style and class handling > t-att-style string value with !important app
 `;
 
 exports[`style and class handling > t-att-style string with a data URI containing semicolons 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -762,13 +640,10 @@ exports[`style and class handling > t-att-style string with a data URI containin
 `;
 
 exports[`style and class handling > t-att-style with object value 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -780,13 +655,10 @@ exports[`style and class handling > t-att-style with object value 1`] = `
 `;
 
 exports[`style and class handling > t-att-style with string value 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="style"/>\`);
-  
+  const { renderEffect, setStyle, updateStyle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setStyle, updateStyle]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {

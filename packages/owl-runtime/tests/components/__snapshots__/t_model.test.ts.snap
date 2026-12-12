@@ -1,14 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-model directive > .lazy modifier 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].text()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="change"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].text).set(ev.target.value); }, ctx]);
@@ -22,14 +19,11 @@ exports[`t-model directive > .lazy modifier 1`] = `
 `;
 
 exports[`t-model directive > .number modifier 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].number()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].number).set(toNumber(ev.target.value)); }, ctx]);
@@ -43,14 +37,11 @@ exports[`t-model directive > .number modifier 1`] = `
 `;
 
 exports[`t-model directive > .trim modifier 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].text()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="change"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].text).set(ev.target.value.trim()); }, ctx]);
@@ -64,14 +55,11 @@ exports[`t-model directive > .trim modifier 1`] = `
 `;
 
 exports[`t-model directive > .trim modifier implies .lazy modifier 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].text()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="change"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].text).set(ev.target.value.trim()); }, ctx]);
@@ -85,14 +73,11 @@ exports[`t-model directive > .trim modifier implies .lazy modifier 1`] = `
 `;
 
 exports[`t-model directive > basic use, on an input 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].text()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].text).set(ev.target.value); }, ctx]);
@@ -106,14 +91,11 @@ exports[`t-model directive > basic use, on an input 1`] = `
 `;
 
 exports[`t-model directive > basic use, on an input with bracket expression 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.text()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].state['text']).set(ev.target.value); }, ctx]);
@@ -127,14 +109,11 @@ exports[`t-model directive > basic use, on an input with bracket expression 1`] 
 `;
 
 exports[`t-model directive > basic use, on another key in component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].some.text()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].some.text).set(ev.target.value); }, ctx]);
@@ -148,14 +127,11 @@ exports[`t-model directive > basic use, on another key in component 1`] = `
 `;
 
 exports[`t-model directive > can also define t-on directive on same event, part 1 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, callHandler, renderEffect } = helpers;
+  const { modelExpr, toNumber, callHandler, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onInput, ctx, ev);
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input" block-handler-2="input"/></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].text).set(ev.target.value); }, ctx]);
@@ -169,16 +145,13 @@ exports[`t-model directive > can also define t-on directive on same event, part 
 `;
 
 exports[`t-model directive > can also define t-on directive on same event, part 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, callHandler, renderEffect } = helpers;
+  const { modelExpr, toNumber, callHandler, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onClick, ctx, ev);
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['this'].onClick, ctx, ev);
   const hdlr_fn3 = (ctx, ev) => callHandler(ctx['this'].onClick, ctx, ev);
-  
-  let block1 = createBlock(\`<div><input type="radio" id="one" value="One" block-property-0="checked" block-handler-1="click" block-handler-2="click"/><input type="radio" id="two" value="Two" block-property-3="checked" block-handler-4="click" block-handler-5="click"/><input type="radio" id="three" value="Three" block-property-6="checked" block-handler-7="click" block-handler-8="click"/></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input",["type","radio","id","one","value","One"]],["input",["type","radio","id","two","value","Two"]],["input",["type","radio","id","three","value","Three"]]]], 3, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; r[2] = r[1].nextSibling; }, [[0, makePropSetter("checked")], [0, ...eventSetters("click")], [0, ...eventSetters("click")], [1, makePropSetter("checked")], [1, ...eventSetters("click")], [1, ...eventSetters("click")], [2, makePropSetter("checked")], [2, ...eventSetters("click")], [2, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].choice).set(ev.target.value); }, ctx]);
@@ -198,13 +171,10 @@ exports[`t-model directive > can also define t-on directive on same event, part 
 `;
 
 exports[`t-model directive > following a scope protecting directive (e.g. t-set) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, modelExpr, toNumber, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/></div>\`);
-  
+  const { tset, modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["input"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = tset(ctx, \`admiral\`, () => ('Bruno'));
@@ -218,14 +188,11 @@ exports[`t-model directive > following a scope protecting directive (e.g. t-set)
 `;
 
 exports[`t-model directive > in a t-foreach 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect, list } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<input type="checkbox" block-property-0="checked" block-handler-1="input"/>\`);
-  
+  const { modelExpr, toNumber, renderEffect, list, createBlock, makePropSetter, eventSetters } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["input",["type","checkbox"]], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("checked")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = list(() => (ctx['this'].things), ctx, \`thing\`, (ctx1) => (ctx1['thing'].id), 15, (ctx1) => {
@@ -243,14 +210,11 @@ exports[`t-model directive > in a t-foreach 1`] = `
 `;
 
 exports[`t-model directive > in a t-foreach, part 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect, list } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<input block-property-0="value" block-handler-1="input"/>\`);
-  
+  const { modelExpr, toNumber, renderEffect, list, createBlock, makePropSetter, eventSetters } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = list(() => (ctx['this'].things), ctx, \`thing\`, (ctx1) => (ctx1['thing_index']), 11, (ctx1) => {
@@ -268,14 +232,11 @@ exports[`t-model directive > in a t-foreach, part 2 1`] = `
 `;
 
 exports[`t-model directive > in a t-foreach, part 3 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect, list } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<input block-property-0="value" block-handler-1="input"/>\`);
-  
+  const { modelExpr, toNumber, renderEffect, list, createBlock, makePropSetter, eventSetters } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = list(() => (ctx['this'].names), ctx, \`name\`, (ctx1) => (ctx1['name_index']), 11, (ctx1) => {
@@ -293,14 +254,11 @@ exports[`t-model directive > in a t-foreach, part 3 1`] = `
 `;
 
 exports[`t-model directive > on a select 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].color()))];
-  
-  let block1 = createBlock(\`<div><select block-property-0="value" block-handler-1="change"><option value="">Please select one</option><option value="red">Red</option><option value="blue">Blue</option></select><span>Choice: <block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["select",null,[["option",["value",""],["Please select one"]],["option",["value","red"],["Red"]],["option",["value","blue"],["Blue"]]]],["span",null,["Choice: ",""]]]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling.firstChild.nextSibling; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].color).set(ev.target.value); }, ctx]);
@@ -314,13 +272,10 @@ exports[`t-model directive > on a select 1`] = `
 `;
 
 exports[`t-model directive > on a select, initial state 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div><select block-property-0="value" block-handler-1="change"><option value="">Please select one</option><option value="red">Red</option><option value="blue">Blue</option></select></div>\`);
-  
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["select",null,[["option",["value",""],["Please select one"]],["option",["value","red"],["Red"]],["option",["value","blue"],["Blue"]]]]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].color).set(ev.target.value); }, ctx]);
@@ -333,14 +288,11 @@ exports[`t-model directive > on a select, initial state 1`] = `
 `;
 
 exports[`t-model directive > on a sub state key 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.something.text()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].state.something.text).set(ev.target.value); }, ctx]);
@@ -354,14 +306,11 @@ exports[`t-model directive > on a sub state key 1`] = `
 `;
 
 exports[`t-model directive > on an input type=radio 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(4, (ctx['this'].choice()))];
-  
-  let block1 = createBlock(\`<div><input type="radio" id="one" value="One" block-property-0="checked" block-handler-1="click"/><input type="radio" id="two" value="Two" block-property-2="checked" block-handler-3="click"/><span>Choice: <block-text-4/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input",["type","radio","id","one","value","One"]],["input",["type","radio","id","two","value","Two"]],["span",null,["Choice: ",""]]]], 3, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; r[2] = r[1].nextSibling.firstChild.nextSibling; }, [[0, makePropSetter("checked")], [0, ...eventSetters("click")], [1, makePropSetter("checked")], [1, ...eventSetters("click")], [2]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].choice).set(ev.target.value); }, ctx]);
@@ -377,13 +326,10 @@ exports[`t-model directive > on an input type=radio 1`] = `
 `;
 
 exports[`t-model directive > on an input type=radio, with initial value 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div><input type="radio" id="one" value="One" block-property-0="checked" block-handler-1="click"/><input type="radio" id="two" value="Two" block-property-2="checked" block-handler-3="click"/></div>\`);
-  
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["input",["type","radio","id","one","value","One"]],["input",["type","radio","id","two","value","Two"]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0, makePropSetter("checked")], [0, ...eventSetters("click")], [1, makePropSetter("checked")], [1, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].choice).set(ev.target.value); }, ctx]);
@@ -398,13 +344,10 @@ exports[`t-model directive > on an input type=radio, with initial value 1`] = `
 `;
 
 exports[`t-model directive > on an input, type=checkbox 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, text, toggle, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div><input type="checkbox" block-property-0="checked" block-handler-1="input"/><span><block-child-0/></span></div>\`);
-  
+  const { modelExpr, toNumber, text, toggle, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["input",["type","checkbox"]],["span"]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0, makePropSetter("checked")], [0, ...eventSetters("input")]], [[1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].flag).set(ev.target.checked); }, ctx]);
@@ -425,14 +368,11 @@ exports[`t-model directive > on an input, type=checkbox 1`] = `
 `;
 
 exports[`t-model directive > on an textarea 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].text()))];
-  
-  let block1 = createBlock(\`<div><textarea block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["textarea"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].text).set(ev.target.value); }, ctx]);
@@ -446,14 +386,11 @@ exports[`t-model directive > on an textarea 1`] = `
 `;
 
 exports[`t-model directive > t-model is applied before t-on-input 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, callHandler, renderEffect } = helpers;
+  const { modelExpr, toNumber, callHandler, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onInput, ctx, ev);
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input" block-handler-2="input"/></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].state['text']).set(ev.target.value); }, ctx]);
@@ -467,13 +404,10 @@ exports[`t-model directive > t-model is applied before t-on-input 1`] = `
 `;
 
 exports[`t-model directive > t-model on an input with an undefined value 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<input block-property-0="value" block-handler-1="input"/>\`);
-  
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
+  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].text).set(ev.target.value); }, ctx]);
@@ -486,14 +420,11 @@ exports[`t-model directive > t-model on an input with an undefined value 1`] = `
 `;
 
 exports[`t-model directive > t-model on select with static options 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, ('a')), (b, ctx) => b.set(3, ('b')), (b, ctx) => b.set(4, ('c'))];
-  
-  let block1 = createBlock(\`<div><select block-property-0="value" block-handler-1="change"><option value="a"><block-text-2/></option><option value="b"><block-text-3/></option><option value="c"><block-text-4/></option></select></div>\`);
-  
+  const block1 = createBlock(["div",null,[["select",null,[["option",["value","a"],[""]],["option",["value","b"],[""]],["option",["value","c"],[""]]]]]], 4, (el, r) => { r[0] = el.firstChild; const n1 = r[0].firstChild; r[1] = n1.firstChild; const n3 = n1.nextSibling; r[2] = n3.firstChild; r[3] = n3.nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")], [1], [2], [3]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].model).set(ev.target.value); }, ctx]);
@@ -507,15 +438,12 @@ exports[`t-model directive > t-model on select with static options 1`] = `
 `;
 
 exports[`t-model directive > t-model with dynamic number values on select options in foreach 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect, list } = helpers;
+  const { modelExpr, toNumber, renderEffect, list, eventSetters, createBlock, createAttrUpdater } = helpers;
   const texts1 = [(b, ctx1) => b.set(2, (ctx1['o'].value))];
-  
-  let block1 = createBlock(\`<select block-handler-0="change"><block-child-0/></select>\`);
-  let block2 = createBlock(\`<option block-attribute-0="value" block-attribute-1="selected"><block-text-2/></option>\`);
-  
+  const block1 = createBlock(["select"], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("change")]], [[0]]);
+  const block2 = createBlock(["option",null,[""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, createAttrUpdater("value")], [0, createAttrUpdater("selected")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [(_ctx, ev) => { modelExpr(ctx['this'].value).set(toNumber(ev.target.value)); }, ctx]);
@@ -535,14 +463,11 @@ exports[`t-model directive > t-model with dynamic number values on select option
 `;
 
 exports[`t-model directive > t-model with dynamic values on select options -- 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, eventSetters, createAttrUpdater, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(3, (ctx['this'].options[0])), (b, ctx) => b.set(6, (ctx['this'].options[1]))];
-  
-  let block1 = createBlock(\`<div><select block-handler-0="change"><option block-attribute-1="value" block-attribute-2="selected"><block-text-3/></option><option block-attribute-4="value" block-attribute-5="selected"><block-text-6/></option></select></div>\`);
-  
+  const block1 = createBlock(["div",null,[["select",null,[["option",null,[""]],["option",null,[""]]]]]], 5, (el, r) => { r[0] = el.firstChild; const n1 = r[0].firstChild; r[1] = n1; r[2] = r[1].firstChild; r[3] = n1.nextSibling; r[4] = r[3].firstChild; }, [[0, ...eventSetters("change")], [1, createAttrUpdater("value")], [1, createAttrUpdater("selected")], [2], [3, createAttrUpdater("value")], [3, createAttrUpdater("selected")], [4]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [(_ctx, ev) => { modelExpr(ctx['this'].model).set(ev.target.value); }, ctx]);
@@ -559,14 +484,11 @@ exports[`t-model directive > t-model with dynamic values on select options -- 2 
 `;
 
 exports[`t-model directive > t-model with dynamic values on select options -- 3 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, eventSetters, createAttrUpdater, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(3, (ctx['this'].options[0])), (b, ctx) => b.set(5, (ctx['this'].options[1]))];
-  
-  let block1 = createBlock(\`<div><select block-handler-0="change"><option block-attribute-1="value" block-attribute-2="selected"><block-text-3/></option><option value="b" block-attribute-4="selected"><block-text-5/></option></select></div>\`);
-  
+  const block1 = createBlock(["div",null,[["select",null,[["option",null,[""]],["option",["value","b"],[""]]]]]], 5, (el, r) => { r[0] = el.firstChild; const n1 = r[0].firstChild; r[1] = n1; r[2] = r[1].firstChild; r[3] = n1.nextSibling; r[4] = r[3].firstChild; }, [[0, ...eventSetters("change")], [1, createAttrUpdater("value")], [1, createAttrUpdater("selected")], [2], [3, createAttrUpdater("selected")], [4]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [(_ctx, ev) => { modelExpr(ctx['this'].model).set(ev.target.value); }, ctx]);
@@ -582,14 +504,11 @@ exports[`t-model directive > t-model with dynamic values on select options -- 3 
 `;
 
 exports[`t-model directive > t-model with dynamic values on select options 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, eventSetters, createAttrUpdater, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(3, (ctx['this'].options[0])), (b, ctx) => b.set(6, (ctx['this'].options[1]))];
-  
-  let block1 = createBlock(\`<div><select block-handler-0="change"><option block-attribute-1="value" block-attribute-2="selected"><block-text-3/></option><option block-attribute-4="value" block-attribute-5="selected"><block-text-6/></option></select></div>\`);
-  
+  const block1 = createBlock(["div",null,[["select",null,[["option",null,[""]],["option",null,[""]]]]]], 5, (el, r) => { r[0] = el.firstChild; const n1 = r[0].firstChild; r[1] = n1; r[2] = r[1].firstChild; r[3] = n1.nextSibling; r[4] = r[3].firstChild; }, [[0, ...eventSetters("change")], [1, createAttrUpdater("value")], [1, createAttrUpdater("selected")], [2], [3, createAttrUpdater("value")], [3, createAttrUpdater("selected")], [4]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [(_ctx, ev) => { modelExpr(ctx['this'].model).set(ev.target.value); }, ctx]);
@@ -606,15 +525,12 @@ exports[`t-model directive > t-model with dynamic values on select options 1`] =
 `;
 
 exports[`t-model directive > t-model with dynamic values on select options in foreach 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect, list } = helpers;
+  const { modelExpr, toNumber, renderEffect, list, eventSetters, createBlock, createAttrUpdater } = helpers;
   const texts1 = [(b, ctx1) => b.set(2, (ctx1['v']))];
-  
-  let block1 = createBlock(\`<div><select block-handler-0="change"><block-child-0/></select></div>\`);
-  let block2 = createBlock(\`<option block-attribute-0="value" block-attribute-1="selected"><block-text-2/></option>\`);
-  
+  const block1 = createBlock(["div",null,[["select"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, ...eventSetters("change")]], [[0]]);
+  const block2 = createBlock(["option",null,[""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, createAttrUpdater("value")], [0, createAttrUpdater("selected")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [(_ctx, ev) => { modelExpr(ctx['this'].model).set(ev.target.value); }, ctx]);
@@ -634,15 +550,12 @@ exports[`t-model directive > t-model with dynamic values on select options in fo
 `;
 
 exports[`t-model directive > t-model with radio button group in t-foreach 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler, modelExpr, toNumber, renderEffect, list } = helpers;
+  const { callHandler, modelExpr, toNumber, renderEffect, list, eventSetters, createBlock, makePropSetter, createAttrUpdater } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].getData, ctx, ev);
-  
-  let block1 = createBlock(\`<div id="get_data" block-handler-0="click"><block-child-0/></div>\`);
-  let block2 = createBlock(\`<input type="radio" name="radio_group" block-property-0="value" block-attribute-1="id" block-property-2="checked" block-handler-3="click"/>\`);
-  
+  const block1 = createBlock(["div",["id","get_data"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]], [[0]]);
+  const block2 = createBlock(["input",["type","radio","name","radio_group"]], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")], [0, createAttrUpdater("id")], [0, makePropSetter("checked")], [0, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -663,13 +576,10 @@ exports[`t-model directive > t-model with radio button group in t-foreach 1`] = 
 `;
 
 exports[`t-model directive > throws if invalid expression 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/></div>\`);
-  
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["input"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].state).set(ev.target.value); }, ctx]);
@@ -682,15 +592,12 @@ exports[`t-model directive > throws if invalid expression 1`] = `
 `;
 
 exports[`t-model directive > two inputs in a div alternating with a t-if 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  let block2 = createBlock(\`<input class="a" block-property-0="value" block-handler-1="input"/>\`);
-  let block3 = createBlock(\`<input class="b" block-property-0="value" block-handler-1="input"/>\`);
-  
+  const { modelExpr, toNumber, renderEffect, toggle, createBlock, makePropSetter, eventSetters } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const block2 = createBlock(["input",["class","a"]], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")]]);
+  const block3 = createBlock(["input",["class","b"]], 1, (el, r) => { r[0] = el; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = toggle(() => (ctx['this'].flag()) ? 0 : -1, [() => {
@@ -717,14 +624,11 @@ exports[`t-model directive > two inputs in a div alternating with a t-if 1`] = `
 `;
 
 exports[`t-model directive > with expression having a changing key 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { modelExpr, toNumber, renderEffect } = helpers;
+  const { modelExpr, toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.something[ctx['this'].key()]()))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { modelExpr(ctx['this'].state.something[ctx['this'].key()]).set(ev.target.value); }, ctx]);
@@ -738,14 +642,11 @@ exports[`t-model directive > with expression having a changing key 1`] = `
 `;
 
 exports[`t-model.proxy directive > basic use, on an input 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.text))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.text = ev.target.value; }, ctx]);
@@ -759,14 +660,11 @@ exports[`t-model.proxy directive > basic use, on an input 1`] = `
 `;
 
 exports[`t-model.proxy directive > deeply nested path 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.a.b))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.a.b = ev.target.value; }, ctx]);
@@ -780,14 +678,11 @@ exports[`t-model.proxy directive > deeply nested path 1`] = `
 `;
 
 exports[`t-model.proxy directive > on a select 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.color))];
-  
-  let block1 = createBlock(\`<div><select block-property-0="value" block-handler-1="change"><option value="">Please select one</option><option value="red">Red</option><option value="blue">Blue</option></select><span>Choice: <block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["select",null,[["option",["value",""],["Please select one"]],["option",["value","red"],["Red"]],["option",["value","blue"],["Blue"]]]],["span",null,["Choice: ",""]]]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling.firstChild.nextSibling; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.color = ev.target.value; }, ctx]);
@@ -801,14 +696,11 @@ exports[`t-model.proxy directive > on a select 1`] = `
 `;
 
 exports[`t-model.proxy directive > on a textarea 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.text))];
-  
-  let block1 = createBlock(\`<div><textarea block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["textarea"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.text = ev.target.value; }, ctx]);
@@ -822,14 +714,11 @@ exports[`t-model.proxy directive > on a textarea 1`] = `
 `;
 
 exports[`t-model.proxy directive > on an input type=radio 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(4, (ctx['this'].state.choice))];
-  
-  let block1 = createBlock(\`<div><input type="radio" id="one" value="One" block-property-0="checked" block-handler-1="click"/><input type="radio" id="two" value="Two" block-property-2="checked" block-handler-3="click"/><span>Choice: <block-text-4/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input",["type","radio","id","one","value","One"]],["input",["type","radio","id","two","value","Two"]],["span",null,["Choice: ",""]]]], 3, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; r[2] = r[1].nextSibling.firstChild.nextSibling; }, [[0, makePropSetter("checked")], [0, ...eventSetters("click")], [1, makePropSetter("checked")], [1, ...eventSetters("click")], [2]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.choice = ev.target.value; }, ctx]);
@@ -845,14 +734,11 @@ exports[`t-model.proxy directive > on an input type=radio 1`] = `
 `;
 
 exports[`t-model.proxy directive > on an input with bracket expression 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.text))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state['text'] = ev.target.value; }, ctx]);
@@ -866,13 +752,10 @@ exports[`t-model.proxy directive > on an input with bracket expression 1`] = `
 `;
 
 exports[`t-model.proxy directive > on an input, type=checkbox 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, text, toggle, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div><input type="checkbox" block-property-0="checked" block-handler-1="input"/><span><block-child-0/></span></div>\`);
-  
+  const { toNumber, text, toggle, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["input",["type","checkbox"]],["span"]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0, makePropSetter("checked")], [0, ...eventSetters("input")]], [[1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.flag = ev.target.checked; }, ctx]);
@@ -893,14 +776,11 @@ exports[`t-model.proxy directive > on an input, type=checkbox 1`] = `
 `;
 
 exports[`t-model.proxy directive > with .lazy modifier 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.text))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="change"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.text = ev.target.value; }, ctx]);
@@ -914,14 +794,11 @@ exports[`t-model.proxy directive > with .lazy modifier 1`] = `
 `;
 
 exports[`t-model.proxy directive > with .number modifier 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.num))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="input"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("input")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.num = toNumber(ev.target.value); }, ctx]);
@@ -935,14 +812,11 @@ exports[`t-model.proxy directive > with .number modifier 1`] = `
 `;
 
 exports[`t-model.proxy directive > with .trim modifier 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toNumber, renderEffect } = helpers;
+  const { toNumber, renderEffect, makePropSetter, eventSetters, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(2, (ctx['this'].state.text))];
-  
-  let block1 = createBlock(\`<div><input block-property-0="value" block-handler-1="change"/><span><block-text-2/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["input"],["span",null,[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.firstChild; }, [[0, makePropSetter("value")], [0, ...eventSetters("change")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [(_ctx, ev) => { ctx['this'].state.text = ev.target.value.trim(); }, ctx]);

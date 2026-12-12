@@ -14,6 +14,7 @@
       "@odoo/owl-core": ["../owl-core/src/index.ts"],
       "@odoo/owl-blockdom": ["../owl-blockdom/src/index.ts"],
       "@odoo/owl-compiler": ["../owl-compiler/src/index.ts"],
+      "@odoo/owl-runtime/internal": ["../owl-runtime/src/internal.ts"],
       "@odoo/owl-runtime": ["../owl-runtime/src/index.ts"]
     }
   }

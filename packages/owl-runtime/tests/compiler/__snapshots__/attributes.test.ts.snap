@@ -1,13 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`attributes > changing a class with t-att-class (preexisting class 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="hoy" block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","hoy"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -19,13 +16,10 @@ exports[`attributes > changing a class with t-att-class (preexisting class 1`] =
 `;
 
 exports[`attributes > changing a class with t-att-class 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -37,13 +31,10 @@ exports[`attributes > changing a class with t-att-class 1`] = `
 `;
 
 exports[`attributes > class and t-att-class should combine together 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class" class="hello"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","hello"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -55,13 +46,10 @@ exports[`attributes > class and t-att-class should combine together 1`] = `
 `;
 
 exports[`attributes > class and t-attf-class with ternary operation 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="hello" block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","hello"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -73,13 +61,10 @@ exports[`attributes > class and t-attf-class with ternary operation 1`] = `
 `;
 
 exports[`attributes > dynamic attribute evaluating to 0 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -91,13 +76,10 @@ exports[`attributes > dynamic attribute evaluating to 0 1`] = `
 `;
 
 exports[`attributes > dynamic attribute falsy variable  1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -109,13 +91,10 @@ exports[`attributes > dynamic attribute falsy variable  1`] = `
 `;
 
 exports[`attributes > dynamic attribute with a dash 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="data-action-id"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("data-action-id")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -127,13 +106,10 @@ exports[`attributes > dynamic attribute with a dash 1`] = `
 `;
 
 exports[`attributes > dynamic attributes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -145,13 +121,10 @@ exports[`attributes > dynamic attributes 1`] = `
 `;
 
 exports[`attributes > dynamic attributes with backticks 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -163,13 +136,10 @@ exports[`attributes > dynamic attributes with backticks 1`] = `
 `;
 
 exports[`attributes > dynamic class attribute 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -181,13 +151,10 @@ exports[`attributes > dynamic class attribute 1`] = `
 `;
 
 exports[`attributes > dynamic class attribute evaluating to 0 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -199,13 +166,10 @@ exports[`attributes > dynamic class attribute evaluating to 0 1`] = `
 `;
 
 exports[`attributes > dynamic class attribute that starts and ends with a space 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -217,13 +181,10 @@ exports[`attributes > dynamic class attribute that starts and ends with a space 
 `;
 
 exports[`attributes > dynamic class attribute which is only a space 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -235,13 +196,10 @@ exports[`attributes > dynamic class attribute which is only a space 1`] = `
 `;
 
 exports[`attributes > dynamic class attribute with multiple consecutive spaces 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -253,13 +211,10 @@ exports[`attributes > dynamic class attribute with multiple consecutive spaces 1
 `;
 
 exports[`attributes > dynamic empty class attribute 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -271,13 +226,10 @@ exports[`attributes > dynamic empty class attribute 1`] = `
 `;
 
 exports[`attributes > dynamic formatted attributes with a dash 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="aria-label"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("aria-label")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -289,13 +241,10 @@ exports[`attributes > dynamic formatted attributes with a dash 1`] = `
 `;
 
 exports[`attributes > dynamic null class attribute 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -307,13 +256,10 @@ exports[`attributes > dynamic null class attribute 1`] = `
 `;
 
 exports[`attributes > dynamic null generic attribute 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="thing"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("thing")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -325,13 +271,10 @@ exports[`attributes > dynamic null generic attribute 1`] = `
 `;
 
 exports[`attributes > dynamic undefined class attribute 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -343,13 +286,10 @@ exports[`attributes > dynamic undefined class attribute 1`] = `
 `;
 
 exports[`attributes > dynamic undefined generic attribute 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="thing"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("thing")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -361,13 +301,10 @@ exports[`attributes > dynamic undefined generic attribute 1`] = `
 `;
 
 exports[`attributes > fixed variable 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -379,13 +316,10 @@ exports[`attributes > fixed variable 1`] = `
 `;
 
 exports[`attributes > format expression 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -397,13 +331,10 @@ exports[`attributes > format expression 1`] = `
 `;
 
 exports[`attributes > format literal 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -415,13 +346,10 @@ exports[`attributes > format literal 1`] = `
 `;
 
 exports[`attributes > format multiple 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -433,13 +361,10 @@ exports[`attributes > format multiple 1`] = `
 `;
 
 exports[`attributes > format value 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -451,13 +376,10 @@ exports[`attributes > format value 1`] = `
 `;
 
 exports[`attributes > from object variables set previously 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div><span block-attribute-0="class"/></div>\`);
-  
+  const { tset, renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["span"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = tset(ctx, \`o\`, () => ({a:'b'}));
@@ -470,13 +392,10 @@ exports[`attributes > from object variables set previously 1`] = `
 `;
 
 exports[`attributes > from variables set previously (no external node) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<span block-attribute-0="class"/>\`);
-  
+  const { tset, renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`abc\`, () => ('def'));
     const b1 = block1();
@@ -489,13 +408,10 @@ exports[`attributes > from variables set previously (no external node) 1`] = `
 `;
 
 exports[`attributes > from variables set previously 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div><span block-attribute-0="class"/></div>\`);
-  
+  const { tset, renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["span"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = tset(ctx, \`abc\`, () => ('def'));
@@ -508,13 +424,10 @@ exports[`attributes > from variables set previously 1`] = `
 `;
 
 exports[`attributes > object 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attributes="0"/>\`);
-  
+  const { renderEffect, attrsSetter, attrsUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -526,12 +439,10 @@ exports[`attributes > object 1`] = `
 `;
 
 exports[`attributes > static attributes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div foo="a" bar="b" baz="c"/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["foo","a","bar","b","baz","c"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -540,12 +451,10 @@ exports[`attributes > static attributes 1`] = `
 `;
 
 exports[`attributes > static attributes on void elements 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<img src="/test.skip.jpg" alt="Test"/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["img",["src","/test.skip.jpg","alt","Test"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -554,12 +463,10 @@ exports[`attributes > static attributes on void elements 1`] = `
 `;
 
 exports[`attributes > static attributes with backslash or backtick 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div foo="\\\\a" bar="\\\\n" baz="\\\`"/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["foo","\\\\a","bar","\\\\n","baz","\`"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -568,12 +475,10 @@ exports[`attributes > static attributes with backslash or backtick 1`] = `
 `;
 
 exports[`attributes > static attributes with backticks 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div foo="\\\`bar\\\`"/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["foo","\`bar\`"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -582,12 +487,10 @@ exports[`attributes > static attributes with backticks 1`] = `
 `;
 
 exports[`attributes > static attributes with dashes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div aria-label="Close"/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["aria-label","Close"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -596,13 +499,10 @@ exports[`attributes > static attributes with dashes 1`] = `
 `;
 
 exports[`attributes > string interpolation, alternate syntax 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -614,13 +514,10 @@ exports[`attributes > string interpolation, alternate syntax 1`] = `
 `;
 
 exports[`attributes > t-att-class and class should combine together 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="hello" block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","hello"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -632,13 +529,10 @@ exports[`attributes > t-att-class and class should combine together 1`] = `
 `;
 
 exports[`attributes > t-att-class with multiple classes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -650,13 +544,10 @@ exports[`attributes > t-att-class with multiple classes 1`] = `
 `;
 
 exports[`attributes > t-att-class with multiple classes 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -668,13 +559,10 @@ exports[`attributes > t-att-class with multiple classes 2`] = `
 `;
 
 exports[`attributes > t-att-class with multiple classes 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -686,13 +574,10 @@ exports[`attributes > t-att-class with multiple classes 3`] = `
 `;
 
 exports[`attributes > t-att-class with multiple classes, some of which are duplicate 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -704,13 +589,10 @@ exports[`attributes > t-att-class with multiple classes, some of which are dupli
 `;
 
 exports[`attributes > t-att-class with object 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="static" block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","static"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -722,13 +604,10 @@ exports[`attributes > t-att-class with object 1`] = `
 `;
 
 exports[`attributes > t-att-class with object 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -740,13 +619,10 @@ exports[`attributes > t-att-class with object 2`] = `
 `;
 
 exports[`attributes > t-att-class with object 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -758,13 +634,10 @@ exports[`attributes > t-att-class with object 3`] = `
 `;
 
 exports[`attributes > t-attf-class 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -776,13 +649,10 @@ exports[`attributes > t-attf-class 1`] = `
 `;
 
 exports[`attributes > t-attf-class should combine with class 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="hello" block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","hello"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -794,13 +664,10 @@ exports[`attributes > t-attf-class should combine with class 1`] = `
 `;
 
 exports[`attributes > t-attf-class with multiple classes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -812,13 +679,10 @@ exports[`attributes > t-attf-class with multiple classes 1`] = `
 `;
 
 exports[`attributes > t-attf-class with multiple classes separated by multiple spaces 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -830,13 +694,10 @@ exports[`attributes > t-attf-class with multiple classes separated by multiple s
 `;
 
 exports[`attributes > tuple literal 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attributes="0"/>\`);
-  
+  const { renderEffect, attrsSetter, attrsUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -848,13 +709,10 @@ exports[`attributes > tuple literal 1`] = `
 `;
 
 exports[`attributes > tuple variable 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attributes="0"/>\`);
-  
+  const { renderEffect, attrsSetter, attrsUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -866,12 +724,10 @@ exports[`attributes > tuple variable 1`] = `
 `;
 
 exports[`attributes > two classes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div class="a b"/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["class","a b"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -880,13 +736,10 @@ exports[`attributes > two classes 1`] = `
 `;
 
 exports[`attributes > two dynamic attributes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="foo" block-attribute-1="bar"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("foo")], [0, createAttrUpdater("bar")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -899,13 +752,10 @@ exports[`attributes > two dynamic attributes 1`] = `
 `;
 
 exports[`attributes > updating classes (with obj notation) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="hoy" block-attribute-0="class"/>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","hoy"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -917,13 +767,10 @@ exports[`attributes > updating classes (with obj notation) 1`] = `
 `;
 
 exports[`attributes > various combinations of class, t-att-class, and t-att 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attributes="0" class="c">content</div>\`);
-  
+  const { renderEffect, attrsSetter, attrsUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -935,13 +782,10 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 1`] 
 `;
 
 exports[`attributes > various combinations of class, t-att-class, and t-att 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attributes="0" block-attribute-1="class" class="c">content</div>\`);
-  
+  const { renderEffect, attrsSetter, attrsUpdater, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater], [0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -954,13 +798,10 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 2`] 
 `;
 
 exports[`attributes > various combinations of class, t-att-class, and t-att 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attributes="0" class="c" block-attribute-1="class">content</div>\`);
-  
+  const { renderEffect, attrsSetter, attrsUpdater, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater], [0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -973,13 +814,10 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 3`] 
 `;
 
 exports[`attributes > various combinations of class, t-att-class, and t-att 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="c" block-attributes="0" block-attribute-1="class">content</div>\`);
-  
+  const { renderEffect, attrsSetter, attrsUpdater, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater], [0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -992,13 +830,10 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 4`] 
 `;
 
 exports[`attributes > various combinations of class, t-att-class, and t-att 5`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="c" block-attribute-0="class" block-attributes="1">content</div>\`);
-  
+  const { renderEffect, setClass, updateClass, attrsSetter, attrsUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass], [0, attrsSetter, attrsUpdater]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -1011,13 +846,10 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 5`] 
 `;
 
 exports[`attributes > various combinations of class, t-att-class, and t-att 6`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="c" block-attribute-0="class">content</div>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -1029,13 +861,10 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 6`] 
 `;
 
 exports[`attributes > various combinations of class, t-att-class, and t-att 7`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div class="c" block-attribute-0="class">content</div>\`);
-  
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","c"],["content"]], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -1047,13 +876,10 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 7`] 
 `;
 
 exports[`attributes > various combinations of class, t-att-class, and t-att 8`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attributes="0" block-attribute-1="class">content</div>\`);
-  
+  const { renderEffect, attrsSetter, attrsUpdater, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["content"]], 1, (el, r) => { r[0] = el; }, [[0, attrsSetter, attrsUpdater], [0, setClass, updateClass]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -1066,13 +892,10 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 8`] 
 `;
 
 exports[`attributes > various escapes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div foo="&lt;foo" block-attribute-0="bar" block-attribute-1="baz" block-attributes="2"/>\`);
-  
+  const { renderEffect, createAttrUpdater, attrsSetter, attrsUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div",["foo","<foo"]], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("bar")], [0, createAttrUpdater("baz")], [0, attrsSetter, attrsUpdater]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -1086,12 +909,10 @@ exports[`attributes > various escapes 1`] = `
 `;
 
 exports[`attributes > various escapes 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div> &lt; </div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,[" < "]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;

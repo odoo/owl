@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`a global plugin can import the current app 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`coucou\`);
     return c1;
@@ -14,11 +12,9 @@ exports[`a global plugin can import the current app 1`] = `
 `;
 
 exports[`basic use (setup) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.value));
     return c1;
@@ -27,11 +23,9 @@ exports[`basic use (setup) 1`] = `
 `;
 
 exports[`basic use 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.value));
     return c1;
@@ -40,11 +34,9 @@ exports[`basic use 1`] = `
 `;
 
 exports[`can be started with resource 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.value));
     return c1;
@@ -53,11 +45,9 @@ exports[`can be started with resource 1`] = `
 `;
 
 exports[`components can give config to plugins 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, text, multi } = helpers;
-  
+  const { out, text, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.inputA));
     const c2 = text(\`-\`);
@@ -69,11 +59,9 @@ exports[`components can give config to plugins 1`] = `
 `;
 
 exports[`components can register resources 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, component, multi } = helpers;
-  
+  const { text, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`1 | \`);
     const c2 = component(this, ctx, node, \`Level2\`, () => ({}));
@@ -84,11 +72,9 @@ exports[`components can register resources 1`] = `
 `;
 
 exports[`components can register resources 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, out, multi } = helpers;
-  
+  const { text, out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`2: \`);
     const c2 = out(() => (ctx['this'].a.value()));
@@ -100,11 +86,9 @@ exports[`components can register resources 2`] = `
 `;
 
 exports[`components can start plugins 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, text, multi } = helpers;
-  
+  const { out, text, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.value));
     const c2 = text(\` - \`);
@@ -116,11 +100,9 @@ exports[`components can start plugins 1`] = `
 `;
 
 exports[`components mounted by plugin 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].p.value));
     return c1;
@@ -129,11 +111,9 @@ exports[`components mounted by plugin 1`] = `
 `;
 
 exports[`components mounted by plugin 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`abc\`);
     return c1;
@@ -142,11 +122,9 @@ exports[`components mounted by plugin 2`] = `
 `;
 
 exports[`components start plugins at their level 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, component, multi } = helpers;
-  
+  const { text, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`1 | \`);
     const c2 = component(this, ctx, node, \`Level2\`, () => ({}));
@@ -157,11 +135,9 @@ exports[`components start plugins at their level 1`] = `
 `;
 
 exports[`components start plugins at their level 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, out, component, multi } = helpers;
-  
+  const { text, out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`2: \`);
     const c2 = out(() => (ctx['this'].a.value));
@@ -174,11 +150,9 @@ exports[`components start plugins at their level 2`] = `
 `;
 
 exports[`components start plugins at their level 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, out, multi } = helpers;
-  
+  const { text, out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`3: \`);
     const c2 = out(() => (ctx['this'].a.value));
@@ -191,11 +165,9 @@ exports[`components start plugins at their level 3`] = `
 `;
 
 exports[`components, plugins, useEffect 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, multi } = helpers;
-  
+  const { out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].value()));
     const c2 = out(() => (ctx['this'].derived()));
@@ -206,11 +178,9 @@ exports[`components, plugins, useEffect 1`] = `
 `;
 
 exports[`get plugin which is not started 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;
@@ -219,11 +189,9 @@ exports[`get plugin which is not started 1`] = `
 `;
 
 exports[`optional plugin config work as expected (no config given) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.inputA));
     return c1;
@@ -232,11 +200,9 @@ exports[`optional plugin config work as expected (no config given) 1`] = `
 `;
 
 exports[`optional plugin config work as expected (no value given) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.inputA));
     return c1;
@@ -245,24 +211,9 @@ exports[`optional plugin config work as expected (no value given) 1`] = `
 `;
 
 exports[`optional plugin config work as expected (value given) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.inputA));
-    return c1;
-  }
-}"
-`;
-
-exports[`plugin config are validated 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.inputA));
     return c1;
@@ -271,11 +222,9 @@ exports[`plugin config are validated 1`] = `
 `;
 
 exports[`plugins added to resource starts automatically 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;
@@ -284,11 +233,9 @@ exports[`plugins added to resource starts automatically 1`] = `
 `;
 
 exports[`provided plugin data can suspend a child while setup stays synchronous 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, component, makeSlots } = helpers;
-  
+  const { text, component, makeSlots } = helpers;
   return function template(ctx, node) {
     const slots1 = makeSlots({'fallback': {__render: (ctx1, node) => {
     const c1 = text(\`wait\`);
@@ -304,13 +251,11 @@ exports[`provided plugin data can suspend a child while setup stays synchronous 
 `;
 
 exports[`provided plugin data can suspend a child while setup stays synchronous 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].feature.text()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -320,11 +265,9 @@ exports[`provided plugin data can suspend a child while setup stays synchronous 
 `;
 
 exports[`scoped plugin methods are guarded by the consumer's lifetime 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;
@@ -333,11 +276,9 @@ exports[`scoped plugin methods are guarded by the consumer's lifetime 1`] = `
 `;
 
 exports[`shadow plugin 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, text, component, multi } = helpers;
-  
+  const { out, text, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.value));
     const c2 = text(\` | \`);
@@ -349,11 +290,9 @@ exports[`shadow plugin 1`] = `
 `;
 
 exports[`shadow plugin 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Level3\`, () => ({}));
     return c1;
@@ -362,11 +301,9 @@ exports[`shadow plugin 2`] = `
 `;
 
 exports[`shadow plugin 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.value));
     return c1;
@@ -375,11 +312,9 @@ exports[`shadow plugin 3`] = `
 `;
 
 exports[`use returns the scoped view when the provider defines one 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;

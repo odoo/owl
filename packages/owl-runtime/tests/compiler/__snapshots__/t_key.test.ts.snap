@@ -1,14 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-key > can use t-key directive on a node 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
+  const { keyed, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['beer'].name))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['beer'].id), () => {
     const b1 = block1();
@@ -21,14 +18,11 @@ exports[`t-key > can use t-key directive on a node 1`] = `
 `;
 
 exports[`t-key > can use t-key directive on a node 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
+  const { keyed, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['beer'].name))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['beer'].id), () => {
     const b1 = block1();
@@ -41,14 +35,11 @@ exports[`t-key > can use t-key directive on a node 2 1`] = `
 `;
 
 exports[`t-key > can use t-key directive on a node as a function 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
+  const { keyed, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['beer'].name))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['getKey'](ctx['beer'])), () => {
     const b1 = block1();
@@ -61,15 +52,12 @@ exports[`t-key > can use t-key directive on a node as a function 1`] = `
 `;
 
 exports[`t-key > t-key directive in a list 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { list } = helpers;
+  const { list, createBlock } = helpers;
   const texts1 = [(b, ctx1) => b.set(0, (ctx1['beer'].name))];
-  
-  let block1 = createBlock(\`<ul><block-child-0/></ul>\`);
-  let block2 = createBlock(\`<li><block-text-0/></li>\`);
-  
+  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["li",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = list(() => (ctx['beers']), ctx, \`beer\`, (ctx1) => (ctx1['beer'].id), 15, (ctx1) => {
@@ -84,15 +72,12 @@ exports[`t-key > t-key directive in a list 1`] = `
 `;
 
 exports[`t-key > t-key on sub dom node pushes a child block in its parent 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toggle, keyed } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  let block2 = createBlock(\`<span/>\`);
-  let block3 = createBlock(\`<div><h1/></div>\`);
-  
+  const { toggle, keyed, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const block2 = createBlock(["span"]);
+  const block3 = createBlock(["div",null,[["h1"]]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = toggle(() => (ctx['hasSpan']) ? 0 : -1, [() => {
@@ -111,13 +96,10 @@ exports[`t-key > t-key on sub dom node pushes a child block in its parent 1`] = 
 `;
 
 exports[`t-key > t-key on sub dom node pushes a child block in its parent 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
-  
-  let block1 = createBlock(\`<div><h1/></div>\`);
-  
+  const { keyed, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["h1"]]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['key']), () => {
     const b1 = block1();
@@ -129,14 +111,11 @@ exports[`t-key > t-key on sub dom node pushes a child block in its parent 2`] = 
 `;
 
 exports[`t-key > t-key: interaction with t-out 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
+  const { keyed, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  
-  let block1 = createBlock(\`<p><block-text-0/></p>\`);
-  
+  const block1 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['key']), () => {
     const b1 = block1();

@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`components in t-out > simple list 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { lazy, component, tset, out, list } = helpers;
-  
+  const { lazy, component, tset, out, list } = helpers;
   return function template(ctx, node) {
     const c3 = list(() => ([1,2]), ctx, \`n\`, (ctx1) => (ctx1['n']), 15, (ctx1) => {
     const lazy1 = lazy(() => {
@@ -22,11 +20,9 @@ exports[`components in t-out > simple list 1`] = `
 `;
 
 exports[`components in t-out > simple list 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`child\`);
     return c1;

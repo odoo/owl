@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`basics > GrandChild display is controlled by its GrandParent 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { dynamicComponent } = helpers;
-  
+  const { dynamicComponent } = helpers;
   return function template(ctx, node) {
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].myComp), () => ({displayGrandChild: ctx['this'].displayGrandChild()}));
     return c1;
@@ -14,11 +12,9 @@ exports[`basics > GrandChild display is controlled by its GrandParent 1`] = `
 `;
 
 exports[`basics > GrandChild display is controlled by its GrandParent 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].props.displayGrandChild) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
@@ -30,12 +26,10 @@ exports[`basics > GrandChild display is controlled by its GrandParent 2`] = `
 `;
 
 exports[`basics > GrandChild display is controlled by its GrandParent 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -44,14 +38,11 @@ exports[`basics > GrandChild display is controlled by its GrandParent 3`] = `
 `;
 
 exports[`basics > Multi root component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, multi } = helpers;
-  
-  let block1 = createBlock(\`<span>1</span>\`);
-  let block2 = createBlock(\`<span>2</span>\`);
-  
+  const { text, multi, createBlock } = helpers;
+  const block1 = createBlock(["span",null,["1"]]);
+  const block2 = createBlock(["span",null,["2"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = text(\`text\`);
@@ -63,11 +54,9 @@ exports[`basics > Multi root component 1`] = `
 `;
 
 exports[`basics > a class component inside a class component, no external dom 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
@@ -76,12 +65,10 @@ exports[`basics > a class component inside a class component, no external dom 1`
 `;
 
 exports[`basics > a class component inside a class component, no external dom 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>simple vnode</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -90,26 +77,10 @@ exports[`basics > a class component inside a class component, no external dom 2`
 `;
 
 exports[`basics > a component cannot be mounted in a detached node (even if node is detached later) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`basics > a component cannot be mounted in a detached node 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -118,13 +89,10 @@ exports[`basics > a component cannot be mounted in a detached node 1`] = `
 `;
 
 exports[`basics > a component inside a component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -135,12 +103,10 @@ exports[`basics > a component inside a component 1`] = `
 `;
 
 exports[`basics > a component inside a component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>simple vnode</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -149,11 +115,9 @@ exports[`basics > a component inside a component 2`] = `
 `;
 
 exports[`basics > a parent prop update preserves child state and DOM 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Counter\`, () => ({label: ctx['this'].label()}));
     return c1;
@@ -162,14 +126,12 @@ exports[`basics > a parent prop update preserves child state and DOM 1`] = `
 `;
 
 exports[`basics > a parent prop update preserves child state and DOM 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><button block-handler-1="click">Inc</button></div>\`);
-  
+  const block1 = createBlock(["div",null,["",["button",null,["Inc"]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [hdlr_fn1, ctx]);
@@ -180,14 +142,12 @@ exports[`basics > a parent prop update preserves child state and DOM 2`] = `
 `;
 
 exports[`basics > can be clicked on and updated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><button block-handler-1="click">Inc</button></div>\`);
-  
+  const block1 = createBlock(["div",null,["",["button",null,["Inc"]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [hdlr_fn1, ctx]);
@@ -198,13 +158,10 @@ exports[`basics > can be clicked on and updated 1`] = `
 `;
 
 exports[`basics > can handle empty props 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({val: undefined}));
@@ -215,13 +172,11 @@ exports[`basics > can handle empty props 1`] = `
 `;
 
 exports[`basics > can handle empty props 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -231,26 +186,22 @@ exports[`basics > can handle empty props 2`] = `
 `;
 
 exports[`basics > can inject values in tagged templates 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callTemplate } = helpers;
-  
+  const { callTemplate } = helpers;
   return function template(ctx, node) {
-    const c1 = callTemplate(\`__template__999\`, this, app, ctx, node);
+    const c1 = callTemplate("__inline__0", this, ctx, node, refs);
     return c1;
   }
 }"
 `;
 
 exports[`basics > can inject values in tagged templates 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.n))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -260,11 +211,9 @@ exports[`basics > can inject values in tagged templates 2`] = `
 `;
 
 exports[`basics > can mount a component with just some text 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`just text\`);
     return c1;
@@ -273,11 +222,9 @@ exports[`basics > can mount a component with just some text 1`] = `
 `;
 
 exports[`basics > can mount a component with no text 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;
@@ -286,12 +233,10 @@ exports[`basics > can mount a component with no text 1`] = `
 `;
 
 exports[`basics > can mount a simple component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>simple vnode</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -300,14 +245,11 @@ exports[`basics > can mount a simple component 1`] = `
 `;
 
 exports[`basics > can mount a simple component with multiple roots 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { multi } = helpers;
-  
-  let block1 = createBlock(\`<span/>\`);
-  let block2 = createBlock(\`<div/>\`);
-  
+  const { multi, createBlock } = helpers;
+  const block1 = createBlock(["span"]);
+  const block2 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     const b2 = block2();
@@ -318,13 +260,11 @@ exports[`basics > can mount a simple component with multiple roots 1`] = `
 `;
 
 exports[`basics > can mount a simple component with props 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -333,26 +273,10 @@ exports[`basics > can mount a simple component with props 1`] = `
 }"
 `;
 
-exports[`basics > cannot mount on a documentFragment 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>content</div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
 exports[`basics > child can be updated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.counter}));
     return c1;
@@ -361,11 +285,9 @@ exports[`basics > child can be updated 1`] = `
 `;
 
 exports[`basics > child can be updated 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].props.value));
     return c1;
@@ -374,13 +296,11 @@ exports[`basics > child can be updated 2`] = `
 `;
 
 exports[`basics > class component with dynamic text 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value))];
-  
-  let block1 = createBlock(\`<span>My value: <block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,["My value: ",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -390,11 +310,9 @@ exports[`basics > class component with dynamic text 1`] = `
 `;
 
 exports[`basics > class parent, class child component with props 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({value: 42}));
     return c1;
@@ -403,13 +321,11 @@ exports[`basics > class parent, class child component with props 1`] = `
 `;
 
 exports[`basics > class parent, class child component with props 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -419,11 +335,9 @@ exports[`basics > class parent, class child component with props 2`] = `
 `;
 
 exports[`basics > component children doesn't leak (if case) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].ifVar()) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -435,12 +349,10 @@ exports[`basics > component children doesn't leak (if case) 1`] = `
 `;
 
 exports[`basics > component children doesn't leak (if case) 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -449,11 +361,9 @@ exports[`basics > component children doesn't leak (if case) 2`] = `
 `;
 
 exports[`basics > component children doesn't leak (t-key case) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component } = helpers;
-  
+  const { keyed, component } = helpers;
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['this'].keyVar()), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -465,12 +375,10 @@ exports[`basics > component children doesn't leak (t-key case) 1`] = `
 `;
 
 exports[`basics > component children doesn't leak (t-key case) 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -479,13 +387,11 @@ exports[`basics > component children doesn't leak (t-key case) 2`] = `
 `;
 
 exports[`basics > component with dynamic content can be updated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -495,13 +401,10 @@ exports[`basics > component with dynamic content can be updated 1`] = `
 `;
 
 exports[`basics > do not remove previously rendered dom if not necessary 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="title"/>\`);
-  
+  const { renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("title")]]);
   return function template(ctx, node) {
     const b1 = block1();
     renderEffect(() => {
@@ -513,13 +416,11 @@ exports[`basics > do not remove previously rendered dom if not necessary 1`] = `
 `;
 
 exports[`basics > do not remove previously rendered dom if not necessary, variation 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  
-  let block1 = createBlock(\`<div><h1>h1</h1><span><block-text-0/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,[["h1",null,["h1"]],["span",null,[""]]]], 1, (el, r) => { r[0] = el.firstChild.nextSibling.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -529,11 +430,9 @@ exports[`basics > do not remove previously rendered dom if not necessary, variat
 `;
 
 exports[`basics > higher order components parent and child 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({child: ctx['this'].state.child}));
     return c1;
@@ -542,11 +441,9 @@ exports[`basics > higher order components parent and child 1`] = `
 `;
 
 exports[`basics > higher order components parent and child 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c3 = toggle(() => (ctx['this'].props.child==='a') ? 0 : 1, [() => {
     const c1 = component(this, ctx, node, \`ChildA\`, () => ({}));
@@ -561,12 +458,10 @@ exports[`basics > higher order components parent and child 2`] = `
 `;
 
 exports[`basics > higher order components parent and child 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>a</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["a"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -575,12 +470,10 @@ exports[`basics > higher order components parent and child 3`] = `
 `;
 
 exports[`basics > higher order components parent and child 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>b</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["b"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -589,14 +482,11 @@ exports[`basics > higher order components parent and child 4`] = `
 `;
 
 exports[`basics > list of two sub components inside other nodes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, list } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const { component, list, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c3 = list(() => (ctx['this'].state.blips), ctx, \`blip\`, (ctx1) => (ctx1['blip'].id), 15, (ctx1) => {
@@ -614,12 +504,10 @@ exports[`basics > list of two sub components inside other nodes 1`] = `
 `;
 
 exports[`basics > list of two sub components inside other nodes 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>asdf</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["asdf"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -628,11 +516,9 @@ exports[`basics > list of two sub components inside other nodes 2`] = `
 `;
 
 exports[`basics > parent, child and grandchild 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
@@ -641,11 +527,9 @@ exports[`basics > parent, child and grandchild 1`] = `
 `;
 
 exports[`basics > parent, child and grandchild 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
     return c1;
@@ -654,12 +538,10 @@ exports[`basics > parent, child and grandchild 2`] = `
 `;
 
 exports[`basics > parent, child and grandchild 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>hey</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["hey"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -668,12 +550,10 @@ exports[`basics > parent, child and grandchild 3`] = `
 `;
 
 exports[`basics > props is set on root component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>simple vnode</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -682,12 +562,10 @@ exports[`basics > props is set on root component 1`] = `
 `;
 
 exports[`basics > props value are own property of props object 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>simple vnode</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -696,12 +574,10 @@ exports[`basics > props value are own property of props object 1`] = `
 `;
 
 exports[`basics > props value are own property of props object, even with default values 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>simple vnode</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -710,11 +586,9 @@ exports[`basics > props value are own property of props object, even with defaul
 `;
 
 exports[`basics > provide extends the explicit scope of a root 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
@@ -723,11 +597,9 @@ exports[`basics > provide extends the explicit scope of a root 1`] = `
 `;
 
 exports[`basics > provide extends the explicit scope of a root 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, text, multi } = helpers;
-  
+  const { out, text, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].a.name));
     const c2 = text(\` - \`);
@@ -739,13 +611,10 @@ exports[`basics > provide extends the explicit scope of a root 2`] = `
 `;
 
 exports[`basics > reconciliation alg is not confused in some specific situation 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, keyed } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const { component, keyed, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -761,12 +630,10 @@ exports[`basics > reconciliation alg is not confused in some specific situation 
 `;
 
 exports[`basics > reconciliation alg is not confused in some specific situation 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>child</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["child"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -775,13 +642,10 @@ exports[`basics > reconciliation alg is not confused in some specific situation 
 `;
 
 exports[`basics > same t-keys in two different places 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component } = helpers;
-  
-  let block1 = createBlock(\`<div><div><block-child-0/></div><div><block-child-1/></div></div>\`);
-  
+  const { keyed, component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["div"],["div"]]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling; }, [], [[0],[1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = keyed(() => (1), () => {
@@ -800,13 +664,11 @@ exports[`basics > same t-keys in two different places 1`] = `
 `;
 
 exports[`basics > same t-keys in two different places 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.blip))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -816,13 +678,11 @@ exports[`basics > same t-keys in two different places 2`] = `
 `;
 
 exports[`basics > simple component with a dynamic text 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -832,13 +692,11 @@ exports[`basics > simple component with a dynamic text 1`] = `
 `;
 
 exports[`basics > simple component, proxy 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -848,12 +706,10 @@ exports[`basics > simple component, proxy 1`] = `
 `;
 
 exports[`basics > simple scope stays live during setup and after insertion 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>simple vnode</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -862,16 +718,13 @@ exports[`basics > simple scope stays live during setup and after insertion 1`] =
 `;
 
 exports[`basics > sub components between t-ifs 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toggle, component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><span><block-child-1/></span><block-child-2/></div>\`);
-  let block2 = createBlock(\`<h1>hey</h1>\`);
-  let block3 = createBlock(\`<h2>noo</h2>\`);
-  let block4 = createBlock(\`<span>test</span>\`);
-  
+  const { toggle, component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",["span"],""]], 4, (el, r) => { r[0] = el; r[1] = r[0].firstChild; const n2 = r[1].nextSibling; r[2] = n2; r[3] = n2.nextSibling; }, [], [[0,1],[2],[0,3]]);
+  const block2 = createBlock(["h1",null,["hey"]]);
+  const block3 = createBlock(["h2",null,["noo"]]);
+  const block4 = createBlock(["span",null,["test"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
@@ -895,12 +748,10 @@ exports[`basics > sub components between t-ifs 1`] = `
 `;
 
 exports[`basics > sub components between t-ifs 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>child</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["child"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -909,14 +760,11 @@ exports[`basics > sub components between t-ifs 2`] = `
 `;
 
 exports[`basics > t-elif works with t-component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div>somediv</div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div",null,["somediv"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : (!ctx['this'].state.flag) ? 1 : -1, [() => {
@@ -933,12 +781,10 @@ exports[`basics > t-elif works with t-component 1`] = `
 `;
 
 exports[`basics > t-elif works with t-component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>hey</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["hey"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -947,14 +793,11 @@ exports[`basics > t-elif works with t-component 2`] = `
 `;
 
 exports[`basics > t-else with empty string works with t-component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div>somediv</div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div",null,["somediv"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
@@ -971,12 +814,10 @@ exports[`basics > t-else with empty string works with t-component 1`] = `
 `;
 
 exports[`basics > t-else with empty string works with t-component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>hey</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["hey"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -985,14 +826,11 @@ exports[`basics > t-else with empty string works with t-component 2`] = `
 `;
 
 exports[`basics > t-else works with t-component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div>somediv</div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div",null,["somediv"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
@@ -1009,12 +847,10 @@ exports[`basics > t-else works with t-component 1`] = `
 `;
 
 exports[`basics > t-else works with t-component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>hey</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["hey"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1023,13 +859,10 @@ exports[`basics > t-else works with t-component 2`] = `
 `;
 
 exports[`basics > t-if works with t-component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
@@ -1043,12 +876,10 @@ exports[`basics > t-if works with t-component 1`] = `
 `;
 
 exports[`basics > t-if works with t-component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>hey</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["hey"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1057,13 +888,10 @@ exports[`basics > t-if works with t-component 2`] = `
 `;
 
 exports[`basics > t-key on a component with t-if, and a sibling component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const { keyed, component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c3 = toggle(() => (false) ? 0 : -1, [() => {
@@ -1082,12 +910,10 @@ exports[`basics > t-key on a component with t-if, and a sibling component 1`] = 
 `;
 
 exports[`basics > t-key on a component with t-if, and a sibling component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>child</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["child"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1096,14 +922,11 @@ exports[`basics > t-key on a component with t-if, and a sibling component 2`] = 
 `;
 
 exports[`basics > text after a conditional component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
+  const { component, toggle, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.text))];
-  
-  let block1 = createBlock(\`<div><block-child-0/><span><block-text-0/></span></div>\`);
-  
+  const block1 = createBlock(["div",null,["",["span",null,[""]]]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling.firstChild; }, [[2]], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
@@ -1118,12 +941,10 @@ exports[`basics > text after a conditional component 1`] = `
 `;
 
 exports[`basics > text after a conditional component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<p>simple vnode</p>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["p",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1132,11 +953,9 @@ exports[`basics > text after a conditional component 2`] = `
 `;
 
 exports[`basics > three level of components with collapsing root nodes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
@@ -1145,11 +964,9 @@ exports[`basics > three level of components with collapsing root nodes 1`] = `
 `;
 
 exports[`basics > three level of components with collapsing root nodes 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
     return c1;
@@ -1158,26 +975,10 @@ exports[`basics > three level of components with collapsing root nodes 2`] = `
 `;
 
 exports[`basics > three level of components with collapsing root nodes 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>2</div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`basics > throws if mounting on target=null 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>simple vnode</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["2"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1186,11 +987,9 @@ exports[`basics > throws if mounting on target=null 1`] = `
 `;
 
 exports[`basics > two child components 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, multi } = helpers;
-  
+  const { component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -1201,12 +1000,10 @@ exports[`basics > two child components 1`] = `
 `;
 
 exports[`basics > two child components 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>simple vnode</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1215,13 +1012,10 @@ exports[`basics > two child components 2`] = `
 `;
 
 exports[`basics > update props of component without concrete own node 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { keyed, component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = keyed(() => (ctx['this'].childProps.key), () => {
@@ -1235,11 +1029,9 @@ exports[`basics > update props of component without concrete own node 1`] = `
 `;
 
 exports[`basics > update props of component without concrete own node 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component } = helpers;
-  
+  const { keyed, component } = helpers;
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['this'].props.subKey), () => {
     const c1 = component(this, ctx, node, \`Custom\`, () => ({key: ctx['this'].props.key, subKey: ctx['this'].props.subKey}));
@@ -1251,13 +1043,11 @@ exports[`basics > update props of component without concrete own node 2`] = `
 `;
 
 exports[`basics > update props of component without concrete own node 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key)), (b, ctx) => b.set(1, (ctx['this'].props.subKey))];
-  
-  let block1 = createBlock(\`<div class="widget-subkey"><block-text-0/>__<block-text-1/></div>\`);
-  
+  const block1 = createBlock(["div",["class","widget-subkey"],["","__",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.nextSibling; }, [[0], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -1267,11 +1057,9 @@ exports[`basics > update props of component without concrete own node 3`] = `
 `;
 
 exports[`basics > updating a component with t-foreach as root 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, list } = helpers;
-  
+  const { out, list } = helpers;
   return function template(ctx, node) {
     const c2 = list(() => (ctx['this'].items()), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
     const c1 = out(() => (ctx1['item']));
@@ -1283,11 +1071,9 @@ exports[`basics > updating a component with t-foreach as root 1`] = `
 `;
 
 exports[`basics > updating widget immediately 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({flag: ctx['this'].state.flag}));
     return c1;
@@ -1296,13 +1082,10 @@ exports[`basics > updating widget immediately 1`] = `
 `;
 
 exports[`basics > updating widget immediately 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, toggle } = helpers;
-  
-  let block1 = createBlock(\`<span>abc<block-child-0/></span>\`);
-  
+  const { text, toggle, createBlock } = helpers;
+  const block1 = createBlock(["span",null,["abc",""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].props.flag) ? 0 : -1, [() => {
@@ -1316,13 +1099,10 @@ exports[`basics > updating widget immediately 2`] = `
 `;
 
 exports[`basics > widget after a t-foreach 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, list, component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const { text, list, component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = list(() => (Array(2)), ctx, \`elem\`, (ctx1) => (ctx1['elem_index']), 11, (ctx1) => {
@@ -1338,12 +1118,10 @@ exports[`basics > widget after a t-foreach 1`] = `
 `;
 
 exports[`basics > widget after a t-foreach 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1352,11 +1130,9 @@ exports[`basics > widget after a t-foreach 2`] = `
 `;
 
 exports[`basics > zero or one child components 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -1368,12 +1144,10 @@ exports[`basics > zero or one child components 1`] = `
 `;
 
 exports[`basics > zero or one child components 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>simple vnode</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1382,12 +1156,10 @@ exports[`basics > zero or one child components 2`] = `
 `;
 
 exports[`mount targets > can mount a component (with default position='last-child') 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>app</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["app"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1396,12 +1168,10 @@ exports[`mount targets > can mount a component (with default position='last-chil
 `;
 
 exports[`mount targets > can mount a component (with position='first-child') 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>app</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["app"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1410,12 +1180,10 @@ exports[`mount targets > can mount a component (with position='first-child') 1`]
 `;
 
 exports[`mount targets > default mount option is 'last-child' 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>app</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["app"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1424,12 +1192,10 @@ exports[`mount targets > default mount option is 'last-child' 1`] = `
 `;
 
 exports[`mount targets > mount function: can mount a component (with default position='last-child') 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>app</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["app"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1438,13 +1204,10 @@ exports[`mount targets > mount function: can mount a component (with default pos
 `;
 
 exports[`support svg components > add proper namespace to svg 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<svg xmlns="http://www.w3.org/2000/svg"><block-child-0 xmlns=""/></svg>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`GComp\`, () => ({}));
@@ -1455,12 +1218,10 @@ exports[`support svg components > add proper namespace to svg 1`] = `
 `;
 
 exports[`support svg components > add proper namespace to svg 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<g xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="4" stroke="green" stroke-width="1" fill="yellow"/></g>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["g",["xmlns","http://www.w3.org/2000/svg"],[["circle",["cx","50","cy","50","r","4","stroke","green","stroke-width","1","fill","yellow"]]],"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -1469,13 +1230,10 @@ exports[`support svg components > add proper namespace to svg 2`] = `
 `;
 
 exports[`t-out in components > can render list of t-out  1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, list } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { out, list, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = list(() => (ctx['this'].state.items), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
@@ -1489,11 +1247,9 @@ exports[`t-out in components > can render list of t-out  1`] = `
 `;
 
 exports[`t-out in components > can switch the contents of two t-out repeatedly 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, multi } = helpers;
-  
+  const { out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].state.a));
     const c2 = out(() => (ctx['this'].state.b));
@@ -1504,11 +1260,9 @@ exports[`t-out in components > can switch the contents of two t-out repeatedly 1
 `;
 
 exports[`t-out in components > t-out and updating falsy values,  1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].state.a));
     return c1;
@@ -1517,13 +1271,11 @@ exports[`t-out in components > t-out and updating falsy values,  1`] = `
 `;
 
 exports[`t-out in components > update properly on state changes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);

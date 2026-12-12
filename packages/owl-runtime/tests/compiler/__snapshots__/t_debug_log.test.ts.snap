@@ -1,14 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`debugging > t-debug 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<span>hey</span>\`);
-  
+  const { toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["span",null,["hey"]]);
   return function template(ctx, node) {
     debugger;
     const b1 = block1();
@@ -24,12 +21,10 @@ exports[`debugging > t-debug 1`] = `
 `;
 
 exports[`debugging > t-debug on sub template 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<p>coucou</p>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["p",null,["coucou"]]);
   return function template(ctx, node) {
     debugger;
     const b1 = block1();
@@ -39,16 +34,13 @@ exports[`debugging > t-debug on sub template 1`] = `
 `;
 
 exports[`debugging > t-debug on sub template 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callTemplate } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { callTemplate, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = callTemplate(\`sub\`, this, app, ctx, node);
+    const c1 = callTemplate("sub", this, ctx, node);
     b1.insert(0, c1);
     return b1;
   }
@@ -56,14 +48,11 @@ exports[`debugging > t-debug on sub template 2`] = `
 `;
 
 exports[`debugging > t-debug: interaction with t-set 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, text, multi } = helpers;
+  const { tset, text, multi, createBlock } = helpers;
   const texts1 = [(b, ctx2) => b.set(0, (ctx2['foo']+ctx2['bar']))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     debugger;
     const ctx1 = tset(ctx, \`foo\`, () => (42));
@@ -80,13 +69,10 @@ exports[`debugging > t-debug: interaction with t-set 1`] = `
 `;
 
 exports[`debugging > t-log 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset } = helpers;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { tset, createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = tset(ctx, \`foo\`, () => (42));
@@ -97,14 +83,11 @@ exports[`debugging > t-log 1`] = `
 `;
 
 exports[`debugging > t-log: interaction with t-set 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, text, multi } = helpers;
+  const { tset, text, multi, createBlock } = helpers;
   const texts1 = [(b, ctx2) => b.set(0, (ctx2['foo']+ctx2['bar']))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     console.log(ctx['foo']);
     const ctx1 = tset(ctx, \`foo\`, () => (42));

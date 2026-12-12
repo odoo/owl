@@ -1,23 +1,23 @@
 import { TemplateSet } from "@odoo/owl-runtime";
-import { compile, parseXML, Template, TemplateFunction } from "@odoo/owl-compiler";
-export type { Template, TemplateFunction };
+import * as helpers from "@odoo/owl-runtime/internal";
+import { compile, parseXML, type Template } from "@odoo/owl-compiler";
 
 export * from "@odoo/owl-runtime";
 
-(TemplateSet.prototype as any)._compileTemplate = function _compileTemplate(
+TemplateSet.prototype._compileTemplate = function (
   name: string,
-  template: string | Element
+  template: string | Element,
+  refs?: Record<string, Template>
 ) {
+  const { dev, translateFn, translatableAttributes, customDirectives } = this;
   return compile(template, {
     name,
-    dev: this.dev,
-    translateFn: this.translateFn,
-    translatableAttributes: this.translatableAttributes,
-    customDirectives: this.customDirectives,
-    hasGlobalValues: this.hasGlobalValues,
-  });
+    dev,
+    translateFn,
+    translatableAttributes,
+    customDirectives,
+    hasReferences: !!refs,
+  })(helpers, refs);
 };
 
-(TemplateSet.prototype as any)._parseXML = function _parseXML(xml: string) {
-  return parseXML(xml);
-};
+(TemplateSet.prototype as any)._parseXML = parseXML;

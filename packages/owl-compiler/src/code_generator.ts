@@ -1,3 +1,4 @@
+import { compileBlock } from "./block";
 import { OwlError } from "@odoo/owl-core";
 import { compileExpr, INTERP_REGEXP, interpolate, withCtxName } from "./inline_expressions";
 import {
@@ -48,13 +49,12 @@ export interface Config {
 
 interface CodeGenOptions extends Config {
   name?: string;
-  hasGlobalValues: boolean;
+  hasReferences?: boolean;
 }
 
 const whitespaceRE = /\s+/g;
 
-// using a non-html document so that <inner/outer>HTML serializes as XML instead
-// of HTML (as we will parse it as xml later)
+// Preserve case-sensitive tag and attribute names.
 let xmlDoc: Document;
 if (typeof document !== "undefined") {
   xmlDoc = document.implementation.createDocument(null, null, null);
@@ -98,7 +98,7 @@ function isProp(tag: string, key: string): boolean {
  * sigils into the string if required
  */
 function toStringExpression(str: string) {
-  return `\`${str.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/, "\\${")}\``;
+  return `\`${str.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${")}\``;
 }
 
 function propKey(name: string): string {
@@ -145,14 +145,6 @@ class BlockDescription {
       this.dom = dom;
     }
   }
-
-  asXmlString() {
-    // Can't use outerHTML on text nodes
-    // append dom to any element and use innerHTML instead
-    const t = xmlDoc.createElement("t");
-    t.appendChild(this.dom!);
-    return t.innerHTML;
-  }
 }
 
 // -----------------------------------------------------------------------------
@@ -183,7 +175,7 @@ export class CodeGenerator {
   blocks: BlockDescription[] = [];
   isDebug: boolean = false;
   fnName = "template";
-  templateName?: string;
+  hasReferences: boolean;
   dev: boolean;
   translateFn: (s: string, translationCtx: string) => string;
   translatableAttributes: string[] = TRANSLATABLE_ATTRS;
@@ -218,57 +210,43 @@ export class CodeGenerator {
     }
     this.dev = options.dev || false;
     this.ast = ast;
-    this.templateName = options.name;
+    this.hasReferences = !!options.hasReferences;
     if (options.name) {
-      if (options.name.startsWith("__")) {
-        this.fnName = options.name;
-      } else {
-        this.fnName = `template_${options.name.replace(/[^a-zA-Z0-9_$]/g, "_")}`;
-      }
-    }
-    if (options.hasGlobalValues) {
-      this.helpers.add("__globals__");
+      const id = options.name.replace(/[^a-zA-Z0-9_$]/g, "_");
+      this.fnName = id.startsWith("__") ? id : `template_${id}`;
     }
   }
 
-  generateCode(): string {
+  generateCode(module = false): string {
     const ast = this.ast;
     this.isDebug = ast.type === ASTType.TDebug;
     BlockDescription.nextBlockId = 1;
     nextDataIds = {};
     const result = this.genContent(ast);
 
-    let mainCode = [`  let { createBlock } = bdom;`];
-    if (this.helpers.size) {
-      mainCode.push(`let { ${[...this.helpers].join(", ")} } = helpers;`);
+    const mainCode: string[] = [];
+    const localDefs: string[] = [];
+    for (const { id, expr } of this.staticDefs) {
+      // Only readers that close over app globals need to live inside render.
+      const defs = expr.includes("__globals__") ? localDefs : mainCode;
+      defs.push(`const ${id} = ${expr};`);
     }
-    if (this.templateName) {
-      mainCode.push(`// Template name: "${this.templateName}"`);
+    for (const block of this.blocks) {
+      const factory = compileBlock(block.dom as Element, this.helpers, block.hasDynamicTag);
+      mainCode.push(`const ${block.blockName} = ${factory};`);
     }
-    for (let { id, expr } of this.staticDefs) {
-      mainCode.push(`const ${id} = ${expr};`);
+    mainCode.push(`${module ? "" : "return "}function ${this.fnName}(ctx, node) {`);
+    if (localDefs.length || this.lines.some((line) => line.includes("__globals__"))) {
+      mainCode.push("  const __globals__ = node.app.globalValues;", ...localDefs);
     }
-    if (this.blocks.length) {
-      mainCode.push(``);
-      for (let block of this.blocks) {
-        let xmlString = toStringExpression(block.asXmlString());
-        if (block.hasDynamicTag) {
-          const nodeName = block.dom!.nodeName;
-          xmlString = xmlString.replace(/^`<\w+/, `\`<\${tag || '${nodeName}'}`);
-          xmlString = xmlString.replace(/\w+>`$/, `\${tag || '${nodeName}'}>\``);
-          mainCode.push(`let ${block.blockName} = tag => createBlock(${xmlString});`);
-        } else {
-          mainCode.push(`let ${block.blockName} = createBlock(${xmlString});`);
-        }
-      }
-    }
-    mainCode.push("");
-    mainCode.push(`return function ${this.fnName}(ctx, node) {`);
     for (const line of this.lines) {
       mainCode.push(line);
     }
     mainCode.push(`  return ${result};`);
     mainCode.push(`}`);
+    if (module) {
+      mainCode.push(`${this.fnName}.isTemplate = true;`, `return ${this.fnName};`);
+    }
     const code = mainCode.join("\n  ");
 
     if (this.isDebug) {
@@ -902,15 +880,19 @@ export class CodeGenerator {
       subCtx = this.define("ctx", `callCtx(${base}, {${getters.join(", ")}}, ${zeroFn})`);
     }
     this.helpers.add("callTemplate");
+    const refs = this.hasReferences ? ", refs" : "";
     if (ast.name.match(INTERP_REGEXP)) {
       this.helpers.add("keyed");
       const name = this.interp(ast.name);
       return this.define(
         "c",
-        `keyed(() => ${name}, (name) => callTemplate(name, this, app, ${subCtx}, node))`
+        `keyed(() => ${name}, (name) => callTemplate(name, this, ${subCtx}, node${refs}))`
       );
     }
-    return this.define("c", `callTemplate(\`${ast.name}\`, this, app, ${subCtx}, node)`);
+    return this.define(
+      "c",
+      `callTemplate(${JSON.stringify(ast.name)}, this, ${subCtx}, node${refs})`
+    );
   }
 
   genCatcher(content: string, on: EventHandlers): string {

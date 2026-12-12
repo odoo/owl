@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`translation context > body of t-sets are translated in context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, text, out, multi } = helpers;
-  
+  const { tset, text, out, multi } = helpers;
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`label\`, \`traduit\`);
     const c1 = text("");
@@ -17,13 +15,10 @@ exports[`translation context > body of t-sets are translated in context 1`] = `
 `;
 
 exports[`translation context > default slot params and content translated in context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, callSlot } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { text, callSlot, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = callSlot(ctx, node, 'default', {param: () => (\`param\`), title: () => (\`título\`)}, null, () => {
@@ -37,11 +32,9 @@ exports[`translation context > default slot params and content translated in con
 `;
 
 exports[`translation context > props with modifier .translate are translated in context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`ChildComponent\`, () => ({text: \`jeu\`}));
     return c1;
@@ -50,13 +43,11 @@ exports[`translation context > props with modifier .translate are translated in 
 `;
 
 exports[`translation context > props with modifier .translate are translated in context 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.text))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -66,11 +57,9 @@ exports[`translation context > props with modifier .translate are translated in 
 `;
 
 exports[`translation context > slot attrs and text contents are translated in context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, makeSlots, component } = helpers;
-  
+  const { text, makeSlots, component } = helpers;
   return function template(ctx, node) {
     const slots1 = makeSlots({'a': {__render: (ctx1, node) => {
     const c1 = text(\`jeu\`);
@@ -83,13 +72,10 @@ exports[`translation context > slot attrs and text contents are translated in co
 `;
 
 exports[`translation context > slot attrs and text contents are translated in context 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { callSlot, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callSlot(ctx, node, 'a', null, null, null);
@@ -100,13 +86,10 @@ exports[`translation context > slot attrs and text contents are translated in co
 `;
 
 exports[`translation context > t-translation-context with several children 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><div/><div/><block-child-0/></div>\`);
-  
+  const { text, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["div"],["div"],""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling.nextSibling; }, [], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (true) ? 0 : -1, [() => {
@@ -120,12 +103,10 @@ exports[`translation context > t-translation-context with several children 1`] =
 `;
 
 exports[`translation context > translation of attributes in context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div title="titre" label="game"/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["title","titre","label","game"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -134,14 +115,11 @@ exports[`translation context > translation of attributes in context 1`] = `
 `;
 
 exports[`translation context > translation of text in context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { multi } = helpers;
-  
-  let block1 = createBlock(\`<div>word</div>\`);
-  let block2 = createBlock(\`<div>mot</div>\`);
-  
+  const { multi, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["word"]]);
+  const block2 = createBlock(["div",null,["mot"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const b2 = block2();
@@ -152,11 +130,9 @@ exports[`translation context > translation of text in context 1`] = `
 `;
 
 exports[`translation support > body of t-sets are translated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, out } = helpers;
-  
+  const { tset, out } = helpers;
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`label\`, \`translated\`);
     const c1 = out(() => (ctx1['label']));
@@ -166,11 +142,9 @@ exports[`translation support > body of t-sets are translated 1`] = `
 `;
 
 exports[`translation support > body of t-sets inside translation=off are not translated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, text, out, multi } = helpers;
-  
+  const { tset, text, out, multi } = helpers;
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`label\`, \`untranslated\`);
     const c1 = text("");
@@ -182,11 +156,9 @@ exports[`translation support > body of t-sets inside translation=off are not tra
 `;
 
 exports[`translation support > body of t-sets inside translation=off are not translated 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, text, out, multi } = helpers;
-  
+  const { tset, text, out, multi } = helpers;
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`label\`, \`untranslated\`);
     const c1 = text("");
@@ -198,13 +170,10 @@ exports[`translation support > body of t-sets inside translation=off are not tra
 `;
 
 exports[`translation support > body of t-sets with html content are translated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { lazy, tset, out } = helpers;
-  
-  let block1 = createBlock(\`<div>translated</div>\`);
-  
+  const { lazy, tset, out, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["translated"]]);
   return function template(ctx, node) {
     const lazy1 = lazy(() => {
     const b1 = block1();
@@ -218,13 +187,10 @@ exports[`translation support > body of t-sets with html content are translated 1
 `;
 
 exports[`translation support > body of t-sets with text and html content are translated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { lazy, text, multi, tset, out } = helpers;
-  
-  let block1 = createBlock(\`<div>translated</div>\`);
-  
+  const { lazy, text, multi, tset, out, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["translated"]]);
   return function template(ctx, node) {
     const lazy1 = lazy(() => {
     const c1 = text(\` translated \`);
@@ -240,12 +206,10 @@ exports[`translation support > body of t-sets with text and html content are tra
 `;
 
 exports[`translation support > can set and remove translatable attributes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div tomato="word" potato="mot" title="mot" label="word">text</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["tomato","word","potato","mot","title","mot","label","word"],["text"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -254,12 +218,10 @@ exports[`translation support > can set and remove translatable attributes 1`] = 
 `;
 
 exports[`translation support > can translate node content 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>mot</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["mot"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -268,12 +230,10 @@ exports[`translation support > can translate node content 1`] = `
 `;
 
 exports[`translation support > does not translate node content if disabled 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div><span>mot</span><span>word</span></div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["span",null,["mot"]],["span",null,["word"]]]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -282,12 +242,10 @@ exports[`translation support > does not translate node content if disabled 1`] =
 `;
 
 exports[`translation support > some attributes are translated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div><p label="mot">mot</p><p title="mot">mot</p><p placeholder="mot">mot</p><p alt="mot">mot</p><p something="word">mot</p></div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["p",["label","mot"],["mot"]],["p",["title","mot"],["mot"]],["p",["placeholder","mot"],["mot"]],["p",["alt","mot"],["mot"]],["p",["something","word"],["mot"]]]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -296,11 +254,9 @@ exports[`translation support > some attributes are translated 1`] = `
 `;
 
 exports[`translation support > t-set and falsy t-value: t-body are translated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { withDefault, tset, out } = helpers;
-  
+  const { withDefault, tset, out } = helpers;
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`label\`, () => (withDefault(false, \`translated\`)));
     const c1 = out(() => (ctx1['label']));
@@ -310,13 +266,10 @@ exports[`translation support > t-set and falsy t-value: t-body are translated 1`
 `;
 
 exports[`translation support > t-translation with several children 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><div/><div/><block-child-0/></div>\`);
-  
+  const { text, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["div"],["div"],""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling.nextSibling; }, [], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (true) ? 0 : -1, [() => {
@@ -330,12 +283,10 @@ exports[`translation support > t-translation with several children 1`] = `
 `;
 
 exports[`translation support > translation is done on the trimmed text, with extra spaces readded after 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div> mot </div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,[" mot "]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -344,12 +295,10 @@ exports[`translation support > translation is done on the trimmed text, with ext
 `;
 
 exports[`translation support > translation works, even if initial string has inner consecutive white space 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>un mot</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["un mot"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;

@@ -1,13 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-props > basic use 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].some.obj)));
@@ -18,13 +15,11 @@ exports[`t-props > basic use 1`] = `
 `;
 
 exports[`t-props > basic use 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.a+ctx['this'].props.b))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -34,11 +29,9 @@ exports[`t-props > basic use 2`] = `
 `;
 
 exports[`t-props > child receives a readonly view of t-props 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].childProps)));
     return c1;
@@ -47,12 +40,10 @@ exports[`t-props > child receives a readonly view of t-props 1`] = `
 `;
 
 exports[`t-props > child receives a readonly view of t-props 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -61,13 +52,10 @@ exports[`t-props > child receives a readonly view of t-props 2`] = `
 `;
 
 exports[`t-props > t-props and other props 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><div><block-child-0/></div></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["div"]]], 1, (el, r) => { r[0] = el.firstChild; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Comp\`, () => (Object.assign({}, ctx['this'].state1, {a: ctx['this'].a})));
@@ -78,13 +66,11 @@ exports[`t-props > t-props and other props 1`] = `
 `;
 
 exports[`t-props > t-props and other props 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.a)), (b, ctx) => b.set(1, (ctx['this'].props.b))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><block-text-1/></div>\`);
-  
+  const block1 = createBlock(["div",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -94,13 +80,10 @@ exports[`t-props > t-props and other props 2`] = `
 `;
 
 exports[`t-props > t-props only 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><div><block-child-0/></div></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["div"]]], 1, (el, r) => { r[0] = el.firstChild; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Comp\`, () => (Object.assign({}, ctx['this'].state)));
@@ -111,13 +94,11 @@ exports[`t-props > t-props only 1`] = `
 `;
 
 exports[`t-props > t-props only 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.a))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -127,13 +108,10 @@ exports[`t-props > t-props only 2`] = `
 `;
 
 exports[`t-props > t-props with props 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].childProps, {a: 1, b: 2})));
@@ -144,12 +122,10 @@ exports[`t-props > t-props with props 1`] = `
 `;
 
 exports[`t-props > t-props with props 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;

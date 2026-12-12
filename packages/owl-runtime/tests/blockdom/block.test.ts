@@ -1,6 +1,6 @@
 import { text } from "../../src/rendering/content";
-import { createBlock, mount } from "../../src/blockdom";
-import { makeTestFixture } from "./helpers";
+import { mount } from "../../src/blockdom";
+import { createBlock, makeTestFixture } from "./helpers";
 
 //------------------------------------------------------------------------------
 // Setup and helpers

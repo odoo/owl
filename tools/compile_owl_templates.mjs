@@ -10,6 +10,7 @@ import { parseArgs } from "util";
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    global: { type: "boolean" },
     output: {
       type: "string",
       short: "o",
@@ -19,7 +20,7 @@ const { values, positionals } = parseArgs({
 });
 
 if (positionals.length) {
-  const result = await compileTemplates(positionals);
+  const result = await compileTemplates(positionals, values.global);
   const outputPath = values.output;
   const dir = dirname(outputPath);
   if (!existsSync(dir)) {

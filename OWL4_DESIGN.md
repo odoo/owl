@@ -310,7 +310,54 @@ the root's lifetime.
 The prototype drops the `Component` and `Plugin` base classes, `PluginManager`,
 `usePlugin`, `providePlugins`, and the `plugins` app option.
 
+## Templates as functions
+
+A template takes `(ctx, node)` and returns DOM content. The receiver is the
+instance whose view is being rendered. The insertion node supplies the app.
+Components and named views accept the function directly. A string still
+requests a named template from that app, including Odoo's lookup callback.
+
+```js
+import { Counter, Badge, templates } from "./templates.js";
+
+class Model {
+  static template = Counter;
+  static badge = Badge;
+}
+
+class Screen {
+  static template = "app.Screen";
+  static components = { Model };
+}
+
+mount(Screen, target, { templates });
+```
+
+The `xml` tag returns a callable template. Its first render in each app
+compiles the source with that app's translation and directive settings.
+The resulting function is cached weakly by app. Interpolated `t-call` targets
+stay local to the enclosing template. No inline name is registered globally.
+Generated functions carry an `isTemplate` marker so a view called `scoped`
+can coexist with the convention for consumer APIs.
+
+For ahead-of-time builds, run `npm run compile_templates -- path/to/xml -o templates.js`.
+Use `@odoo/owl-runtime` for the app. Generated modules import the helpers
+they use from `@odoo/owl-runtime/internal`. The two entries share a runtime.
+The module exports a `templates` map for named lookup and individual functions
+for identifier names other than `templates`. Import individual functions
+when the bundler should discard other views. Regenerate old factory files.
+
+Translations and custom directives are compile-time choices for precompiled
+templates. `compileModule(sources, options)` accepts them at build time.
+Calls by name and `__globals__` still resolve per app. The DevTools extension
+uses `--global` to share the full browser script's runtime with its views.
+
 ## Rendering
+
+Both compiler paths emit the static tree, the code that finds binding
+locations on a clone, the required setters and the child anchors. The first
+use of a block builds its DOM prototype in an inert document. Later uses
+clone it. A dynamic tag caches one prototype per tag at that site.
 
 Instantiate a template once per live occurrence. Clone static DOM blocks,
 install handlers once and update dynamic locations through tracked effects.

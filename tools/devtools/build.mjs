@@ -28,8 +28,8 @@ if (isProduction) {
 }
 
 const compileCmd = isWindows
-  ? "npm run compile_templates -- tools\\devtools\\src && move templates.js tools\\devtools\\assets\\templates.js"
-  : "npm run compile_templates -- tools/devtools/src && mv templates.js tools/devtools/assets/templates.js";
+  ? "npm run compile_templates -- --global tools\\devtools\\src && move templates.js tools\\devtools\\assets\\templates.js"
+  : "npm run compile_templates -- --global tools/devtools/src && mv templates.js tools/devtools/assets/templates.js";
 execSync(compileCmd, { stdio: "inherit" });
 
 // ---- Step 2: Bundle JS entry points with esbuild ----

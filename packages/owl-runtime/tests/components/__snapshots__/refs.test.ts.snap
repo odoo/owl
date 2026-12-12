@@ -1,14 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`refs > a listener firing during the removal still sees its ref 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<input block-ref="0"/>\`);
-  
+  const { createRef, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
@@ -23,13 +20,10 @@ exports[`refs > a listener firing during the removal still sees its ref 1`] = `
 `;
 
 exports[`refs > basic use 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef } = helpers;
-  
-  let block1 = createBlock(\`<div block-ref="0"/>\`);
-  
+  const { createRef, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.ref(0, createRef(ctx['this'].button, node));
@@ -39,13 +33,10 @@ exports[`refs > basic use 1`] = `
 `;
 
 exports[`refs > basic use with signal.ref 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef } = helpers;
-  
-  let block1 = createBlock(\`<input block-ref="0"/>\`);
-  
+  const { createRef, createBlock } = helpers;
+  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.ref(0, createRef(ctx['this'].input, node));
@@ -55,13 +46,10 @@ exports[`refs > basic use with signal.ref 1`] = `
 `;
 
 exports[`refs > ref in slot is unset across a t-if nested inside the slot content 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, toggle, makeSlots, component } = helpers;
-  
-  let block1 = createBlock(\`<span block-ref="0">hi</span>\`);
-  
+  const { createRef, toggle, makeSlots, component, createBlock } = helpers;
+  const block1 = createBlock(["span",null,["hi"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c3 = toggle(() => (ctx['this'].visible()) ? 0 : -1, [() => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
@@ -81,13 +69,10 @@ exports[`refs > ref in slot is unset across a t-if nested inside the slot conten
 `;
 
 exports[`refs > ref in slot is unset across a t-if nested inside the slot content 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
-  let block1 = createBlock(\`<section><block-child-0/></section>\`);
-  
+  const { callSlot, createBlock } = helpers;
+  const block1 = createBlock(["section"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
@@ -98,14 +83,11 @@ exports[`refs > ref in slot is unset across a t-if nested inside the slot conten
 `;
 
 exports[`refs > ref in slot is unset when an intermediate host is removed in place 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, makeSlots, component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<span block-ref="0">x</span>\`);
-  
+  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["span",null,["x"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
     const b1 = block1();
@@ -124,13 +106,10 @@ exports[`refs > ref in slot is unset when an intermediate host is removed in pla
 `;
 
 exports[`refs > ref in slot is unset when an intermediate host is removed in place 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
-  let block1 = createBlock(\`<i><block-child-0/></i>\`);
-  
+  const { callSlot, createBlock } = helpers;
+  const block1 = createBlock(["i"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
@@ -141,13 +120,10 @@ exports[`refs > ref in slot is unset when an intermediate host is removed in pla
 `;
 
 exports[`refs > ref in slot is unset when forwarded through a nested component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, makeSlots, component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<b block-ref="0">x</b>\`);
-  
+  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["b",null,["x"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].visible()) ? 0 : -1, [() => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
@@ -164,13 +140,10 @@ exports[`refs > ref in slot is unset when forwarded through a nested component 1
 `;
 
 exports[`refs > ref in slot is unset when forwarded through a nested component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot, makeSlots, component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { callSlot, makeSlots, component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
@@ -185,13 +158,10 @@ exports[`refs > ref in slot is unset when forwarded through a nested component 2
 `;
 
 exports[`refs > ref in slot is unset when forwarded through a nested component 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
-  let block1 = createBlock(\`<i><block-child-0/></i>\`);
-  
+  const { callSlot, createBlock } = helpers;
+  const block1 = createBlock(["i"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
@@ -202,13 +172,10 @@ exports[`refs > ref in slot is unset when forwarded through a nested component 3
 `;
 
 exports[`refs > ref in slot is unset when the host removes it in place (host survives) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, makeSlots, component } = helpers;
-  
-  let block1 = createBlock(\`<span class="slotted" block-ref="0">hi</span>\`);
-  
+  const { createRef, makeSlots, component, createBlock } = helpers;
+  const block1 = createBlock(["span",["class","slotted"],["hi"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const b1 = block1();
@@ -222,13 +189,10 @@ exports[`refs > ref in slot is unset when the host removes it in place (host sur
 `;
 
 exports[`refs > ref in slot is unset when the host removes it in place (host survives) 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { callSlot, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
     const b1 = block1();
@@ -242,13 +206,10 @@ exports[`refs > ref in slot is unset when the host removes it in place (host sur
 `;
 
 exports[`refs > ref in slot is unset when the slot host is removed 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, makeSlots, component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div class="slotted" block-ref="0">Coucou</div>\`);
-  
+  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","slotted"],["Coucou"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].visible()) ? 0 : -1, [() => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
@@ -265,13 +226,10 @@ exports[`refs > ref in slot is unset when the slot host is removed 1`] = `
 `;
 
 exports[`refs > ref in slot is unset when the slot host is removed 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { callSlot, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
@@ -282,11 +240,9 @@ exports[`refs > ref in slot is unset when the slot host is removed 2`] = `
 `;
 
 exports[`refs > ref is set by child component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({ref: ctx['this'].ref}));
     return c1;
@@ -295,13 +251,10 @@ exports[`refs > ref is set by child component 1`] = `
 `;
 
 exports[`refs > ref is set by child component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef } = helpers;
-  
-  let block1 = createBlock(\`<div id="ref" block-ref="0"/>\`);
-  
+  const { createRef, createBlock } = helpers;
+  const block1 = createBlock(["div",["id","ref"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.ref(0, createRef(ctx['this'].props.ref, node));
@@ -311,12 +264,10 @@ exports[`refs > ref is set by child component 2`] = `
 `;
 
 exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-removal 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<p>sub</p>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["p",null,["sub"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -325,13 +276,10 @@ exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-
 `;
 
 exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-removal 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, makeSlots, component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<span block-ref="0">hi</span>\`);
-  
+  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["span",null,["hi"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
@@ -348,13 +296,10 @@ exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-
 `;
 
 exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-removal 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { callSlot, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callSlot(ctx, node, 'default', null, null, null);
@@ -365,14 +310,11 @@ exports[`refs > ref is unset even when a sub-root is destroyed re-entrantly mid-
 `;
 
 exports[`refs > ref is unset only once its element is detached 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<span block-ref="0"/>\`);
-  
+  const { createRef, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
@@ -387,13 +329,10 @@ exports[`refs > ref is unset only once its element is detached 1`] = `
 `;
 
 exports[`refs > ref is unset when t-if goes to false after unrelated render 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, renderEffect, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class" block-ref="1"/>\`);
-  
+  const { createRef, renderEffect, toggle, setClass, updateClass, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0, setClass, updateClass], [0]]);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].state.show) ? 0 : -1, [() => {
     const b1 = block1();
@@ -409,14 +348,11 @@ exports[`refs > ref is unset when t-if goes to false after unrelated render 1`] 
 `;
 
 exports[`refs > ref shared between t-if and t-else, plain 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div class="ifbranch" block-ref="0"/>\`);
-  let block2 = createBlock(\`<div class="elsebranch" block-ref="0"/>\`);
-  
+  const { createRef, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","ifbranch"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const block2 = createBlock(["div",["class","elsebranch"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].cond()) ? 0 : 1, [() => {
     const b1 = block1();
@@ -433,14 +369,11 @@ exports[`refs > ref shared between t-if and t-else, plain 1`] = `
 `;
 
 exports[`refs > ref shared between t-if and t-else, t-else has a slotted component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, makeSlots, component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div class="ifbranch" block-ref="0"/>\`);
-  let block2 = createBlock(\`<div class="elsebranch" block-ref="0"/>\`);
-  
+  const { createRef, makeSlots, component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","ifbranch"]], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const block2 = createBlock(["div",["class","elsebranch"]], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].cond()) ? 0 : 1, [() => {
     const b1 = block1();
@@ -461,11 +394,9 @@ exports[`refs > ref shared between t-if and t-else, t-else has a slotted compone
 `;
 
 exports[`refs > ref shared between t-if and t-else, t-else has a slotted component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
+  const { callSlot } = helpers;
   return function template(ctx, node) {
     const c1 = callSlot(ctx, node, 'default', null, null, null);
     return c1;
@@ -474,14 +405,11 @@ exports[`refs > ref shared between t-if and t-else, t-else has a slotted compone
 `;
 
 exports[`refs > refs and recursive templates 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, component, toggle } = helpers;
+  const { createRef, component, toggle, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(1, (ctx['this'].props.tree.value))];
-  
-  let block1 = createBlock(\`<p block-ref="0"><block-text-1/><block-child-0/></p>\`);
-  
+  const block1 = createBlock(["p",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[0], [1]], [[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.ref(0, createRef(ctx['this'].root, node));
@@ -497,15 +425,12 @@ exports[`refs > refs and recursive templates 1`] = `
 `;
 
 exports[`refs > refs and t-key 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, createRef, multi } = helpers;
+  const { keyed, createRef, multi, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.renderId++;
-  
-  let block1 = createBlock(\`<button block-handler-0="click"/>\`);
-  let block2 = createBlock(\`<p block-ref="0"/>\`);
-  
+  const block1 = createBlock(["button"], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
+  const block2 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -521,16 +446,13 @@ exports[`refs > refs and t-key 1`] = `
 `;
 
 exports[`refs > refs are properly bound in slots 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler, createRef, makeSlots, component } = helpers;
+  const { callHandler, createRef, makeSlots, component, createBlock, eventSetters } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val))];
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].doSomething, ctx, ev);
-  
-  let block1 = createBlock(\`<div><span class="counter"><block-text-0/></span><block-child-0/></div>\`);
-  let block2 = createBlock(\`<button block-handler-0="click" block-ref="1">do something</button>\`);
-  
+  const block1 = createBlock(["div",null,[["span",["class","counter"],[""]],""]], 3, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling; }, [[1]], [[0,2]]);
+  const block2 = createBlock(["button",null,["do something"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")], [0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -548,13 +470,10 @@ exports[`refs > refs are properly bound in slots 1`] = `
 `;
 
 exports[`refs > refs are properly bound in slots 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
+  const { callSlot, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callSlot(ctx, node, 'footer', null, null, null);
@@ -565,14 +484,11 @@ exports[`refs > refs are properly bound in slots 2`] = `
 `;
 
 exports[`refs > removing an earlier ref leaves the later element in the shared signal 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, toggle, multi } = helpers;
-  
-  let block1 = createBlock(\`<div block-ref="0"/>\`);
-  let block2 = createBlock(\`<span block-ref="0"/>\`);
-  
+  const { createRef, toggle, multi, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const block2 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].first()) ? 0 : -1, [() => {
     const b1 = block1();
@@ -588,13 +504,10 @@ exports[`refs > removing an earlier ref leaves the later element in the shared s
 `;
 
 exports[`refs > resource can be used for multi ref 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, renderEffect, list } = helpers;
-  
-  let block1 = createBlock(\`<p block-attribute-0="id" block-ref="1"/>\`);
-  
+  const { createRef, renderEffect, list, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("id")], [0]]);
   return function template(ctx, node) {
     const c1 = list(() => (ctx['this'].items()), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
     const b1 = block1();
@@ -610,14 +523,11 @@ exports[`refs > resource can be used for multi ref 1`] = `
 `;
 
 exports[`refs > use 2 refs in a t-if/t-else situation 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div block-ref="0"/>\`);
-  let block2 = createBlock(\`<span block-ref="0"/>\`);
-  
+  const { createRef, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [[0]]);
+  const block2 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].state.value) ? 0 : 1, [() => {
     const b1 = block1();

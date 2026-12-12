@@ -1,13 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`qweb t-tag > can fallback if falsy tag 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
-  
-  let block1 = tag => createBlock(\`<\${tag || 'fallback'}/>\`);
-  
+  const { keyed, dynamicBlock } = helpers;
+  const block1 = dynamicBlock(["fallback"]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const b1 = block1(tag)();
@@ -19,13 +16,10 @@ exports[`qweb t-tag > can fallback if falsy tag 1`] = `
 `;
 
 exports[`qweb t-tag > can update 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
-  
-  let block1 = tag => createBlock(\`<\${tag || 't'}/>\`);
-  
+  const { keyed, dynamicBlock } = helpers;
+  const block1 = dynamicBlock(["t"]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const b1 = block1(tag)();
@@ -37,13 +31,10 @@ exports[`qweb t-tag > can update 1`] = `
 `;
 
 exports[`qweb t-tag > simple usecases 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
-  
-  let block1 = tag => createBlock(\`<\${tag || 't'}/>\`);
-  
+  const { keyed, dynamicBlock } = helpers;
+  const block1 = dynamicBlock(["t"]);
   return function template(ctx, node) {
     const c1 = keyed(() => ('div'), (tag) => {
     const b1 = block1(tag)();
@@ -55,13 +46,10 @@ exports[`qweb t-tag > simple usecases 1`] = `
 `;
 
 exports[`qweb t-tag > simple usecases 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
-  
-  let block1 = tag => createBlock(\`<\${tag || 't'}>text</\${tag || 't'}>\`);
-  
+  const { keyed, dynamicBlock } = helpers;
+  const block1 = dynamicBlock(["t",null,["text"]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const b1 = block1(tag)();
@@ -73,13 +61,10 @@ exports[`qweb t-tag > simple usecases 2`] = `
 `;
 
 exports[`qweb t-tag > with multiple attributes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
-  
-  let block1 = tag => createBlock(\`<\${tag || 't'} class="blueberry" taste="raspberry">gooseberry</\${tag || 't'}>\`);
-  
+  const { keyed, dynamicBlock } = helpers;
+  const block1 = dynamicBlock(["t",["class","blueberry","taste","raspberry"],["gooseberry"]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const b1 = block1(tag)();
@@ -91,13 +76,10 @@ exports[`qweb t-tag > with multiple attributes 1`] = `
 `;
 
 exports[`qweb t-tag > with multiple child nodes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
-  
-  let block1 = tag => createBlock(\`<\${tag || 't'}> pear <span>apple</span> strawberry </\${tag || 't'}>\`);
-  
+  const { keyed, dynamicBlock } = helpers;
+  const block1 = dynamicBlock(["t",null,[" pear ",["span",null,["apple"]]," strawberry "]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const b1 = block1(tag)();
@@ -109,14 +91,11 @@ exports[`qweb t-tag > with multiple child nodes 1`] = `
 `;
 
 exports[`qweb t-tag > with multiple t-tag in same template 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed } = helpers;
-  
-  let block1 = tag => createBlock(\`<\${tag || 't'}><block-child-0/></\${tag || 't'}>\`);
-  let block2 = tag => createBlock(\`<\${tag || 't'}>baz</\${tag || 't'}>\`);
-  
+  const { keyed, dynamicBlock } = helpers;
+  const block1 = dynamicBlock(["t"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = dynamicBlock(["t",null,["baz"]]);
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['outer']), (tag) => {
     const b1 = block1(tag)();
@@ -133,14 +112,11 @@ exports[`qweb t-tag > with multiple t-tag in same template 1`] = `
 `;
 
 exports[`qweb t-tag > with multiple t-tag in same template, part 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, multi } = helpers;
-  
-  let block1 = tag => createBlock(\`<\${tag || 't'}>bar</\${tag || 't'}>\`);
-  let block2 = tag => createBlock(\`<\${tag || 't'}>baz</\${tag || 't'}>\`);
-  
+  const { keyed, multi, dynamicBlock } = helpers;
+  const block1 = dynamicBlock(["t",null,["bar"]]);
+  const block2 = dynamicBlock(["t",null,["baz"]]);
   return function template(ctx, node) {
     const c1 = keyed(() => (ctx['brother']), (tag) => {
     const b1 = block1(tag)();

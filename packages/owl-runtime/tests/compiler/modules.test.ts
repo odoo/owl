@@ -1,0 +1,96 @@
+import { compileModule } from "@odoo/owl-compiler";
+import { App, globalTemplates, signal, use, xml } from "../../src";
+import * as helpers from "../../src/internal";
+import { makeTestFixture, nextTick } from "../helpers";
+
+test("the compiler imports only the helpers used by each module", () => {
+  const code = compileModule({ Button: '<button t-on-click="() => this.click()"/>' });
+  expect(code.split("\n")[0]).toBe(
+    'import { createBlock, eventSetters } from "@odoo/owl-runtime/internal";'
+  );
+  expect(code).not.toContain("block-handler-");
+  expect(code).not.toContain("new Function");
+  const text = compileModule({ Title: "Title" });
+  expect(text.split("\n")[0]).toBe('import { text } from "@odoo/owl-runtime/internal";');
+});
+
+test("inline templates compile once per app and keep interpolated calls local", async () => {
+  const names = Object.keys(globalTemplates);
+  const child = xml`<i t-out="__globals__.label"/>`;
+  class Root {
+    static template = xml`<div t-custom-stamp="">Hi<t t-call="${child}"/></div>`;
+  }
+  expect(Object.keys(globalTemplates)).toEqual(names);
+  for (const label of ["A", "B"]) {
+    const stamp = vi.fn((el: Element) => el.setAttribute("id", label));
+    const app = new App({
+      globalValues: { label },
+      translateFn: (s) => label + s,
+      customDirectives: { stamp },
+    });
+    try {
+      const fixture = makeTestFixture();
+      await app.createRoot(Root).mount(fixture);
+      await app.createRoot(Root).mount(fixture);
+      expect(fixture.innerHTML).toBe(
+        `<div id="${label}">${label}Hi<i>${label}</i></div>`.repeat(2)
+      );
+      expect(stamp).toHaveBeenCalledTimes(1);
+      expect(Object.keys(app.rawTemplates)).toEqual([]);
+    } finally {
+      app.destroy();
+    }
+  }
+  expect(Object.keys(globalTemplates)).toEqual(names);
+});
+
+test("one module shares functions across apps while resolving globals, calls and views locally", async () => {
+  const source = compileModule(
+    {
+      Main: `<section><Model.scoped index="2"/><t t-call="local"/></section>`,
+      Badge: `<button t-on-click="() => __globals__.clicked()"><t t-out="this.n() + index"/></button>`,
+      "label.text": `<b t-out="__globals__.label"/>`,
+      'strange."name': `<p>quoted</p>`,
+    },
+    { global: true }
+  );
+  vi.stubGlobal("owl", { __templates: helpers });
+  try {
+    const { Main, Badge, templates } = await import(
+      /* @vite-ignore */ "data:text/javascript," + encodeURIComponent(source)
+    );
+    expect(Main).toBe(templates.Main);
+    expect(typeof templates['strange."name']).toBe("function");
+    class Model {
+      static scoped = Badge;
+      n = signal(0);
+    }
+    class Root {
+      static components = { Model };
+      static template = Main;
+      model = use(Model);
+    }
+    for (const label of ["one", "two"]) {
+      const clicked = vi.fn();
+      const app = new App({
+        providers: [Model],
+        templates: { local: templates["label.text"] },
+        globalValues: { label, clicked },
+      });
+      try {
+        const fixture = makeTestFixture();
+        const root = await app.createRoot(Root).mount(fixture);
+        expect(fixture.innerHTML).toBe(`<section><button>2</button><b>${label}</b></section>`);
+        root.model.n.set(4);
+        await nextTick();
+        expect(fixture.querySelector("button")!.textContent).toBe("6");
+        fixture.querySelector("button")!.click();
+        expect(clicked).toHaveBeenCalledTimes(1);
+      } finally {
+        app.destroy();
+      }
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

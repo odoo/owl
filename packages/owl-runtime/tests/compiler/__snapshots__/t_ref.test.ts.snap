@@ -1,13 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-ref > can get a ref on a node 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef } = helpers;
-  
-  let block1 = createBlock(\`<div><span block-ref="0"/></div>\`);
-  
+  const { createRef, createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["span"]]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.ref(0, createRef(ctx['this'].myspan, node));
@@ -17,14 +14,11 @@ exports[`t-ref > can get a ref on a node 1`] = `
 `;
 
 exports[`t-ref > conditional ref with static sibling false 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<span block-ref="0"/>\`);
-  
+  const { createRef, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
@@ -39,14 +33,11 @@ exports[`t-ref > conditional ref with static sibling false 1`] = `
 `;
 
 exports[`t-ref > conditional ref with static sibling true 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><p block-ref="0"/></div>\`);
-  let block2 = createBlock(\`<span block-ref="0"/>\`);
-  
+  const { createRef, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",["p"]]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[2]], [[0,1]]);
+  const block2 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
@@ -62,16 +53,13 @@ exports[`t-ref > conditional ref with static sibling true 1`] = `
 `;
 
 exports[`t-ref > ref in a t-call 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callTemplate } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { callTemplate, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = callTemplate(\`sub\`, this, app, ctx, node);
+    const c1 = callTemplate("sub", this, ctx, node);
     b1.insert(0, c1);
     return b1;
   }
@@ -79,13 +67,10 @@ exports[`t-ref > ref in a t-call 1`] = `
 `;
 
 exports[`t-ref > ref in a t-call 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef } = helpers;
-  
-  let block1 = createBlock(\`<div>1<span block-ref="0"/>2</div>\`);
-  
+  const { createRef, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["1",["span"],"2"]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.ref(0, createRef(ctx['this'].name, node));
@@ -95,14 +80,11 @@ exports[`t-ref > ref in a t-call 2`] = `
 `;
 
 exports[`t-ref > refs in a loop 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { createRef, list } = helpers;
+  const { createRef, list, createBlock } = helpers;
   const texts1 = [(b, ctx1) => b.set(1, (ctx1['item'].id))];
-  
-  let block1 = createBlock(\`<div block-ref="0"><block-text-1/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0], [1]]);
   return function template(ctx, node) {
     const c1 = list(() => (ctx['this'].items), ctx, \`item\`, (ctx1) => (ctx1['item'].id), 15, (ctx1) => {
     const b1 = block1();

@@ -52,7 +52,7 @@ async function buildVariant(entry, suffix) {
   // reassigned. Replace the `owl` global with a plain copy, so that code using
   // it (e.g. Odoo) can override them. No export is a live binding (`export
   // let`), so nothing is lost by copying.
-  const iifeOptions = { format: "iife", globalName: "owl", footer: { js: "owl = { ...owl };" } };
+  const iifeOptions = { entryPoints: ["src/iife.ts"], format: "iife", globalName: "owl", footer: { js: "owl = { ...owl };" } };
 
   await Promise.all([
     esbuild.build({ ...common, outfile: esm, format: "esm" }),

@@ -8,8 +8,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@odoo/owl-core": fileURLToPath(
-        new URL("../owl-core/src/index.ts", import.meta.url)
+      "@odoo/owl-core": fileURLToPath(new URL("../owl-core/src/index.ts", import.meta.url)),
+      "@odoo/owl-compiler/src/block": fileURLToPath(
+        new URL("../owl-compiler/src/block.ts", import.meta.url)
       ),
       "@odoo/owl-blockdom": fileURLToPath(
         new URL("../owl-blockdom/src/index.ts", import.meta.url)
@@ -20,9 +21,7 @@ export default defineConfig({
       "@odoo/owl-compiler/src/inline_expressions": fileURLToPath(
         new URL("../owl-compiler/src/inline_expressions.ts", import.meta.url)
       ),
-      "@odoo/owl-compiler": fileURLToPath(
-        new URL("../owl-compiler/src/index.ts", import.meta.url)
-      ),
+      "@odoo/owl-compiler": fileURLToPath(new URL("../owl-compiler/src/index.ts", import.meta.url)),
     },
   },
   test: {

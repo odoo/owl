@@ -37,12 +37,30 @@ writeFileSync(output, solid.outputFiles[0].contents);
 function size(label, contents) {
   console.log(label, contents.length, gzipSync(contents, { level: 9 }).length);
 }
-async function measure(label, source, alias) {
-  const result = await build({ ...common, stdin: stdin(source), alias, format: "esm" });
+async function measure(label, source, alias, templates) {
+  const plugins = templates
+    ? [
+        {
+          name: "templates",
+          setup(builder) {
+            builder.onResolve({ filter: /^templates$/ }, () => ({
+              path: "templates",
+              namespace: "xml",
+            }));
+            builder.onLoad({ filter: /.*/, namespace: "xml" }, () => stdin(templates));
+          },
+        },
+      ]
+    : [];
+  const result = await build({ ...common, stdin: stdin(source), alias, plugins, format: "esm" });
   const bundle = result.outputFiles[0];
   if (label.endsWith("-counter")) {
     const { window } = new JSDOM("", { pretendToBeVisual: true, runScripts: "outside-only" });
     try {
+      if (label.endsWith("-direct-counter")) {
+        if (bundle.text.includes("unused-view")) throw Error("unused template survived bundling");
+        window.DOMParser = window.Function = undefined;
+      }
       window.eval(bundle.text);
       const frame = () => new Promise((resolve) => window.requestAnimationFrame(resolve));
       await frame();
@@ -74,32 +92,65 @@ for (const [label, dir] of [
       path.resolve(dir, "packages", name, "dist", name + ".es.js"),
     ])
   );
+  const compiler = path.resolve(dir, "packages/owl-compiler/dist/owl-compiler.es.js");
+  const { compile, compileModule } = await import(pathToFileURL(compiler));
+  if (compileModule) {
+    alias["@odoo/owl-runtime/internal"] = path.resolve(
+      dir,
+      "packages/owl-runtime/dist/internal.js"
+    );
+  }
   const dist = path.resolve(dir, "packages/owl/dist");
   size(label + "-iife", readFileSync(path.join(dist, "owl.iife.min.js")));
-  await measure(label + "-runtime", 'export * from "@odoo/owl-runtime"', alias);
+  const runtime = 'export * from "@odoo/owl-runtime";';
+  await measure(label + "-runtime", runtime, alias);
+  if (compileModule) {
+    await measure(
+      label + "-runtime-all",
+      runtime + 'export * from "@odoo/owl-runtime/internal";',
+      alias
+    );
+  }
   await measure(
     label + "-primitives",
     'export {signal,computed,effect} from "@odoo/owl-core"',
     alias
   );
-  const compiler = path.resolve(dir, "packages/owl-compiler/dist/owl-compiler.es.js");
-  const { compile } = await import(pathToFileURL(compiler));
-  const template = compile(
-    '<button t-on-click="() => this.n.set(this.n() + 1)" t-out="this.n()"/>'
-  );
+  const xml = '<button t-on-click="() => this.n.set(this.n() + 1)" t-out="this.n()"/>';
+  const module = compileModule
+    ? compileModule({ Counter: xml })
+    : `export const templates = { Counter: ${compile(xml)} };`;
   const base = label === "owl3" ? "Component" : "";
   await measure(
     label + "-counter",
     `
     import { mount, signal, ${base} } from "@odoo/owl-runtime";
+    import { templates } from "templates";
     class Counter ${base && "extends Component"} {
       static template = "Counter";
       n = signal(0);
     }
-    mount(Counter, document.body, { templates: { Counter: ${template} } });
+    mount(Counter, document.body, { templates });
   `,
-    alias
+    alias,
+    module
   );
+  if (compileModule) {
+    await measure(
+      label + "-direct-counter",
+      `
+      import { mount, signal } from "@odoo/owl-runtime";
+      import { Counter as template } from "templates";
+      class Counter {
+        static template = template;
+        n = signal(0);
+      }
+      mount(Counter, document.body);
+      `,
+      alias,
+      compileModule({ Counter: xml, Unused: '<div t-att-class="this.name">unused-view</div>' })
+    );
+  }
 }
 await measure(
   "solid-runtime",

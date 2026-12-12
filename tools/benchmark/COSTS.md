@@ -154,3 +154,35 @@ Four paired runs on battery power exercised creation, same-ID updates and
 clear with 2,000 component rows. Clear medians ranged from 0.6 to 1.3 ms
 after the changes and 0.7 to 1.5 ms before. The ranges overlap and power
 conditions varied, so these runs only check for a large regression.
+
+## 5. Direct templates and compiled blocks
+
+The [comparison script](compare.mjs) now bundles the generated module as a
+separate input. Both versions use the named template map and the same
+mount and click checks. The previous column uses `3a40f5a2` with that harness.
+All sizes below are gzip bytes.
+
+| Build | Previous | Direct templates |
+| --- | ---: | ---: |
+| Precompiled counter with named lookup | 15,426 | 10,165 |
+| All public runtime exports | 19,842 | 13,696 |
+| Runtime including every template helper | 19,842 | 18,543 |
+| Full browser IIFE with compiler | 30,235 | 29,685 |
+| DevTools template module alone, 14 templates | 7,611 | 8,241 |
+
+Previously, importing the runtime retained the whole helper table. The
+public entry now excludes unused helpers, so use the third row to compare
+the complete runtime. The counter shrank **34%**. The signals, computed
+values and effects bundle stayed at 3,954 bytes.
+
+The direct-import counter measured 10,146 bytes. It imports one function
+from a two-template module. The script checks that the unused view was
+eliminated and runs this counter with `DOMParser` and `Function` disabled.
+
+Moving binding paths and setter selection into generated JavaScript adds
+code per template. To isolate that cost, compile `tools/devtools/src` with
+each standalone compiler and minify the resulting module using esbuild
+with format `esm` and target `es2022`. Gzip at level 9 without bundling
+imports. The module grew by 630 bytes. Measure the combined application
+for larger catalogs because this cost depends on template structure and
+which views the application imports. These measurements cover size only.

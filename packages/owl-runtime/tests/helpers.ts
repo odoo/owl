@@ -4,16 +4,13 @@ export function getConsoleOutput(): string[] {
   return (globalThis as any).__owl_console_output.splice(0);
 }
 import { diff } from "@vitest/utils/diff";
-import { App, onCleanup, xml, effect } from "../src";
+import { App, onCleanup, effect } from "../src";
 import { type ComponentNode, getComponentScope } from "../src/component_node";
-import { helpers } from "../src/rendering/template_helpers";
+import * as helpers from "../src/internal";
 import { Content, create, onInsertion, Branch, type RenderOwner } from "../src/rendering/content";
-import { TemplateSet, globalTemplates } from "../src/template_set";
-import { createBlock } from "../src/blockdom";
+import { TemplateSet } from "../src/template_set";
 import { compile } from "@odoo/owl-compiler";
 import { OwlError } from "@odoo/owl-core";
-
-const bdom = { createBlock };
 
 export function nextMicroTick(): Promise<void> {
   return Promise.resolve();
@@ -37,9 +34,6 @@ export function makeTestFixture() {
   return fixture;
 }
 
-beforeEach(() => {
-  xml.nextId = 999;
-});
 // Let the current microtask queue drain, including work queued by effects.
 export function nextTick(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve));
@@ -94,9 +88,8 @@ export function renderToContent(template: string, context: any = {}, node?: any)
     snapshottedTemplates.add(template);
     expect(fn.toString()).toMatchSnapshot();
   }
-  const app = {};
   const owner = new Branch(null, node);
-  return create(owner, () => fn(app as any, bdom, helpers).call(context, context, node));
+  return create(owner, () => fn(helpers).call(context, context, node));
 }
 
 export const renderToBdom = renderToContent;
@@ -112,7 +105,7 @@ export class TestContext extends TemplateSet {
   renderToString(name: string, context: any = {}): string {
     const renderFn = this.getTemplate(name);
     const owner = new Branch(null);
-    const content = create(owner, () => renderFn.call(context, context, null as any));
+    const content = create(owner, () => renderFn.call(context, context, { app: this }));
     const fixture = makeTestFixture();
     content.mount(fixture, null);
     return fixture.innerHTML;
@@ -124,22 +117,15 @@ export function snapshotEverything() {
     // this function has already been called
     return;
   }
-  const globalTemplateNames = new Set(Object.keys(globalTemplates));
   shouldSnapshot = true;
   beforeEach(() => {
     snapshottedTemplates.clear();
   });
 
-  const originalCompileTemplate = (TemplateSet.prototype as any)._compileTemplate;
-  (TemplateSet.prototype as any)._compileTemplate = function (
-    name: string,
-    template: string | Element
-  ) {
-    const fn = originalCompileTemplate.call(this, "", template);
-    if (!globalTemplateNames.has(name)) {
-      expect(fn.toString()).toMatchSnapshot();
-    }
-    return fn;
+  TemplateSet.prototype._compileTemplate = function (name, template, refs) {
+    const fn = compile(template, { ...this, hasReferences: !!refs });
+    expect(fn.toString()).toMatchSnapshot();
+    return fn(helpers, refs);
   };
 }
 

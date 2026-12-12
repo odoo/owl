@@ -1,12 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`comments > comments are ignored 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>hello owl</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["hello ","owl"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -15,11 +13,9 @@ exports[`comments > comments are ignored 1`] = `
 `;
 
 exports[`comments > only a comment 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;
@@ -28,15 +24,12 @@ exports[`comments > only a comment 1`] = `
 `;
 
 exports[`comments > properly handle comments between t-if/t-else 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<span>true</span>\`);
-  let block3 = createBlock(\`<span>owl</span>\`);
-  
+  const { toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["span",null,["true"]]);
+  const block3 = createBlock(["span",null,["owl"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = toggle(() => (true) ? 0 : 1, [() => {

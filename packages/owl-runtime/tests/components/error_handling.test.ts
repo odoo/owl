@@ -289,7 +289,7 @@ describe("basics", () => {
     }
 
     class GrandParent {
-      static template: string = xml`<Parent />`;
+      static template = xml`<Parent />`;
       static components = { Parent };
     }
     await mount(GrandParent, fixture);

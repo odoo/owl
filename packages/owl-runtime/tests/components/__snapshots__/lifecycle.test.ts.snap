@@ -1,13 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`lifecycle hooks > an insertion callback can update a binding without remounting 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].message()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -17,12 +15,10 @@ exports[`lifecycle hooks > an insertion callback can update a binding without re
 `;
 
 exports[`lifecycle hooks > basic checks for a component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>test</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["test"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -31,13 +27,10 @@ exports[`lifecycle hooks > basic checks for a component 1`] = `
 `;
 
 exports[`lifecycle hooks > component semantics 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div>A<block-child-0/><block-child-1/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["A","",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`B\`, () => ({}));
@@ -50,12 +43,10 @@ exports[`lifecycle hooks > component semantics 1`] = `
 `;
 
 exports[`lifecycle hooks > component semantics 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>B</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["B"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -64,13 +55,10 @@ exports[`lifecycle hooks > component semantics 2`] = `
 `;
 
 exports[`lifecycle hooks > component semantics 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div>C<block-child-0/><block-child-1/></div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["C","",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`D\`, () => ({}));
@@ -89,12 +77,10 @@ exports[`lifecycle hooks > component semantics 3`] = `
 `;
 
 exports[`lifecycle hooks > component semantics 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>D</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["D"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -103,12 +89,10 @@ exports[`lifecycle hooks > component semantics 4`] = `
 `;
 
 exports[`lifecycle hooks > component semantics 5`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>E</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["E"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -117,12 +101,10 @@ exports[`lifecycle hooks > component semantics 5`] = `
 `;
 
 exports[`lifecycle hooks > component semantics 7`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>F</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["F"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -131,13 +113,10 @@ exports[`lifecycle hooks > component semantics 7`] = `
 `;
 
 exports[`lifecycle hooks > components are unmounted and destroyed if no longer in DOM, even after updateprops 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
     const b1 = block1();
@@ -151,13 +130,11 @@ exports[`lifecycle hooks > components are unmounted and destroyed if no longer i
 `;
 
 exports[`lifecycle hooks > components are unmounted and destroyed if no longer in DOM, even after updateprops 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.n))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -167,11 +144,9 @@ exports[`lifecycle hooks > components are unmounted and destroyed if no longer i
 `;
 
 exports[`lifecycle hooks > components are unmounted destroyed if no longer in DOM 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.ok) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -183,12 +158,10 @@ exports[`lifecycle hooks > components are unmounted destroyed if no longer in DO
 `;
 
 exports[`lifecycle hooks > components are unmounted destroyed if no longer in DOM 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -197,11 +170,9 @@ exports[`lifecycle hooks > components are unmounted destroyed if no longer in DO
 `;
 
 exports[`lifecycle hooks > destroying a prepared tree disposes new children before insertion 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, component, toggle, multi } = helpers;
-  
+  const { text, component, toggle, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`before\`);
     const c3 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
@@ -216,11 +187,9 @@ exports[`lifecycle hooks > destroying a prepared tree disposes new children befo
 `;
 
 exports[`lifecycle hooks > destroying a prepared tree disposes new children before insertion 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`child\`);
     return c1;
@@ -229,13 +198,10 @@ exports[`lifecycle hooks > destroying a prepared tree disposes new children befo
 `;
 
 exports[`lifecycle hooks > effect sees the updated prop 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state.a}));
@@ -246,12 +212,10 @@ exports[`lifecycle hooks > effect sees the updated prop 1`] = `
 `;
 
 exports[`lifecycle hooks > effect sees the updated prop 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -260,13 +224,10 @@ exports[`lifecycle hooks > effect sees the updated prop 2`] = `
 `;
 
 exports[`lifecycle hooks > hooks are called in proper order in widget creation/destruction 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -277,12 +238,10 @@ exports[`lifecycle hooks > hooks are called in proper order in widget creation/d
 `;
 
 exports[`lifecycle hooks > hooks are called in proper order in widget creation/destruction 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -291,11 +250,9 @@ exports[`lifecycle hooks > hooks are called in proper order in widget creation/d
 `;
 
 exports[`lifecycle hooks > insertion and cleanup closures capture the component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Test\`, () => ({rev: ctx['this'].rev}));
     return c1;
@@ -304,11 +261,9 @@ exports[`lifecycle hooks > insertion and cleanup closures capture the component 
 `;
 
 exports[`lifecycle hooks > insertion and cleanup closures capture the component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].props.rev));
     return c1;
@@ -317,13 +272,10 @@ exports[`lifecycle hooks > insertion and cleanup closures capture the component 
 `;
 
 exports[`lifecycle hooks > lifecycle semantics 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state.a}));
@@ -334,12 +286,10 @@ exports[`lifecycle hooks > lifecycle semantics 1`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -348,11 +298,9 @@ exports[`lifecycle hooks > lifecycle semantics 2`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -364,11 +312,9 @@ exports[`lifecycle hooks > lifecycle semantics, part 2 1`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 2 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
     return c1;
@@ -377,12 +323,10 @@ exports[`lifecycle hooks > lifecycle semantics, part 2 3`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 2 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -391,11 +335,9 @@ exports[`lifecycle hooks > lifecycle semantics, part 2 4`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 3 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -407,11 +349,9 @@ exports[`lifecycle hooks > lifecycle semantics, part 3 1`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 4 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle, makeSlots } = helpers;
-  
+  const { component, toggle, makeSlots } = helpers;
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const c2 = toggle(() => (ctx1['this'].state.hasChild) ? 0 : -1, [() => {
@@ -427,11 +367,9 @@ exports[`lifecycle hooks > lifecycle semantics, part 4 1`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 4 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`GrandChild\`, () => ({}));
     return c1;
@@ -440,13 +378,11 @@ exports[`lifecycle hooks > lifecycle semantics, part 4 3`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 4 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].data()))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -456,11 +392,9 @@ exports[`lifecycle hooks > lifecycle semantics, part 4 4`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 5 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -472,12 +406,10 @@ exports[`lifecycle hooks > lifecycle semantics, part 5 1`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 5 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -486,11 +418,9 @@ exports[`lifecycle hooks > lifecycle semantics, part 5 2`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 6 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].state.value}));
     return c1;
@@ -499,12 +429,10 @@ exports[`lifecycle hooks > lifecycle semantics, part 6 1`] = `
 `;
 
 exports[`lifecycle hooks > lifecycle semantics, part 6 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -513,12 +441,10 @@ exports[`lifecycle hooks > lifecycle semantics, part 6 2`] = `
 `;
 
 exports[`lifecycle hooks > mounted hook is called if mounted in DOM 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -527,11 +453,9 @@ exports[`lifecycle hooks > mounted hook is called if mounted in DOM 1`] = `
 `;
 
 exports[`lifecycle hooks > mounted hook is called on every mount, not just the first one 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.hasChild) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -543,12 +467,10 @@ exports[`lifecycle hooks > mounted hook is called on every mount, not just the f
 `;
 
 exports[`lifecycle hooks > mounted hook is called on every mount, not just the first one 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>child</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["child"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -557,13 +479,10 @@ exports[`lifecycle hooks > mounted hook is called on every mount, not just the f
 `;
 
 exports[`lifecycle hooks > mounted hook is called on subcomponents, in proper order 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -574,12 +493,10 @@ exports[`lifecycle hooks > mounted hook is called on subcomponents, in proper or
 `;
 
 exports[`lifecycle hooks > mounted hook is called on subcomponents, in proper order 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -588,12 +505,10 @@ exports[`lifecycle hooks > mounted hook is called on subcomponents, in proper or
 `;
 
 exports[`lifecycle hooks > mounted, willunmount, willdestroy hook, same component, in proper order 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -602,11 +517,9 @@ exports[`lifecycle hooks > mounted, willunmount, willdestroy hook, same componen
 `;
 
 exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].n()}));
     return c1;
@@ -615,11 +528,9 @@ exports[`lifecycle hooks > nested effects see the updated DOM after prop propaga
 `;
 
 exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Leaf\`, () => ({n: ctx['this'].props.n}));
     return c1;
@@ -628,13 +539,11 @@ exports[`lifecycle hooks > nested effects see the updated DOM after prop propaga
 `;
 
 exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.n))];
-  
-  let block1 = createBlock(\`<b><block-text-0/></b>\`);
-  
+  const block1 = createBlock(["b",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -644,13 +553,11 @@ exports[`lifecycle hooks > nested effects see the updated DOM after prop propaga
 `;
 
 exports[`lifecycle hooks > only a value change triggers the DOM effect 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -660,14 +567,11 @@ exports[`lifecycle hooks > only a value change triggers the DOM effect 1`] = `
 `;
 
 exports[`lifecycle hooks > setup and mount on subwidget rendered after main is mounted in some other position 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div/>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.ok) ? 0 : 1, [() => {
@@ -684,12 +588,10 @@ exports[`lifecycle hooks > setup and mount on subwidget rendered after main is m
 `;
 
 exports[`lifecycle hooks > setup and mount on subwidget rendered after main is mounted in some other position 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -698,11 +600,9 @@ exports[`lifecycle hooks > setup and mount on subwidget rendered after main is m
 `;
 
 exports[`lifecycle hooks > sub widget (inside sub node): hooks are correctly called 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -714,12 +614,10 @@ exports[`lifecycle hooks > sub widget (inside sub node): hooks are correctly cal
 `;
 
 exports[`lifecycle hooks > sub widget (inside sub node): hooks are correctly called 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -728,13 +626,10 @@ exports[`lifecycle hooks > sub widget (inside sub node): hooks are correctly cal
 `;
 
 exports[`lifecycle hooks > various hooks are called on subsubcomponents, in proper order 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
@@ -748,13 +643,10 @@ exports[`lifecycle hooks > various hooks are called on subsubcomponents, in prop
 `;
 
 exports[`lifecycle hooks > various hooks are called on subsubcomponents, in proper order 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`ChildChild\`, () => ({}));
@@ -765,12 +657,10 @@ exports[`lifecycle hooks > various hooks are called on subsubcomponents, in prop
 `;
 
 exports[`lifecycle hooks > various hooks are called on subsubcomponents, in proper order 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -779,13 +669,11 @@ exports[`lifecycle hooks > various hooks are called on subsubcomponents, in prop
 `;
 
 exports[`lifecycle hooks > writes during cleanup schedule a subsequent DOM update 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].message()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -795,13 +683,11 @@ exports[`lifecycle hooks > writes during cleanup schedule a subsequent DOM updat
 `;
 
 exports[`lifecycle hooks > writes during effect schedule a subsequent DOM update 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].message()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);

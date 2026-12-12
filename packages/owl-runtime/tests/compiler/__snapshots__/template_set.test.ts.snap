@@ -1,13 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`loading templates > addTemplates does not modify its xml document in place 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['value']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -17,12 +15,10 @@ exports[`loading templates > addTemplates does not modify its xml document in pl
 `;
 
 exports[`loading templates > can initialize qweb with a string 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>jupiler</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["jupiler"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -31,12 +27,10 @@ exports[`loading templates > can initialize qweb with a string 1`] = `
 `;
 
 exports[`loading templates > can initialize qweb with an XMLDocument 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>jupiler</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["jupiler"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -45,16 +39,13 @@ exports[`loading templates > can initialize qweb with an XMLDocument 1`] = `
 `;
 
 exports[`loading templates > can load a few templates from a xml string 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callTemplate } = helpers;
-  
-  let block1 = createBlock(\`<ul><block-child-0/></ul>\`);
-  
+  const { callTemplate, createBlock } = helpers;
+  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = callTemplate(\`items\`, this, app, ctx, node);
+    const c1 = callTemplate("items", this, ctx, node);
     b1.insert(0, c1);
     return b1;
   }
@@ -62,14 +53,11 @@ exports[`loading templates > can load a few templates from a xml string 1`] = `
 `;
 
 exports[`loading templates > can load a few templates from a xml string 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { multi } = helpers;
-  
-  let block1 = createBlock(\`<li>ok</li>\`);
-  let block2 = createBlock(\`<li>foo</li>\`);
-  
+  const { multi, createBlock } = helpers;
+  const block1 = createBlock(["li",null,["ok"]]);
+  const block2 = createBlock(["li",null,["foo"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const b2 = block2();
@@ -80,16 +68,13 @@ exports[`loading templates > can load a few templates from a xml string 2`] = `
 `;
 
 exports[`loading templates > can load a few templates from an XMLDocument 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callTemplate } = helpers;
-  
-  let block1 = createBlock(\`<ul><block-child-0/></ul>\`);
-  
+  const { callTemplate, createBlock } = helpers;
+  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = callTemplate(\`items\`, this, app, ctx, node);
+    const c1 = callTemplate("items", this, ctx, node);
     b1.insert(0, c1);
     return b1;
   }
@@ -97,14 +82,11 @@ exports[`loading templates > can load a few templates from an XMLDocument 1`] = 
 `;
 
 exports[`loading templates > can load a few templates from an XMLDocument 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { multi } = helpers;
-  
-  let block1 = createBlock(\`<li>ok</li>\`);
-  let block2 = createBlock(\`<li>foo</li>\`);
-  
+  const { multi, createBlock } = helpers;
+  const block1 = createBlock(["li",null,["ok"]]);
+  const block2 = createBlock(["li",null,["foo"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const b2 = block2();
@@ -115,12 +97,10 @@ exports[`loading templates > can load a few templates from an XMLDocument 2`] = 
 `;
 
 exports[`loading templates > getTemplate: element returned (2) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>Hello World!</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["Hello World!"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -129,12 +109,10 @@ exports[`loading templates > getTemplate: element returned (2) 1`] = `
 `;
 
 exports[`loading templates > getTemplate: element returned 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>Hello World!</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["Hello World!"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -143,12 +121,10 @@ exports[`loading templates > getTemplate: element returned 1`] = `
 `;
 
 exports[`loading templates > getTemplate: template string returned 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>Hello World!</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["Hello World!"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -157,12 +133,10 @@ exports[`loading templates > getTemplate: template string returned 1`] = `
 `;
 
 exports[`loading templates > getTemplate: undefined returned 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>Hello World!</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["Hello World!"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;

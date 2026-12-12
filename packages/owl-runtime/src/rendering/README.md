@@ -37,10 +37,12 @@ The kinds of content:
 
 ## Blocks
 
-As before, the static dom of a template is split in blocks: `createBlock`
-parses the xml of a block once, and each instance is a deep clone of it. The
-dynamic parts of a block are **locations** (text, attributes, properties, event
-handlers, refs) and **child slots** (where structural contents are inserted).
+The compiler splits a template into blocks. `owl-compiler/src/block.ts` emits
+the static tree, a function to collect DOM references and the setters for each
+binding. `createBlock` builds an inert prototype on first use and deep-clones
+it for every instance. Each **location** holds the reference index and any
+setters it needs. Each **child slot** identifies a parent and an optional
+anchor. An only child needs just the parent.
 
 A block instance has:
 
@@ -78,8 +80,13 @@ compiles to:
 ```js
 const hdlr_fn1 = (ctx) => ctx['this'].toggle(ctx['todo']);
 const texts1 = [(b, ctx1) => b.set(2, (ctx1['todo'].text))];
-let block1 = createBlock(`<ul><block-child-0/></ul>`);
-let block2 = createBlock(`<li block-attribute-0="class" block-handler-1="click"><block-text-2/></li>`);
+const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+const block2 = createBlock(
+  ["li", null, [""]],
+  2,
+  (el, r) => { r[0] = el; r[1] = r[0].firstChild; },
+  [[0, setClass, updateClass], [0, ...eventSetters("click")], [1]]
+);
 
 return function template(ctx, node) {
   const b1 = block1();

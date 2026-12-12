@@ -1,14 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`event handling > Invalid handler throws an error 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler } = helpers;
+  const { callHandler, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].dosomething, ctx, ev);
-  
-  let block1 = createBlock(\`<button block-handler-0="click">click</button>\`);
-  
+  const block1 = createBlock(["button",null,["click"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -18,14 +15,11 @@ exports[`event handling > Invalid handler throws an error 1`] = `
 `;
 
 exports[`event handling > handler is not called if component is destroyed 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler } = helpers;
+  const { callHandler, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].click, ctx, ev);
-  
-  let block1 = createBlock(\`<span block-handler-0="click"/>\`);
-  
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -35,15 +29,12 @@ exports[`event handling > handler is not called if component is destroyed 1`] = 
 `;
 
 exports[`event handling > handler receive the event as argument 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler, component } = helpers;
+  const { callHandler, component, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   const texts1 = [(b, ctx) => b.set(1, (ctx['this'].state.value))];
-  
-  let block1 = createBlock(\`<span block-handler-0="click"><block-child-0/><block-text-1/></span>\`);
-  
+  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[0, ...eventSetters("click")], [2]], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -56,12 +47,10 @@ exports[`event handling > handler receive the event as argument 1`] = `
 `;
 
 exports[`event handling > handler receive the event as argument 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>simple vnode</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["simple vnode"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -70,14 +59,11 @@ exports[`event handling > handler receive the event as argument 2`] = `
 `;
 
 exports[`event handling > handler works when app is mounted in an iframe 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler } = helpers;
+  const { callHandler, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
-  
-  let block1 = createBlock(\`<span block-handler-0="click">click me</span>\`);
-  
+  const block1 = createBlock(["span",null,["click me"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -87,13 +73,10 @@ exports[`event handling > handler works when app is mounted in an iframe 1`] = `
 `;
 
 exports[`event handling > input blur event is not called if component is destroyed 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><textarea/></div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",["textarea"]]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.cond) ? 0 : -1, [() => {
@@ -107,14 +90,11 @@ exports[`event handling > input blur event is not called if component is destroy
 `;
 
 exports[`event handling > input blur event is not called if component is destroyed 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler } = helpers;
+  const { callHandler, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].blur, ctx, ev);
-  
-  let block1 = createBlock(\`<input block-handler-0="blur"/>\`);
-  
+  const block1 = createBlock(["input"], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("blur")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -124,15 +104,12 @@ exports[`event handling > input blur event is not called if component is destroy
 `;
 
 exports[`event handling > objects from scope are properly captured by t-on 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { list } = helpers;
+  const { list, createBlock, eventSetters } = helpers;
   const hdlr_fn1 = (ctx,_ev)=>ctx['this'].onClick(ctx['item'].val,_ev);
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div class="item" block-handler-0="click"/>\`);
-  
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div",["class","item"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = list(() => (ctx['this'].items), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
@@ -147,15 +124,12 @@ exports[`event handling > objects from scope are properly captured by t-on 1`] =
 `;
 
 exports[`event handling > support for callable expression in event handler 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler } = helpers;
+  const { callHandler, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].obj.onInput, ctx, ev);
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><input type="text" block-handler-1="input"/></div>\`);
-  
+  const block1 = createBlock(["div",null,["",["input",["type","text"]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1, ...eventSetters("input")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [hdlr_fn1, ctx]);
@@ -166,15 +140,12 @@ exports[`event handling > support for callable expression in event handler 1`] =
 `;
 
 exports[`event handling > t-on with handler bound to dynamic argument on a t-foreach 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { list } = helpers;
+  const { list, createBlock, eventSetters } = helpers;
   const hdlr_fn1 = (ctx,_ev)=>ctx['this'].onClick(ctx['item'],_ev);
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div class="item" block-handler-0="click"/>\`);
-  
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div",["class","item"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = list(() => (ctx['this'].items), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
@@ -189,15 +160,12 @@ exports[`event handling > t-on with handler bound to dynamic argument on a t-for
 `;
 
 exports[`event handling > unnamed slot should call the event only once 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { makeSlots, component, catcher, callHandler } = helpers;
+  const { makeSlots, component, catcher, callHandler, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
-  
-  let block1 = createBlock(\`<div class="named"/>\`);
-  let block2 = createBlock(\`<div class="default unnamed"/>\`);
-  
+  const block1 = createBlock(["div",["class","named"]]);
+  const block2 = createBlock(["div",["class","default unnamed"]]);
   return function template(ctx, node) {
     const slots1 = makeSlots({'named': {__render: (ctx1, node) => {
     const b1 = block1();
@@ -214,11 +182,9 @@ exports[`event handling > unnamed slot should call the event only once 1`] = `
 `;
 
 exports[`event handling > unnamed slot should call the event only once 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot, multi } = helpers;
-  
+  const { callSlot, multi } = helpers;
   return function template(ctx, node) {
     const c1 = callSlot(ctx, node, 'named', null, null, null);
     const c2 = callSlot(ctx, node, 'default', null, null, null);

@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`components and computed > Child is not rerender when reactive is computed 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, component, multi } = helpers;
-  
+  const { out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].c()));
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -16,11 +14,9 @@ exports[`components and computed > Child is not rerender when reactive is comput
 `;
 
 exports[`components and computed > Child is not rerender when reactive is computed 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;
@@ -29,11 +25,9 @@ exports[`components and computed > Child is not rerender when reactive is comput
 `;
 
 exports[`components and computed > simple component and computed value 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, multi } = helpers;
-  
+  const { out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].value++));
     const c2 = out(() => (ctx['this'].c()));
@@ -44,15 +38,12 @@ exports[`components and computed > simple component and computed value 1`] = `
 `;
 
 exports[`computed with equals in components > a recompute with a shallow-equal result does not re-render 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { list } = helpers;
+  const { list, createBlock } = helpers;
   const texts1 = [(b, ctx1) => b.set(0, (ctx1['todo'].text))];
-  
-  let block1 = createBlock(\`<ul><block-child-0/></ul>\`);
-  let block2 = createBlock(\`<li><block-text-0/></li>\`);
-  
+  const block1 = createBlock(["ul"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["li",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = list(() => (ctx['this'].track()), ctx, \`todo\`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
@@ -67,13 +58,10 @@ exports[`computed with equals in components > a recompute with a shallow-equal r
 `;
 
 exports[`reactive cleanup on component destruction > benchmark-like scenario: signal.Array rows with computed isSelected 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, list } = helpers;
-  
-  let block1 = createBlock(\`<table><tbody><block-child-0/></tbody></table>\`);
-  
+  const { component, list, createBlock } = helpers;
+  const block1 = createBlock(["table",null,[["tbody"]]], 1, (el, r) => { r[0] = el.firstChild; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = list(() => (ctx['this'].rows()), ctx, \`row\`, (ctx1) => (ctx1['row'].id), 15, (ctx1) => {
@@ -87,14 +75,11 @@ exports[`reactive cleanup on component destruction > benchmark-like scenario: si
 `;
 
 exports[`reactive cleanup on component destruction > benchmark-like scenario: signal.Array rows with computed isSelected 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
+  const { renderEffect, setClass, updateClass, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(1, (ctx['this'].p.row.id)), (b, ctx) => b.set(2, (ctx['this'].p.row.label()))];
-  
-  let block1 = createBlock(\`<tr block-attribute-0="class"><td><block-text-1/></td><td><a><block-text-2/></a></td></tr>\`);
-  
+  const block1 = createBlock(["tr",null,[["td",null,[""]],["td",null,[["a",null,[""]]]]]], 3, (el, r) => { r[0] = el; const n1 = r[0].firstChild; r[1] = n1.firstChild; r[2] = n1.nextSibling.firstChild.firstChild; }, [[0, setClass, updateClass], [1], [2]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -107,13 +92,10 @@ exports[`reactive cleanup on component destruction > benchmark-like scenario: si
 `;
 
 exports[`reactive cleanup on component destruction > destroying a component with computed cleans up signal observers 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
@@ -127,13 +109,11 @@ exports[`reactive cleanup on component destruction > destroying a component with
 `;
 
 exports[`reactive cleanup on component destruction > destroying a component with computed cleans up signal observers 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].isSelected()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -143,13 +123,10 @@ exports[`reactive cleanup on component destruction > destroying a component with
 `;
 
 exports[`reactive cleanup on component destruction > destroying multiple children with computeds cleans up all signal observers 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, list } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, list, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = list(() => (ctx['this'].rows()), ctx, \`row\`, (ctx1) => (ctx1['row']), 15, (ctx1) => {
@@ -163,13 +140,11 @@ exports[`reactive cleanup on component destruction > destroying multiple childre
 `;
 
 exports[`reactive cleanup on component destruction > destroying multiple children with computeds cleans up all signal observers 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].isSelected()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -179,11 +154,9 @@ exports[`reactive cleanup on component destruction > destroying multiple childre
 `;
 
 exports[`reactivity in lifecycle > Child component doesn't render when state they depend on changes but their parent is about to unmount them 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
+  const { component, toggle } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.renderChild) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({state: ctx['this'].state}));
@@ -195,11 +168,9 @@ exports[`reactivity in lifecycle > Child component doesn't render when state the
 `;
 
 exports[`reactivity in lifecycle > Child component doesn't render when state they depend on changes but their parent is about to unmount them 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].props.state.content.a));
     return c1;
@@ -208,11 +179,9 @@ exports[`reactivity in lifecycle > Child component doesn't render when state the
 `;
 
 exports[`reactivity in lifecycle > Component is automatically subscribed to proxy object received as prop 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({obj: ctx['this'].read(), proxyObj: ctx['this'].proxyObj}));
     return c1;
@@ -221,11 +190,9 @@ exports[`reactivity in lifecycle > Component is automatically subscribed to prox
 `;
 
 exports[`reactivity in lifecycle > Component is automatically subscribed to proxy object received as prop 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, multi } = helpers;
-  
+  const { out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].props.obj.a));
     const c2 = out(() => (ctx['this'].read()));
@@ -236,11 +203,9 @@ exports[`reactivity in lifecycle > Component is automatically subscribed to prox
 `;
 
 exports[`reactivity in lifecycle > a shared signal updates both levels after a prop change in the preceding microtask 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, text, out, multi } = helpers;
-  
+  const { component, text, out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({bv: ctx['this'].b()}));
     const c2 = text(\`parent:a=\`);
@@ -254,11 +219,9 @@ exports[`reactivity in lifecycle > a shared signal updates both levels after a p
 `;
 
 exports[`reactivity in lifecycle > a shared signal updates both levels after a prop change in the preceding microtask 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].read()));
     return c1;
@@ -267,14 +230,11 @@ exports[`reactivity in lifecycle > a shared signal updates both levels after a p
 `;
 
 exports[`reactivity in lifecycle > an external proxy object should be tracked 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
+  const { component, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].obj1.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><block-child-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -286,13 +246,11 @@ exports[`reactivity in lifecycle > an external proxy object should be tracked 1`
 `;
 
 exports[`reactivity in lifecycle > an external proxy object should be tracked 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].obj2.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -302,13 +260,11 @@ exports[`reactivity in lifecycle > an external proxy object should be tracked 2`
 `;
 
 exports[`reactivity in lifecycle > can use a state hook 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].counter.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -318,13 +274,11 @@ exports[`reactivity in lifecycle > can use a state hook 1`] = `
 `;
 
 exports[`reactivity in lifecycle > can use a state hook 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -334,13 +288,11 @@ exports[`reactivity in lifecycle > can use a state hook 2 1`] = `
 `;
 
 exports[`reactivity in lifecycle > can use a state hook on Map 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].counter.get('value')))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -350,13 +302,11 @@ exports[`reactivity in lifecycle > can use a state hook on Map 1`] = `
 `;
 
 exports[`reactivity in lifecycle > change state while mounting component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -366,13 +316,10 @@ exports[`reactivity in lifecycle > change state while mounting component 1`] = `
 `;
 
 exports[`reactivity in lifecycle > state changes in cleanup do not trigger rerender 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
@@ -386,13 +333,11 @@ exports[`reactivity in lifecycle > state changes in cleanup do not trigger reren
 `;
 
 exports[`reactivity in lifecycle > state changes in cleanup do not trigger rerender 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val)), (b, ctx) => b.set(1, (ctx['this'].read()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/><block-text-1/></span>\`);
-  
+  const block1 = createBlock(["span",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -402,11 +347,9 @@ exports[`reactivity in lifecycle > state changes in cleanup do not trigger reren
 `;
 
 exports[`reading reactive state in setup should work as expected 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`B\`, () => ({}));
     return c1;
@@ -415,11 +358,9 @@ exports[`reading reactive state in setup should work as expected 1`] = `
 `;
 
 exports[`reading reactive state in setup should work as expected 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].c()));
     return c1;

@@ -1,13 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-component > can switch between dynamic components without the need for a t-key 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { dynamicComponent } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { dynamicComponent, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].constructor.components[ctx['this'].state.child]), () => ({}));
@@ -18,12 +15,10 @@ exports[`t-component > can switch between dynamic components without the need fo
 `;
 
 exports[`t-component > can switch between dynamic components without the need for a t-key 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>child a</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["child a"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -32,12 +27,10 @@ exports[`t-component > can switch between dynamic components without the need fo
 `;
 
 exports[`t-component > can switch between dynamic components without the need for a t-key 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>child b</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["child b"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -46,11 +39,9 @@ exports[`t-component > can switch between dynamic components without the need fo
 `;
 
 exports[`t-component > can use dynamic components (the class) if given (with different root tagname) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, dynamicComponent } = helpers;
-  
+  const { keyed, dynamicComponent } = helpers;
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['this'].state.child), () => {
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].myComponent), () => ({}));
@@ -62,12 +53,10 @@ exports[`t-component > can use dynamic components (the class) if given (with dif
 `;
 
 exports[`t-component > can use dynamic components (the class) if given (with different root tagname) 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>child a</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["child a"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -76,12 +65,10 @@ exports[`t-component > can use dynamic components (the class) if given (with dif
 `;
 
 exports[`t-component > can use dynamic components (the class) if given (with different root tagname) 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>child b</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["child b"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -90,11 +77,9 @@ exports[`t-component > can use dynamic components (the class) if given (with dif
 `;
 
 exports[`t-component > can use dynamic components (the class) if given 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, dynamicComponent } = helpers;
-  
+  const { keyed, dynamicComponent } = helpers;
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['this'].state.child), () => {
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].myComponent), () => ({}));
@@ -106,12 +91,10 @@ exports[`t-component > can use dynamic components (the class) if given 1`] = `
 `;
 
 exports[`t-component > can use dynamic components (the class) if given 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>child a</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["child a"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -120,12 +103,10 @@ exports[`t-component > can use dynamic components (the class) if given 2`] = `
 `;
 
 exports[`t-component > can use dynamic components (the class) if given 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>child b</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["child b"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -134,13 +115,10 @@ exports[`t-component > can use dynamic components (the class) if given 3`] = `
 `;
 
 exports[`t-component > modifying a sub widget 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { dynamicComponent } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { dynamicComponent, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].Counter), () => ({}));
@@ -151,14 +129,12 @@ exports[`t-component > modifying a sub widget 1`] = `
 `;
 
 exports[`t-component > modifying a sub widget 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><button block-handler-1="click">Inc</button></div>\`);
-  
+  const block1 = createBlock(["div",null,["",["button",null,["Inc"]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [hdlr_fn1, ctx]);
@@ -169,11 +145,9 @@ exports[`t-component > modifying a sub widget 2`] = `
 `;
 
 exports[`t-component > switching dynamic component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { dynamicComponent } = helpers;
-  
+  const { dynamicComponent } = helpers;
   return function template(ctx, node) {
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].Child()), () => ({}));
     return c1;
@@ -182,12 +156,10 @@ exports[`t-component > switching dynamic component 1`] = `
 `;
 
 exports[`t-component > switching dynamic component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>child a</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["child a"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -196,11 +168,9 @@ exports[`t-component > switching dynamic component 2`] = `
 `;
 
 exports[`t-component > switching dynamic component 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`child b\`);
     return c1;
@@ -209,11 +179,9 @@ exports[`t-component > switching dynamic component 4`] = `
 `;
 
 exports[`t-component > t-component works in simple case 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { dynamicComponent } = helpers;
-  
+  const { dynamicComponent } = helpers;
   return function template(ctx, node) {
     const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].Child), () => ({}));
     return c1;
@@ -222,12 +190,10 @@ exports[`t-component > t-component works in simple case 1`] = `
 `;
 
 exports[`t-component > t-component works in simple case 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>child</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["child"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;

@@ -1,33 +1,31 @@
 import { OwlError } from "@odoo/owl-core";
-import { compile, CustomDirectives, Template, TemplateFunction } from "@odoo/owl-compiler";
-import { createBlock } from "./blockdom";
-import { helpers } from "./rendering/template_helpers";
+import type { CustomDirectives, Template } from "@odoo/owl-compiler";
 
-const bdom = { createBlock };
+type RawTemplate = string | Element | Template;
+type References = Record<string, Template>;
 
 export interface TemplateSetConfig {
   dev?: boolean;
   translatableAttributes?: string[];
   translateFn?: (s: string, translationCtx: string) => string;
-  templates?: string | Document | Record<string, string | TemplateFunction>;
-  getTemplate?: (s: string) => Element | Function | string | void;
+  templates?: string | Document | Record<string, string | Template>;
+  getTemplate?: (s: string) => RawTemplate | void;
   customDirectives?: CustomDirectives;
   globalValues?: object;
 }
 
 export class TemplateSet {
-  static registerTemplate(name: string, fn: TemplateFunction) {
+  static registerTemplate(name: string, fn: Template) {
     globalTemplates[name] = fn;
   }
   dev: boolean;
   rawTemplates: typeof globalTemplates = Object.create(globalTemplates);
-  templates: { [name: string]: Template } = {};
-  getRawTemplate?: (s: string) => Element | Function | string | void;
+  templates: Record<string, Template> = Object.create(null);
+  getRawTemplate?: (s: string) => RawTemplate | void;
   translateFn?: (s: string, translationCtx: string) => string;
   translatableAttributes?: string[];
   customDirectives: CustomDirectives;
-  runtimeUtils: object;
-  hasGlobalValues: boolean;
+  globalValues: object;
 
   constructor(config: TemplateSetConfig = {}) {
     this.dev = config.dev || false;
@@ -44,11 +42,10 @@ export class TemplateSet {
     }
     this.getRawTemplate = config.getTemplate;
     this.customDirectives = config.customDirectives || {};
-    this.runtimeUtils = { ...helpers, __globals__: config.globalValues || {} };
-    this.hasGlobalValues = Boolean(config.globalValues && Object.keys(config.globalValues).length);
+    this.globalValues = config.globalValues || {};
   }
 
-  addTemplate(name: string, template: string | Element | TemplateFunction) {
+  addTemplate(name: string, template: RawTemplate) {
     if (name in this.rawTemplates) {
       // this check can be expensive, just silently ignore double definitions outside dev mode
       if (!this.dev) {
@@ -75,29 +72,19 @@ export class TemplateSet {
     }
   }
 
-  getTemplate(name: string, componentName?: string): Template {
-    const cacheKey = name;
-    if (!(cacheKey in this.templates)) {
-      const rawTemplate = this.getRawTemplate?.(name) || this.rawTemplates[name];
-      if (rawTemplate === undefined) {
-        const extraInfo = componentName ? ` (for component "${componentName}")` : "";
-        throw new OwlError(`Missing template: "${name}"${extraInfo}`);
-      }
-      const isFn = typeof rawTemplate === "function" && !(rawTemplate instanceof Element);
-      const templateFn = isFn ? rawTemplate : this._compileTemplate(name, rawTemplate);
-      // first add a function to lazily get the template, in case there is a
-      // recursive call to the template name
-      const templates = this.templates;
-      this.templates[cacheKey] = function (context, parent) {
-        return templates[cacheKey].call(this, context, parent);
-      };
-      const template = templateFn(this, bdom, this.runtimeUtils);
-      this.templates[cacheKey] = template;
+  getTemplate(name: string | Template, componentName?: string): Template {
+    if (typeof name === "function") return name;
+    if (this.templates[name]) return this.templates[name];
+    const raw = this.getRawTemplate?.(name) || this.rawTemplates[name];
+    if (raw === undefined) {
+      const extraInfo = componentName ? ` (for component "${componentName}")` : "";
+      throw new OwlError(`Missing template: "${name}"${extraInfo}`);
     }
-    return this.templates[cacheKey];
+    return (this.templates[name] =
+      typeof raw === "function" ? raw : this._compileTemplate(name, raw));
   }
 
-  private _compileTemplate(name: string, template: string | Element): ReturnType<typeof compile> {
+  _compileTemplate(name: string, template: string | Element, refs?: References): Template {
     throw new OwlError(`Unable to compile a template. Please use owl full build instead`);
   }
 
@@ -111,22 +98,40 @@ export class TemplateSet {
 // -----------------------------------------------------------------------------
 //  xml tag helper
 // -----------------------------------------------------------------------------
-export const globalTemplates: { [key: string]: string | Element | TemplateFunction } = {};
+export const globalTemplates: Record<string, RawTemplate> = Object.create(null);
 
-export function xml(...args: Parameters<typeof String.raw>) {
-  const name = `__template__${xml.nextId++}`;
-  const value = String.raw(...args);
-  globalTemplates[name] = value;
-  return name;
+// Inline templates are ordinary render functions. Compilation depends on the
+// app's translations and custom directives, so share it only within one app.
+export function xml(strings: Parameters<typeof String.raw>[0], ...values: any[]) {
+  let refs: References | undefined;
+  for (let i = 0; i < values.length; i++) {
+    if (typeof values[i] === "function") {
+      // Keep interpolated t-call targets local to this template.
+      const key = `__inline__${i}`;
+      (refs ??= Object.create(null))[key] = values[i];
+      values[i] = key;
+    }
+  }
+  const source = String.raw(strings, ...values);
+  let compiled: WeakMap<TemplateSet, Template> | undefined;
+  function template(this: any, ctx: any, node: any) {
+    const app: TemplateSet = node.app;
+    let render = compiled?.get(app);
+    if (!render) {
+      render = app._compileTemplate("", source, refs);
+      (compiled ??= new WeakMap()).set(app, render);
+    }
+    return render.call(this, ctx, node);
+  }
+  template.isTemplate = true as const;
+  return template;
 }
-
-xml.nextId = 1;
 
 function areTemplatesEqual(t1: any, t2: any): boolean {
   if (t1 === t2) {
     return true;
   }
-  if ((typeof t1 === "function") !== (typeof t2 === "function")) {
+  if (typeof t1 === "function" || typeof t2 === "function") {
     return false;
   }
   const s1 = t1 instanceof Element ? t1.outerHTML : String(t1);

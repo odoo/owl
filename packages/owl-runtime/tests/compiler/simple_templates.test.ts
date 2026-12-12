@@ -172,23 +172,22 @@ describe("simple templates, mostly static", () => {
   });
 
   test("compiled template function is named after template name", () => {
-    const fn = compile("<div>hello</div>", { name: "MyComponent", hasGlobalValues: false });
+    const fn = compile("<div>hello</div>", { name: "MyComponent" });
     expect(fn.toString()).toContain("function template_MyComponent(");
   });
 
   test("compiled template function name replaces special characters with underscores", () => {
-    const fn = compile("<div>hello</div>", { name: "app.MyComponent", hasGlobalValues: false });
+    const fn = compile("<div>hello</div>", { name: "app.MyComponent" });
     expect(fn.toString()).toContain("function template_app_MyComponent(");
 
     const fn2 = compile("<div>hello</div>", {
       name: "o-spreadsheet-grid",
-      hasGlobalValues: false,
     });
     expect(fn2.toString()).toContain("function template_o_spreadsheet_grid(");
   });
 
   test("compiled template function uses name directly for anonymous templates", () => {
-    const fn = compile("<div>hello</div>", { name: "__template__1", hasGlobalValues: false });
+    const fn = compile("<div>hello</div>", { name: "__template__1" });
     expect(fn.toString()).toContain("function __template__1(");
   });
 });

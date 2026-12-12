@@ -1,16 +1,13 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`app > a second update scheduled during a flush reaches the DOM 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { multi } = helpers;
+  const { multi, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
   const texts2 = [(b, ctx) => b.set(0, (ctx['this'].state.b))];
-  
-  let block1 = createBlock(\`<b><block-text-0/></b>\`);
-  let block2 = createBlock(\`<i><block-text-0/></i>\`);
-  
+  const block1 = createBlock(["b",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const block2 = createBlock(["i",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -23,15 +20,13 @@ exports[`app > a second update scheduled during a flush reaches the DOM 1`] = `
 `;
 
 exports[`app > can add functions to the bdom 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { __globals__ } = helpers;
-  const hdlr_fn1 = (ctx)=>__globals__.plop('click');
-  
-  let block1 = createBlock(\`<div class="my-div" block-handler-0="click"/>\`);
-  
+  const { eventSetters, createBlock } = helpers;
+  const block1 = createBlock(["div",["class","my-div"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
   return function template(ctx, node) {
+    const __globals__ = node.app.globalValues;
+  const hdlr_fn1 = (ctx)=>__globals__.plop('click');
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
     return b1;
@@ -40,13 +35,11 @@ exports[`app > can add functions to the bdom 1`] = `
 `;
 
 exports[`app > can configure an app with props 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -56,12 +49,10 @@ exports[`app > can configure an app with props 1`] = `
 `;
 
 exports[`app > can load templates from an object name-string 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div class="hello">hello</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["class","hello"],["hello"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -70,12 +61,10 @@ exports[`app > can load templates from an object name-string 1`] = `
 `;
 
 exports[`app > can mix string and precompiled templates in the templates config 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div class="from-string">hi</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["class","from-string"],["hi"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -84,12 +73,10 @@ exports[`app > can mix string and precompiled templates in the templates config 
 `;
 
 exports[`app > can mount app in an iframe 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div class="my-div"/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["class","my-div"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -98,11 +85,9 @@ exports[`app > can mount app in an iframe 1`] = `
 `;
 
 exports[`app > destroy aborts a pending child and drops its queued updates 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, component, toggle, makeSlots, multi } = helpers;
-  
+  const { text, component, toggle, makeSlots, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`A\`);
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
@@ -120,13 +105,11 @@ exports[`app > destroy aborts a pending child and drops its queued updates 1`] =
 `;
 
 exports[`app > destroy aborts a pending child and drops its queued updates 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  
-  let block1 = createBlock(\`<b><block-text-0/></b>\`);
-  
+  const block1 = createBlock(["b",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -136,12 +119,10 @@ exports[`app > destroy aborts a pending child and drops its queued updates 2`] =
 `;
 
 exports[`app > destroy remove the widget from the DOM 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -150,12 +131,10 @@ exports[`app > destroy remove the widget from the DOM 1`] = `
 `;
 
 exports[`app > destroying an app does not mount pending roots 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>A</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["A"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -164,12 +143,10 @@ exports[`app > destroying an app does not mount pending roots 1`] = `
 `;
 
 exports[`app > destroying an app does not mount pending roots 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>B</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["B"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -178,12 +155,10 @@ exports[`app > destroying an app does not mount pending roots 2`] = `
 `;
 
 exports[`app > destroying one root does not mount another pending root 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>A</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["A"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -192,12 +167,10 @@ exports[`app > destroying one root does not mount another pending root 1`] = `
 `;
 
 exports[`app > destroying one root does not mount another pending root 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>B</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["B"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -206,26 +179,10 @@ exports[`app > destroying one root does not mount another pending root 2`] = `
 `;
 
 exports[`useApp > destroy remove the widget from the DOM 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`useApp > destroying app does not crash if root component crashed in setup 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;

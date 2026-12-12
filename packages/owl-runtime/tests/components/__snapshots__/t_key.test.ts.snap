@@ -1,13 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-key > t-foreach with t-key switch component position 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component, list } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
+  const { keyed, component, list, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c3 = list(() => (ctx['this'].clist()), ctx, \`c\`, (ctx1) => (ctx1['c']), 15, (ctx1) => {
@@ -24,13 +21,11 @@ exports[`t-key > t-foreach with t-key switch component position 1`] = `
 `;
 
 exports[`t-key > t-foreach with t-key switch component position 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -40,14 +35,11 @@ exports[`t-key > t-foreach with t-key switch component position 2`] = `
 `;
 
 exports[`t-key > t-key change on a component rendering an empty list 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component, multi } = helpers;
-  
-  let block1 = createBlock(\`<button>b</button>\`);
-  let block2 = createBlock(\`<span>end</span>\`);
-  
+  const { keyed, component, multi, createBlock } = helpers;
+  const block1 = createBlock(["button",null,["b"]]);
+  const block2 = createBlock(["span",null,["end"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = keyed(() => (ctx['this'].key()), () => {
@@ -62,11 +54,9 @@ exports[`t-key > t-key change on a component rendering an empty list 1`] = `
 `;
 
 exports[`t-key > t-key change on a component rendering an empty list 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, list } = helpers;
-  
+  const { out, list } = helpers;
   return function template(ctx, node) {
     const c2 = list(() => (ctx['this'].props.items), ctx, \`item\`, (ctx1) => (ctx1['item_index']), 11, (ctx1) => {
     const c1 = out(() => (ctx1['item']));
@@ -78,11 +68,9 @@ exports[`t-key > t-key change on a component rendering an empty list 2`] = `
 `;
 
 exports[`t-key > t-key on Component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component } = helpers;
-  
+  const { keyed, component } = helpers;
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['this'].key()), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key()}));
@@ -94,13 +82,11 @@ exports[`t-key > t-key on Component 1`] = `
 `;
 
 exports[`t-key > t-key on Component 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -110,13 +96,10 @@ exports[`t-key > t-key on Component 2`] = `
 `;
 
 exports[`t-key > t-key on Component as a function 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
+  const { keyed, component, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = keyed(() => (ctx['this'].key), () => {
@@ -130,13 +113,11 @@ exports[`t-key > t-key on Component as a function 1`] = `
 `;
 
 exports[`t-key > t-key on Component as a function 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -146,13 +127,10 @@ exports[`t-key > t-key on Component as a function 2`] = `
 `;
 
 exports[`t-key > t-key on multiple Components 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
-  
+  const { keyed, component, createBlock } = helpers;
+  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = keyed(() => (ctx['this'].key1()), () => {
@@ -171,13 +149,11 @@ exports[`t-key > t-key on multiple Components 1`] = `
 `;
 
 exports[`t-key > t-key on multiple Components 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -187,20 +163,17 @@ exports[`t-key > t-key on multiple Components 2`] = `
 `;
 
 exports[`t-key > t-key on multiple Components with t-call 1 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callCtx, callTemplate } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
-  
+  const { callCtx, callTemplate, createBlock } = helpers;
+  const block1 = createBlock(["span",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = callCtx(ctx, {key: () => (ctx['this'].key1())}, null);
-    const c1 = callTemplate(\`calledTemplate\`, this, app, ctx1, node);
+    const c1 = callTemplate("calledTemplate", this, ctx1, node);
     b1.insert(0, c1);
     const ctx2 = callCtx(ctx, {key: () => (ctx['this'].key2())}, null);
-    const c2 = callTemplate(\`calledTemplate\`, this, app, ctx2, node);
+    const c2 = callTemplate("calledTemplate", this, ctx2, node);
     b1.insert(1, c2);
     return b1;
   }
@@ -208,11 +181,9 @@ exports[`t-key > t-key on multiple Components with t-call 1 1`] = `
 `;
 
 exports[`t-key > t-key on multiple Components with t-call 1 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component } = helpers;
-  
+  const { keyed, component } = helpers;
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['key']), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['key']}));
@@ -224,13 +195,11 @@ exports[`t-key > t-key on multiple Components with t-call 1 2`] = `
 `;
 
 exports[`t-key > t-key on multiple Components with t-call 1 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -240,17 +209,14 @@ exports[`t-key > t-key on multiple Components with t-call 1 3`] = `
 `;
 
 exports[`t-key > t-key on multiple Components with t-call 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callCtx, callTemplate } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
+  const { callCtx, callTemplate, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = callCtx(ctx, {'key1': () => (ctx['this'].key1()), 'key2': () => (ctx['this'].key2())}, null);
-    const c1 = callTemplate(\`calledTemplate\`, this, app, ctx1, node);
+    const c1 = callTemplate("calledTemplate", this, ctx1, node);
     b1.insert(0, c1);
     return b1;
   }
@@ -258,11 +224,9 @@ exports[`t-key > t-key on multiple Components with t-call 2 1`] = `
 `;
 
 exports[`t-key > t-key on multiple Components with t-call 2 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { keyed, component, multi } = helpers;
-  
+  const { keyed, component, multi } = helpers;
   return function template(ctx, node) {
     const c2 = keyed(() => (ctx['key1']), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['key1']}));
@@ -279,13 +243,11 @@ exports[`t-key > t-key on multiple Components with t-call 2 2`] = `
 `;
 
 exports[`t-key > t-key on multiple Components with t-call 2 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);

@@ -1,3 +1,4 @@
+import * as helpers from "../../src/internal";
 import { compile } from "@odoo/owl-compiler";
 import { App, computed, Loading, getAbortSignal, proxy, useProps, xml } from "../../src";
 import { useApp } from "../../src/hooks";
@@ -217,10 +218,10 @@ describe("app", () => {
 
   test("can load precompiled templates from an object name-fn", async () => {
     // simulates the output of the `compile_templates` script, which produces
-    // a `Record<string, TemplateFunction>` to be passed to the `App` config.
+    // a `Record<string, Template>` to be passed to the `App` config.
     const templates = {
-      hello: compile(`<div class="hello">hello</div>`),
-      world: compile(`<div>world</div>`),
+      hello: compile(`<div class="hello">hello</div>`)(helpers),
+      world: compile(`<div>world</div>`)(helpers),
     };
     class SomeComponent {
       static template = "hello";
@@ -235,7 +236,7 @@ describe("app", () => {
   test("can mix string and precompiled templates in the templates config", async () => {
     const templates = {
       stringTpl: `<div class="from-string">hi</div>`,
-      fnTpl: compile(`<div class="from-fn">hello</div>`),
+      fnTpl: compile(`<div class="from-fn">hello</div>`)(helpers),
     };
     class FromString {
       static template = "stringTpl";

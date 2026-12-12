@@ -1,6 +1,6 @@
-import { mount, createBlock, config } from "../../src/blockdom";
+import { mount, config } from "../../src/blockdom";
 import { multi } from "../../src/rendering/content";
-import { makeTestFixture } from "./helpers";
+import { createBlock, makeTestFixture } from "./helpers";
 
 //------------------------------------------------------------------------------
 // Setup and helpers

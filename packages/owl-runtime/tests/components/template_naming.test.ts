@@ -36,14 +36,15 @@ describe("template naming", () => {
     app.destroy();
   });
 
-  test("component with inline xml template uses its generated name", async () => {
+  test("inline xml returns the template function itself", async () => {
     class MyWidget {
       static template = xml`<div>hello</div>`;
     }
     const app = new App();
     app.createRoot(MyWidget);
     const templateFn = app.getTemplate(MyWidget.template);
-    expect(templateFn.name).toBe(MyWidget.template);
+    expect(typeof templateFn).toBe("function");
+    expect(templateFn).toBe(MyWidget.template);
     app.destroy();
   });
 });

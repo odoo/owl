@@ -2,7 +2,6 @@ import * as esbuild from "esbuild";
 import { execSync } from "child_process";
 import { mkdirSync } from "fs";
 
-const ES_FILENAME = "dist/owl-runtime.es.js";
 const CJS_FILENAME = "dist/owl-runtime.cjs.js";
 
 function getGitHash() {
@@ -27,7 +26,14 @@ async function buildBundle() {
     external: ["@odoo/owl-core", "@odoo/owl-blockdom", "@odoo/owl-compiler"],
   };
   await Promise.all([
-    esbuild.build({ ...common, outfile: ES_FILENAME, format: "esm" }),
+    // Both entries must share the same scopes, event handlers and DOM owners.
+    esbuild.build({
+      ...common,
+      entryPoints: { "owl-runtime.es": "src/index.ts", internal: "src/internal.ts" },
+      splitting: true,
+      outdir: "dist",
+      format: "esm",
+    }),
     esbuild.build({ ...common, outfile: CJS_FILENAME, format: "cjs" }),
   ]);
 }

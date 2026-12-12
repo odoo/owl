@@ -1,14 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-custom > can use t-custom directive on a node 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler } = helpers;
+  const { callHandler, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].click, ctx, ev);
-  
-  let block1 = createBlock(\`<div class="my-div" block-handler-0="click"/>\`);
-  
+  const block1 = createBlock(["div",["class","my-div"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -18,14 +15,11 @@ exports[`t-custom > can use t-custom directive on a node 1`] = `
 `;
 
 exports[`t-custom > can use t-custom directive with modifiers on a node 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler } = helpers;
+  const { callHandler, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].click, ctx, ev);
-  
-  let block1 = createBlock(\`<div class="my-div" block-handler-0="click"/>\`);
-  
+  const block1 = createBlock(["div",["class","my-div"]], 1, (el, r) => { r[0] = el; }, [[0, ...eventSetters("click")]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);

@@ -4,11 +4,11 @@ import { config } from "./blockdom";
 import { mainEventHandler } from "./event_handling";
 export { Resource, Registry } from "@odoo/owl-core";
 
-config.shouldNormalizeDom = false;
 config.mainEventHandler = mainEventHandler;
 
 export { App, mount } from "./app";
 export { xml, TemplateSet, globalTemplates } from "./template_set";
+export type { Template } from "@odoo/owl-compiler";
 export type { TemplateSetConfig } from "./template_set";
 export type { ComponentConstructor } from "./component";
 export { Loading } from "./loading";

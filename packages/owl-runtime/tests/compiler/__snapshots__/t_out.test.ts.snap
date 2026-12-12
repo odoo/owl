@@ -1,13 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-esc is deprecated > should warn 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -17,13 +15,11 @@ exports[`t-esc is deprecated > should warn 1`] = `
 `;
 
 exports[`t-esc is deprecated > t-out is actually called in t-esc's place 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -33,15 +29,12 @@ exports[`t-esc is deprecated > t-out is actually called in t-esc's place 1`] = `
 `;
 
 exports[`t-out > a single output can alternate between a template body and markup 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { lazy, tset } = helpers;
+  const { lazy, tset, createBlock } = helpers;
   const texts1 = [(b, ctx1) => b.set(0, (ctx1['show']()?ctx1['body']:ctx1['html']))];
-  
-  let block1 = createBlock(\`<div><span><block-text-0/></span></div>\`);
-  let block2 = createBlock(\`<ol>set</ol>\`);
-  
+  const block1 = createBlock(["div",null,[["span",null,[""]]]], 1, (el, r) => { r[0] = el.firstChild.firstChild; }, [[0]]);
+  const block2 = createBlock(["ol",null,["set"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const lazy1 = lazy(() => {
@@ -56,15 +49,12 @@ exports[`t-out > a single output can alternate between a template body and marku
 `;
 
 exports[`t-out > a template body can insert a block inside an element 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { lazy, tset } = helpers;
+  const { lazy, tset, createBlock } = helpers;
   const texts1 = [(b, ctx1) => b.set(0, (ctx1['body']))];
-  
-  let block1 = createBlock(\`<div>block</div>\`);
-  let block2 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["div",null,["block"]]);
+  const block2 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const lazy1 = lazy(() => {
     const b1 = block1();
@@ -79,13 +69,11 @@ exports[`t-out > a template body can insert a block inside an element 1`] = `
 `;
 
 exports[`t-out > literal 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, ('ok'))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -95,11 +83,9 @@ exports[`t-out > literal 1`] = `
 `;
 
 exports[`t-out > literal, no outside html element 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => ('ok'));
     return c1;
@@ -108,21 +94,18 @@ exports[`t-out > literal, no outside html element 1`] = `
 `;
 
 exports[`t-out > multiple calls to t-out 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callCtx, callTemplate } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<span>coucou</span>\`);
-  
+  const { callCtx, callTemplate, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["span",null,["coucou"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = callCtx(ctx, {}, () => {
     const b2 = block2();
     return b2;
   });
-    const c1 = callTemplate(\`sub\`, this, app, ctx1, node);
+    const c1 = callTemplate("sub", this, ctx1, node);
     b1.insert(0, c1);
     return b1;
   }
@@ -130,13 +113,10 @@ exports[`t-out > multiple calls to t-out 1`] = `
 `;
 
 exports[`t-out > multiple calls to t-out 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callZero } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><div>Greeter</div><block-child-1/></div>\`);
-  
+  const { callZero, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",["div",null,["Greeter"]],""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling.nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callZero(ctx);
@@ -149,13 +129,11 @@ exports[`t-out > multiple calls to t-out 2`] = `
 `;
 
 exports[`t-out > not escaping 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -165,13 +143,11 @@ exports[`t-out > not escaping 1`] = `
 `;
 
 exports[`t-out > number literal 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (1))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -181,13 +157,11 @@ exports[`t-out > number literal 1`] = `
 `;
 
 exports[`t-out > switch between escaped text and markup without replacing siblings 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['value']()))];
-  
-  let block1 = createBlock(\`<span>before<block-text-0/><i>after</i></span>\`);
-  
+  const block1 = createBlock(["span",null,["before","",["i",null,["after"]]]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -197,21 +171,18 @@ exports[`t-out > switch between escaped text and markup without replacing siblin
 `;
 
 exports[`t-out > t-out 0 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callCtx, callTemplate } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div>zero</div>\`);
-  
+  const { callCtx, callTemplate, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div",null,["zero"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = callCtx(ctx, {}, () => {
     const b2 = block2();
     return b2;
   });
-    const c1 = callTemplate(\`_basic-callee\`, this, app, ctx1, node);
+    const c1 = callTemplate("_basic-callee", this, ctx1, node);
     b1.insert(0, c1);
     return b1;
   }
@@ -219,13 +190,10 @@ exports[`t-out > t-out 0 1`] = `
 `;
 
 exports[`t-out > t-out 0 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callZero } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { callZero, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callZero(ctx);
@@ -236,13 +204,11 @@ exports[`t-out > t-out 0 2`] = `
 `;
 
 exports[`t-out > t-out and another sibling node 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<span><span>hello</span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[["span",null,["hello"]],""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -252,15 +218,12 @@ exports[`t-out > t-out and another sibling node 1`] = `
 `;
 
 exports[`t-out > t-out bdom 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { lazy, tset } = helpers;
+  const { lazy, tset, createBlock } = helpers;
   const texts1 = [(b, ctx1) => b.set(0, (ctx1['var']))];
-  
-  let block1 = createBlock(\`<div><span><block-text-0/></span></div>\`);
-  let block2 = createBlock(\`<ol>set</ol>\`);
-  
+  const block1 = createBlock(["div",null,[["span",null,[""]]]], 1, (el, r) => { r[0] = el.firstChild.firstChild; }, [[0]]);
+  const block2 = createBlock(["ol",null,["set"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const lazy1 = lazy(() => {
@@ -275,13 +238,11 @@ exports[`t-out > t-out bdom 1`] = `
 `;
 
 exports[`t-out > t-out escaped 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -291,13 +252,11 @@ exports[`t-out > t-out escaped 1`] = `
 `;
 
 exports[`t-out > t-out markedup 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -307,13 +266,10 @@ exports[`t-out > t-out markedup 1`] = `
 `;
 
 exports[`t-out > t-out on a node with a body, as a default 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, text } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
+  const { out, text, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = out(() => (ctx['var']), () => {
@@ -327,14 +283,11 @@ exports[`t-out > t-out on a node with a body, as a default 1`] = `
 `;
 
 exports[`t-out > t-out on a node with a dom node in body, as a default 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  let block2 = createBlock(\`<div>nope</div>\`);
-  
+  const { out, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block2 = createBlock(["div",null,["nope"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = out(() => (ctx['var']), () => {
@@ -348,11 +301,9 @@ exports[`t-out > t-out on a node with a dom node in body, as a default 1`] = `
 `;
 
 exports[`t-out > t-out with a <t/> in body 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['var']));
     return c1;
@@ -361,13 +312,11 @@ exports[`t-out > t-out with a <t/> in body 1`] = `
 `;
 
 exports[`t-out > t-out with arbitrary object 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -377,13 +326,11 @@ exports[`t-out > t-out with arbitrary object 1`] = `
 `;
 
 exports[`t-out > t-out with arbitrary object 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -393,13 +340,11 @@ exports[`t-out > t-out with arbitrary object 2 1`] = `
 `;
 
 exports[`t-out > t-out with comment 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -409,11 +354,9 @@ exports[`t-out > t-out with comment 1`] = `
 `;
 
 exports[`t-out > t-out with just a t-set t-value in body 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['var']));
     return c1;
@@ -422,11 +365,9 @@ exports[`t-out > t-out with just a t-set t-value in body 1`] = `
 `;
 
 exports[`t-out > t-out with the 0 number 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['var']));
     return c1;
@@ -435,13 +376,11 @@ exports[`t-out > t-out with the 0 number 1`] = `
 `;
 
 exports[`t-out > t-out with the 0 number, in a p 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<p><block-text-0/></p>\`);
-  
+  const block1 = createBlock(["p",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -451,11 +390,9 @@ exports[`t-out > t-out with the 0 number, in a p 1`] = `
 `;
 
 exports[`t-out > top level t-out with null 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['var']));
     return c1;
@@ -464,11 +401,9 @@ exports[`t-out > top level t-out with null 1`] = `
 `;
 
 exports[`t-out > top level t-out with undefined 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['var']));
     return c1;
@@ -477,13 +412,11 @@ exports[`t-out > top level t-out with undefined 1`] = `
 `;
 
 exports[`t-out > variable 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -493,13 +426,11 @@ exports[`t-out > variable 1`] = `
 `;
 
 exports[`t-out > with a String class 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -509,13 +440,11 @@ exports[`t-out > with a String class 1`] = `
 `;
 
 exports[`t-out > with an extended String class 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['var']))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);

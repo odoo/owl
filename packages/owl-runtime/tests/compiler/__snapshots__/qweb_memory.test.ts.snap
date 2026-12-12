@@ -1,13 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`memory > t-foreach does not leak stuff in global scope 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, list } = helpers;
-  
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  
+  const { out, list, createBlock } = helpers;
+  const block1 = createBlock(["p"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = list(() => ([3,2,1]), ctx, \`item\`, (ctx1) => (ctx1['item_index']), 11, (ctx1) => {

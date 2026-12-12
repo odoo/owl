@@ -12,6 +12,7 @@
       "require": "./dist/owl-runtime.cjs.js",
       "default": "./dist/owl-runtime.es.js"
     },
+    "./internal": "./dist/internal.js",
     "./package.json": "./package.json"
   },
   "type": "module",

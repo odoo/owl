@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`t-call-slot > compile t-props correctly multiple time 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callSlot } = helpers;
-  
+  const { callSlot } = helpers;
   return function template(ctx, node) {
     const c1 = callSlot(ctx, node, 'default', null, () => ({a:1}), null);
     return c1;

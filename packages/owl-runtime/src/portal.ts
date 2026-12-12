@@ -9,14 +9,12 @@ import {
   disposeTree,
   mountBranch,
   renderEffect,
+  text,
 } from "./rendering/content";
 import { defaultSlot } from "./rendering/template_helpers";
-import { xml } from "./template_set";
 import { types as t } from "./types";
 
 export type PortalTarget = string | HTMLElement | Signal<HTMLElement | null> | null | undefined;
-
-const template = xml``;
 
 /**
  * Renders its default slot in another element. The slot content belongs to
@@ -24,7 +22,7 @@ const template = xml``;
  * the portal's parents), it is only inserted elsewhere.
  */
 export class Portal {
-  static template = template;
+  static template = () => text("");
 
   props = useProps({
     slots: t.object(["default"]),

@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Reactivity: proxy > a child's new props select the live record before its next read 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({id: ctx['this'].context.key}));
     return c1;
@@ -14,13 +12,11 @@ exports[`Reactivity: proxy > a child's new props select the live record before i
 `;
 
 exports[`Reactivity: proxy > a child's new props select the live record before its next read 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -30,13 +26,10 @@ exports[`Reactivity: proxy > a child's new props select the live record before i
 `;
 
 exports[`Reactivity: proxy > destroyed component before being mounted is inactive 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle, makeSlots } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, toggle, makeSlots, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
@@ -54,13 +47,11 @@ exports[`Reactivity: proxy > destroyed component before being mounted is inactiv
 `;
 
 exports[`Reactivity: proxy > destroyed component before being mounted is inactive 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -70,13 +61,10 @@ exports[`Reactivity: proxy > destroyed component before being mounted is inactiv
 `;
 
 exports[`Reactivity: proxy > destroyed component is inactive 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
@@ -90,13 +78,11 @@ exports[`Reactivity: proxy > destroyed component is inactive 1`] = `
 `;
 
 exports[`Reactivity: proxy > destroyed component is inactive 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].contextObj.a))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -106,13 +92,11 @@ exports[`Reactivity: proxy > destroyed component is inactive 2`] = `
 `;
 
 exports[`Reactivity: proxy > one components can subscribe twice to same context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read())), (b, ctx) => b.set(1, (ctx['this'].contextObj2.b))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><block-text-1/></div>\`);
-  
+  const block1 = createBlock(["div",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -122,14 +106,11 @@ exports[`Reactivity: proxy > one components can subscribe twice to same context 
 `;
 
 exports[`Reactivity: proxy > parent and children subscribed to same context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
+  const { component, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[2]], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -141,13 +122,11 @@ exports[`Reactivity: proxy > parent and children subscribed to same context 1`] 
 `;
 
 exports[`Reactivity: proxy > parent and children subscribed to same context 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -157,13 +136,10 @@ exports[`Reactivity: proxy > parent and children subscribed to same context 2`] 
 `;
 
 exports[`Reactivity: proxy > several nodes on different level use same context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`L2A\`, () => ({}));
@@ -176,14 +152,11 @@ exports[`Reactivity: proxy > several nodes on different level use same context 1
 `;
 
 exports[`Reactivity: proxy > several nodes on different level use same context 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
+  const { component, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read(ctx['this'].contextObj.a)))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><block-child-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [[1]], [[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -195,13 +168,11 @@ exports[`Reactivity: proxy > several nodes on different level use same context 2
 `;
 
 exports[`Reactivity: proxy > several nodes on different level use same context 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read(ctx['this'].contextObj.a))), (b, ctx) => b.set(1, (ctx['this'].read(ctx['this'].contextObj.b)))];
-  
-  let block1 = createBlock(\`<div><block-text-0/> <block-text-1/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""," ",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling.nextSibling; }, [[0], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -211,13 +182,11 @@ exports[`Reactivity: proxy > several nodes on different level use same context 3
 `;
 
 exports[`Reactivity: proxy > several nodes on different level use same context 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read(ctx['this'].contextObj.b)))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -227,13 +196,10 @@ exports[`Reactivity: proxy > several nodes on different level use same context 4
 `;
 
 exports[`Reactivity: proxy > two components are updated in parallel 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -246,13 +212,11 @@ exports[`Reactivity: proxy > two components are updated in parallel 1`] = `
 `;
 
 exports[`Reactivity: proxy > two components are updated in parallel 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].contextObj.value))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -262,13 +226,10 @@ exports[`Reactivity: proxy > two components are updated in parallel 2`] = `
 `;
 
 exports[`Reactivity: proxy > two components can subscribe to same context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -281,13 +242,11 @@ exports[`Reactivity: proxy > two components can subscribe to same context 1`] = 
 `;
 
 exports[`Reactivity: proxy > two components can subscribe to same context 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].contextObj.value))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -297,13 +256,10 @@ exports[`Reactivity: proxy > two components can subscribe to same context 2`] = 
 `;
 
 exports[`Reactivity: proxy > two independent components on different levels are updated in parallel 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -316,13 +272,11 @@ exports[`Reactivity: proxy > two independent components on different levels are 
 `;
 
 exports[`Reactivity: proxy > two independent components on different levels are updated in parallel 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].contextObj.value))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -332,13 +286,10 @@ exports[`Reactivity: proxy > two independent components on different levels are 
 `;
 
 exports[`Reactivity: proxy > two independent components on different levels are updated in parallel 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -349,13 +300,11 @@ exports[`Reactivity: proxy > two independent components on different levels are 
 `;
 
 exports[`Reactivity: proxy > useContext=proxy hook is proxy, for one component 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].contextObj.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -365,14 +314,11 @@ exports[`Reactivity: proxy > useContext=proxy hook is proxy, for one component 1
 `;
 
 exports[`Reactivity: proxy > useless atoms should be deleted 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, list } = helpers;
+  const { component, list, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].total)), (b, ctx) => b.set(1, (Object.keys(ctx['this'].state).length))];
-  
-  let block1 = createBlock(\`<div><block-child-0/> Total: <block-text-0/> Count: <block-text-1/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""," Total: ",""," Count: ",""]], 4, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling.nextSibling; r[3] = r[2].nextSibling.nextSibling; }, [[2], [3]], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = list(() => (ctx['this'].read()), ctx, \`id\`, (ctx1) => (ctx1['id']), 15, (ctx1) => {
@@ -387,13 +333,11 @@ exports[`Reactivity: proxy > useless atoms should be deleted 1`] = `
 `;
 
 exports[`Reactivity: proxy > useless atoms should be deleted 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -403,13 +347,11 @@ exports[`Reactivity: proxy > useless atoms should be deleted 2`] = `
 `;
 
 exports[`Reactivity: proxy > very simple use, with initial value 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].contextObj.value))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);

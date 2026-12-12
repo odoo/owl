@@ -16,16 +16,21 @@ export function provide(classes: Providers, config?: Record<string, any>) {
   }
 }
 
-type Injected<C extends Provider> = C extends { scoped(...args: any[]): infer T }
-  ? T
-  : InstanceType<C>;
+// A named view can itself be called "scoped".
+type Injected<C extends Provider> = C extends { scoped: { isTemplate: true } }
+  ? InstanceType<C>
+  : C extends { scoped(...args: any[]): infer T }
+    ? T
+    : InstanceType<C>;
 
 export function use<C extends Provider>(C: C): Injected<C> {
   const scope = useScope();
   const instance = scope.resolve(C);
   const provider = instance.constructor as Provider;
   return (
-    typeof provider.scoped === "function" ? provider.scoped(instance, scope) : instance
+    typeof provider.scoped === "function" && !("isTemplate" in provider.scoped)
+      ? provider.scoped(instance, scope)
+      : instance
   ) as Injected<C>;
 }
 

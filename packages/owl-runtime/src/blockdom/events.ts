@@ -70,9 +70,9 @@ function createSyntheticHandler(
   if (capture) {
     eventKey = `${eventKey}_capture`;
   }
-  setupSyntheticEvent(evName, eventKey, capture, passive);
   const currentId = nextSyntheticEventId++;
   function setup(this: HTMLElement, data: any) {
+    setupSyntheticEvent(evName, eventKey, capture, passive);
     const _data = (this as any)[eventKey] || {};
     _data[currentId] = data;
     (this as any)[eventKey] = _data;

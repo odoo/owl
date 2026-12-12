@@ -1,21 +1,18 @@
 import { signal } from "@odoo/owl-core";
 import { onError } from "./hooks";
 import { useProps } from "./props";
-import { xml } from "./template_set";
+import { toggle } from "./rendering/content";
+import { callSlot, defaultSlot } from "./rendering/template_helpers";
+import type { ComponentNode } from "./component_node";
 import { types as t } from "./types";
 
-// Keep template registration separate so bundlers can drop the unused class.
-const template = xml`
-  <t t-if="this.showFallback()">
-    <t t-call-slot="fallback"/>
-  </t>
-  <t t-else="">
-    <t t-call-slot="default"/>
-  </t>
-`;
-
 export class ErrorBoundary {
-  static template = template;
+  static template(this: ErrorBoundary, ctx: any, node: ComponentNode) {
+    return toggle(
+      () => (this.showFallback() ? 1 : 0),
+      [() => defaultSlot(ctx, node), () => callSlot(ctx, node, "fallback", null, null, null)]
+    );
+  }
   props = useProps({ error: t.signal().optional(() => signal<any>(null)) });
 
   // The signal may already hold an error while the default slot is still

@@ -216,7 +216,7 @@ describe("t-out", () => {
     const context = new TestContext();
     context.addTemplate("_basic-callee", `<div><t t-out="0" /></div>`);
     context.addTemplate("caller", `<div><t t-call="_basic-callee"><div>zero</div></t></div>`);
-    const node = context.getTemplate("caller")({}, null, "");
+    const node = context.getTemplate("caller")({}, { app: context });
     mount(node, fixture);
     expect(fixture.innerHTML).toBe("<div><div><div>zero</div></div></div>");
   });

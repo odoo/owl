@@ -1,12 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`simple templates, mostly static > can render a table row 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<tr><td>cell</td></tr>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["tr",null,[["td",null,["cell"]]]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -15,12 +13,10 @@ exports[`simple templates, mostly static > can render a table row 1`] = `
 `;
 
 exports[`simple templates, mostly static > div with a class attribute 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div class="abc">foo</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["class","abc"],["foo"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -29,12 +25,10 @@ exports[`simple templates, mostly static > div with a class attribute 1`] = `
 `;
 
 exports[`simple templates, mostly static > div with a class attribute with a quote 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div class="a'bc">word</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["class","a'bc"],["word"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -43,12 +37,10 @@ exports[`simple templates, mostly static > div with a class attribute with a quo
 `;
 
 exports[`simple templates, mostly static > div with a span child node 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div><span>word</span></div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,[["span",null,["word"]]]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -57,12 +49,10 @@ exports[`simple templates, mostly static > div with a span child node 1`] = `
 `;
 
 exports[`simple templates, mostly static > div with an arbitrary attribute with a quote 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div abc="a'bc">word</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",["abc","a'bc"],["word"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -71,12 +61,10 @@ exports[`simple templates, mostly static > div with an arbitrary attribute with 
 `;
 
 exports[`simple templates, mostly static > div with an empty class attribute 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>word</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["word"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -85,12 +73,10 @@ exports[`simple templates, mostly static > div with an empty class attribute 1`]
 `;
 
 exports[`simple templates, mostly static > div with content 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>foo</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["foo"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -99,13 +85,11 @@ exports[`simple templates, mostly static > div with content 1`] = `
 `;
 
 exports[`simple templates, mostly static > dom node with t-out 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -115,13 +99,11 @@ exports[`simple templates, mostly static > dom node with t-out 1`] = `
 `;
 
 exports[`simple templates, mostly static > dom node with t-out 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -131,11 +113,9 @@ exports[`simple templates, mostly static > dom node with t-out 2`] = `
 `;
 
 exports[`simple templates, mostly static > dynamic text value 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['text']));
     return c1;
@@ -144,12 +124,10 @@ exports[`simple templates, mostly static > dynamic text value 1`] = `
 `;
 
 exports[`simple templates, mostly static > empty div 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div"]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -158,11 +136,9 @@ exports[`simple templates, mostly static > empty div 1`] = `
 `;
 
 exports[`simple templates, mostly static > empty string 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;
@@ -171,11 +147,9 @@ exports[`simple templates, mostly static > empty string 1`] = `
 `;
 
 exports[`simple templates, mostly static > empty string in a template set 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\`);
     return c1;
@@ -184,11 +158,9 @@ exports[`simple templates, mostly static > empty string in a template set 1`] = 
 `;
 
 exports[`simple templates, mostly static > inline template string in t-out 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (\`text\`));
     return c1;
@@ -197,11 +169,9 @@ exports[`simple templates, mostly static > inline template string in t-out 1`] =
 `;
 
 exports[`simple templates, mostly static > inline template string with content in t-out 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { tset, out } = helpers;
-  
+  const { tset, out } = helpers;
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`v\`, () => (1));
     const c1 = out(() => (\`text\${ctx1['v']}\`));
@@ -211,11 +181,9 @@ exports[`simple templates, mostly static > inline template string with content i
 `;
 
 exports[`simple templates, mostly static > inline template string with variable in context 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (\`text \${ctx['v']}\`));
     return c1;
@@ -224,14 +192,11 @@ exports[`simple templates, mostly static > inline template string with variable 
 `;
 
 exports[`simple templates, mostly static > multiple root nodes 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { multi } = helpers;
-  
-  let block1 = createBlock(\`<div>foo</div>\`);
-  let block2 = createBlock(\`<span>hey</span>\`);
-  
+  const { multi, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["foo"]]);
+  const block2 = createBlock(["span",null,["hey"]]);
   return function template(ctx, node) {
     const b1 = block1();
     const b2 = block2();
@@ -242,11 +207,9 @@ exports[`simple templates, mostly static > multiple root nodes 1`] = `
 `;
 
 exports[`simple templates, mostly static > simple string 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`hello vdom\`);
     return c1;
@@ -255,11 +218,9 @@ exports[`simple templates, mostly static > simple string 1`] = `
 `;
 
 exports[`simple templates, mostly static > simple string in t tag 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`hello vdom\`);
     return c1;
@@ -268,11 +229,9 @@ exports[`simple templates, mostly static > simple string in t tag 1`] = `
 `;
 
 exports[`simple templates, mostly static > static text and dynamic text (no t tag) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, out, multi } = helpers;
-  
+  const { text, out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`hello \`);
     const c2 = out(() => (ctx['text']));
@@ -283,11 +242,9 @@ exports[`simple templates, mostly static > static text and dynamic text (no t ta
 `;
 
 exports[`simple templates, mostly static > static text and dynamic text 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, out, multi } = helpers;
-  
+  const { text, out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`hello \`);
     const c2 = out(() => (ctx['text']));
@@ -298,13 +255,11 @@ exports[`simple templates, mostly static > static text and dynamic text 1`] = `
 `;
 
 exports[`simple templates, mostly static > t-out in dom node 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -314,13 +269,11 @@ exports[`simple templates, mostly static > t-out in dom node 1`] = `
 `;
 
 exports[`simple templates, mostly static > t-out in dom node, variations 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  
-  let block1 = createBlock(\`<div>hello <block-text-0/></div>\`);
-  
+  const block1 = createBlock(["div",null,["hello ",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -330,13 +283,11 @@ exports[`simple templates, mostly static > t-out in dom node, variations 1`] = `
 `;
 
 exports[`simple templates, mostly static > t-out in dom node, variations 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
-  
-  let block1 = createBlock(\`<div>hello <block-text-0/> world</div>\`);
-  
+  const block1 = createBlock(["div",null,["hello ",""," world"]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -346,13 +297,11 @@ exports[`simple templates, mostly static > t-out in dom node, variations 2`] = `
 `;
 
 exports[`simple templates, mostly static > template with multiple t tag with multiple content 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['a'])), (b, ctx) => b.set(1, (ctx['b'])), (b, ctx) => b.set(2, (ctx['c']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><block-text-1/>Loading<block-text-2/></div>\`);
-  
+  const block1 = createBlock(["div",null,["","","Loading",""]], 3, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; r[2] = r[1].nextSibling.nextSibling; }, [[0], [1], [2]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -362,13 +311,10 @@ exports[`simple templates, mostly static > template with multiple t tag with mul
 `;
 
 exports[`simple templates, mostly static > template with t tag with multiple content 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div>Loading<block-child-0/></div>\`);
-  
+  const { text, toggle, createBlock } = helpers;
+  const block1 = createBlock(["div",null,["Loading",""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild.nextSibling; }, [], [[0,1]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = toggle(() => (false) ? 0 : -1, [() => {
@@ -382,11 +328,9 @@ exports[`simple templates, mostly static > template with t tag with multiple con
 `;
 
 exports[`simple templates, mostly static > text node with backslash at top level 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\\\\\`);
     return c1;
@@ -395,11 +339,9 @@ exports[`simple templates, mostly static > text node with backslash at top level
 `;
 
 exports[`simple templates, mostly static > text node with backtick at top-level 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\\\`\`);
     return c1;
@@ -408,11 +350,9 @@ exports[`simple templates, mostly static > text node with backtick at top-level 
 `;
 
 exports[`simple templates, mostly static > text node with interpolation sigil at top level 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`\\\${very cool}\`);
     return c1;
@@ -421,11 +361,9 @@ exports[`simple templates, mostly static > text node with interpolation sigil at
 `;
 
 exports[`simple templates, mostly static > two t-outs next to each other 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, multi } = helpers;
-  
+  const { out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['text1']));
     const c2 = out(() => (ctx['text2']));
@@ -436,11 +374,9 @@ exports[`simple templates, mostly static > two t-outs next to each other 1`] = `
 `;
 
 exports[`simple templates, mostly static > two t-outs next to each other 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, multi } = helpers;
-  
+  const { out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['text1']));
     const c2 = out(() => (ctx['text2']));
@@ -451,13 +387,11 @@ exports[`simple templates, mostly static > two t-outs next to each other 2`] = `
 `;
 
 exports[`simple templates, mostly static > two t-outs next to each other, in a div 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['text1'])), (b, ctx) => b.set(1, (ctx['text2']))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><block-text-1/></div>\`);
-  
+  const block1 = createBlock(["div",null,["",""]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; }, [[0], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);

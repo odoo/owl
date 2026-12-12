@@ -1,23 +1,20 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`misc > complex template 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { toggle, component, list, renderEffect } = helpers;
+  const { toggle, component, list, renderEffect, setClass, updateClass, createAttrUpdater, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(4, (ctx['batch'].formated_age))];
   const texts2 = [(b, ctx3) => b.set(2, (ctx3['commit_link'].commit_dname)), (b, ctx3) => b.set(4, (ctx3['commit_link'].commit_subject))];
-  
-  let block1 = createBlock(\`<div block-attribute-0="class"><div block-attribute-1="class"><div class="batch_header"><a block-attribute-2="href" block-attribute-3="class" title="View Batch"><block-text-4/><block-child-0/><i class="arrow fa fa-window-maximize"/></a></div><block-child-1/><div class="batch_slots"><block-child-2/><block-child-3/></div><div class="batch_commits"><block-child-4/></div></div></div>\`);
-  let block2 = createBlock(\`<i class="fa fa-exclamation-triangle"/>\`);
-  let block3 = createBlock(\`<span><i class="fa fa-cog fa-spin fa-fw"/> preparing</span>\`);
-  let block4 = createBlock(\`<div class="slot_filler"/>\`);
-  let block5 = createBlock(\`<div class="one_line"><a block-attribute-0="href" block-attribute-1="class"><block-child-0/><block-child-1/><block-child-2/><block-child-3/><block-text-2/></a><a block-attribute-3="href" class="badge badge-light" title="View Commit on Github"><i class="fa fa-github"/></a><span><block-text-4/></span></div>\`);
-  let block6 = createBlock(\`<i class="fa fa-fw fa-hashtag" title="This commit is a new head"/>\`);
-  let block7 = createBlock(\`<i class="fa fa-fw fa-link" title="This commit is an existing head from bundle branches"/>\`);
-  let block8 = createBlock(\`<i class="fa fa-fw fa-code-fork" title="This commit is matched from a base batch with matching merge_base"/>\`);
-  let block9 = createBlock(\`<i class="fa fa-fw fa-clock-o" title="This commit is the head of a base branch"/>\`);
-  
+  const block1 = createBlock(["div",null,[["div",null,[["div",["class","batch_header"],[["a",["title","View Batch"],["","",["i",["class","arrow fa fa-window-maximize"]]]]]],"",["div",["class","batch_slots"],["",""]],["div",["class","batch_commits"]]]]]], 10, (el, r) => { r[0] = el; r[1] = r[0].firstChild; const n2 = r[1].firstChild; r[2] = n2.firstChild; r[3] = r[2].firstChild; r[4] = r[3].nextSibling; r[5] = n2.nextSibling; const n7 = r[5].nextSibling; r[6] = n7; r[7] = r[6].firstChild; r[8] = r[7].nextSibling; r[9] = n7.nextSibling; }, [[0, setClass, updateClass], [1, setClass, updateClass], [2, createAttrUpdater("href")], [2, setClass, updateClass], [3]], [[2,4],[1,5],[6,7],[6,8],[9]]);
+  const block2 = createBlock(["i",["class","fa fa-exclamation-triangle"]]);
+  const block3 = createBlock(["span",null,[["i",["class","fa fa-cog fa-spin fa-fw"]]," preparing"]]);
+  const block4 = createBlock(["div",["class","slot_filler"]]);
+  const block5 = createBlock(["div",["class","one_line"],[["a",null,["","","","",""]],["a",["class","badge badge-light","title","View Commit on Github"],[["i",["class","fa fa-github"]]]],["span",null,[""]]]], 8, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; r[3] = r[2].nextSibling; r[4] = r[3].nextSibling; r[5] = r[4].nextSibling; const n7 = n0.nextSibling; r[6] = n7; r[7] = n7.nextSibling.firstChild; }, [[0, createAttrUpdater("href")], [0, setClass, updateClass], [5], [6, createAttrUpdater("href")], [7]], [[0,1],[0,2],[0,3],[0,4]]);
+  const block6 = createBlock(["i",["class","fa fa-fw fa-hashtag","title","This commit is a new head"]]);
+  const block7 = createBlock(["i",["class","fa fa-fw fa-link","title","This commit is an existing head from bundle branches"]]);
+  const block8 = createBlock(["i",["class","fa fa-fw fa-code-fork","title","This commit is matched from a base batch with matching merge_base"]]);
+  const block9 = createBlock(["i",["class","fa fa-fw fa-clock-o","title","This commit is the head of a base branch"]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -84,15 +81,12 @@ exports[`misc > complex template 1`] = `
 `;
 
 exports[`misc > global 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callCtx, callTemplate, tset, multi, list } = helpers;
+  const { callCtx, callTemplate, tset, multi, list, createBlock } = helpers;
   const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
-  
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  let block2 = createBlock(\`<span><block-text-0/></span>\`);
-  
+  const block1 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
+  const block2 = createBlock(["span",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c7 = list(() => ([4,5,6]), ctx, \`value\`, (ctx1) => (ctx1['value']), 0, (ctx1) => {
@@ -100,19 +94,19 @@ exports[`misc > global 1`] = `
     b2.bindText(ctx1, texts1);
     const ctx4 = callCtx(ctx1, {}, () => {
       const ctx2 = callCtx(ctx1, {foo: () => ('aaa')}, null);
-      const c1 = callTemplate(\`_callee-uses-foo\`, this, app, ctx2, node);
-      const c2 = callTemplate(\`_callee-uses-foo\`, this, app, ctx1, node);
+      const c1 = callTemplate("_callee-uses-foo", this, ctx2, node);
+      const c2 = callTemplate("_callee-uses-foo", this, ctx1, node);
       const ctx3 = tset(ctx1, \`foo\`, () => ('bbb'));
-      const c3 = callTemplate(\`_callee-uses-foo\`, this, app, ctx3, node);
+      const c3 = callTemplate("_callee-uses-foo", this, ctx3, node);
       const c4 = multi([c1, c2, c3]);
       return c4;
     });
-    const c5 = callTemplate(\`_callee-asc\`, this, app, ctx4, node);
+    const c5 = callTemplate("_callee-asc", this, ctx4, node);
     const c6 = multi([b2, c5]);
     return c6;
   }, false);
     b1.insert(0, c7);
-    const c8 = callTemplate(\`_callee-asc-toto\`, this, app, ctx, node);
+    const c8 = callTemplate("_callee-asc-toto", this, ctx, node);
     b1.insert(1, c8);
     return b1;
   }
@@ -120,13 +114,10 @@ exports[`misc > global 1`] = `
 `;
 
 exports[`misc > global 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callZero, renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<año block-attribute-0="falló"><block-child-0/></año>\`);
-  
+  const { callZero, renderEffect, createAttrUpdater, createBlock } = helpers;
+  const block1 = createBlock(["año"], 1, (el, r) => { r[0] = el; }, [[0, createAttrUpdater("falló")]], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = callZero(ctx);
@@ -140,13 +131,10 @@ exports[`misc > global 2`] = `
 `;
 
 exports[`misc > global 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, text } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
+  const { out, text, createBlock } = helpers;
+  const block1 = createBlock(["span"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = out(() => (ctx['foo']), () => {
@@ -160,13 +148,10 @@ exports[`misc > global 3`] = `
 `;
 
 exports[`misc > global 4`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, text } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { out, text, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c2 = out(() => (ctx['toto']), () => {
@@ -180,10 +165,9 @@ exports[`misc > global 4`] = `
 `;
 
 exports[`misc > other complex template 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler, list, renderEffect, multi, toggle, createRef, callTemplate, component } = helpers;
+  const { callHandler, list, renderEffect, multi, toggle, createRef, callTemplate, component, createAttrUpdater, eventSetters, makePropSetter, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(1, (ctx['project'].name))];
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['selectProject'](ctx['project']), ctx, ev);
   const texts2 = [(b, ctx1) => b.set(1, (ctx1['project'].name))];
@@ -202,23 +186,21 @@ exports[`misc > other complex template 1`] = `
   const hdlr_fn10 = (ctx, ev) => callHandler(ctx['triggerDefault'], ctx, ev);
   const hdlr_fn11 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
   const texts7 = [(b, ctx) => b.set(0, (ctx['message']))];
-  
-  let block1 = createBlock(\`<div><header><nav class="navbar navbar-expand-md navbar-light bg-light"><a block-attribute-0="href"><b style="color:#777;"><block-text-1/></b></a><button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#top_menu_collapse"><span class="navbar-toggler-icon"/></button><div class="collapse navbar-collapse" id="top_menu_collapse" aria-expanded="false"><ul class="nav navbar-nav ml-auto text-right" id="top_menu"><block-child-0/><li class="nav-item divider"/><block-child-1/></ul><div><div class="input-group input-group-sm"><div class="input-group-prepend input-group-sm"><button class="btn btn-default fa fa-cog" title="Settings" block-handler-2="click"/><button class="btn btn-default" block-handler-3="click"> More </button><block-child-2/></div><input class="form-control" type="text" placeholder="Search" aria-label="Search" name="search" block-property-4="value" block-handler-5="keyup" block-handler-6="change" block-ref="7"/><div class="input-group-append"><button class="btn btn-default fa fa-eraser" block-handler-8="click"/></div></div></div></div></nav></header><div class="container-fluid" block-ref="9"><div class="row"><div class="form-group col-md-6"><h5>Triggers</h5><block-child-3/></div></div></div><div class="container-fluid frontend"><div class="row"><div class="col-md-12"><block-child-4/></div><div class="col-md-12"><block-child-5/><block-child-6/></div></div></div></div>\`);
-  let block2 = createBlock(\`<li class="nav-item"><a class="nav-link" href="#" block-handler-0="click"><block-text-1/></a></li>\`);
-  let block3 = createBlock(\`<li class="nav-item dropdown"><b><a class="nav-link" block-attribute-0="href">Login</a></b></li>\`);
-  let block4 = createBlock(\`<li class="nav-item"><a href="/runbot/errors" class="nav-link text-danger" block-attribute-0="title"><i class="fa fa-bug"/><block-text-1/></a></li>\`);
-  let block5 = createBlock(\`<li class="nav-item divider"/>\`);
-  let block6 = createBlock(\`<li class="nav-item"><a href="/runbot/errors" class="nav-link" title="Random Bugs"><i class="fa fa-bug"/></a></li>\`);
-  let block7 = createBlock(\`<li class="nav-item divider"/>\`);
-  let block8 = createBlock(\`<li class="nav-item dropdown"><a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown"><b><span><block-text-0/></span></b></a><div class="dropdown-menu js_usermenu" role="menu"><a class="dropdown-item" id="o_logout" role="menuitem" block-attribute-1="href">Logout</a><a class="dropdown-item" role="menuitem" block-attribute-2="href">Web</a></div></li>\`);
-  let block9 = createBlock(\`<select class="custom-select" name="category" id="category"><block-child-0/></select>\`);
-  let block10 = createBlock(\`<option block-attribute-0="value" block-property-1="selected"><block-text-2/></option>\`);
-  let block11 = createBlock(\`<div class="form-check"><input class="form-check-input" type="checkbox" block-attribute-0="name" block-attribute-1="id" block-property-2="checked" block-attribute-3="data-trigger_id" block-handler-4="change"/><label class="form-check-label" block-attribute-5="for"><block-text-6/></label></div>\`);
-  let block12 = createBlock(\`<div><button class="btn btn-sm btn-default" block-handler-0="click">All</button><button class="btn btn-sm btn-default" block-handler-1="click">None</button><button class="btn btn-sm btn-info" block-handler-2="click">Default</button><button class="btn btn-sm btn-default" block-handler-3="click">Close</button></div>\`);
-  let block13 = createBlock(\`<div class="alert alert-warning" role="alert"><block-text-0/> </div>\`);
-  let block14 = createBlock(\`<div class="mb32"><h1>No project</h1></div>\`);
-  let block15 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  
+  const block1 = createBlock(["div",null,[["header",null,[["nav",["class","navbar navbar-expand-md navbar-light bg-light"],[["a",null,[["b",["style","color:#777;"],[""]]]],["button",["type","button","class","navbar-toggler","data-toggle","collapse","data-target","#top_menu_collapse"],[["span",["class","navbar-toggler-icon"]]]],["div",["class","collapse navbar-collapse","id","top_menu_collapse","aria-expanded","false"],[["ul",["class","nav navbar-nav ml-auto text-right","id","top_menu"],["",["li",["class","nav-item divider"]],""]],["div",null,[["div",["class","input-group input-group-sm"],[["div",["class","input-group-prepend input-group-sm"],[["button",["class","btn btn-default fa fa-cog","title","Settings"]],["button",["class","btn btn-default"],[" More "]],""]],["input",["class","form-control","type","text","placeholder","Search","aria-label","Search","name","search"]],["div",["class","input-group-append"],[["button",["class","btn btn-default fa fa-eraser"]]]]]]]]]]]]]],["div",["class","container-fluid"],[["div",["class","row"],[["div",["class","form-group col-md-6"],[["h5",null,["Triggers"]],""]]]]]],["div",["class","container-fluid frontend"],[["div",["class","row"],[["div",["class","col-md-12"]],["div",["class","col-md-12"],["",""]]]]]]]], 18, (el, r) => { const n0 = el.firstChild; const n1 = n0.firstChild.firstChild; r[0] = n1; r[1] = r[0].firstChild.firstChild; const n5 = n1.nextSibling.nextSibling.firstChild; r[2] = n5; r[3] = r[2].firstChild; r[4] = r[3].nextSibling.nextSibling; const n9 = n5.nextSibling.firstChild.firstChild; r[5] = n9; r[6] = r[5].firstChild; const n12 = r[6].nextSibling; r[7] = n12; r[8] = n12.nextSibling; r[9] = n9.nextSibling; r[10] = r[9].nextSibling.firstChild; const n17 = n0.nextSibling; r[11] = n17; r[12] = r[11].firstChild.firstChild; r[13] = r[12].firstChild.nextSibling; const n22 = n17.nextSibling.firstChild.firstChild; r[14] = n22; r[15] = n22.nextSibling; r[16] = r[15].firstChild; r[17] = r[16].nextSibling; }, [[0, createAttrUpdater("href")], [1], [6, ...eventSetters("click")], [7, ...eventSetters("click")], [9, makePropSetter("value")], [9, ...eventSetters("keyup")], [9, ...eventSetters("change")], [9], [10, ...eventSetters("click")], [11]], [[2,3],[2,4],[5,8],[12,13],[14],[15,16],[15,17]]);
+  const block2 = createBlock(["li",["class","nav-item"],[["a",["class","nav-link","href","#"],[""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].firstChild; }, [[0, ...eventSetters("click")], [1]]);
+  const block3 = createBlock(["li",["class","nav-item dropdown"],[["b",null,[["a",["class","nav-link"],["Login"]]]]]], 1, (el, r) => { r[0] = el.firstChild.firstChild; }, [[0, createAttrUpdater("href")]]);
+  const block4 = createBlock(["li",["class","nav-item"],[["a",["href","/runbot/errors","class","nav-link text-danger"],[["i",["class","fa fa-bug"]],""]]]], 2, (el, r) => { r[0] = el.firstChild; r[1] = r[0].firstChild.nextSibling; }, [[0, createAttrUpdater("title")], [1]]);
+  const block5 = createBlock(["li",["class","nav-item divider"]]);
+  const block6 = createBlock(["li",["class","nav-item"],[["a",["href","/runbot/errors","class","nav-link","title","Random Bugs"],[["i",["class","fa fa-bug"]]]]]]);
+  const block7 = createBlock(["li",["class","nav-item divider"]]);
+  const block8 = createBlock(["li",["class","nav-item dropdown"],[["a",["href","#","class","nav-link dropdown-toggle","data-toggle","dropdown"],[["b",null,[["span",null,[""]]]]]],["div",["class","dropdown-menu js_usermenu","role","menu"],[["a",["class","dropdown-item","id","o_logout","role","menuitem"],["Logout"]],["a",["class","dropdown-item","role","menuitem"],["Web"]]]]]], 3, (el, r) => { const n0 = el.firstChild; r[0] = n0.firstChild.firstChild.firstChild; const n2 = n0.nextSibling.firstChild; r[1] = n2; r[2] = n2.nextSibling; }, [[0], [1, createAttrUpdater("href")], [2, createAttrUpdater("href")]]);
+  const block9 = createBlock(["select",["class","custom-select","name","category","id","category"]], 1, (el, r) => { r[0] = el; }, [], [[0]]);
+  const block10 = createBlock(["option",null,[""]], 2, (el, r) => { r[0] = el; r[1] = r[0].firstChild; }, [[0, createAttrUpdater("value")], [0, makePropSetter("selected")], [1]]);
+  const block11 = createBlock(["div",["class","form-check"],[["input",["class","form-check-input","type","checkbox"]],["label",["class","form-check-label"],[""]]]], 3, (el, r) => { r[0] = el.firstChild; r[1] = r[0].nextSibling; r[2] = r[1].firstChild; }, [[0, createAttrUpdater("name")], [0, createAttrUpdater("id")], [0, makePropSetter("checked")], [0, createAttrUpdater("data-trigger_id")], [0, ...eventSetters("change")], [1, createAttrUpdater("for")], [2]]);
+  const block12 = createBlock(["div",null,[["button",["class","btn btn-sm btn-default"],["All"]],["button",["class","btn btn-sm btn-default"],["None"]],["button",["class","btn btn-sm btn-info"],["Default"]],["button",["class","btn btn-sm btn-default"],["Close"]]]], 4, (el, r) => { const n0 = el.firstChild; r[0] = n0; const n2 = n0.nextSibling; r[1] = n2; const n4 = n2.nextSibling; r[2] = n4; r[3] = n4.nextSibling; }, [[0, ...eventSetters("click")], [1, ...eventSetters("click")], [2, ...eventSetters("click")], [3, ...eventSetters("click")]]);
+  const block13 = createBlock(["div",["class","alert alert-warning","role","alert"],[""," "]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const block14 = createBlock(["div",["class","mb32"],[["h1",null,["No project"]]]]);
+  const block15 = createBlock(["div",null,["",""]], 3, (el, r) => { r[0] = el; r[1] = r[0].firstChild; r[2] = r[1].nextSibling; }, [], [[0,1],[0,2]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -313,7 +295,7 @@ exports[`misc > other complex template 1`] = `
   }]);
     b1.insert(3, c13);
     const c15 = toggle(() => (ctx['load_infos']) ? 0 : -1, [() => {
-    const c14 = callTemplate(\`LOAD_INFOS_TEMPLATE\`, this, app, ctx, node);
+    const c14 = callTemplate("LOAD_INFOS_TEMPLATE", this, ctx, node);
     return c14;
   }]);
     b1.insert(4, c15);

@@ -1,4 +1,4 @@
-import { createBlock } from "../../src/blockdom";
+import { createBlock } from "./helpers";
 import { multi, text } from "../../src/rendering/content";
 import { signal } from "../../src";
 import { renderToContent, waitScheduler } from "../helpers";

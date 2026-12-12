@@ -1,6 +1,6 @@
+import type { Template } from "@odoo/owl-compiler";
 import { atomSymbol, computed, markRaw, OwlError, untrack } from "@odoo/owl-core";
 import { eventHost } from "../event_handling";
-import type { App } from "../app";
 import { ComponentNode } from "../component_node";
 import {
   catcher,
@@ -90,8 +90,14 @@ function callCtx(base: any, getters: Record<string, () => any>, zeroFn: (() => C
   return result;
 }
 
-function callTemplate(name: string, owner: any, app: App, ctx: any, node: ComponentNode): Content {
-  return app.getTemplate(name).call(owner, ctx, node);
+function callTemplate(
+  name: string,
+  owner: any,
+  ctx: any,
+  node: ComponentNode,
+  refs?: Record<string, Template>
+): Content {
+  return node.app.getTemplate(refs?.[name] ?? name).call(owner, ctx, node);
 }
 
 const viewSlots = Symbol("view slots");
@@ -100,7 +106,7 @@ export function defaultSlot(ctx: any, node: ComponentNode): Content {
   return callSlot(ctx, node, "default", null, null, null);
 }
 
-export function callSlot(
+function callSlot(
   ctx: any,
   node: ComponentNode,
   name: string,
@@ -212,7 +218,8 @@ function view(
   const C = resolveComponent(parent, name.slice(0, dot));
   const instance = node.resolve(C, true);
   const template = instance.constructor[name.slice(dot + 1)];
-  if (typeof template !== "string") throw new OwlError(`Unknown view "${name}"`);
+  if (typeof template !== "string" && typeof template !== "function")
+    throw new OwlError(`Unknown view "${name}"`);
   const dynamic = spread && computed(spread);
   // Only a spread needs a fallback for names unknown at compile time. Never
   // consult it for internal symbols, such as a loop's row or an event host.
@@ -307,7 +314,7 @@ function modelExpr(value: any) {
   return value;
 }
 
-export const helpers = {
+export {
   text,
   multi,
   toggle,
@@ -327,11 +334,9 @@ export const helpers = {
   lazy,
   makeSlots,
   withDefault,
-  zero,
   createRef,
   modelExpr,
   toNumber,
   callHandler,
   markRaw,
-  OwlError,
 };

@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`basics > basic use 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({p: 1}));
     return c1;
@@ -14,13 +12,11 @@ exports[`basics > basic use 1`] = `
 `;
 
 exports[`basics > basic use 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p))];
-  
-  let block1 = createBlock(\`<span>child<block-text-0/></span>\`);
-  
+  const block1 = createBlock(["span",null,["child",""]], 1, (el, r) => { r[0] = el.firstChild.nextSibling; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -30,11 +26,9 @@ exports[`basics > basic use 2`] = `
 `;
 
 exports[`basics > can select a sub widget  1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle, multi } = helpers;
-  
+  const { component, toggle, multi } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.options.flag) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -51,12 +45,10 @@ exports[`basics > can select a sub widget  1`] = `
 `;
 
 exports[`basics > can select a sub widget  2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>CHILD 1</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["CHILD 1"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -65,12 +57,10 @@ exports[`basics > can select a sub widget  2`] = `
 `;
 
 exports[`basics > can select a sub widget  3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>CHILD 2</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["CHILD 2"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -79,11 +69,9 @@ exports[`basics > can select a sub widget  3`] = `
 `;
 
 exports[`basics > can select a sub widget, part 2 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component, toggle, multi } = helpers;
-  
+  const { component, toggle, multi } = helpers;
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -100,12 +88,10 @@ exports[`basics > can select a sub widget, part 2 1`] = `
 `;
 
 exports[`basics > can select a sub widget, part 2 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>CHILD 1</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["CHILD 1"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -114,12 +100,10 @@ exports[`basics > can select a sub widget, part 2 2`] = `
 `;
 
 exports[`basics > can select a sub widget, part 2 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div>CHILD 2</div>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["div",null,["CHILD 2"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
@@ -128,11 +112,9 @@ exports[`basics > can select a sub widget, part 2 3`] = `
 `;
 
 exports[`basics > sub widget is interactive 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({p: 1}));
     return c1;
@@ -141,15 +123,12 @@ exports[`basics > sub widget is interactive 1`] = `
 `;
 
 exports[`basics > sub widget is interactive 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { callHandler } = helpers;
+  const { callHandler, eventSetters, createBlock } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   const texts1 = [(b, ctx) => b.set(1, (ctx['this'].state.val))];
-  
-  let block1 = createBlock(\`<span><button block-handler-0="click">click</button>child<block-text-1/></span>\`);
-  
+  const block1 = createBlock(["span",null,[["button",null,["click"]],"child",""]], 2, (el, r) => { const n0 = el.firstChild; r[0] = n0; r[1] = n0.nextSibling.nextSibling; }, [[0, ...eventSetters("click")], [1]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
@@ -160,13 +139,10 @@ exports[`basics > sub widget is interactive 2`] = `
 `;
 
 exports[`basics > top level sub widget with a parent 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
+  const { component, createBlock } = helpers;
+  const block1 = createBlock(["div"], 1, (el, r) => { r[0] = el; }, [], [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`ComponentB\`, () => ({}));
@@ -177,11 +153,9 @@ exports[`basics > top level sub widget with a parent 1`] = `
 `;
 
 exports[`basics > top level sub widget with a parent 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`ComponentC\`, () => ({}));
     return c1;
@@ -190,12 +164,10 @@ exports[`basics > top level sub widget with a parent 2`] = `
 `;
 
 exports[`basics > top level sub widget with a parent 3`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<span>Hello</span>\`);
-  
+  const { createBlock } = helpers;
+  const block1 = createBlock(["span",null,["Hello"]]);
   return function template(ctx, node) {
     const b1 = block1();
     return b1;

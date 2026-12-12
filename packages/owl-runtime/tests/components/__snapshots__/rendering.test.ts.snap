@@ -1,11 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`children, default props and renderings 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, component, multi } = helpers;
-  
+  const { out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].state.value));
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -16,11 +14,9 @@ exports[`children, default props and renderings 1`] = `
 `;
 
 exports[`children, default props and renderings 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text, out, multi } = helpers;
-  
+  const { text, out, multi } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`child\`);
     const c2 = out(() => (ctx['this'].props.value));
@@ -31,16 +27,13 @@ exports[`children, default props and renderings 2`] = `
 `;
 
 exports[`render loop detection > a boundary can handle a loop and the binding can recover on the next update 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { multi } = helpers;
+  const { multi, createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
   const texts2 = [(b, ctx) => b.set(0, (ctx['this'].label()))];
-  
-  let block1 = createBlock(\`<b><block-text-0/></b>\`);
-  let block2 = createBlock(\`<i><block-text-0/></i>\`);
-  
+  const block1 = createBlock(["b",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
+  const block2 = createBlock(["i",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -53,11 +46,9 @@ exports[`render loop detection > a boundary can handle a loop and the binding ca
 `;
 
 exports[`render loop detection > a child can change its own input during setup without being recreated 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({value: ctx['this'].value(), inc: ctx['this'].inc}));
     return c1;
@@ -66,11 +57,9 @@ exports[`render loop detection > a child can change its own input during setup w
 `;
 
 exports[`render loop detection > a child can change its own input during setup without being recreated 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].props.value));
     return c1;
@@ -79,11 +68,9 @@ exports[`render loop detection > a child can change its own input during setup w
 `;
 
 exports[`render loop detection > an unbounded binding fails mount with a clear component error 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].read()));
     return c1;
@@ -92,11 +79,9 @@ exports[`render loop detection > an unbounded binding fails mount with a clear c
 `;
 
 exports[`render loop detection > many separate flushes work without an animation frame 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].n()));
     return c1;
@@ -105,11 +90,9 @@ exports[`render loop detection > many separate flushes work without an animation
 `;
 
 exports[`rendering semantics > can render a parent without rendering child 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, component, multi } = helpers;
-  
+  const { out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].state.value));
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -120,11 +103,9 @@ exports[`rendering semantics > can render a parent without rendering child 1`] =
 `;
 
 exports[`rendering semantics > can render a parent without rendering child 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
+  const { text } = helpers;
   return function template(ctx, node) {
     const c1 = text(\`child\`);
     return c1;
@@ -133,11 +114,9 @@ exports[`rendering semantics > can render a parent without rendering child 2`] =
 `;
 
 exports[`rendering semantics > explicit invalidation refreshes a nonreactive source without rebuilding the subtree 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out, component, multi } = helpers;
-  
+  const { out, component, multi } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].label()));
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
@@ -148,13 +127,11 @@ exports[`rendering semantics > explicit invalidation refreshes a nonreactive sou
 `;
 
 exports[`rendering semantics > explicit invalidation refreshes a nonreactive source without rebuilding the subtree 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
+  const { createBlock } = helpers;
   const texts1 = [(b, ctx) => b.set(0, (ctx['this'].source()))];
-  
-  let block1 = createBlock(\`<b><block-text-0/></b>\`);
-  
+  const block1 = createBlock(["b",null,[""]], 1, (el, r) => { r[0] = el.firstChild; }, [[0]]);
   return function template(ctx, node) {
     const b1 = block1();
     b1.bindText(ctx, texts1);
@@ -164,11 +141,9 @@ exports[`rendering semantics > explicit invalidation refreshes a nonreactive sou
 `;
 
 exports[`rendering semantics > props are proxy (nested prop) 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state}));
     return c1;
@@ -177,11 +152,9 @@ exports[`rendering semantics > props are proxy (nested prop) 1`] = `
 `;
 
 exports[`rendering semantics > props are proxy (nested prop) 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].props.a.b.c));
     return c1;
@@ -190,11 +163,9 @@ exports[`rendering semantics > props are proxy (nested prop) 2`] = `
 `;
 
 exports[`rendering semantics > props are proxy 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => ({a: ctx['this'].state}));
     return c1;
@@ -203,11 +174,9 @@ exports[`rendering semantics > props are proxy 1`] = `
 `;
 
 exports[`rendering semantics > props are proxy 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (ctx['this'].props.a.b));
     return c1;
@@ -216,11 +185,9 @@ exports[`rendering semantics > props are proxy 2`] = `
 `;
 
 exports[`rendering semantics > works as expected for dynamic number of props 1`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
+  const { component } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].state)));
     return c1;
@@ -229,11 +196,9 @@ exports[`rendering semantics > works as expected for dynamic number of props 1`]
 `;
 
 exports[`rendering semantics > works as expected for dynamic number of props 2`] = `
-"function anonymous(app, bdom, helpers
+"function anonymous(helpers,refs
 ) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
+  const { out } = helpers;
   return function template(ctx, node) {
     const c1 = out(() => (Object.keys(ctx['this'].props).length));
     return c1;

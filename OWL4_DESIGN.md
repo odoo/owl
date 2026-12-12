@@ -2,7 +2,9 @@
 
 Working draft based on the [render-once prototype](packages/owl-runtime/src/rendering/README.md)
 at `master-no-vdom` (`834de6d7`). The examples describe proposed Owl 4 behavior.
-Implementation is incremental. Each step should leave a testable example.
+Implementation is incremental. The [ownership tests](packages/owl-core/tests/ownership.test.ts)
+and [async tests](packages/owl-core/tests/async_computed.test.ts) exercise the
+first two steps. The prototype renderer still lacks loading boundaries.
 
 ## Design criterion
 
@@ -247,6 +249,12 @@ without losing a wakeup if the dependency settles first. Test broad user
 `catch` blocks, untracked reads and error recovery. A suspension token is an
 implementation experiment, not an application-facing error.
 
+A pending read without tracking throws `OwlError`. This includes direct reads
+in event handlers, `untrack` and code after an `await`. Replaying an event
+handler could repeat a mutation. Once ready, the same read returns the value.
+Keep the suspension token internal. A broad catch in a getter cannot publish a
+placeholder as if the pending dependency had been resolved.
+
 ### Invalidation and cancellation
 
 Invalidate an obsolete run immediately. Ignore both fulfillment and rejection
@@ -254,6 +262,13 @@ from it, even if cancellation is unavailable or two runs return the same
 promise. Abort underlying work when supported. Allocate cancellation state only
 for work that needs it. Coalesce synchronous writes before starting replacement
 requests. Verify that independent requests can start together.
+
+Call `getAbortSignal()` synchronously in a getter to opt into cancellation.
+For example, `computed(() => fetchUser(id(), getAbortSignal()))` can pass the
+signal on to `fetch`. Use `signal.trigger(user)` to invalidate a request
+explicitly. This replaces the separate `asyncComputed` producer. Its initial
+value, loading, error and promise accessors are gone. Readiness is observable
+through normal reads, including after a refresh with an equal result.
 
 ### What the user sees
 

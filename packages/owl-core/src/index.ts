@@ -40,18 +40,10 @@ export {
 export { signal, type Signal } from "./signal";
 
 // Reactivity: computed
-export { computed } from "./computed";
+export { computed, getAbortSignal } from "./computed";
 
 // Reactivity: effect
 export { effect, immediateEffect } from "./effect";
-
-// Reactivity: asyncComputed
-export {
-  asyncComputed,
-  type AsyncComputed,
-  type AsyncComputedContext,
-  type AsyncComputedOptions,
-} from "./async_computed";
 
 // Validation
 export {

@@ -127,3 +127,23 @@ test("ownership ends at the first await", async () => {
   });
   scope.destroy();
 });
+
+test("an effect releases untracked local computed values without disconnecting shared ones", () => {
+  const source = signal(0);
+  const local = vi.fn(() => source());
+  const shared = vi.fn(() => source());
+  let read!: () => number;
+  let borrowed!: () => void;
+  const stop = effect(() => {
+    read = computed(local);
+    untrack(read);
+    const value = computed(shared);
+    borrowed = new PluginManager({}).run(() => immediateEffect(() => value()));
+  });
+  stop();
+  read();
+  expect(local).toHaveBeenCalledTimes(2);
+  source.set(1);
+  expect(shared).toHaveBeenCalledTimes(2);
+  borrowed();
+});

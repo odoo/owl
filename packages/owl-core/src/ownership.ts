@@ -1,7 +1,8 @@
-import { untrack } from "./computations";
+import { ComputationAtom, disposeComputation, untrack } from "./computations";
 import { OwlError } from "./owl_error";
 
-type Cleanup = () => void;
+// Store an owned computed directly to avoid a disposer closure per getter.
+type Cleanup = (() => void) | ComputationAtom;
 
 export interface Owner {
   cleanups?: Cleanup | Cleanup[];
@@ -32,7 +33,7 @@ export function withOwner<T, Args extends any[]>(
 }
 
 /** Release a resource when this effect runs again or its owner is destroyed. */
-export function onCleanup(fn: Cleanup) {
+export function onCleanup(fn: () => void) {
   const owner = getOwner();
   if (!owner) {
     throw new OwlError("No active scope");
@@ -44,7 +45,7 @@ export function addCleanup(owner: Owner, fn: Cleanup) {
   const previous = owner.cleanups;
   if (!previous) {
     owner.cleanups = fn;
-  } else if (typeof previous === "function") {
+  } else if (!Array.isArray(previous)) {
     owner.cleanups = [previous, fn];
   } else {
     previous.push(fn);
@@ -69,15 +70,19 @@ export function runCleanups(owner: Owner) {
   untrack(() => withOwner(undefined, release, callbacks));
 }
 
+function releaseOne(cleanup: Cleanup) {
+  if (typeof cleanup === "function") cleanup();
+  else if (!cleanup.observers.size) disposeComputation(cleanup);
+}
+
 function release(callbacks: Cleanup | Cleanup[]) {
-  if (typeof callbacks === "function") {
-    callbacks();
+  if (!Array.isArray(callbacks)) {
+    releaseOne(callbacks);
   } else {
     let errors: unknown[] | undefined;
     for (let i = callbacks.length - 1; i >= 0; i--) {
       try {
-        const cleanup = callbacks[i];
-        cleanup();
+        releaseOne(callbacks[i]);
       } catch (e) {
         (errors ??= []).push(e);
       }

@@ -1,6 +1,5 @@
 import { OwlError } from "./owl_error";
 import { addCleanup, currentOwner, getOwner, Owner, runCleanups, withOwner } from "./ownership";
-import { ComputationAtom, disposeComputation } from "./computations";
 import { STATUS, StatusValue } from "./status";
 import type { PluginManager } from "./plugin_manager";
 
@@ -35,7 +34,6 @@ export abstract class Scope {
   app: ScopeApp;
   pluginManager: PluginManager;
   status: StatusValue = STATUS.NEW;
-  computations?: ComputationAtom[];
   willStart: Array<() => any> = [];
   private _controller: AbortController | null = null;
   cleanups?: Owner["cleanups"];
@@ -130,12 +128,6 @@ export abstract class Scope {
       reportError(e);
     } finally {
       this.status = STATUS.DESTROYED;
-      if (this.computations) {
-        for (const computation of this.computations) {
-          if (!computation.observers.size) disposeComputation(computation);
-        }
-        this.computations = undefined;
-      }
     }
   }
 

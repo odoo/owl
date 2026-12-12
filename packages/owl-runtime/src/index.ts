@@ -22,8 +22,8 @@ export { useProps } from "./props";
 // value, so this adds nothing to the JS bundle.
 export type { GetProps, isProps } from "./props";
 export {
-  asyncComputed,
   computed,
+  getAbortSignal,
   effect,
   immediateEffect,
   onCleanup,
@@ -32,9 +32,6 @@ export {
   signal,
   toRaw,
   untrack,
-  type AsyncComputed,
-  type AsyncComputedContext,
-  type AsyncComputedOptions,
   type Equals,
   type ReactiveValue,
   type Signal,

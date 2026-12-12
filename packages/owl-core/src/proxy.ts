@@ -196,8 +196,8 @@ export function proxifyTarget<T extends Target>(target: T, atom: Atom | null): T
  * notify subscribers the same way property writes do.
  *
  * Subscriptions are only created when a read happens *while a computation is
- * active* — i.e. inside a component's render, or inside an `effect`,
- * `computed`, or `asyncComputed`. Reading the proxy from a plain function
+ * active* — i.e. inside a component's render, an `effect`, or a
+ * `computed` getter. Reading the proxy from a plain function
  * with no surrounding computation just returns the value without subscribing
  * anything.
  *

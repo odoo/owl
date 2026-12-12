@@ -1,6 +1,6 @@
 // Compile-time checks for hook signatures. This file is only typechecked
 // (npm run test:types); it is not executed.
-import { signal, useOnChange } from "../src";
+import { computed, signal, useOnChange } from "../src";
 
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 declare function assertEq<A, B>(...args: Eq<A, B> extends true ? [] : [never]): void;
@@ -70,3 +70,9 @@ useOnChange(
   // @ts-expect-error unknown option
   { initial: false }
 );
+
+// A computed exposes the value, including when a branch returns a promise.
+const asyncCount = computed(async () => count());
+assertEq<ReturnType<typeof asyncCount>, number>();
+const maybeAsyncCount = computed(() => (count() ? count() : Promise.resolve(0)));
+assertEq<ReturnType<typeof maybeAsyncCount>, number>();

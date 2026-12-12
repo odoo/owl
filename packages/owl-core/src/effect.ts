@@ -3,6 +3,7 @@ import {
   disposeComputation,
   updateComputation,
   createComputation,
+  suspended,
 } from "./computations";
 import { addCleanup, getOwner, removeCleanup, runCleanups, withOwner } from "./ownership";
 
@@ -29,6 +30,10 @@ function createEffect<T>(fn: () => T, immediate: boolean) {
       try {
         const result = withOwner(computation, fn);
         if (typeof result === "function") addCleanup(computation, result as () => void);
+      } catch (error) {
+        if (error !== suspended) throw error;
+        // The run stopped partway through. Keep its reads for the retry.
+        runCleanups(computation);
       } finally {
         // A callback can dispose its own scope, then read more signals or
         // return a cleanup. Release those too.

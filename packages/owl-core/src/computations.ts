@@ -1,3 +1,4 @@
+import { OwlError } from "./owl_error";
 import type { Owner } from "./ownership";
 import { batched } from "./batched";
 
@@ -82,6 +83,8 @@ export enum ComputationFlags {
   // executed computation is notified.
   RUNNING = 64,
   DIRTY = 128,
+  // A getter read an unavailable dependency, even if it caught the token.
+  BLOCKED = 256,
 }
 
 export interface Atom<T = any> {
@@ -96,7 +99,13 @@ export interface ComputationAtom<T = any> extends Atom<T>, Owner {
   flags: number;
   // render effects only: nesting depth of the region owning the effect
   depth?: number;
+  // Only present while an async getter is active. Identity distinguishes
+  // consecutive runs even when they return the very same promise.
+  request?: { controller?: AbortController };
 }
+
+// Only tracked reads can suspend. A retry follows the usual dependency edges.
+export const suspended = Symbol("suspended");
 
 export const atomSymbol = Symbol("Atom");
 
@@ -127,6 +136,21 @@ export function createComputation(
   };
 }
 
+export function suspendReader(source: ComputationAtom): never {
+  if (!currentComputation) {
+    // A direct read can restart a request before the previous run's cleanup.
+    pendingDisposals.delete(source);
+    throw new OwlError("Cannot read a pending computed outside a tracked computation");
+  }
+  if (currentComputation.flags & ComputationFlags.RENDER) {
+    throw new OwlError("This template has no loading boundary for a pending computed");
+  }
+  if (currentComputation.flags & ComputationFlags.DERIVED) {
+    currentComputation.flags |= ComputationFlags.BLOCKED;
+  }
+  throw suspended;
+}
+
 export function onReadAtom(atom: Atom) {
   if (!currentComputation) {
     return;
@@ -141,6 +165,7 @@ export function onWriteAtom(atom: Atom) {
 }
 
 export function invalidateAtom(atom: Atom) {
+  let aborts: AbortController[] | undefined;
   for (const ctx of atom.observers) {
     const flags = ctx.flags;
     if (flags & ComputationFlags.RUNNING) {
@@ -160,6 +185,10 @@ export function invalidateAtom(atom: Atom) {
       }
     }
     ctx.flags = (flags & ~ComputationFlags.STATE_MASK) | ComputationFlags.STALE;
+    if (ctx.request) {
+      if (ctx.request.controller) (aborts ??= []).push(ctx.request.controller);
+      ctx.request = undefined;
+    }
     if (flags & ComputationFlags.DERIVED && ctx.observers.size === 0) {
       pendingDisposals.add(ctx);
     }
@@ -167,6 +196,10 @@ export function invalidateAtom(atom: Atom) {
 }
 
 export function runWriteEffects() {
+  // An abort listener may synchronously read or write another signal.
+  if (aborts) {
+    for (const controller of aborts) controller.abort();
+  }
   let hasError = false;
   let error: unknown;
   if (immediateObservers.length) {
@@ -270,9 +303,7 @@ function processEffects() {
     pendingDisposals = new Set();
     for (const computation of candidates) {
       // Re-check: the effects above (or any read since the write) may have
-      // re-subscribed to the candidate. Disposing an unobserved derived is
-      // safe: it is already STALE, so a later read fully recomputes it and
-      // re-subscribes to whatever it reads.
+      // re-subscribed to the candidate. Disposal marks it stale for the next read.
       if (computation.observers.size === 0) {
         disposeComputation(computation);
       }
@@ -354,8 +385,12 @@ export function removeSources(computation: ComputationAtom) {
   for (const source of sources) {
     const observers = source.observers;
     observers.delete(computation);
-    // todo: if source has no effect observer anymore, remove its sources too
-    // todo: test it
+    // A branch may stop reading a pending request without changing its inputs.
+    // Wait until the end of the flush in case the next run reads it again.
+    if (source.value === suspended && !observers.size) {
+      pendingDisposals.add(source as ComputationAtom);
+      batchProcessEffects();
+    }
   }
   sources.clear();
 }
@@ -377,6 +412,11 @@ export function disposeComputation(computation: ComputationAtom) {
   sources.clear();
   // Mark as stale so it recomputes correctly if ever re-used (shared computed case)
   computation.flags = (computation.flags & ~ComputationFlags.STATE_MASK) | ComputationFlags.STALE;
+  if (computation.request) {
+    const { controller } = computation.request;
+    computation.request = undefined;
+    controller?.abort();
+  }
 }
 
 function markDownstream(computation: ComputationAtom) {

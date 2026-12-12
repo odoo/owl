@@ -413,3 +413,14 @@ describe("registry", () => {
     });
   });
 });
+
+test("a replacement owns its key even when the value is identical", () => {
+  const registry = new Registry<string>();
+  const first = new Scope({});
+  first.run(() => registry.use("key", "x"));
+  const stop = effect(() => registry.use("key", "x", { force: true }));
+  first.destroy();
+  expect(registry.get("key")).toBe("x");
+  stop();
+  expect(registry.has("key")).toBe(false);
+});

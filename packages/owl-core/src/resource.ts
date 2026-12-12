@@ -1,7 +1,7 @@
 import { computed } from "./computed";
 import { untrack, type ReactiveValue } from "./computations";
 import { signal } from "./signal";
-import { useScope } from "./scope";
+import { onCleanup } from "./ownership";
 import { type StripBrands } from "./types";
 import { assertType } from "./validation";
 
@@ -18,7 +18,8 @@ export interface ResourceAddOptions {
 type Item<T> = StripBrands<T>;
 
 export class Resource<T> {
-  private _items = signal.Array<[number, Item<T>]>([]);
+  // Consumers observe the collection as a whole. Individual indices are private.
+  private _items = signal<[number, Item<T>][]>([]);
   private _name?: string;
   private _validation?: T;
 
@@ -29,18 +30,30 @@ export class Resource<T> {
 
   items: ReactiveValue<Item<T>[]> = computed(() => {
     return this._items()
+      .slice()
       .sort((el1, el2) => el1[0] - el2[0])
       .map((elem) => elem[1]);
   });
 
   add(item: Item<T>, options: ResourceAddOptions = {}): Resource<T> {
+    return this.register(item, options, false);
+  }
+
+  use(item: Item<T>, options: ResourceAddOptions = {}): Resource<T> {
+    return this.register(item, options, true);
+  }
+
+  private register(item: Item<T>, options: ResourceAddOptions, owned: boolean) {
     if (this._validation) {
       const info = this._name ? ` (resource '${this._name}')` : "";
       assertType(item, this._validation, `Resource item does not match the type${info}`);
     }
-    untrack(() => {
-      this._items().push([options.sequence ?? 50, item]);
-    });
+    const entry: [number, Item<T>] = [options.sequence ?? 50, item];
+    if (owned) {
+      onCleanup(() => this._items.set(this._items().filter((current) => current !== entry)));
+    }
+    untrack(this._items).push(entry);
+    signal.trigger(this._items);
     return this;
   }
 
@@ -56,12 +69,5 @@ export class Resource<T> {
 
   has(item: Item<T>): boolean {
     return this._items().some(([s, value]) => value === item);
-  }
-
-  use(item: Item<T>, options: ResourceAddOptions = {}): Resource<T> {
-    const scope = useScope();
-    this.add(item, options);
-    scope.onDestroy(() => this.delete(item));
-    return this;
   }
 }

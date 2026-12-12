@@ -3,7 +3,7 @@ import { untrack, type ReactiveValue } from "./computations";
 import { OwlError } from "./owl_error";
 import { signal } from "./signal";
 import { ResourceAddOptions } from "./resource";
-import { useScope } from "./scope";
+import { onCleanup } from "./ownership";
 import { type StripBrands } from "./types";
 import { assertType } from "./validation";
 
@@ -49,6 +49,14 @@ export class Registry<T> {
   }
 
   add(key: string, value: Item<T>, options: RegistryAddOptions = {}): Registry<T> {
+    return this.register(key, value, options, false);
+  }
+
+  use(key: string, value: Item<T>, options: RegistryAddOptions = {}): Registry<T> {
+    return this.register(key, value, options, true);
+  }
+
+  private register(key: string, value: Item<T>, options: RegistryAddOptions, owned: boolean) {
     if (!options.force && untrack(() => key in this._map())) {
       throw new OwlError(
         `Key "${key}" is already registered (registry '${this._name}'). Use { force: true } to overwrite.`
@@ -58,8 +66,15 @@ export class Registry<T> {
       const info = this._name ? ` (registry '${this._name}', key: '${key}')` : ` (key: '${key}')`;
       assertType(value, this._validation, `Registry entry does not match the type${info}`);
     }
+    const entry: [number, Item<T>] = [options.sequence ?? 50, value];
+    if (owned) {
+      // A replacement may register the exact same value with a new lifetime.
+      onCleanup(() => {
+        if (this._map()[key] === entry) this.delete(key);
+      });
+    }
     untrack(() => {
-      this._map()[key] = [options.sequence ?? 50, value];
+      this._map()[key] = entry;
     });
     return this;
   }
@@ -85,17 +100,6 @@ export class Registry<T> {
 
   has(key: string): boolean {
     return key in this._map();
-  }
-
-  use(key: string, value: Item<T>, options: RegistryAddOptions = {}): Registry<T> {
-    const scope = useScope();
-    this.add(key, value, options);
-    scope.onDestroy(() => {
-      if (untrack(() => this._map()[key]?.[1]) === value) {
-        this.delete(key);
-      }
-    });
-    return this;
   }
 
   useById<U extends { id: string } & Item<T>>(

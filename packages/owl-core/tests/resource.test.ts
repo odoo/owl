@@ -1,4 +1,4 @@
-import { effect, Scope, Resource, types as t } from "../src";
+import { effect, signal, Scope, Resource, types as t } from "../src";
 import { waitScheduler } from "./helpers";
 
 test("can add and get values", () => {
@@ -251,4 +251,30 @@ describe("use()", () => {
     parent.destroy();
     expect(shared.items()).toEqual([]);
   });
+});
+
+test("each scope removes only its own occurrence of the same item", () => {
+  const resource = new Resource<string>();
+  const first = new Scope({});
+  const second = new Scope({});
+  first.run(() => resource.use("x", { sequence: 10 }));
+  resource.add("middle");
+  second.run(() => resource.use("x", { sequence: 90 }));
+  expect(resource.items()).toEqual(["x", "middle", "x"]);
+  first.destroy();
+  expect(resource.items()).toEqual(["middle", "x"]);
+  second.destroy();
+  expect(resource.items()).toEqual(["middle"]);
+});
+
+test("a registration can belong to a single effect run", async () => {
+  const resource = new Resource<string>();
+  const name = signal("a");
+  const stop = effect(() => resource.use(name()));
+  expect(resource.items()).toEqual(["a"]);
+  name.set("b");
+  await waitScheduler();
+  expect(resource.items()).toEqual(["b"]);
+  stop();
+  expect(resource.items()).toEqual([]);
 });

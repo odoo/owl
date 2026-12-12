@@ -231,6 +231,19 @@ function enqueueEffect(effect: ComputationAtom) {
   else observers.push(effect);
 }
 
+// Finish every queue before surfacing its first failure. Only a throw needs
+// storage, including when a callback throws undefined.
+type Failure = { error: unknown };
+
+function runQueued(effect: ComputationAtom, failure?: Failure) {
+  try {
+    updateComputation(effect);
+  } catch (error) {
+    failure ??= { error };
+  }
+  return failure;
+}
+
 function notify(link: { reader: ComputationAtom; next?: Link } | undefined) {
   let aborts: AbortController[] | undefined;
   while (link) {
@@ -259,28 +272,15 @@ function notify(link: { reader: ComputationAtom; next?: Link } | undefined) {
   if (aborts) {
     for (const controller of aborts) controller.abort();
   }
-  let hasError = false;
-  let error: unknown;
+  let failure: Failure | undefined;
   if (immediateObservers.length) {
-    // Swap the queue out before running: an immediate effect may itself write
-    // an atom, and that nested onWriteAtom collects and flushes its own queue.
-    const toRun = immediateObservers;
+    // A nested write drains its own queue.
+    const pending = immediateObservers;
     immediateObservers = [];
-    for (let i = 0; i < toRun.length; i++) {
-      try {
-        updateComputation(toRun[i]);
-      } catch (e) {
-        if (!hasError) {
-          hasError = true;
-          error = e;
-        }
-      }
-    }
+    for (const effect of pending) failure = runQueued(effect, failure);
   }
   batchProcessEffects();
-  if (hasError) {
-    throw error;
-  }
+  if (failure) throw failure.error;
 }
 
 /**
@@ -299,12 +299,9 @@ export function invalidateComputation(computation: ComputationAtom) {
  * effect to run is always the one with the lowest depth (owl-runtime uses
  * this to run the effects of some kinds before others).
  */
-function runRenderEffects(): [boolean, unknown] {
-  let hasError = false;
-  let error: unknown;
-  if (!renderObservers.length) {
-    return [false, undefined];
-  }
+function runRenderEffects() {
+  if (!renderObservers.length) return;
+  let failure: Failure | undefined;
   // Depth includes the render phase. Preserve insertion order at equal depth.
   // A props effect often queues a leaf. Appending it to its bucket avoids
   // re-sorting the remaining props and every queued leaf after each update.
@@ -333,34 +330,17 @@ function runRenderEffects(): [boolean, unknown] {
         if (key < min) min = key;
       }
     }
-    try {
-      updateComputation(item);
-    } catch (e) {
-      if (!hasError) {
-        hasError = true;
-        error = e;
-      }
-    }
+    failure = runQueued(item, failure);
   }
-  return [hasError, error];
+  return failure;
 }
 
 const batchProcessEffects = batched(processEffects);
 export function processEffects() {
-  // render effects first
-  let [hasError, error] = runRenderEffects();
+  let failure = runRenderEffects();
   const pending = observers;
   observers = [];
-  for (let i = 0; i < pending.length; i++) {
-    try {
-      updateComputation(pending[i]);
-    } catch (e) {
-      if (!hasError) {
-        hasError = true;
-        error = e;
-      }
-    }
-  }
+  for (const effect of pending) failure = runQueued(effect, failure);
   if (pendingDisposals.size !== 0) {
     const candidates = pendingDisposals;
     pendingDisposals = new Set();
@@ -372,9 +352,7 @@ export function processEffects() {
       }
     }
   }
-  if (hasError) {
-    throw error;
-  }
+  if (failure) throw failure.error;
 }
 
 export function getCurrentComputation() {

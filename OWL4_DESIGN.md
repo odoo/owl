@@ -584,6 +584,38 @@ control when focus would otherwise stay on the document body. Portals follow
 their enclosing boundaries. Removing the boundary disposes both the retained
 body and any visible fallback.
 
+## Which helpers earn their place?
+
+Use `effect` by default. Both kinds of effect run immediately on creation.
+An `immediateEffect` also reruns during the write. Odoo's mail composer
+sets a flag around an editor-originated write so the editor can ignore its
+own changes. A batched reader sees the flag after it has been reset. A
+computed value alone cannot deliver an imperative update during the write.
+The [editor test](packages/owl-core/tests/immediate_effect.test.ts) captures
+the distinction. The two schedules share tracking, cleanup and error handling
+with render effects. All three queues finish their work before surfacing the
+first failure.
+
+Keep the following conveniences outside the list of reactive primitives.
+
+- `useOnChange` combines computed tuple equality, an effect and an untracked
+  callback. If the callback writes an input, reading the tuple again ensures
+  future changes can notify the effect. `useListener` adds event handling
+  and cleanup, including the rule that opening a menu cannot immediately
+  close it with the same event.
+- `batched` coalesces direct calls such as requests queued by a service.
+  These calls need no signal or long-lived subscriber.
+- `Resource` accepts repeated values in sequence order. `Registry` provides
+  unique keys, lookup and replacement. Both support `.use()` for an entry
+  owned by the current scope or effect run. Cleanup removes exactly that
+  registration, even when two owners supply the same value.
+- `static scoped` lets a shared ORM guard a request with the lifetime of
+  its consumer. The provider can outlive that consumer. `STATUS` still
+  distinguishes a prepared instance from a mounted one. Prefer
+  `scope.isDestroyed()` when only lifetime matters.
+- `proxy` serves existing mutable object graphs. Collection signals share
+  its tracking code and wrap only the collection itself.
+
 ## Implementation order
 
 Use small commits with tests. After each step, review what became simpler and

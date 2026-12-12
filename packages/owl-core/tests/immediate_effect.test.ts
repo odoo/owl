@@ -426,3 +426,50 @@ describe("immediateEffect", () => {
     });
   });
 });
+
+test("an editor can ignore its own writes while batched observers still see the result", async () => {
+  const html = signal("");
+  const applied: string[] = [];
+  const saved: string[] = [];
+  let fromEditor = false;
+  const stopSync = immediateEffect(() => {
+    const value = html();
+    if (!fromEditor) applied.push(value);
+  });
+  const stopSave = effect(() => saved.push(html()));
+
+  fromEditor = true;
+  html.set("typed");
+  fromEditor = false;
+  await waitScheduler();
+  expect(applied).toEqual([""]);
+  expect(saved).toEqual(["", "typed"]);
+
+  html.set("external");
+  expect(applied).toEqual(["", "external"]);
+  stopSync();
+  stopSave();
+});
+
+test("a failing synchronous queue still schedules batched work and preserves the first throw", async () => {
+  const value = signal(false);
+  const seen: boolean[] = [];
+  const stop = effect(() => seen.push(value()));
+  const first = immediateEffect(() => {
+    if (value()) throw undefined;
+  });
+  const second = immediateEffect(() => {
+    if (value()) throw new Error("later");
+  });
+  try {
+    value.set(true);
+    expect.unreachable("the write should have thrown");
+  } catch (error) {
+    expect(error).toBeUndefined();
+  }
+  await waitScheduler();
+  expect(seen).toEqual([false, true]);
+  first();
+  second();
+  stop();
+});

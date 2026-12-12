@@ -93,7 +93,7 @@ function openProps(node: ComponentNode) {
   (node.propsUpdated ??= []).push(() => {
     for (const key in reads) {
       // A computed key can change arbitrarily often. Drop abandoned keys.
-      if (!reads[key].observers?.size) delete reads[key];
+      if (!reads[key].observers) delete reads[key];
       else writeAtom(reads[key], propValue(node.props, key));
     }
     if (keys) {

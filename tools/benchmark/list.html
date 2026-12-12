@@ -145,6 +145,30 @@
         return Math.round((loaded - base) / 1024);
       }
 
+      // Each shape has 10,000 edges. Keep the sources alive across disposal
+      // so any retained subscriptions still count towards the final sample.
+      async function measureGraph(inputs, readers) {
+        // Let the previous graph leave the JS stack before collecting the baseline.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const sources = Array.from({ length: inputs }, () => signal(0));
+        let runs = 0;
+        function readAll() {
+          for (const source of sources) source();
+          runs++;
+        }
+        const base = heapSize();
+        const stops = Array.from({ length: readers }, () => owl.immediateEffect(readAll));
+        const live = heapSize();
+        while (stops.length) stops.pop()();
+        const cleared = heapSize();
+        sources[0].set(1);
+        if (runs !== readers) throw new Error("Incorrect number of effect runs");
+        return {
+          live: Math.round((live - base) / 1024),
+          cleared: Math.round((cleared - base) / 1024),
+        };
+      }
+
       async function measureHeap() {
         const components = await measureList(xml`
           <ul>
@@ -156,12 +180,22 @@
               <b t-out="row.id"/><span t-out="row.label"/>
             </li>
           </ul>`);
+        const signals = measureSignals();
+        const wide = await measureGraph(10000, 1);
+        const shared = await measureGraph(1, 10000);
+        const dense = await measureGraph(100, 100);
         return {
           "5000 live components": components.live,
           "after clearing components": components.cleared,
           "5000 plain rows": plain.live,
           "after clearing plain rows": plain.cleared,
-          "10000 unobserved signals": measureSignals(),
+          "10000 unobserved signals": signals,
+          "10000 signals, 1 effect": wide.live,
+          "after disposing the effect": wide.cleared,
+          "1 signal, 10000 effects": shared.live,
+          "after disposing 10000 effects": shared.cleared,
+          "100 signals, 100 effects": dense.live,
+          "after disposing 100 effects": dense.cleared,
         };
       }
 

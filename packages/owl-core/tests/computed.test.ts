@@ -1,3 +1,4 @@
+import { observersOf, sourcesOf } from "./graph";
 import { vi, type Mock } from "vitest";
 import { proxy, computed, effect, shallowEqual, signal } from "../src";
 import {
@@ -6,9 +7,7 @@ import {
   ComputationFlags,
   createComputation,
   disposeComputation,
-  removeSources,
   ReactiveValue,
-  setComputation,
   updateComputation,
 } from "../src/computations";
 import { expectSpy, nextMicroTick, spyEffect } from "./helpers";
@@ -225,7 +224,7 @@ describe("throwing compute", () => {
     const brokenAtom = (broken as any)[atomSymbol] as ComputationAtom;
 
     expect(() => broken()).toThrow(TestError);
-    expect(brokenAtom.sources.size).toBe(0);
+    expect(brokenAtom.sources).toBeUndefined();
 
     // Read another signal from a non-tracking context. Without the
     // try/finally in updateComputation, currentComputation would still
@@ -235,7 +234,7 @@ describe("throwing compute", () => {
     witness();
     const witnessAtom = (witness as any)[atomSymbol] as ComputationAtom;
     expect(witnessAtom.observers).toBeUndefined();
-    expect(brokenAtom.sources.size).toBe(0);
+    expect(brokenAtom.sources).toBeUndefined();
   });
 
   test("an observer of a computed that threw runs again when a source changes", async () => {
@@ -310,9 +309,66 @@ describe("unsubscription", () => {
     d();
     expect(d.atom.observers).toBeUndefined();
     const unsubscribe = e();
-    expect(d.atom.observers?.size).toBe(1);
+    expect(observersOf(d.atom)).toHaveLength(1);
     unsubscribe();
-    expect(d.atom.observers?.size).toBe(0);
+    expect(d.atom.observers).toBeUndefined();
+  });
+});
+
+describe("dependency links", () => {
+  test("reads on both sides of nested getters share one subscription per reader", () => {
+    const s = signal(1);
+    const x = computed(() => s() + 1);
+    const y = computed(() => s() + 2);
+    const reader = createComputation(() => s() + x() + s() + y() + s());
+    const source = (s as any)[atomSymbol];
+    const a = (x as any)[atomSymbol];
+    const b = (y as any)[atomSymbol];
+
+    updateComputation(reader);
+    const first = source.observers;
+    expect(first).toBe(reader.sources);
+    expect(sourcesOf(reader)).toEqual([source, a, b]);
+    expect(observersOf(source)).toEqual([reader, a, b]);
+
+    s.set(2);
+    updateComputation(reader);
+    expect(reader.value).toBe(13);
+    expect(source.observers).toBe(first);
+    expect(sourcesOf(reader)).toEqual([source, a, b]);
+    expect(observersOf(source)).toEqual([reader, a, b]);
+    disposeComputation(reader);
+    expect(source.observers).toBeUndefined();
+  });
+
+  test("reused links follow the new read order and drop unused inputs", () => {
+    const a = signal(1);
+    const b = signal(2);
+    const order = signal(0);
+    const reader = createComputation(() => {
+      switch (order()) {
+        case 0:
+          return a() + b();
+        case 1:
+          return b() - a();
+        default:
+          return b();
+      }
+    });
+    const first = (a as any)[atomSymbol];
+    const second = (b as any)[atomSymbol];
+    updateComputation(reader);
+    const link = first.observers;
+    order.set(1);
+    updateComputation(reader);
+    expect(second.observers).toBe(link);
+    expect(sourcesOf(reader).slice(1)).toEqual([second, first]);
+    order.set(2);
+    updateComputation(reader);
+    expect(sourcesOf(reader).slice(1)).toEqual([second]);
+    expect(first.observers).toBeUndefined();
+    disposeComputation(reader);
+    expect(second.observers).toBeUndefined();
   });
 });
 
@@ -336,26 +392,24 @@ describe("disposeComputation", () => {
     updateComputation(signalComp);
 
     // Verify sources are established
-    expect(signalComp.sources.has(isSelectedAtom)).toBe(true);
-    expect(isSelectedAtom.observers.has(signalComp)).toBe(true);
-    expect(isSelectedAtom.sources.has(selectedIdAtom)).toBe(true);
-    expect(selectedIdAtom.observers.has(isSelectedAtom)).toBe(true);
+    expect(sourcesOf(signalComp)).toContain(isSelectedAtom);
+    expect(observersOf(isSelectedAtom)).toContain(signalComp);
+    expect(sourcesOf(isSelectedAtom)).toContain(selectedIdAtom);
+    expect(observersOf(selectedIdAtom)).toContain(isSelectedAtom);
 
     // Dispose (simulating _destroy)
     disposeComputation(signalComp);
 
     // signalComputation's sources should be cleared
-    expect(signalComp.sources.size).toBe(0);
+    expect(signalComp.sources).toBeUndefined();
     // signalComputation should be removed from isSelected's observers
-    expect(isSelectedAtom.observers.has(signalComp)).toBe(false);
+    expect(observersOf(isSelectedAtom)).not.toContain(signalComp);
     // KEY CHECK: isSelected should be removed from selectedId's observers
     // (recursive disposal since isSelected has no more observers)
-    expect(selectedIdAtom.observers.has(isSelectedAtom)).toBe(false);
+    expect(observersOf(selectedIdAtom)).not.toContain(isSelectedAtom);
   });
 
-  test("disposing works after removeSources + re-render (simulating _render flow)", () => {
-    // Simulates the actual _render() flow where removeSources is called first,
-    // then sources are re-established during template rendering
+  test("disposing works after a second render reads the same computed", () => {
     const selectedId = signal(0);
     const selectedIdAtom = (selectedId as any)[atomSymbol];
 
@@ -364,35 +418,28 @@ describe("disposeComputation", () => {
 
     const signalComp = createComputation(() => {
       return isSelected();
-    }, ComputationFlags.EXECUTED);
+    });
 
-    // Simulate _render() flow: removeSources, then set currentComputation, then render
-    removeSources(signalComp); // noop first time
-    setComputation(signalComp);
-    isSelected(); // reads computed during "render"
-    setComputation(undefined);
+    updateComputation(signalComp);
 
     // Verify sources established
-    expect(signalComp.sources.has(isSelectedAtom)).toBe(true);
-    expect(selectedIdAtom.observers.has(isSelectedAtom)).toBe(true);
+    expect(sourcesOf(signalComp)).toContain(isSelectedAtom);
+    expect(observersOf(selectedIdAtom)).toContain(isSelectedAtom);
 
-    // Simulate second _render() (e.g., parent-triggered render)
-    removeSources(signalComp); // clears sources
-    setComputation(signalComp);
-    isSelected(); // re-establishes sources
-    setComputation(undefined);
+    signalComp.flags |= ComputationFlags.STALE;
+    updateComputation(signalComp);
 
     // Verify sources still correct after second render
-    expect(signalComp.sources.has(isSelectedAtom)).toBe(true);
-    expect(isSelectedAtom.observers.has(signalComp)).toBe(true);
-    expect(selectedIdAtom.observers.has(isSelectedAtom)).toBe(true);
+    expect(sourcesOf(signalComp)).toContain(isSelectedAtom);
+    expect(observersOf(isSelectedAtom)).toContain(signalComp);
+    expect(observersOf(selectedIdAtom)).toContain(isSelectedAtom);
 
     // Dispose (simulating _destroy)
     disposeComputation(signalComp);
 
-    expect(signalComp.sources.size).toBe(0);
-    expect(isSelectedAtom.observers.has(signalComp)).toBe(false);
-    expect(selectedIdAtom.observers.has(isSelectedAtom)).toBe(false);
+    expect(signalComp.sources).toBeUndefined();
+    expect(observersOf(isSelectedAtom)).not.toContain(signalComp);
+    expect(observersOf(selectedIdAtom)).not.toContain(isSelectedAtom);
   });
 });
 
@@ -404,12 +451,12 @@ describe("detach on write", () => {
     const storeAtom = atomOf(store);
     const d = spyComputed(() => store() * 2);
     expect(d()).toBe(2);
-    expect(storeAtom.observers?.size).toBe(1);
+    expect(observersOf(storeAtom)).toHaveLength(1);
 
     // nothing observes d: the next write to store severs the subscription
     store.set(2);
     await waitScheduler();
-    expect(storeAtom.observers?.size).toBe(0);
+    expect(storeAtom.observers).toBeUndefined();
     // still lazy: the write did not recompute it
     expectSpy(d.spy, 1);
   });
@@ -421,15 +468,15 @@ describe("detach on write", () => {
     d();
     store.set(2);
     await waitScheduler();
-    expect(storeAtom.observers?.size).toBe(0);
+    expect(storeAtom.observers).toBeUndefined();
 
     expect(d()).toBe(4);
     expectSpy(d.spy, 2);
-    expect(storeAtom.observers?.size).toBe(1);
+    expect(observersOf(storeAtom)).toHaveLength(1);
 
     store.set(3);
     await waitScheduler();
-    expect(storeAtom.observers?.size).toBe(0);
+    expect(storeAtom.observers).toBeUndefined();
     expect(d()).toBe(6);
   });
 
@@ -439,14 +486,14 @@ describe("detach on write", () => {
     const a = computed(() => store() + 1);
     const b = computed(() => a() * 10);
     expect(b()).toBe(20);
-    expect(storeAtom.observers?.size).toBe(1);
-    expect(atomOf(a).observers?.size).toBe(1);
+    expect(observersOf(storeAtom)).toHaveLength(1);
+    expect(observersOf(atomOf(a))).toHaveLength(1);
 
     store.set(2);
     await waitScheduler();
     // disposing b drops a's last observer, which recursively detaches a
-    expect(atomOf(a).observers?.size).toBe(0);
-    expect(storeAtom.observers?.size).toBe(0);
+    expect(atomOf(a).observers).toBeUndefined();
+    expect(storeAtom.observers).toBeUndefined();
   });
 
   test("computed observed by an effect stays subscribed", async () => {
@@ -459,7 +506,7 @@ describe("detach on write", () => {
     store.set(2);
     await waitScheduler();
     expectSpy(e.spy, 2);
-    expect(storeAtom.observers?.size).toBe(1);
+    expect(observersOf(storeAtom)).toHaveLength(1);
     stop();
   });
 
@@ -473,7 +520,7 @@ describe("detach on write", () => {
     const e = spyEffect(() => d());
     const stop = e();
     await waitScheduler();
-    expect(atomOf(store).observers?.size).toBe(1);
+    expect(observersOf(atomOf(store))).toHaveLength(1);
 
     store.set(3);
     await waitScheduler();
@@ -489,18 +536,18 @@ describe("detach on write", () => {
     const d = spyComputed(() => store() * 2);
     const e = spyEffect(() => (cond() ? d() : 0));
     const stop = e();
-    expect(storeAtom.observers?.size).toBe(1);
+    expect(observersOf(storeAtom)).toHaveLength(1);
 
     cond.set(false);
     await waitScheduler();
     // the effect dropped d, but d is still subscribed to store...
-    expect(atomOf(d).observers?.size).toBe(0);
-    expect(storeAtom.observers?.size).toBe(1);
+    expect(atomOf(d).observers).toBeUndefined();
+    expect(observersOf(storeAtom)).toHaveLength(1);
 
     // ...until the next write to store mops it up
     store.set(2);
     await waitScheduler();
-    expect(storeAtom.observers?.size).toBe(0);
+    expect(storeAtom.observers).toBeUndefined();
     stop();
   });
 });

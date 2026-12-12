@@ -1,3 +1,4 @@
+import { observersOf } from "../../owl-core/tests/graph";
 import { Atom, atomSymbol, Scope, types, useScope } from "@odoo/owl-core";
 import { describe, expect, test } from "vitest";
 import {
@@ -564,12 +565,12 @@ test("destroying a plugin with computed cleans up signal observers", () => {
 
   // Evaluate the computed to establish subscriptions
   a.isSelected();
-  expect(selectedIdAtom.observers?.size).toBe(1);
+  expect(observersOf(selectedIdAtom)).toHaveLength(1);
 
   outer.destroy();
 
   // After destruction, the computed should be cleaned up from selectedId's observers
-  expect(selectedIdAtom.observers?.size).toBe(0);
+  expect(selectedIdAtom.observers).toBeUndefined();
 });
 
 test("independent plugin reads start together and only delay their consumers", async () => {

@@ -84,15 +84,30 @@ export enum ComputationFlags {
   BLOCKED = 256,
 }
 
+// One edge belongs to two ordered lists. A computation drops all its inputs
+// together, but a source can lose an arbitrary reader in constant time.
+class Link {
+  nextSource?: Link;
+  // The first reader points back to the last. Forward traversal ends at undefined.
+  prev: Link = this;
+  next?: Link;
+
+  constructor(
+    public source: Atom,
+    readonly reader: ComputationAtom
+  ) {}
+}
+
 export interface Atom<T = any> {
-  // Most effects have no downstream readers. Allocate on the first tracked read.
-  observers?: Set<ComputationAtom>;
+  observers?: Link;
   value: T;
 }
 
 export interface ComputationAtom<T = any> extends Atom<T>, Owner {
   compute: () => T;
-  sources: Set<Atom>;
+  sources?: Link;
+  lastSource?: Link;
+  runId: number;
   // a combination of ComputationFlags
   flags: number;
   // render effects only: nesting depth of the region owning the effect
@@ -111,6 +126,11 @@ let observers: ComputationAtom[] = [];
 let renderObservers: ComputationAtom[] = [];
 let immediateObservers: ComputationAtom[] = [];
 let currentComputation: ComputationAtom | undefined;
+let nextRunId = 0;
+// Scratch space for the current synchronous run. Neither survives its return.
+let reusable: Link | undefined;
+let seenSources: Set<Atom> | undefined;
+
 // Derived computations that were notified of a write while nothing observed
 // them. Left alone, they would stay subscribed to their sources forever (a
 // lazy computed with no observer never re-runs, so removeSources never fires
@@ -129,8 +149,10 @@ export function createComputation(
     flags,
     value: undefined,
     compute,
-    sources: new Set(),
+    sources: undefined,
+    lastSource: undefined,
     observers: undefined,
+    runId: 0,
   };
 }
 
@@ -158,10 +180,40 @@ export function createAtom<T>(value: T): Atom<T> {
 }
 
 export function readAtom<T>(atom: Atom<T>): T {
-  if (currentComputation) {
-    currentComputation.sources.add(atom);
-    (atom.observers ??= new Set()).add(currentComputation);
+  const reader = currentComputation;
+  if (!reader) return atom.value;
+  const first = atom.observers;
+  const lastReader = first?.prev.reader;
+  if (lastReader === reader) return atom.value;
+  // Only a nested computation can have subscribed since our own read.
+  // Index this run's inputs on demand instead of scanning for each repeat.
+  if (lastReader && lastReader.runId > reader.runId && reader.sources) {
+    if (!seenSources) {
+      seenSources = new Set();
+      for (let link: Link | undefined = reader.sources; link; link = link.nextSource) {
+        seenSources.add(link.source);
+      }
+    }
+    if (seenSources.has(atom)) return atom.value;
   }
+  seenSources?.add(atom);
+
+  const link = reusable ?? new Link(atom, reader);
+  if (reusable) {
+    reusable = link.nextSource;
+    link.source = atom;
+    link.nextSource = link.next = undefined;
+  }
+  if (first) {
+    link.prev = first.prev;
+    first.prev.next = link;
+    first.prev = link;
+  } else {
+    atom.observers = link.prev = link;
+  }
+  if (reader.lastSource) reader.lastSource.nextSource = link;
+  else reader.sources = link;
+  reader.lastSource = link;
   return atom.value;
 }
 
@@ -172,7 +224,7 @@ export function writeAtom<T>(atom: Atom<T>, next: T, equals: (a: T, b: T) => boo
 }
 
 export function onWriteAtom(atom: Atom) {
-  if (atom.observers?.size) notify(atom.observers);
+  if (atom.observers) notify(atom.observers);
 }
 
 function enqueueEffect(effect: ComputationAtom) {
@@ -181,9 +233,11 @@ function enqueueEffect(effect: ComputationAtom) {
   else observers.push(effect);
 }
 
-function notify(readers: Iterable<ComputationAtom>) {
+function notify(link: { reader: ComputationAtom; next?: Link } | undefined) {
   let aborts: AbortController[] | undefined;
-  for (const ctx of readers) {
+  while (link) {
+    const ctx = link.reader;
+    link = link.next;
     const flags = ctx.flags;
     if (flags & ComputationFlags.RUNNING) {
       ctx.flags = flags | ComputationFlags.DIRTY;
@@ -199,7 +253,7 @@ function notify(readers: Iterable<ComputationAtom>) {
       if (ctx.request.controller) (aborts ??= []).push(ctx.request.controller);
       ctx.request = undefined;
     }
-    if (flags & ComputationFlags.DERIVED && !ctx.observers?.size) {
+    if (flags & ComputationFlags.DERIVED && !ctx.observers) {
       pendingDisposals.add(ctx);
     }
   }
@@ -237,7 +291,7 @@ function notify(readers: Iterable<ComputationAtom>) {
  * differs (according to its `equals` option).
  */
 export function invalidateComputation(computation: ComputationAtom) {
-  notify([computation]);
+  notify({ reader: computation });
 }
 
 /**
@@ -315,7 +369,7 @@ export function processEffects() {
     for (const computation of candidates) {
       // Re-check: the effects above (or any read since the write) may have
       // re-subscribed to the candidate. Disposal marks it stale for the next read.
-      if (!computation.observers?.size) {
+      if (!computation.observers) {
         disposeComputation(computation);
       }
     }
@@ -329,17 +383,14 @@ export function getCurrentComputation() {
   return currentComputation;
 }
 
-export function setComputation(computation: ComputationAtom | undefined) {
-  currentComputation = computation;
-}
-
 export function updateComputation(computation: ComputationAtom) {
   const state = computation.flags & ComputationFlags.STATE_MASK;
   if (state === ComputationFlags.EXECUTED) {
     return;
   }
   if (state === ComputationFlags.PENDING) {
-    for (const source of computation.sources) {
+    for (let link = computation.sources; link; link = link.nextSource) {
+      const source = link.source;
       if (!("compute" in source)) {
         continue;
       }
@@ -361,11 +412,14 @@ export function updateComputation(computation: ComputationAtom) {
       return;
     }
   }
-  // todo: test performance. We might want to avoid removing the atoms to
-  // directly re-add them at compute. Especially as we are making them stale.
-  removeSources(computation);
+  // Reuse the detached links in read order. Nested runs have their own list.
   const previousComputation = currentComputation;
+  const previousLinks = reusable;
+  const previousSeen = seenSources;
+  reusable = removeSources(computation);
+  seenSources = undefined;
   currentComputation = computation;
+  computation.runId = ++nextRunId;
   const isRender = computation.flags & ComputationFlags.RENDER;
   if (isRender) {
     computation.flags |= ComputationFlags.RUNNING;
@@ -384,19 +438,23 @@ export function updateComputation(computation: ComputationAtom) {
         batchProcessEffects();
       }
     }
-    // Restore the previous tracking pointer even if compute() threw, so a
-    // subsequent atom read does not silently attach itself as a source of
-    // the failed computation.
+    reusable = previousLinks;
+    seenSources = previousSeen;
     currentComputation = previousComputation;
   }
 }
 
-export function removeSources(computation: ComputationAtom, disposing = false) {
+function removeSources(computation: ComputationAtom, disposing = false) {
   const sources = computation.sources;
-  for (const source of sources) {
-    const readers = source.observers!;
-    readers.delete(computation);
-    if (readers.size) continue;
+  computation.sources = computation.lastSource = undefined;
+  for (let link = sources; link; link = link.nextSource) {
+    const { source, prev, next } = link;
+    if (source.observers === link) source.observers = next;
+    else prev.next = next;
+    if (source.observers) {
+      (next ?? source.observers).prev = prev;
+      continue;
+    }
     if (disposing) {
       const derived = source as ComputationAtom;
       if (derived.flags & ComputationFlags.DERIVED) disposeComputation(derived);
@@ -406,7 +464,7 @@ export function removeSources(computation: ComputationAtom, disposing = false) {
       batchProcessEffects();
     }
   }
-  sources.clear();
+  return sources;
 }
 
 export function disposeComputation(computation: ComputationAtom) {
@@ -421,15 +479,16 @@ export function disposeComputation(computation: ComputationAtom) {
 }
 
 function markDownstream(computation: ComputationAtom) {
-  if (!computation.observers?.size) return;
+  if (!computation.observers) return;
   const stack: ComputationAtom[] = [computation];
   let current: ComputationAtom | undefined;
   while ((current = stack.pop())) {
-    for (const observer of current.observers!) {
+    for (let link = current.observers; link; link = link.next) {
+      const observer = link.reader;
       const flags = observer.flags;
       // Collect dead branches before the staleness short-circuit below: an
       // already-stale unobserved derived still needs to be unsubscribed.
-      if (flags & ComputationFlags.DERIVED && !observer.observers?.size) {
+      if (flags & ComputationFlags.DERIVED && !observer.observers) {
         pendingDisposals.add(observer);
       }
       if (flags & ComputationFlags.RUNNING) {
@@ -442,7 +501,7 @@ function markDownstream(computation: ComputationAtom) {
       // the state bits are 0 (EXECUTED) here
       observer.flags = flags | ComputationFlags.PENDING;
       if (flags & ComputationFlags.DERIVED) {
-        if (observer.observers?.size) stack.push(observer);
+        if (observer.observers) stack.push(observer);
       } else {
         enqueueEffect(observer);
       }

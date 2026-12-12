@@ -38,8 +38,10 @@ not the time spent waiting for a frame.
 
 Use `--heap` with Owl 4 builds to measure two keyed lists. The first uses one
 component and one prop per row. The second uses plain DOM with two text
-bindings per row, one for the id and one for the label. The final measurement
-keeps an array of 10,000 numeric signals alive without subscribing to them.
+bindings per row, one for the id and one for the label. The benchmark also
+measures 10,000 unobserved numeric signals and three graphs with 10,000
+subscriptions each. The graph measurements start with the signals already
+allocated and include the immediate effects and their disposers.
 
 ```sh
 node tools/benchmark/run.mjs --heap before=/tmp/before.js after=packages/owl/dist/owl.iife.js
@@ -111,3 +113,38 @@ Signals allocate their observer sets on the first tracked read. Render
 effects usually have no downstream readers, so they also save an empty set.
 The first build in each run generally finished the list operations faster.
 The timings did not establish a speed difference between builds.
+
+## Shared dependency links
+
+On 2026-12-12, headless Chrome 158 on Linux compared Owl 4 at `11b06cfe`
+with reusable dependency links. Each build ran first once and second once.
+The ranges cover those two runs.
+
+| JavaScript heap delta | Before (KiB) | After (KiB) |
+| --- | ---: | ---: |
+| 5,000 plain rows | 4,037 | 3,471–3,492 |
+| 5,000 component rows | 7,983–7,986 | 6,891 |
+| 10,000 unobserved signals | 1,218 | 1,224 |
+| One effect reading 10,000 signals | 907 | 320 |
+| After disposing that effect, signals still alive | 752 | 8 |
+| 10,000 effects reading one signal | 2,366 | 1,855 |
+| 100 effects each reading the same 100 signals | 273 | 335 |
+
+The three graph shapes each have 10,000 subscriptions. Releasing the
+last reader used to leave an empty set on each signal. The new graph drops
+the link completely. In the dense 100 × 100 case, the sets held enough entries
+each that they took less space in aggregate than individual link objects.
+The link implementation adds 271 bytes to the minified, gzipped IIFE.
+
+| Median over 15 iterations (ms) | Before | After |
+| --- | ---: | ---: |
+| Create 1,000 rows | 11.1–13.1 | 10.1–11.3 |
+| Replace all rows | 14.2–17.2 | 11.8–11.9 |
+| Update every tenth row | 0.4–0.6 | 0.4 |
+| Select a row | 1.1–1.4 | 0.6 |
+| Swap two rows | 1.9–2.5 | 1.4 |
+| Remove a row | 2.1–2.9 | 1.8–2.0 |
+| Clear the list | 2.6–3.1 | 1.5–1.6 |
+
+Selection and clearing improved in both orders. Creation was sensitive to
+run order. Machine load varied, so compare timings within this pair of builds.

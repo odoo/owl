@@ -64,8 +64,18 @@ or a separate package.
 
 Internally, an atom stores a value and its readers. A tracked read registers
 the computation. A write compares the values with `Object.is` by default,
-stores the new value and invalidates readers. The first tracked read allocates
-the observer set. A render effect that only consumes values never needs one.
+stores the new value and invalidates readers.
+
+Each source shares one link with each of its readers. A computation follows its
+links in read order to check pending inputs. An atom follows the same links
+in subscription order to notify readers. Removing a reader takes constant
+time per link. An unread signal has none.
+
+When a computation runs again, it detaches its links and reuses them in the
+new read order. Unused links fall out of scope when the run ends. Repeated
+reads usually find the current computation at the end of the reader list.
+If another computation subscribed during a nested call, Owl can build a
+temporary set of inputs for this run to check for duplicates.
 
 `signal()` exposes a callable reader and a setter. Props and loop variables
 already have getters, so they use the same operations directly. Props read

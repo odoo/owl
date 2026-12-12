@@ -162,8 +162,8 @@ describe("effect", () => {
     s.set(1);
     await waitScheduler();
     expect(runs).toEqual([0]);
-    expect((s as any)[atomSymbol].observers.size).toBe(0);
-    expect((t as any)[atomSymbol].observers.size).toBe(0);
+    expect((s as any)[atomSymbol].observers).toBeUndefined();
+    expect((t as any)[atomSymbol].observers).toBeUndefined();
   });
 
   test("eager source walk short-circuits once we know we have to re-run", async () => {

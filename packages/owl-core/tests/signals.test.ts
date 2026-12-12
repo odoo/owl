@@ -1,3 +1,4 @@
+import { observersOf } from "./graph";
 import {
   atomSymbol,
   immediateEffect,
@@ -86,13 +87,36 @@ test("untracked reads and writes allocate no observers, repeated reads subscribe
 
   const values: number[] = [];
   const stop = immediateEffect(() => values.push(count() + count()));
-  expect(atom.observers.size).toBe(1);
+  expect(observersOf(atom)).toHaveLength(1);
   const set = count.set;
   set(2);
   stop();
   set(3);
   expect(values).toEqual([2, 4]);
-  expect(atom.observers.size).toBe(0);
+  expect(atom.observers).toBeUndefined();
+});
+
+test("removing readers preserves subscription order and allows appending again", () => {
+  const count = signal(0);
+  const calls: string[] = [];
+  function subscribe(name: string) {
+    return immediateEffect(() => {
+      if (count()) calls.push(name);
+    });
+  }
+  const [a, b, c, d, e] = ["a", "b", "c", "d", "e"].map(subscribe);
+  c();
+  a();
+  e();
+  const f = subscribe("f");
+  count.set(1);
+  expect(calls).toEqual(["b", "d", "f"]);
+  b();
+  d();
+  count.set(2);
+  expect(calls).toEqual(["b", "d", "f", "f"]);
+  f();
+  expect((count as any)[atomSymbol].observers).toBeUndefined();
 });
 
 test.each([true, false])(

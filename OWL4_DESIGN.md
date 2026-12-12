@@ -339,8 +339,9 @@ what can now be deleted.
 5. **Cost.** Compare source and compressed size, heap retention, creation,
    localized edits, prop updates across many children and teardown. Keep the
    [list benchmark](tools/benchmark/README.md). Add a form and a table of
-   child components. The prototype repeatedly sorts the remaining render queue
-   as prop effects enqueue leaf effects. Compare a queue grouped by depth.
+   child components. The render queue now groups effects by depth. Check that
+   updating a shared prop scales with the number of children and preserves
+   [execution order](packages/owl-core/tests/render_effects.test.ts).
 
 Treat legacy tests as evidence about useful guarantees. Preserve behavior
 that matters to applications and replace assertions tied to fibers or frame

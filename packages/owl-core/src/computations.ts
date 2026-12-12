@@ -236,10 +236,6 @@ export function invalidateComputation(computation: ComputationAtom) {
   onWriteAtom({ value: undefined, observers: new Set([computation]) });
 }
 
-function byDepth(a: ComputationAtom, b: ComputationAtom) {
-  return a.depth! - b.depth!;
-}
-
 /**
  * Runs the render effects queued so far (and the ones they queue) right away,
  * instead of in the next flush. Used by owl-runtime to apply a whole update
@@ -262,19 +258,39 @@ export function flushRenderEffects() {
 function runRenderEffects(): [boolean, unknown] {
   let hasError = false;
   let error: unknown;
-  let queue = renderObservers;
-  renderObservers = [];
-  queue.sort(byDepth);
-  let i = 0;
-  while (i < queue.length || renderObservers.length) {
+  if (!renderObservers.length) {
+    return [false, undefined];
+  }
+  // Depth includes the render phase. Preserve insertion order at equal depth.
+  // A props effect often queues a leaf. Appending it to its bucket avoids
+  // re-sorting the remaining props and every queued leaf after each update.
+  const buckets = new Map<number, { items: ComputationAtom[]; index: number }>();
+  let min = Infinity;
+  while (renderObservers.length || buckets.size) {
     if (renderObservers.length) {
-      queue = queue.slice(i).concat(renderObservers);
+      for (const item of renderObservers) {
+        const key = item.depth!;
+        let bucket = buckets.get(key);
+        if (!bucket) {
+          bucket = { items: [], index: 0 };
+          buckets.set(key, bucket);
+        }
+        bucket.items.push(item);
+        if (key < min) min = key;
+      }
       renderObservers = [];
-      queue.sort(byDepth);
-      i = 0;
+    }
+    const bucket = buckets.get(min)!;
+    const item = bucket.items[bucket.index++];
+    if (bucket.index === bucket.items.length) {
+      buckets.delete(min);
+      min = Infinity;
+      for (const key of buckets.keys()) {
+        if (key < min) min = key;
+      }
     }
     try {
-      updateComputation(queue[i++]);
+      updateComputation(item);
     } catch (e) {
       if (!hasError) {
         hasError = true;

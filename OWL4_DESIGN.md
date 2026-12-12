@@ -1,0 +1,299 @@
+# Owl 4 design
+
+Working draft based on the [render-once prototype](packages/owl-runtime/src/rendering/README.md)
+at `master-no-vdom` (`834de6d7`). The examples describe proposed Owl 4 behavior.
+The branch still implements the prototype.
+
+## Design criterion
+
+**Prefer a few primitives with simple rules and many uses.** Signals and computed
+values are the model. Once a relationship between values can be expressed with
+`computed`, a component no longer needs a lifecycle hook to keep them in sync.
+Look for more rules that let us delete code in several places at once.
+
+Implementation size is design feedback. If a simple example needs a growing list
+of exceptions, revisit the semantics. Count the compiler, runtime and helpers
+together. Moving complexity between packages or hiding it behind a short API
+does little for the maintainer.
+
+For each proposed primitive, ask what its rule is, what becomes expressible,
+what existing machinery disappears, and what it costs a program that never uses
+it. Prefer a small working implementation to speculative generality.
+
+### Decisions so far
+
+- Build on render-once templates and direct DOM updates. Allow breaking changes
+  to Owl 3, including scheduling. There is no requirement to wait for an animation frame.
+- Use ordinary JavaScript classes. No required base class. **Keep `setup()`**
+  as a first-class, patchable extension point for Odoo.
+- Unify components and plugins. An instance may have no view, a default template,
+  or several named views. Use `<P.someView/>` for a named view.
+- Minimize work and allocation on the common path. Measure the cost of ownership
+  and async support on ordinary synchronous computations.
+
+The remainder proposes how to achieve this. API names and the open choices at
+the end are provisional.
+
+## Four core concepts
+
+| Concept  | Rule                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| Signal   | Holds a value. A write that changes it invalidates its readers.                                      |
+| Computed | Derives a value from the inputs it reads. Reuse the result while those inputs are unchanged.         |
+| Effect   | Runs a consequence of reading reactive values. Clean up the previous execution before running again. |
+| Scope    | Owns resources for a lifetime. Disposing it releases what it owns, including nested scopes.          |
+
+Keep the reactive core usable without an application, a compiler or a DOM.
+Build dependency injection, instance construction and rendering on top. A
+concept does not automatically need a public constructor, a new object per use,
+or a separate package.
+
+### Two independent relationships
+
+A read answers **what should run again?** Creation answers **who should clean
+this up?** A cart can outlive a hundred badges that read its count. Removing a
+badge must unsubscribe its render effects without destroying the cart.
+
+Keep tracking and ownership independent. `untrack(fn)` suppresses dependency
+collection while preserving ownership. Entering a scope alone does not subscribe
+it to reads. Restore both contexts on exceptions. Neither implicit context
+should remain installed across an `await`.
+
+### How much scope does a computation need?
+
+```js
+const price = signal(10);
+const quantity = signal(3);
+const total = computed(() => price() * quantity());
+```
+
+This should work outside a component. A signal needs no disposal. An unobserved
+pure computed must be able to disconnect from long-lived sources and recompute
+on a later read. Keep pure getters free of acquired resources and side effects.
+
+An effect can be owned by a surrounding scope and can itself own resources for
+one execution. Its cleanup runs before the next execution and on final disposal.
+Nested effects stop with that execution. A standalone effect can return an
+explicit disposer. This could replace the distinction between `effect` and
+`useEffect`.
+
+```js
+effect(() => {
+  const channel = chat.subscribe(roomId());
+  onCleanup(() => channel.close());
+});
+```
+
+A keyed row must survive repeated executions of the list effect.
+Give the row its own lifetime, ending when the key leaves the list. A common
+disposal protocol can support both lifetimes.
+
+Start with no extra allocation for a computation that owns nothing. Try storing
+a single cleanup directly and allocating collections, provider tables and abort
+controllers only on demand. Compare this with a simpler representation before
+adding flags or overloading fields. An effect's children and a computed's
+subscribers have different meanings even if their storage can be shared.
+
+Disposal must be idempotent. Skip queued work for disposed owners. Finish
+cleaning up siblings even if one callback throws. A failed constructor or
+`setup()` must release resources already registered in its scope.
+
+## One instance, several views
+
+```js
+class Selection {
+  ids = signal.Set();
+  count = computed(() => this.ids().size);
+
+  setup() {
+    // Odoo extensions can patch this method.
+  }
+
+  clear() {
+    this.ids().clear();
+  }
+
+  static badge = xml`<span t-out="this.count()"/>`;
+  static reset = xml`
+    <button t-att-disabled="!this.count()" t-on-click="this.clear">
+      <t t-call-slot="default"/>
+    </button>`;
+}
+
+class Records {
+  selection = use(Selection);
+
+  static template = xml`
+    <button t-on-click="() => this.selection.ids().add(42)">
+      Select record 42
+    </button>`;
+}
+
+class Screen {
+  static components = { Selection, Records };
+  static template = xml`
+    <Selection>
+      <header>Selected <Selection.badge/></header>
+      <Records/>
+      <Selection.reset>Clear selection</Selection.reset>
+    </Selection>`;
+}
+```
+
+Selecting record 42 updates the badge and enables the reset button. Both
+views and `Records` use the same selection. Two separate `<Selection>` elements
+give independent selections.
+
+| Expression      | Proposed behavior                                                                               |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| `<P/>`          | Create an instance. Render its static `template` if present, otherwise render the default slot. |
+| `use(P)`        | Resolve the nearest visible instance of P. Report a missing provider.                           |
+| `<P.someView/>` | Resolve P as above and instantiate its static `someView` template at this location.             |
+| `<P.template/>` | Render the default template of an existing P.                                                   |
+
+Owl enters the instance scope before field initializers run, constructs the
+object, and calls its `setup()` method once if defined. The runtime keeps its
+own metadata. A class can use ordinary inheritance, and Odoo can patch methods
+without a framework superclass. Synchronous construction lets the instance
+exist while the data it reads is loading.
+
+A view borrows the instance as `this`. The insertion site owns its DOM, render
+effects, refs and nested instances. Removing one view leaves the other views
+and the instance intact. Creating a second view never calls `setup()` again.
+
+Instance props are readonly reactive inputs, usable in computed values and
+effects. A named view receives local arguments and slots, much like `t-call`.
+In `<Notebook.tab index="2"/>`, `index` belongs to that tab. It cannot replace
+`this.props` on the shared notebook. A view needing its own imperative state
+or a single-element ref can instantiate a local component. A single ref on a
+shared instance cannot identify two simultaneous DOM elements.
+
+Keep class lookup in a template distinct from instance lookup. The template
+namespace identifies the class P. The enclosing scope supplies its instance.
+Test nested providers and caller-authored slots explicitly. App-level services
+also need a way to resolve dependencies in the same scope regardless of
+registration order.
+
+## Rendering
+
+Instantiate a template once per live occurrence. Clone static DOM blocks,
+install handlers once and update dynamic locations through tracked effects.
+A block can group several bindings. Regions decide which content exists.
+Keyed lists reconcile rows by key and update their inputs in place.
+[Content and Owner](packages/owl-runtime/src/rendering/content.ts) are the
+prototype's starting point. Content describes a movable DOM range. Ownership
+describes what ends when the range is discarded.
+
+Batch ordinary updates in a microtask. Run structural work before affected
+descendants, and apply prop changes before dependent DOM writes. For
+`<t t-if="this.user()"><span t-out="this.user().name"/></t>`, clearing the
+user must dispose the span before it reads the missing user's name. Guard
+against self-triggered render loops. Test the order when an effect queues
+more work during a flush.
+
+Reserve DOM attachment, focus and measurement for code that needs a live DOM.
+Explore a post-commit effect with cleanup before adding more lifecycle hooks.
+Keep `setup()`. Aim to retire manual rendering, patch hooks and async prop
+coordination. Check concrete Odoo use cases for `onWillStart`, mounting and
+unmounting before deciding which hooks can disappear.
+
+## Async as a property of the graph
+
+Explore the [Solid 2 async model](https://www.solidjs.com/blog/solid-2-0-the-long-hold/)
+with a smaller initial goal. A derived value can depend on an unavailable
+input and resume through normal dependency tracking.
+
+```js
+const id = signal(1);
+const user = computed(() => fetchUser(id()));
+const company = computed(() => fetchCompany(user().companyId));
+const title = computed(() => user().name + " at " + company().name);
+
+effect(() => console.log(title()));
+```
+
+The example assumes `computed` unwraps a returned promise. Only the producer
+knows it performs I/O. The same consumers work with a synchronous data source.
+Keep mutations such as saving a record explicit. A computation may run again.
+
+### First read
+
+1. Reading `title` starts the user request. A read of an unavailable value
+   records the dependency **before** interrupting the reader.
+2. A private suspension token can unwind ordinary JavaScript calls. The
+   nearest computation records that it is waiting. A real error stays an error.
+   Neither path supplies a fake value such as `undefined`.
+3. When the request resolves, notify subscribers. Retry the affected computation
+   from the beginning. Reading the user now succeeds and starts the company
+   request. Once both are available, the effect prints the title.
+4. A changed input can make a suspended read unnecessary. A conditional getter
+   must be able to switch branches even while the old request is unresolved.
+
+Keep invalidation separate from availability. Owl 3's `PENDING` flag already
+means that an upstream computation needs checking. A request in flight has
+different semantics. Becoming ready must wake suspended readers even if the
+new value compares equal to a previous result.
+
+Only reads before the first `await` establish dependencies. An `async` getter
+can turn a thrown suspension token into a promise rejection. Handle that case
+without losing a wakeup if the dependency settles first. Test broad user
+`catch` blocks, untracked reads and error recovery. A suspension token is an
+implementation experiment, not an application-facing error.
+
+### Invalidation and cancellation
+
+Invalidate an obsolete run immediately. Ignore both fulfillment and rejection
+from it, even if cancellation is unavailable or two runs return the same
+promise. Abort underlying work when supported. Allocate cancellation state only
+for work that needs it. Coalesce synchronous writes before starting replacement
+requests. Verify that independent requests can start together.
+
+### What the user sees
+
+First load and refresh are separate design problems. On first load, a loading
+boundary can show fallback content. Real failures go to an error boundary.
+
+On refresh, consider switching from record A to B. The old name must never be
+combined with the new ID in a dependent request. If A remains visible, clicking
+an action on A must still target A. Keeping the old DOM while event handlers
+read the newest state would violate this rule.
+
+Two candidate policies are to show the fallback again or to retain a coherent
+committed version during refresh. Retention costs more because it must account
+for event handlers, effects and pending writes as well as DOM text. Explore
+the [Loading boundary semantics](https://docs.solidjs.com/reference/solid-js/components-jsx/loading/)
+before choosing how much to adopt. Keep unrelated inputs responsive in either
+case. Add pending, refresh or stale-read helpers only for demonstrated needs.
+
+## What to prototype first
+
+1. **Core, without a DOM.** Test standalone computed values, nested cleanup,
+   disposal during a queued update, the async chain above, rejection and
+   recovery, switching branches, and A → B → A with B resolving last.
+2. **Instances and views.** Mount two views of one instance, remove either,
+   shadow the provider, move a keyed row and throw during `setup()`. Verify
+   instance identity, initialization count and cleanup count.
+3. **Rendering and consistency.** Reveal a synchronous title and a slow child
+   together. Swapping their XML order must not change what becomes visible
+   while waiting. Test actions on retained records, focus, refs and portals.
+4. **Cost.** Compare source and compressed size, heap retention, creation,
+   localized edits, prop updates across many children and teardown. Keep the
+   [list benchmark](tools/benchmark/README.md). Add a form and a table of
+   child components. The prototype repeatedly sorts the remaining render queue
+   as prop effects enqueue leaf effects. Compare a queue grouped by depth.
+
+Treat legacy tests as evidence about useful guarantees. Preserve behavior
+that matters to applications and replace assertions tied to fibers or frame
+counts. Delete superseded machinery as each replacement proves itself.
+
+## Decisions before implementation
+
+- Should ordinary `computed` unwrap promises, or should producers opt in with
+  `computed.async`? The latter leaves promise-valued synchronous data unambiguous.
+- On refresh, should the first implementation show a fallback again or preserve
+  coherent previous content? Which updates must appear together?
+- Should every instance be available to descendants by class, or should a
+  class explicitly opt in to providing itself? In both cases named views and
+  `use(P)` should agree.
+- Should pure computed getters be forbidden from acquiring resources, with
+  cleanup reserved for effects, scopes and cancellable async work?

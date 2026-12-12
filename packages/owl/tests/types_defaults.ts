@@ -81,16 +81,11 @@ useProps({ cb: t.function().optional(() => () => {}) });
 // @ts-expect-error a plain function default is rejected (factory form only)
 useProps({ cb: t.function().optional(() => {}) });
 
-// useProps.static: schema default strips to the value type, optional adds undefined
-function _staticPropCheck() {
-  const label = useProps.static("label", t.string().optional("fallback"));
-  assertEq<typeof label, string>();
-  const plain = useProps.static("plain", t.string());
-  assertEq<typeof plain, string>();
-  const opt = useProps.static("opt", t.string().optional());
-  assertEq<typeof opt, string | undefined>();
-  void [label, plain, opt];
-}
+// A single input uses the same reactive schema as a group of inputs.
+const single = useProps({ label: t.string().optional("fallback") });
+assertEq<typeof single.label, string>();
+// @ts-expect-error useProps has no static variant
+useProps.static("label");
 
 // useConfig: schema default strips to the value type, optional adds undefined
 function _configCheck() {
@@ -150,5 +145,5 @@ assertEq<typeof fromComposedSchema.props.message, string>();
 assertEq<typeof fromComposedSchema.props.autocloseDelay, number>();
 assertEq<typeof fromComposedSchema.props.sticky, boolean | undefined>();
 
-void [ok1, ok2, ok3, ok4, ko1, ko2, ko3, ko4, _staticPropCheck, _configCheck, _registryCheck];
+void [ok1, ok2, ok3, ok4, ko1, ko2, ko3, ko4, _configCheck, _registryCheck];
 void [fromObjectSchema, fromComposedSchema];

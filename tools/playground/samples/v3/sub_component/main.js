@@ -3,11 +3,10 @@ import { mount, signal, useProps, xml, t } from "@odoo/owl";
 class Counter {
     static template = xml`
         <button t-on-click="this.increment">
-          <t t-out="this.label"/>: <t t-out="this.value()"/>
+          <t t-out="this.props.label"/>: <t t-out="this.value()"/>
         </button>`;
 
-    // note that the prop is fixed: it cannot change!
-    label = useProps.static("label", t.string());
+    props = useProps({ label: t.string() });
     value = signal(0);
 
     increment() {

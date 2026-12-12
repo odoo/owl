@@ -221,8 +221,15 @@ Keep the read inside a computed, an effect or the template to follow updates.
 Use `useProps(["price", "quantity"])` to select keys, or a schema to add
 types, validation and defaults. Each default factory runs once per declaration
 per instance. Props are shallow and readonly. Objects and signals retain
-their identity. Passing an actual signal lets the child share that signal.
-`useProps.static` explicitly requests an invariant input.
+their identity.
+
+- Pass `count="this.count()"` for a reactive value. The child reads
+  `this.props.count` directly. This replaces the `.signal` suffix.
+- Pass `count="this.count"` to share the signal itself. The child can call
+  `this.props.count()` and, for a writable signal, `this.props.count.set(n)`.
+- To keep the initial value, read `const initial = this.props.count` in
+  `setup()`. Owl no longer checks that the parent keeps the same reference
+  as it did with `useProps.static()`.
 
 ### Providing an instance without rendering it
 

@@ -1,12 +1,4 @@
-import {
-  atomSymbol,
-  computed,
-  markRaw,
-  OwlError,
-  ReactiveValue,
-  signal,
-  untrack,
-} from "@odoo/owl-core";
+import { atomSymbol, computed, markRaw, OwlError, untrack } from "@odoo/owl-core";
 import type { App } from "../app";
 import { ComponentNode } from "../component_node";
 import {
@@ -219,16 +211,6 @@ function dynamicComponent(
   return keyed(classFn, (C) => (C ? new ComponentSite(C, node, propsFn) : text("")));
 }
 
-/** a .signal prop: one signal per component site, set by the props effect */
-function propSignal(): (value: any) => ReactiveValue<any> {
-  const s = signal<any>(undefined);
-  const readonly = computed(s);
-  return (value: any) => {
-    s.set(value);
-    return readonly;
-  };
-}
-
 function createRef(ref: any) {
   if (!ref) {
     throw new OwlError(`Ref is undefined or null`);
@@ -306,7 +288,6 @@ export const helpers = {
   withDefault,
   zero,
   createRef,
-  propSignal,
   modelExpr,
   toNumber,
   callHandler,

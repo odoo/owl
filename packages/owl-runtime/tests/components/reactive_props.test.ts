@@ -134,3 +134,104 @@ test("props are shallow and readonly with or without a schema", async () => {
   }
   app.destroy();
 });
+
+test("useProps has one API and requires a component scope", () => {
+  expect(useProps).not.toHaveProperty("static");
+  expect(() => useProps(["name"])).toThrow("No active scope");
+});
+
+test("the compiler rejects the removed .signal suffix", async () => {
+  class Child {
+    static template = xml``;
+  }
+  class Parent {
+    static components = { Child };
+    static template = xml`<Child count.signal="1"/>`;
+  }
+  const app = new App();
+  await expect(app.createRoot(Parent).mount(fixture)).rejects.toThrow(
+    "Invalid prop suffix: signal"
+  );
+  app.destroy();
+});
+
+test("a setup snapshot stays fixed while effects and bindings follow ordinary inputs", async () => {
+  const values: number[] = [];
+  class Child {
+    static template = xml`<span><t t-out="this.initial"/>/<t t-out="this.props.count"/></span>`;
+    props = useProps({ count: t.number().optional(1) });
+    initial!: number;
+    setup() {
+      this.initial = this.props.count;
+      effect(() => values.push(this.props.count));
+    }
+  }
+  class Parent {
+    static components = { Child };
+    static template = xml`<Child count="this.count()"/>`;
+    count = signal<number | undefined>(undefined);
+  }
+  const app = new App({ test: true });
+  const parent = await app.createRoot(Parent).mount(fixture);
+  expect(fixture.textContent).toBe("1/1");
+  parent.count.set(2);
+  await nextTick();
+  expect(fixture.textContent).toBe("1/2");
+  parent.count.set(undefined);
+  await nextTick();
+  expect(fixture.textContent).toBe("1/1");
+  expect(values).toEqual([1, 2, 1]);
+  app.destroy();
+});
+
+test("a parent can still share a writable signal explicitly", async () => {
+  class Counter {
+    static template = xml`<button t-on-click="this.increment" t-out="this.props.count()"/>`;
+    props = useProps({ count: t.signal(t.number()) });
+    increment() {
+      this.props.count.set(this.props.count() + 1);
+    }
+  }
+  class Parent {
+    static components = { Counter };
+    static template = xml`<Counter count="this.count"/>`;
+    count = signal(0);
+  }
+  const app = new App({ test: true });
+  const parent = await app.createRoot(Parent).mount(fixture);
+  fixture.querySelector("button")!.click();
+  await nextTick();
+  expect(parent.count()).toBe(1);
+  expect(fixture.textContent).toBe("1");
+  parent.count.set(42);
+  await nextTick();
+  expect(fixture.textContent).toBe("42");
+  app.destroy();
+});
+
+test("each keyed item tracks its own plain prop across moves", async () => {
+  class Item {
+    static template = xml`<span t-out="this.props.value"/>`;
+    props = useProps({ value: t.number() });
+  }
+  class Parent {
+    static components = { Item };
+    static template = xml`<Item t-foreach="this.rows()" t-as="row" t-key="row.id" value="row.n"/>`;
+    rows = signal([
+      { id: "a", n: 1 },
+      { id: "b", n: 2 },
+    ]);
+  }
+  const app = new App({ test: true });
+  const parent = await app.createRoot(Parent).mount(fixture);
+  const first = fixture.firstElementChild;
+  expect(fixture.innerHTML).toBe("<span>1</span><span>2</span>");
+  parent.rows.set([
+    { id: "b", n: 2 },
+    { id: "a", n: 11 },
+  ]);
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<span>2</span><span>11</span>");
+  expect(fixture.lastElementChild).toBe(first);
+  app.destroy();
+});

@@ -915,14 +915,6 @@ export class CodeGenerator {
   genComponent(ast: ASTComponent): string {
     const props: string[] = [];
     for (const p in ast.props || {}) {
-      const [name, suffix] = p.split(".");
-      if (suffix === "signal") {
-        // a signal created once per component site, set by the props effect
-        this.helpers.add("propSignal");
-        const sig = this.define("sig", "propSignal()");
-        props.push(`${propKey(name)}: ${sig}(${this.expr(ast.props![p])})`);
-        continue;
-      }
       const [key, value] = this.formatProp(p, ast.props![p], ast.propsTranslationCtx);
       props.push(`${key}: ${value}`);
     }

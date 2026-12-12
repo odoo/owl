@@ -5,10 +5,6 @@ import {
   ResolveObjectType,
   ResolveReaderObjectType,
   type Atom,
-  type WithDefault,
-  type Optional,
-  type StripBrands,
-  OwlError,
   getCurrentComputation,
   onReadAtom,
   onWriteAtom,
@@ -37,15 +33,6 @@ export type GetProps<T> = {
 }[keyof T] extends (x: infer I) => void
   ? { -readonly [K in keyof I]: I[K] }
   : never;
-
-export interface PropsFunction {
-  (): Props<Record<string, any>>;
-  <const Keys extends string[]>(keys: Keys): Props<ResolveObjectType<Keys>>;
-  <Shape extends {}>(
-    shape: Shape
-  ): Props<ResolveReaderObjectType<Shape>, GetDefaultedKeys<Shape> & PropertyKey>;
-  static: typeof staticProp;
-}
 
 function propValue(props: Record<string, any>, key: string, fallback?: unknown) {
   const raw = Object.hasOwn(props, key) ? props[key] : undefined;
@@ -80,7 +67,12 @@ function propGetter(node: ComponentNode, key: string, fallback?: unknown) {
   };
 }
 
-function makeProps(type?: any): Props<{}> {
+export function useProps(): Props<Record<string, any>>;
+export function useProps<const Keys extends string[]>(keys: Keys): Props<ResolveObjectType<Keys>>;
+export function useProps<Shape extends {}>(
+  shape: Shape
+): Props<ResolveReaderObjectType<Shape>, GetDefaultedKeys<Shape> & PropertyKey>;
+export function useProps(type?: any): Props<{}> {
   const node = getComponentScope();
   if (!type) return openProps(node);
 
@@ -152,31 +144,3 @@ function openProps(node: ComponentNode) {
     preventExtensions: () => false,
   });
 }
-
-function staticProp<T = any>(key: string): T;
-function staticProp<T>(key: string, type: WithDefault<T>): T;
-function staticProp<T>(key: string, type: Optional<T>): T | undefined;
-function staticProp<T>(key: string, type: T): StripBrands<T>;
-function staticProp(key: string, type?: any): any {
-  const node = getComponentScope();
-  const defaultFactory = getDefault(type);
-  const initial = propValue(node.props, key);
-
-  if (node.app.dev) {
-    if (type !== undefined && (!defaultFactory || initial !== undefined)) {
-      assertType(initial, type, `Invalid prop '${key}' in '${node.componentName}'`);
-    }
-    (node.validateProps ??= []).push((nextProps: Record<string, any>) => {
-      if (!Object.is(propValue(nextProps, key), initial)) {
-        throw new OwlError(
-          `Prop '${key}' changed in component '${node.componentName}'. ` +
-            `Read changing values with useProps(). The reference passed to useProps.static() must stay the same.`
-        );
-      }
-    });
-  }
-
-  return initial === undefined && defaultFactory ? defaultFactory() : initial;
-}
-
-export const useProps = Object.assign(makeProps, { static: staticProp }) as PropsFunction;

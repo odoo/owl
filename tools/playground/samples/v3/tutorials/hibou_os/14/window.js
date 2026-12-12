@@ -1,4 +1,4 @@
-import { useProps, t, useEffect, onMounted } from "@odoo/owl";
+import { useProps, t, effect } from "@odoo/owl";
 import { useDragAndDrop } from "../utils/drag_and_drop";
 
 export class Window {
@@ -18,14 +18,14 @@ export class Window {
     dnd = useDragAndDrop(this.props.x, this.props.y);
 
     setup() {
-        useEffect(() => {
+        effect(() => {
             const el = this.dnd.root();
             const zIndex = this.props.zIndex;
             if (el && zIndex) {
                 el.style.zIndex = zIndex();
             }
         });
-        onMounted(() => {
+        effect(() => {
             const el = this.dnd.root();
             if (el) {
                 if (this.props.width) el.style.width = this.props.width + "px";

@@ -3,7 +3,7 @@ import { StorePlugin } from "../../../store/store";
 import { ComponentsPlugin } from "../../../store/components_plugin";
 import { HighlightText } from "./highlight_text/highlight_text";
 
-const { signal, proxy, useEffect, onMounted, use, useProps, types: t } = owl;
+const { signal, proxy, effect, use, useProps, types: t } = owl;
 
 export class TreeElement {
   static template = "devtools.TreeElement";
@@ -20,12 +20,7 @@ export class TreeElement {
     this.element = signal(null);
     this.stringifiedPath = JSON.stringify(this.props.component.path);
     // Scroll to the selected element when it changes
-    onMounted(() => {
-      if (this.props.component.selected) {
-        this.element()?.scrollIntoView({ block: "center", behavior: "auto" });
-      }
-    });
-    useEffect(() => {
+    effect(() => {
       const selected = this.props.component.selected;
       const el = this.element();
       if (selected && el) {
@@ -36,7 +31,7 @@ export class TreeElement {
       }
     });
     // Effect to apply a short highlight effect to the component when it is rendered
-    useEffect(() => {
+    effect(() => {
       if (this.components.renderPaths.has(this.stringifiedPath)) {
         if (this.blockHighlight) {
           return;
@@ -57,7 +52,7 @@ export class TreeElement {
       }
     });
     // Used to know when the component is in the search bar results
-    useEffect(() => {
+    effect(() => {
       const searchResults = this.components.searchResults();
       if (searchResults.includes(this.props.component.path)) {
         this.state.searched = true;

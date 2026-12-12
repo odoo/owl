@@ -1,4 +1,4 @@
-import { signal, computed, useEffect, use } from "@odoo/owl";
+import { signal, computed, effect, use } from "@odoo/owl";
 import { StoragePlugin } from "../storage_plugin";
 
 export class TodoListPlugin {
@@ -28,7 +28,7 @@ export class TodoListPlugin {
             })));
         }
 
-        useEffect(() => {
+        effect(() => {
             const data = this.todos().map((todo) => ({
                 id: todo.id,
                 text: todo.text,

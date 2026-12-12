@@ -1,14 +1,13 @@
 import {
   __info__,
   computed,
-  onMounted,
-  onWillUnmount,
+  onCleanup,
   use,
   useProps,
   signal,
   t,
   untrack,
-  useEffect,
+  effect,
 } from "@odoo/owl";
 import { parseMarkdown } from "./code_utils.js";
 import { getFileType, makeFileEntry, parseFilePaths, TAB_SIZES } from "./file_utils.js";
@@ -59,10 +58,20 @@ class CodeEditor {
       },
     };
 
+    onCleanup(() => {
+      this.panes.secondary.vimAdapter?.dispose();
+      this.panes.secondary.editor?.dispose();
+      for (const pane of Object.values(this.panes)) {
+        for (const model of Object.values(pane.models)) {
+          model.dispose();
+        }
+      }
+    });
+
     let lastVersion = null;
     let owlTypesDisposable = null;
 
-    useEffect(() => {
+    effect(() => {
       const files = this.code.files();
       for (const file of files) {
         if (getFileType(file.name) !== "js") {
@@ -72,23 +81,28 @@ class CodeEditor {
       }
     });
 
-    onMounted(() => {
-      const fileName = this.code.primaryFile();
+    effect(() => {
+      const node = this.primaryEditorNode();
+      if (!node) return;
       const pane = this.panes.primary;
-      const model = this.createModel(
-        this.code.getContent(fileName),
-        fileName
-      );
-
-      pane.models[fileName] = model;
-
-      pane.editor = this.createEditor(pane,this.primaryEditorNode(), model);
-      pane.lastFile = fileName;
-      lastVersion = this.code.contentVersion();
-      this._applyVimMode(pane, this.primaryVimStatusBar());
+      untrack(() => {
+        const fileName = this.code.primaryFile();
+        const model = this.createModel(this.code.getContent(fileName), fileName);
+        pane.models[fileName] = model;
+        pane.editor = this.createEditor(pane, node, model);
+        pane.lastFile = fileName;
+        lastVersion = this.code.contentVersion();
+        this._applyVimMode(pane, this.primaryVimStatusBar());
+      });
+      return () => {
+        pane.vimAdapter?.dispose();
+        pane.vimAdapter = null;
+        pane.editor.dispose();
+        pane.editor = null;
+      };
     });
 
-    useEffect(() => {
+    effect(() => {
       const version = this.owlVersion.current();
 
       (async () => {
@@ -109,14 +123,14 @@ class CodeEditor {
       };
     });
 
-    useEffect(() => {
+    effect(() => {
       this.code.focusRequest();
       if (this.panes.primary.editor) {
         this.panes.primary.editor.focus();
       }
     });
 
-    useEffect(() => {
+    effect(() => {
       const version = this.code.contentVersion();
       if (version === lastVersion) return;
       lastVersion = version;
@@ -132,12 +146,12 @@ class CodeEditor {
       }
     });
 
-    useEffect(() => {
+    effect(() => {
       const fileName = this.code.primaryFile();
       this._switchPaneFile("primary", fileName);
     });
 
-    useEffect(() => {
+    effect(() => {
       const split = this.code.splitMode();
       const node = this.secondaryEditorNode();
       if (split && node && !this.panes.secondary.editor) {
@@ -158,13 +172,13 @@ class CodeEditor {
       }
     });
 
-    useEffect(() => {
+    effect(() => {
       if (!this.code.splitMode()) return;
       const fileName = this.code.secondaryFile();
       this._switchPaneFile("secondary", fileName);
     });
 
-    useEffect(() => {
+    effect(() => {
       if (!this.code.splitMode()) return;
       const contents = this.code.contents();
       const primaryFile = this.code.primaryFile();
@@ -181,7 +195,7 @@ class CodeEditor {
       }
     });
 
-    useEffect(() => {
+    effect(() => {
       const size = this.settings.fontSize();
       for (const pane of Object.values(this.panes)) {
         if (pane.editor) {
@@ -192,19 +206,19 @@ class CodeEditor {
       }
     });
 
-    useEffect(() => {
+    effect(() => {
       this._applyVimMode(this.panes.primary, this.primaryVimStatusBar());
       if (this.panes.secondary.editor) {
         this._applyVimMode(this.panes.secondary, this.secondaryVimStatusBar());
       }
     });
 
-    useEffect(() => {
+    effect(() => {
       const isDark = this.settings.darkMode();
       monaco.editor.setTheme(isDark ? "slate-dark" : "github-light");
     });
 
-    useEffect(() => {
+    effect(() => {
       const fileName = this.code.primaryFile();
       const previewNode = this.primaryMarkdownPreview();
       if (!previewNode || !this.code.isMarkdownFile(fileName)) return;
@@ -219,7 +233,7 @@ class CodeEditor {
       });
     });
 
-    useEffect(() => {
+    effect(() => {
       if (!this.code.splitMode()) return;
       const fileName = this.code.secondaryFile();
       const previewNode = this.secondaryMarkdownPreview();
@@ -233,16 +247,6 @@ class CodeEditor {
           previewNode.innerHTML = html;
         }
       });
-    });
-
-    onWillUnmount(() => {
-      for (const pane of Object.values(this.panes)) {
-        pane.vimAdapter?.dispose();
-        if (pane.editor) pane.editor.dispose();
-        for (const model of Object.values(pane.models)) {
-          model.dispose();
-        }
-      }
     });
   }
 
@@ -523,7 +527,7 @@ class ProjectDialog {
 
   setup() {
     this.nameRef = signal(null);
-    useEffect(() => {
+    effect(() => {
       const el = this.nameRef();
       if (el) {
         el.focus();
@@ -561,7 +565,7 @@ class NewProjectDialog {
   setup() {
     this.nameRef = signal(null);
     this.templateRef = signal(null);
-    useEffect(() => {
+    effect(() => {
       const el = this.nameRef();
       if (el) el.focus();
     });
@@ -802,7 +806,7 @@ class NewFileDialog {
     this.nameRef = signal(null);
     this.typeRef = signal(null);
     this.error = signal("");
-    useEffect(() => {
+    effect(() => {
       const el = this.nameRef();
       if (el) el.focus();
     });
@@ -844,7 +848,7 @@ class NewFolderDialog {
   setup() {
     this.nameRef = signal(null);
     this.error = signal("");
-    useEffect(() => {
+    effect(() => {
       const el = this.nameRef();
       if (el) el.focus();
     });
@@ -895,7 +899,7 @@ class NewComponentDialog {
   setup() {
     this.nameRef = signal(null);
     this.error = signal("");
-    useEffect(() => {
+    effect(() => {
       const el = this.nameRef();
       if (el) el.focus();
     });
@@ -969,7 +973,7 @@ class FileDialog {
     this.nameRef = signal(null);
     this.typeRef = signal(null);
     this.error = signal("");
-    useEffect(() => {
+    effect(() => {
       const el = this.nameRef();
       if (el) {
         el.focus();
@@ -1045,7 +1049,7 @@ class Explorer {
       y: 0,
     });
 
-    useEffect(() => {
+    effect(() => {
       const handler = () => this.hideContextMenu();
       document.addEventListener("click", handler);
       return () => document.removeEventListener("click", handler);
@@ -1612,7 +1616,7 @@ class Explorer {
 
 function useAutoscroll() {
   const target = signal.ref();
-  useEffect(() => {
+  effect(() => {
     const el = target();
     if (!el) return;
     let pinned = true;
@@ -1652,7 +1656,7 @@ class ContentView {
     this.showConsole = signal(false);
     this.version = __info__.version;
 
-    useEffect(() => {
+    effect(() => {
       const code = this.code.runCode();
       if (!this.content()) return;
       if (!code) {
@@ -1666,7 +1670,7 @@ class ContentView {
     });
 
     const debouncedRun = debounce(() => this.code.run(), 500);
-    useEffect(() => {
+    effect(() => {
       this.code.contents();
       const autoRun = this.settings.autoRun();
       if (!autoRun) return;

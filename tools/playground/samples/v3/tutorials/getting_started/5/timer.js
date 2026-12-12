@@ -1,4 +1,4 @@
-import { xml, signal, useProps, t, onMounted, onWillUnmount } from "@odoo/owl";
+import { xml, signal, useProps, t, onCleanup } from "@odoo/owl";
 
 export class Timer {
     static template = xml`
@@ -13,14 +13,9 @@ export class Timer {
     value = signal(0);
 
     setup() {
-        let intervalId;
-        onMounted(() => {
-            intervalId = setInterval(() => {
-                this.value.set(this.value() + this.props.increment);
-            }, 1000);
-        });
-        onWillUnmount(() => {
-            clearInterval(intervalId);
-        });
+        const intervalId = setInterval(() => {
+            this.value.set(this.value() + this.props.increment);
+        }, 1000);
+        onCleanup(() => clearInterval(intervalId));
     }
 }

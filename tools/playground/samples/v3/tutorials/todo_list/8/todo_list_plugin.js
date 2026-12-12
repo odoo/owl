@@ -1,4 +1,4 @@
-import { signal, useEffect } from "@odoo/owl";
+import { signal, effect } from "@odoo/owl";
 
 export class TodoListPlugin {
     nextId = 4;
@@ -10,7 +10,7 @@ export class TodoListPlugin {
     ]);
 
     setup() {
-        useEffect(() => {
+        effect(() => {
             const todos = this.todos().map((todo) => ({
                 text: todo.text,
                 completed: todo.completed(),

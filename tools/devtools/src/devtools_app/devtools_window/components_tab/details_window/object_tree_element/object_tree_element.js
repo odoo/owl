@@ -1,7 +1,7 @@
 import { StorePlugin } from "../../../../store/store";
 import { ComponentsPlugin } from "../../../../store/components_plugin";
 
-const { proxy, useEffect, signal, use, useProps, types: t } = owl;
+const { proxy, effect, signal, use, useProps, types: t } = owl;
 
 export class ObjectTreeElement {
   static template = "devtools.ObjectTreeElement";
@@ -18,7 +18,7 @@ export class ObjectTreeElement {
     this.inputRef = signal(null);
     this.store = use(StorePlugin);
     this.components = use(ComponentsPlugin);
-    useEffect(() => {
+    effect(() => {
       // Focus on the input when it is created
       if (this.state.editMode) {
         this.inputRef()?.select();

@@ -10,7 +10,7 @@ Here is what you need to do:
 - It should display the current time in `HH:MM:SS` format
 - Use a `signal` to hold the time, and update it every second with
   `setInterval`
-- Clean up the interval with `onWillUnmount`
+- Clean up the interval with `onCleanup`
 - Add a `systray` area on the right side of the `Taskbar` and place the
   `Clock` inside it
 - Update `taskbar.css` to push the systray to the right
@@ -33,8 +33,7 @@ to push it to the right:
 }
 ```
 
-Remember to use `onMounted` to start the interval and `onWillUnmount` to
-clean it up, just like the Timer component in the Getting Started tutorial.
+Start the interval in `setup()` and use `onCleanup` to clear it.
 
 ## Bonus Exercises
 

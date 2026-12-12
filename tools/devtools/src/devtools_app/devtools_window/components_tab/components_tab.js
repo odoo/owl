@@ -1,4 +1,4 @@
-const { onWillDestroy, useListener, use } = owl;
+const { onCleanup, useListener, use } = owl;
 import { TreeElement } from "./tree_element/tree_element";
 import { DetailsWindow } from "./details_window/details_window";
 import { ComponentSearchBar } from "./component_search_bar/component_search_bar";
@@ -17,7 +17,7 @@ export class ComponentsTab {
     useListener(document, "keydown", this.onKeyboardEvent.bind(this));
     useListener(window, "resize", this.onWindowResize);
 
-    onWillDestroy(() => {
+    onCleanup(() => {
       window.removeEventListener("mousemove", this.onMouseMove);
       window.removeEventListener("mouseup", this.onMouseUp);
     });

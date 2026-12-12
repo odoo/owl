@@ -21,7 +21,7 @@ Here is what you need to do:
 - In `TodoItem`, instead of receiving an `onDelete` callback prop, import
   the plugin directly using `use(TodoListPlugin)` and call
   `deleteTodo` on it
-- Move the `useEffect` logging into the plugin's `setup` method — plugins
+- Move the `effect` logging into the plugin's `setup` method — plugins
   can use hooks just like components
 
 ### Hints

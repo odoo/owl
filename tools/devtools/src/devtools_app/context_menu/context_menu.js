@@ -1,6 +1,6 @@
 import { StorePlugin } from "../store/store";
 
-const { useEffect, signal, use, useProps, types: t } = owl;
+const { effect, signal, use, useProps, types: t } = owl;
 
 export class ContextMenu {
   static template = "devtools.ContextMenu";
@@ -10,7 +10,7 @@ export class ContextMenu {
   setup() {
     this.store = use(StorePlugin);
     this.contextMenu = signal(null);
-    useEffect(() => {
+    effect(() => {
       const position = this.store.contextMenu()?.position;
       const menu = this.contextMenu();
       if (!menu || !position) return;

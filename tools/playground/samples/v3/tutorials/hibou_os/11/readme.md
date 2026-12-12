@@ -11,14 +11,14 @@ Here is what you need to do:
   - Takes two signals (`x` and `y`) representing the position
   - Returns an object with two refs: `root` (the element to position) and
     `handle` (the element to drag from)
-  - Uses `useEffect` to sync `left`/`top` styles on the root element
+  - Uses `effect` to sync `left`/`top` styles on the root element
   - Uses `useListener` to listen for `mousedown` on the handle and
     implement the drag logic
 - Update the `Window` component to use `useDragAndDrop` instead of its own
   `startDrag` method
 - Remove `t-att-style` entirely from the Window template — the hook handles
   positioning directly on the DOM element, and z-index is set via a separate
-  `useEffect` in the Window component. This is important because `t-att-style`
+  `effect` in the Window component. This is important because `t-att-style`
   replaces the entire `style` attribute on each render, which would overwrite
   the styles set by the hook
 
@@ -28,13 +28,13 @@ The hook creates two ref signals — one for positioning, one for the drag
 handle:
 
 ```js
-import { signal, useEffect, useListener } from "@odoo/owl";
+import { signal, effect, useListener } from "@odoo/owl";
 
 export function useDragAndDrop(x, y) {
     const root = signal.ref();
     const handle = signal.ref();
 
-    useEffect(() => {
+    effect(() => {
         const el = root();
         if (el) {
             el.style.left = x() + "px";
@@ -86,11 +86,11 @@ title bar:
 Remove `t-att-style` entirely from the `.window` div — `t-att-style`
 replaces the whole `style` attribute on each render, which would overwrite
 the `left`/`top` set by the hook. Instead, manage `z-index` via a separate
-`useEffect` in the Window component:
+`effect` in the Window component:
 
 ```js
 setup() {
-    useEffect(() => {
+    effect(() => {
         const el = this.dnd.root();
         const zIndex = this.props.zIndex;
         if (el && zIndex) {

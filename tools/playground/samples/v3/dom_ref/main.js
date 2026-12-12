@@ -1,4 +1,4 @@
-import { mount, xml, signal, computed, useEffect } from "@odoo/owl";
+import { mount, xml, signal, computed, effect } from "@odoo/owl";
 
 // Accessing the dom is done in two steps:
 // 1. creating a signal (see here line 18)
@@ -21,7 +21,7 @@ class CanvasPaint {
     setup() {
         // the draw method will read the canvas signal, so the effect
         // will rerun whenever it is set
-        useEffect(() => this.draw());
+        effect(() => this.draw());
     }
 
     handleClick(ev) {

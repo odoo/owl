@@ -1,4 +1,4 @@
-import { signal, computed, mount, useEffect, proxy } from "@odoo/owl";
+import { signal, computed, mount, effect, proxy } from "@odoo/owl";
 
 // Two-way binding via `t-model` on inputs, selects, checkboxes, radios.
 // Both `t-model="this.color"` controls stay in sync.
@@ -25,7 +25,7 @@ class Form {
     });
 
     setup() {
-        useEffect(() => {
+        effect(() => {
             console.log("text changed:", this.text());
         });
     }

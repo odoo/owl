@@ -1,4 +1,4 @@
-import { signal, useEffect } from "@odoo/owl";
+import { signal, effect } from "@odoo/owl";
 import { TodoItem } from "./todo_item";
 import { useAutofocus } from "./utils";
 
@@ -17,7 +17,7 @@ export class TodoList {
 
     setup() {
         useAutofocus(this.input);
-        useEffect(() => {
+        effect(() => {
             const todos = this.todos().map((todo) => ({
                 text: todo.text,
                 completed: todo.completed(),

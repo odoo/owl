@@ -2,12 +2,12 @@ import {
   __info__,
   computed,
   mount,
-  onWillDestroy,
+  onCleanup,
   Loading,
   use,
   provide,
   signal,
-  useEffect,
+  effect,
 } from "@odoo/owl";
 import {
   CodeEditor,
@@ -87,13 +87,13 @@ class Playground {
       return project.version;
     });
 
-    useEffect(() => {
+    effect(() => {
       const el = this.templateSelectRef();
       const val = this.currentTemplateValue();
       if (el) el.value = val;
     });
 
-    useEffect(() => {
+    effect(() => {
       const val = this.currentOWLVersion();
       this.owlVersion.switchVersion(val);
     })
@@ -141,7 +141,7 @@ class Playground {
     this.ready = computed(() => initialProject);
 
     this.hashHandled = false;
-    useEffect(() => {
+    effect(() => {
       const project = this.project.activeProject();
       if (!project) return;
       if (project.tutorial && project.tutorialId) {
@@ -163,7 +163,7 @@ class Playground {
       }
     };
     document.addEventListener("keydown", onKeyDown);
-    onWillDestroy(() => document.removeEventListener("keydown", onKeyDown));
+    onCleanup(() => document.removeEventListener("keydown", onKeyDown));
   }
 
   async initializeProject() {

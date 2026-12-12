@@ -1,7 +1,7 @@
-import { onMounted } from "@odoo/owl";
+import { effect } from "@odoo/owl";
 
 export function useAutofocus(ref) {
-    onMounted(() => {
+    effect(() => {
         ref()?.focus();
     });
 }

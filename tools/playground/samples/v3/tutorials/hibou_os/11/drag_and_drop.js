@@ -1,10 +1,10 @@
-import { signal, useEffect, useListener } from "@odoo/owl";
+import { signal, effect, useListener } from "@odoo/owl";
 
 export function useDragAndDrop(x, y) {
     const root = signal.ref();
     const handle = signal.ref();
 
-    useEffect(() => {
+    effect(() => {
         const el = root();
         if (el) {
             el.style.left = x() + "px";

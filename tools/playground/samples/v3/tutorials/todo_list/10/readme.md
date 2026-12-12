@@ -18,7 +18,7 @@ Here is what you need to do:
   - `load(key)` — returns the stored string, or `null`
 - In `TodoListPlugin`, import the `StoragePlugin` using `use(StoragePlugin)`
 - In `setup`, load the saved data and parse it to initialize the todos
-- In the existing `useEffect`, instead of logging, save the todos as a JSON
+- In the existing `effect`, instead of logging, save the todos as a JSON
   string using the `StoragePlugin`
 
 ### Hints

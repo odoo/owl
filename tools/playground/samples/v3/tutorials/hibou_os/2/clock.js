@@ -1,4 +1,4 @@
-import { signal, onMounted, onWillUnmount } from "@odoo/owl";
+import { signal, onCleanup } from "@odoo/owl";
 
 export class Clock {
     static template = "hibou.Clock";
@@ -6,16 +6,11 @@ export class Clock {
     time = signal("");
 
     setup() {
-        let intervalId;
         const updateTime = () => {
             this.time.set(new Date().toLocaleTimeString());
         };
         updateTime();
-        onMounted(() => {
-            intervalId = setInterval(updateTime, 1000);
-        });
-        onWillUnmount(() => {
-            clearInterval(intervalId);
-        });
+        const intervalId = setInterval(updateTime, 1000);
+        onCleanup(() => clearInterval(intervalId));
     }
 }

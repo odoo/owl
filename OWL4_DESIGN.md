@@ -2,7 +2,7 @@
 
 Working draft based on the [render-once prototype](packages/owl-runtime/src/rendering/README.md)
 at `master-no-vdom` (`834de6d7`). The examples describe proposed Owl 4 behavior.
-The branch still implements the prototype.
+Implementation is incremental. Each step should leave a testable example.
 
 ## Design criterion
 
@@ -11,7 +11,8 @@ values are the model. Once a relationship between values can be expressed with
 `computed`, a component no longer needs a lifecycle hook to keep them in sync.
 Look for more rules that let us delete code in several places at once.
 
-Implementation size is design feedback. If a simple example needs a growing list
+**Whenever a feature requires substantial machinery, first question whether we
+have chosen the right semantics.** Implementation size is design feedback. If a simple example needs a growing list
 of exceptions, revisit the semantics. Count the compiler, runtime and helpers
 together. Moving complexity between packages or hiding it behind a short API
 does little for the maintainer.
@@ -27,12 +28,19 @@ it. Prefer a small working implementation to speculative generality.
 - Use ordinary JavaScript classes. No required base class. **Keep `setup()`**
   as a first-class, patchable extension point for Odoo.
 - Unify components and plugins. An instance may have no view, a default template,
-  or several named views. Use `<P.someView/>` for a named view.
+  or several named views. Every instance automatically provides itself to
+  descendants. Both `use(P)` and `<P.someView/>` resolve the nearest P.
+- `computed` automatically unwraps promises. Keep getters pure. Forbid creating
+  effects or acquiring resources inside them, even inside `untrack`. Owl can
+  supply cancellation for work that produces the value.
+- Show a loading fallback on first load and refresh. Reconsider retaining the
+  previous UI only if a simple implementation keeps it coherent.
+- Make a clean break. Remove APIs and machinery wherever the primitives cover
+  the use case. Preserve the ability to patch `setup()` throughout.
 - Minimize work and allocation on the common path. Measure the cost of ownership
   and async support on ordinary synchronous computations.
 
-The remainder proposes how to achieve this. API names and the open choices at
-the end are provisional.
+The remainder proposes how to achieve this. API names are provisional.
 
 ## Four core concepts
 
@@ -74,8 +82,7 @@ on a later read. Keep pure getters free of acquired resources and side effects.
 An effect can be owned by a surrounding scope and can itself own resources for
 one execution. Its cleanup runs before the next execution and on final disposal.
 Nested effects stop with that execution. A standalone effect can return an
-explicit disposer. This could replace the distinction between `effect` and
-`useEffect`.
+explicit disposer. This makes a separate `useEffect` unnecessary.
 
 ```js
 effect(() => {
@@ -144,7 +151,7 @@ Selecting record 42 updates the badge and enables the reset button. Both
 views and `Records` use the same selection. Two separate `<Selection>` elements
 give independent selections.
 
-| Expression      | Proposed behavior                                                                               |
+| Expression      | Behavior                                                                                        |
 | --------------- | ----------------------------------------------------------------------------------------------- |
 | `<P/>`          | Create an instance. Render its static `template` if present, otherwise render the default slot. |
 | `use(P)`        | Resolve the nearest visible instance of P. Report a missing provider.                           |
@@ -212,7 +219,7 @@ const title = computed(() => user().name + " at " + company().name);
 effect(() => console.log(title()));
 ```
 
-The example assumes `computed` unwraps a returned promise. Only the producer
+A returned promise is unwrapped automatically. Only the producer
 knows it performs I/O. The same consumers work with a synchronous data source.
 Keep mutations such as saving a record explicit. A computation may run again.
 
@@ -258,25 +265,28 @@ combined with the new ID in a dependent request. If A remains visible, clicking
 an action on A must still target A. Keeping the old DOM while event handlers
 read the newest state would violate this rule.
 
-Two candidate policies are to show the fallback again or to retain a coherent
-committed version during refresh. Retention costs more because it must account
-for event handlers, effects and pending writes as well as DOM text. Explore
-the [Loading boundary semantics](https://docs.solidjs.com/reference/solid-js/components-jsx/loading/)
-before choosing how much to adopt. Keep unrelated inputs responsive in either
-case. Add pending, refresh or stale-read helpers only for demonstrated needs.
+Show the fallback again for the affected boundary. Keep unrelated inputs
+responsive. A simple test for retaining A is to click its action while B loads.
+If keeping that action coherent requires versioning the state read by handlers
+and effects, stay with the fallback. Add pending, refresh or stale-read helpers
+only for demonstrated needs.
 
-## What to prototype first
+## Implementation order
 
-1. **Core, without a DOM.** Test standalone computed values, nested cleanup,
-   disposal during a queued update, the async chain above, rejection and
-   recovery, switching branches, and A → B → A with B resolving last.
-2. **Instances and views.** Mount two views of one instance, remove either,
+Use small commits with tests. After each step, review what became simpler and
+what can now be deleted.
+
+1. **Ownership in `owl-core`.** Test standalone computed values, nested cleanup,
+   disposal during a queued update, failed initialization and pure getters.
+2. **Async reactivity without a DOM.** Test the chain above, cancellation,
+   rejection and recovery, switching branches, and A → B → A with B resolving last.
+3. **Instances and views.** Mount two views of one instance, remove either,
    shadow the provider, move a keyed row and throw during `setup()`. Verify
    instance identity, initialization count and cleanup count.
-3. **Rendering and consistency.** Reveal a synchronous title and a slow child
+4. **Rendering and consistency.** Reveal a synchronous title and a slow child
    together. Swapping their XML order must not change what becomes visible
    while waiting. Test actions on retained records, focus, refs and portals.
-4. **Cost.** Compare source and compressed size, heap retention, creation,
+5. **Cost.** Compare source and compressed size, heap retention, creation,
    localized edits, prop updates across many children and teardown. Keep the
    [list benchmark](tools/benchmark/README.md). Add a form and a table of
    child components. The prototype repeatedly sorts the remaining render queue
@@ -285,15 +295,3 @@ case. Add pending, refresh or stale-read helpers only for demonstrated needs.
 Treat legacy tests as evidence about useful guarantees. Preserve behavior
 that matters to applications and replace assertions tied to fibers or frame
 counts. Delete superseded machinery as each replacement proves itself.
-
-## Decisions before implementation
-
-- Should ordinary `computed` unwrap promises, or should producers opt in with
-  `computed.async`? The latter leaves promise-valued synchronous data unambiguous.
-- On refresh, should the first implementation show a fallback again or preserve
-  coherent previous content? Which updates must appear together?
-- Should every instance be available to descendants by class, or should a
-  class explicitly opt in to providing itself? In both cases named views and
-  `use(P)` should agree.
-- Should pure computed getters be forbidden from acquiring resources, with
-  cleanup reserved for effects, scopes and cancellable async work?

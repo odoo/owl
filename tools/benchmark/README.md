@@ -207,3 +207,25 @@ with 5,000 plain rows, a separate lightweight owner used 2,305 KiB versus
 Grouping ownership by list used 2,286 KiB but changed teardown order after
 a reorder. We kept individual branches. The final build also drops the
 persistent key map.
+
+## Reactive collections
+
+Build the core with `npm run build -w packages/owl-core`, then run
+
+```sh
+node --expose-gc tools/benchmark/collections.mjs
+```
+
+Pass a saved core ESM file as the last argument to measure another build.
+Use separate Node processes and alternate the order between runs.
+
+Each time is the median of 11 samples after five warmups. One pass reads
+1,000 numeric Map entries inside an immediate effect, or writes 1,000
+entries with a single observed key. The entry iterator includes the cost
+of destructuring the returned pairs. These measurements isolate core
+operations and exclude DOM work.
+
+With `--expose-gc`, the script also tracks 1,000 temporary keys, disposes
+the effect and counts live keys after five forced collections. The maps
+and sets stay alive during the count. The native WeakMap is a control.
+Treat the counts as a diagnostic because GC timing can vary.

@@ -254,3 +254,37 @@ targets and an array of previous values. The interactive rows cost about
 36 extra bytes each. A prototype specializing groups of exactly two
 bindings saved space in that case, with no repeatable speed advantage.
 The runtime uses the general path for all group sizes above one.
+
+## 7. Reactive collections
+
+The [collection probe](collections.mjs) compared `4a812496` with the revised
+collection handlers on Node 22.22.2, Linux x86-64, on AC power. Each build
+ran in four fresh processes, alternating order between pairs. Numbers are
+the median of the four process medians. See the [method](README.md#reactive-collections).
+
+| One pass over 1,000 numeric Map entries, ms | Before | After |
+| --- | ---: | ---: |
+| Tracked `get` by key | 0.101 | 0.097 |
+| Tracked `values()` | 0.104 | 0.044 |
+| Tracked `for (const [, value] of map)` | 6.158 | 0.069 |
+| Tracked `forEach` | 0.143 | 0.016 |
+| `set` with one key observed | 0.106 | 0.078 |
+
+The old entry iterator wrapped every temporary pair in a proxy. Destructuring
+the pair in an effect created dependencies on the temporary array. The new
+iterator wraps individual keys and values as needed. A pass depends on one
+collection-wide atom. This also means an effect that stops partway through
+the entries can rerun after a change to an entry it never visited. Individual
+`get` and `has` calls stay specific to one key. These timings isolate collection
+work and do not predict application-wide speedups.
+
+After effect disposal and five forced collections, the old build retained
+1,000 of 1,000 object keys for each of the WeakMap hit, WeakMap miss, Map
+miss and Set miss probes. The new build retained zero in all four cases,
+matching the native WeakMap control. GC counts can vary.
+
+The two production files lost 33 lines overall. The implementation now
+tracks presence and value independently, stores object keys weakly and
+invalidates all affected reads before running a synchronous effect. The
+gzip size of `signal`, `computed` and `effect` together grew from 3,954 to
+4,286 bytes. The browser build grew from 29,144 to 29,456 bytes.

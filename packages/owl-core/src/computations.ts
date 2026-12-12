@@ -257,8 +257,27 @@ function runQueued(effect: ComputationAtom, failure?: Failure, loop = false) {
   return failure;
 }
 
-function notify(link: { reader: ComputationAtom; next?: Link } | undefined) {
+type Observer = { reader: ComputationAtom; next?: Link };
+
+function notify(link: Observer) {
+  flushNotifications(markObservers(link));
+}
+
+// One collection mutation can change several reads. Mark all their readers
+// before running an immediate effect or an abort handler, just as for one atom.
+export function onWriteAtoms(atoms: (Atom | undefined)[]) {
   let aborts: AbortController[] | undefined;
+  let changed = false;
+  for (const atom of atoms) {
+    if (atom?.observers) {
+      changed = true;
+      aborts = markObservers(atom.observers, aborts);
+    }
+  }
+  if (changed) flushNotifications(aborts);
+}
+
+function markObservers(link: Observer | undefined, aborts?: AbortController[]) {
   while (link) {
     const ctx = link.reader;
     link = link.next;
@@ -281,6 +300,10 @@ function notify(link: { reader: ComputationAtom; next?: Link } | undefined) {
       pendingDisposals.add(ctx);
     }
   }
+  return aborts;
+}
+
+function flushNotifications(aborts?: AbortController[]) {
   // An abort listener may synchronously read or write another signal.
   if (aborts) {
     for (const controller of aborts) controller.abort();

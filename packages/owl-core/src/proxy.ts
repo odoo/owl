@@ -4,29 +4,17 @@ import {
   getCurrentComputation,
   readAtom,
   onWriteAtom,
+  onWriteAtoms,
   type Atom,
 } from "./computations";
 
 // Special key to subscribe to, to be notified of key creation/deletion
 const KEYCHANGES = Symbol("Key changes");
 
-// The following types only exist to signify places where objects are expected
-// to be proxy or not, they provide no type checking benefit over "object"
-type Target = object;
-type Reactive<T extends Target> = T;
-
-type Collection = Set<any> | Map<any, any> | WeakMap<any, any>;
-type CollectionRawType = "Set" | "Map" | "WeakMap";
+type Collection = Set<any> | Map<any, any> | WeakMap<object, any>;
 
 const objectToString = Object.prototype.toString;
-const objectHasOwnProperty = Object.prototype.hasOwnProperty;
 
-/**
- * Checks whether a given value can be made into a proxy object.
- *
- * @param value the value to check
- * @returns whether the value can be made proxy
- */
 function canBeMadeReactive(value: any): boolean {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -37,42 +25,27 @@ function canBeMadeReactive(value: any): boolean {
   }
   return objectToString.call(raw) === "[object Object]";
 }
-/**
- * Creates a proxy from the given object/callback if possible and returns it,
- * returns the original object otherwise.
- *
- * @param value the value make proxy
- * @returns a proxy for the given object when possible, the original otherwise
- */
-function possiblyReactive(val: any, shallow: boolean) {
-  return !shallow && canBeMadeReactive(val) ? proxy(val) : val;
-}
 
-const skipped = new WeakSet<Target>();
+const skipped = new WeakSet<object>();
 /**
  * Mark an object or array so that it is ignored by the reactivity system
  *
  * @param value the value to mark
  * @returns the object itself
  */
-export function markRaw<T extends Target>(value: T): T {
+export function markRaw<T extends object>(value: T): T {
   skipped.add(value);
   return value;
 }
 
-/**
- * Given a proxy objet, return the raw (non proxy) underlying object
- *
- * @param value a proxy value
- * @returns the underlying value
- */
-export function toRaw<T extends Target, U extends Reactive<T>>(value: U | T): T {
-  return targets.has(value) ? (targets.get(value) as T) : value;
+/** Return the underlying object, or the input if it is already raw. */
+export function toRaw<T extends object, U extends T>(value: U | T): T {
+  return (targets.get(value) as T) ?? value;
 }
 
-const targetAtoms = new WeakMap<Target, Map<PropertyKey, Atom>>();
+const targetAtoms = new WeakMap<object, Map<PropertyKey, Atom>>();
 
-function onReadTargetKey(target: Target, key: PropertyKey) {
+function onReadTargetKey(target: object, key: PropertyKey) {
   if (!getCurrentComputation()) return;
   let keys = targetAtoms.get(target);
   if (!keys) {
@@ -87,7 +60,7 @@ function onReadTargetKey(target: Target, key: PropertyKey) {
   readAtom(atom);
 }
 
-function onWriteTargetKey(target: Target, key: PropertyKey) {
+function onWriteTargetKey(target: object, key: PropertyKey) {
   const atom = targetAtoms.get(target)?.get(key);
   if (atom) onWriteAtom(atom);
 }
@@ -99,7 +72,7 @@ function onWriteTargetKey(target: Target, key: PropertyKey) {
  * @param target the array whose length was written
  * @param newLength the length after the write
  */
-function onWriteDroppedIndices(target: Target, newLength: number): void {
+function onWriteDroppedIndices(target: object, newLength: number): void {
   const keyToAtomItem = targetAtoms.get(target);
   if (!keyToAtomItem) {
     return;
@@ -113,43 +86,35 @@ function onWriteDroppedIndices(target: Target, newLength: number): void {
 }
 
 // Maps proxy objects to the underlying target
-const targets = new WeakMap<Reactive<Target>, Target>();
+const targets = new WeakMap<object, object>();
 // Both views track keys on the same target. Only deep reads wrap nested values.
-const proxyCache = new WeakMap<Target, Reactive<Target>>();
-const shallowCache = new WeakMap<Target, Reactive<Target>>();
+const proxyCache = new WeakMap<object, object>();
+const shallowCache = new WeakMap<object, object>();
 
 // Keep the low-level core entry point for callers that supply a signal atom.
-export function proxifyTarget<T extends Target>(target: T, atom: Atom | null): T {
+export function proxifyTarget<T extends object>(target: T, atom: Atom | null): T {
   return atom ? shallowProxy(target) : proxy(target);
 }
 
-export function shallowProxy<T extends Target>(target: T): T {
+export function shallowProxy<T extends object>(target: T): T {
   return wrap(target, true);
 }
 
-function wrap<T extends Target>(target: T, shallow: boolean): T {
+function wrap<T extends object>(target: T, shallow: boolean): T {
   if (!canBeMadeReactive(target)) throw new OwlError("Cannot make the given value reactive");
   if (skipped.has(target) || targets.has(target)) return target;
   const cache = shallow ? shallowCache : proxyCache;
   const reactive = cache.get(target);
   if (reactive) return reactive as T;
 
-  let handler: ProxyHandler<any>;
-  if (target instanceof Map) {
-    handler = collectionsProxyHandler(target as unknown as Collection, "Map", shallow);
-  } else if (target instanceof Set) {
-    handler = collectionsProxyHandler(target as unknown as Collection, "Set", shallow);
-  } else if (target instanceof WeakMap) {
-    handler = collectionsProxyHandler(target as unknown as Collection, "WeakMap", shallow);
-  } else {
-    handler = basicProxyHandler<T>(shallow);
-  }
-  const proxy = new Proxy(target, handler as ProxyHandler<T>) as Reactive<T>;
+  const result =
+    target instanceof Map || target instanceof Set || target instanceof WeakMap
+      ? (wrapCollection(target, shallow) as T)
+      : new Proxy<T>(target, shallow ? shallowHandler : deepHandler);
 
-  cache.set(target, proxy);
-  targets.set(proxy, target);
-
-  return proxy;
+  cache.set(target, result);
+  targets.set(result, target);
+  return result;
 }
 
 /**
@@ -172,16 +137,15 @@ function wrap<T extends Target>(target: T, shallow: boolean): T {
  * @param target the object to make reactive
  * @returns a proxy that tracks reads/writes against `target`
  */
-export function proxy<T extends Target>(target: T): T {
+export function proxy<T extends object>(target: T): T {
   return wrap(target, false);
 }
 
-/**
- * Creates a basic proxy handler for regular objects and arrays.
- *
- * @returns a proxy handler object
- */
-function basicProxyHandler<T extends Target>(shallow: boolean): ProxyHandler<T> {
+// Ordinary objects and arrays need no per-instance handler state.
+const deepHandler = basicProxyHandler(false);
+const shallowHandler = basicProxyHandler(true);
+
+function basicProxyHandler(shallow: boolean): ProxyHandler<object> {
   return {
     get(target, key, receiver) {
       onReadTargetKey(target, key);
@@ -201,11 +165,11 @@ function basicProxyHandler<T extends Target>(shallow: boolean): ProxyHandler<T> 
       return proxy(value);
     },
     set(target, key, value, receiver) {
-      const hadKey = objectHasOwnProperty.call(target, key);
+      const hadKey = Object.hasOwn(target, key);
       const originalValue = Reflect.get(target, key, receiver);
       const originalLength = !hadKey && Array.isArray(target) ? target.length : -1;
       const ret = Reflect.set(target, key, toRaw(value), receiver);
-      const keyCreated = !hadKey && objectHasOwnProperty.call(target, key);
+      const keyCreated = !hadKey && Object.hasOwn(target, key);
       const valueChanged = originalValue !== Reflect.get(target, key, receiver);
       if (keyCreated) {
         onWriteTargetKey(target, KEYCHANGES);
@@ -228,11 +192,13 @@ function basicProxyHandler<T extends Target>(shallow: boolean): ProxyHandler<T> 
       return ret;
     },
     deleteProperty(target, key) {
-      const ret = Reflect.deleteProperty(target, key);
-      // TODO: only notify when something was actually deleted
-      onWriteTargetKey(target, KEYCHANGES);
-      onWriteTargetKey(target, key);
-      return ret;
+      const hadKey = Object.hasOwn(target, key);
+      const deleted = Reflect.deleteProperty(target, key);
+      if (hadKey && deleted) {
+        onWriteTargetKey(target, KEYCHANGES);
+        onWriteTargetKey(target, key);
+      }
+      return deleted;
     },
     ownKeys(target) {
       onReadTargetKey(target, KEYCHANGES);
@@ -245,179 +211,157 @@ function basicProxyHandler<T extends Target>(shallow: boolean): ProxyHandler<T> 
       onReadTargetKey(target, KEYCHANGES);
       return Reflect.has(target, key);
     },
-  } as ProxyHandler<T>;
-}
-/**
- * Creates a function that will observe the key that is passed to it when called
- * and delegates to the underlying method.
- *
- * @param methodName name of the method to delegate to
- * @param target @see proxy
- */
-function makeKeyObserver(methodName: "has" | "get", target: any, shallow: boolean) {
-  return (key: any) => {
-    key = toRaw(key);
-    onReadTargetKey(target, key);
-    return possiblyReactive(target[methodName](key), shallow);
   };
 }
-/**
- * Creates an iterable that will delegate to the underlying iteration method and
- * observe keys as necessary.
- *
- * @param methodName name of the method to delegate to
- * @param target @see proxy
- */
-function makeIteratorObserver(
-  methodName: "keys" | "values" | "entries" | typeof Symbol.iterator,
-  target: any,
-  shallow: boolean
-) {
-  return function* () {
-    onReadTargetKey(target, KEYCHANGES);
-    const keys = target.keys();
-    for (const item of target[methodName]()) {
-      const key = keys.next().value;
-      onReadTargetKey(target, key);
-      yield possiblyReactive(item, shallow);
+
+// A key can be present with an undefined value. Only subscribe to what
+// was read. Both views of a collection share the same subscriptions.
+type Entry = { has?: Atom; get?: Atom };
+class CollectionReads {
+  keys?: Atom;
+  values?: Atom;
+  objects?: WeakMap<object, Entry>;
+  primitives?: Map<any, Entry>;
+
+  entry(key: any) {
+    return this.primitives?.get(key) ?? this.objects?.get(key);
+  }
+
+  track(key: any, kind: keyof Entry, weakMap: boolean) {
+    if (!getCurrentComputation()) return;
+    // Object keys must be collectible even after reading a missing key.
+    const weak =
+      (typeof key === "object" && key !== null) ||
+      typeof key === "function" ||
+      (weakMap && typeof key === "symbol" && Symbol.keyFor(key) === undefined);
+    // Invalid WeakMap keys are permanent misses.
+    if (!weak && weakMap) return;
+    const index = weak ? (this.objects ??= new WeakMap()) : (this.primitives ??= new Map());
+    let item = index.get(key);
+    if (!item) index.set(key, (item = {}));
+    readAtom((item[kind] ??= createAtom(undefined)));
+  }
+
+  iterate(field: "keys" | "values") {
+    if (!getCurrentComputation()) return;
+    readAtom((this[field] ??= createAtom(undefined)));
+  }
+
+  changed(key: any, presence: boolean, value: boolean) {
+    const item = this.entry(key);
+    if (!presence && !this.values) {
+      if (item?.get) onWriteAtom(item.get);
+      return;
     }
-  };
+    onWriteAtoms([
+      presence ? item?.has : undefined,
+      value ? item?.get : undefined,
+      presence ? this.keys : undefined,
+      this.values,
+    ]);
+  }
 }
-/**
- * Creates a forEach function that will delegate to forEach on the underlying
- * collection while observing key changes, and keys as they're iterated over,
- * and making the passed keys/values proxy.
- *
- * @param target @see proxy
- */
-function makeForEachObserver(target: any, shallow: boolean) {
-  return function forEach(forEachCb: (val: any, key: any, target: any) => void, thisArg: any) {
-    onReadTargetKey(target, KEYCHANGES);
-    target.forEach(function (val: any, key: any, targetObj: any) {
-      onReadTargetKey(target, key);
-      forEachCb.call(
-        thisArg,
-        possiblyReactive(val, shallow),
-        possiblyReactive(key, shallow),
-        possiblyReactive(targetObj, shallow)
-      );
-    }, thisArg);
-  };
-}
-/**
- * Creates a function that will delegate to an underlying method, and check if
- * that method has modified the presence or value of a key, and notify the
- * proxys appropriately.
- *
- * @param setterName name of the method to delegate to
- * @param getterName name of the method which should be used to retrieve the
- *  value before calling the delegate method for comparison purposes
- * @param target @see proxy
- */
-function delegateAndNotify(
-  setterName: "set" | "add" | "delete",
-  getterName: "has" | "get",
-  target: any
-) {
-  return (key: any, value: any) => {
-    key = toRaw(key);
-    const hadKey = target.has(key);
-    const originalValue = target[getterName](key);
-    const ret = target[setterName](key, value);
-    const hasKey = target.has(key);
-    if (hadKey !== hasKey) {
-      onWriteTargetKey(target, KEYCHANGES);
+
+const collectionReads = new WeakMap<Collection, CollectionReads>();
+
+function wrapCollection(target: Collection, shallow: boolean) {
+  const reads = collectionReads.get(target) ?? new CollectionReads();
+  collectionReads.set(target, reads);
+  const map = target instanceof Set ? null : target;
+  const iterable = target instanceof WeakMap ? null : target;
+  const wrap = (value: any) => (!shallow && canBeMadeReactive(value) ? proxy(value) : value);
+
+  // Iterating a collection needs one subscription, regardless of its size.
+  function* iterate(method: "keys" | "values" | "entries") {
+    reads.iterate(method === "keys" || !map ? "keys" : "values");
+    if (shallow) yield* iterable![method]();
+    else if (method === "entries") {
+      for (const [k, v] of iterable!.entries()) yield [wrap(k), wrap(v)];
+    } else {
+      for (const item of iterable![method]()) yield wrap(item);
     }
-    if (originalValue !== target[getterName](key)) {
-      onWriteTargetKey(target, key);
-    }
-    return ret;
-  };
-}
-/**
- * Creates a function that will clear the underlying collection and notify that
- * the keys of the collection have changed.
- *
- * @param target @see proxy
- */
-function makeClearNotifier(target: Map<any, any> | Set<any>) {
-  return () => {
-    const allKeys = [...target.keys()];
-    target.clear();
-    onWriteTargetKey(target, KEYCHANGES);
-    for (const key of allKeys) {
-      onWriteTargetKey(target, key);
-    }
-  };
-}
-/**
- * Maps raw type of an object to an object containing functions that can be used
- * to build an appropritate proxy handler for that raw type. Eg: when making a
- * proxy set, calling the has method should mark the key that is being
- * retrieved as observed, and calling the add or delete method should notify the
- * proxys that the key which is being added or deleted has been modified.
- */
-const rawTypeToFuncHandlers = {
-  Set: (target: any, shallow: boolean) => ({
-    has: makeKeyObserver("has", target, shallow),
-    add: delegateAndNotify("add", "has", target),
-    delete: delegateAndNotify("delete", "has", target),
-    keys: makeIteratorObserver("keys", target, shallow),
-    values: makeIteratorObserver("values", target, shallow),
-    entries: makeIteratorObserver("entries", target, shallow),
-    [Symbol.iterator]: makeIteratorObserver(Symbol.iterator, target, shallow),
-    forEach: makeForEachObserver(target, shallow),
-    clear: makeClearNotifier(target),
-    get size() {
-      onReadTargetKey(target, KEYCHANGES);
-      return target.size;
+  }
+
+  const methods = {
+    __proto__: null,
+    has(key: any) {
+      key = toRaw(key);
+      reads.track(key, "has", !iterable);
+      return target.has(key);
     },
-  }),
-  Map: (target: any, shallow: boolean) => ({
-    has: makeKeyObserver("has", target, shallow),
-    get: makeKeyObserver("get", target, shallow),
-    set: delegateAndNotify("set", "get", target),
-    delete: delegateAndNotify("delete", "has", target),
-    keys: makeIteratorObserver("keys", target, shallow),
-    values: makeIteratorObserver("values", target, shallow),
-    entries: makeIteratorObserver("entries", target, shallow),
-    [Symbol.iterator]: makeIteratorObserver(Symbol.iterator, target, shallow),
-    forEach: makeForEachObserver(target, shallow),
-    clear: makeClearNotifier(target),
-    get size() {
-      onReadTargetKey(target, KEYCHANGES);
-      return target.size;
+    delete(key: any) {
+      key = toRaw(key);
+      const value = map?.get(key);
+      const removed = target.delete(key);
+      if (removed) reads.changed(key, true, value !== undefined);
+      return removed;
     },
-  }),
-  WeakMap: (target: any, shallow: boolean) => ({
-    has: makeKeyObserver("has", target, shallow),
-    get: makeKeyObserver("get", target, shallow),
-    set: delegateAndNotify("set", "get", target),
-    delete: delegateAndNotify("delete", "has", target),
-  }),
-};
-/**
- * Creates a proxy handler for collections (Set/Map/WeakMap)
- *
- * @param target @see proxy
- * @returns a proxy handler object
- */
-function collectionsProxyHandler<T extends Collection>(
-  target: T,
-  targetRawType: CollectionRawType,
-  shallow: boolean
-): ProxyHandler<T> {
-  // TODO: if performance is an issue we can create the special handlers lazily when each
-  // property is read.
-  const specialHandlers = rawTypeToFuncHandlers[targetRawType](target, shallow);
-  return Object.assign(basicProxyHandler(shallow), {
-    // FIXME: probably broken when part of prototype chain since we ignore the receiver
-    get(target: any, key: PropertyKey) {
-      if (objectHasOwnProperty.call(specialHandlers, key)) {
-        return (specialHandlers as any)[key];
+    ...(map
+      ? {
+          get(key: any) {
+            key = toRaw(key);
+            reads.track(key, "get", !iterable);
+            return wrap(map.get(key));
+          },
+          set(key: any, value: any): Collection {
+            key = toRaw(key);
+            const old = map.get(key);
+            const added = old === undefined && !target.has(key);
+            const differs = !Object.is(old, value);
+            map.set(key, value);
+            if (added || differs) reads.changed(key, added, differs);
+            return result;
+          },
+        }
+      : {
+          add(key: any): Collection {
+            key = toRaw(key);
+            const set = target as Set<any>;
+            const size = set.size;
+            set.add(key);
+            if (size !== set.size) reads.changed(key, true, false);
+            return result;
+          },
+        }),
+    ...(iterable && {
+      clear() {
+        if (!iterable.size) return;
+        // Snapshot just the observed entries before clearing. A synchronous
+        // effect must see the cleared collection when it runs.
+        const pending = [reads.keys, reads.values];
+        if (reads.objects || reads.primitives) {
+          iterable.forEach((value, key) => {
+            const item = reads.entry(key);
+            if (item?.has) pending.push(item.has);
+            if (item?.get && value !== undefined) pending.push(item.get);
+          });
+        }
+        iterable.clear();
+        onWriteAtoms(pending);
+      },
+      keys: () => iterate("keys"),
+      values: () => iterate("values"),
+      entries: () => iterate("entries"),
+      [Symbol.iterator]: () => iterate(map ? "entries" : "values"),
+      forEach(callback: (value: any, key: any, collection: Collection) => void, thisArg?: any) {
+        reads.iterate(map ? "values" : "keys");
+        iterable.forEach((value, key) => callback.call(thisArg, wrap(value), wrap(key), result));
+      },
+    }),
+  };
+  const result = new Proxy<Collection>(target, {
+    ...(shallow ? shallowHandler : deepHandler),
+    get(target, key) {
+      if (key === "size" && iterable) {
+        reads.iterate("keys");
+        return iterable.size;
       }
+      // The method table has no prototype, so custom properties fall through.
+      const method = methods[key as keyof typeof methods];
+      if (method) return method;
       onReadTargetKey(target, key);
-      return possiblyReactive(target[key], shallow);
+      return wrap(Reflect.get(target, key));
     },
-  }) as ProxyHandler<T>;
+  });
+  return result;
 }

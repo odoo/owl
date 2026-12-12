@@ -664,6 +664,22 @@ Keep the following conveniences outside the list of reactive primitives.
 - `proxy` serves existing mutable object graphs. Collection signals share
   its tracking code and wrap only the collection itself.
 
+### Reading a collection
+
+A shallow collection and a deep proxy of the same raw collection share
+subscriptions. Inserting a plain object into `signal.Array` preserves its
+identity. A deep view wraps the object on read.
+
+- `has(k)` follows presence. `get(k)` follows the value. Inserting an
+  absent key with value `undefined` changes only presence. Replacing an
+  existing value changes only the value when it differs by `Object.is`.
+- `size` and `keys()` follow additions and removals. Iterating map values
+  or entries, including `forEach`, subscribes once to the whole map, even
+  if the loop exits early. Use `get(k)` to track a single value.
+- Object keys are weakly held by the tracking index, including on misses.
+  `set`, `add` and the collection argument of `forEach` preserve the
+  reactive wrapper so later writes remain observable.
+
 ## Implementation order
 
 Use small commits with tests. After each step, review what became simpler and

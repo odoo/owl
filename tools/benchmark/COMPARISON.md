@@ -5,6 +5,9 @@ PRO 7530U, on AC power. Owl 3 is `c809bec5` (3.0.0-beta.3), Owl 4 is the
 experimental branch at `48861b6f`, and SolidJS is 1.9.12. All used production
 browser bundles.
 
+See the [follow-up investigation](COSTS.md) for tree shaking, reactive core
+size and component allocations.
+
 ## Findings
 
 - **Localized edits scale well in Owl 4.** Going from 50 fields to 300 more

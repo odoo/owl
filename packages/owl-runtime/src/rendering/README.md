@@ -177,18 +177,24 @@ continues driving it from the same effect. Replacing a body disposes its branch.
 
 ## Lists
 
-The list effect reads the collection and its keys. Each row is a `Branch`.
-All row contexts inherit getters from one object per list. A symbol unique
-to the list identifies the row, including when a nested loop reads an outer
-variable. Loop variables use the same reactive storage as props. Only the
-variables the body uses need storage, and `_first` shares `_index`.
+The list effect reads the collection and its keys. Each row is a `Branch`
+and an atom holding the loop item. This gives bindings a lifetime even
+when a plain text expression acquires resources. Child sets, pending ref
+callbacks and extra loop variables get storage on demand. `_first` shares
+`_index`.
 
-When the sequence of keys is unchanged, only the row inputs need updating.
-Otherwise the list matches rows by key, creates missing rows and disposes
-removed ones. It places rows from the end. Rows at unchanged indices retain
-their relative order, so a distant swap leaves every intervening row in
-place. The renderer clears a whole parent at once when the list is its only
-child and becomes empty.
+An empty list keeps its anchor and tracks the collection. On the first
+non-empty read, it creates the key context and the getters shared by all
+rows. A symbol unique to the list identifies each row through nested loops.
+The list inserts all new rows before publishing refs. Clearing drops both
+contexts, removes the DOM and disposes every row. If the list occupies the
+whole parent, it clears the parent in one operation and restores the anchor.
+
+An unchanged sequence of keys only updates the row inputs. If the keys
+change between two populated lists, a temporary map holds the previous rows.
+Matching a row removes it from the map. Any remaining rows must be removed
+from the DOM and disposed. Placement starts at the end and leaves rows at
+unchanged indices in place, including the rows between two swapped keys.
 
 ## Components
 

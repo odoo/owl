@@ -321,10 +321,16 @@ and keep their own subscriptions. A block stores DOM references and previous
 values in one array. Render effects and user effects share the same execution
 and cleanup code.
 
-A keyed row is its own branch. The list shares loop variable getters across
-rows and updates the reactive inputs of retained rows in place. If keys keep
-their order, the list reuses its array and key map. A swap leaves rows at
-unchanged indices in place.
+A keyed row is both its own branch and the reactive storage for its item.
+It gains child and ref state only when needed. Even a text expression can
+create resources that must expire when the row leaves.
+
+An empty list tracks its collection and keeps an anchor. The first items
+create the shared loop getters. Clearing releases those getters and all
+rows. Unchanged keys reuse the row array. A change of keys between two
+populated lists builds a temporary map to match rows and identify removals.
+A swap leaves rows at unchanged indices in place.
+
 [Content](packages/owl-runtime/src/rendering/content.ts) describes a movable
 DOM range. Its owner determines what ends when the range is discarded.
 

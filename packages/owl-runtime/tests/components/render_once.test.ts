@@ -616,3 +616,112 @@ test("attribute updates leave text reads alone and unchanged text stays in place
   expect(fixture.innerHTML).toBe('<p title="next">label1</p>');
   expect(fixture.querySelector("p")!.firstChild).toBe(label);
 });
+
+test("filling and clearing an only-child list publishes refs after insertion and releases rows", async () => {
+  const events: string[] = [];
+  class Root {
+    static template = xml`
+      <ul><li t-foreach="this.ids" t-as="id" t-key="id" t-ref="this.refs" t-out="id"/></ul>`;
+    ids = proxy<number[]>([]);
+    refs = {
+      add(el: HTMLElement) {
+        events.push("add " + el.textContent + " in " + el.parentElement!.textContent);
+      },
+      delete(el: HTMLElement) {
+        expect(el.isConnected).toBe(false);
+        events.push("remove " + el.textContent);
+      },
+    };
+  }
+  const app = new App();
+  const root = await app.createRoot(Root).mount(fixture);
+  const ul = fixture.querySelector("ul")!;
+  const anchor = ul.firstChild;
+  root.ids.push(1, 2);
+  await nextTick();
+  expect(events.splice(0)).toEqual(["add 1 in 12", "add 2 in 12"]);
+  const first = ul.firstChild;
+  root.ids.length = 0;
+  await nextTick();
+  expect(events.splice(0)).toEqual(["remove 1", "remove 2"]);
+  expect(ul.childNodes).toHaveLength(1);
+  expect(ul.firstChild).toBe(anchor);
+  root.ids.push(1);
+  await nextTick();
+  expect(ul.firstChild).not.toBe(first);
+  expect(ul.lastChild).toBe(anchor);
+  app.destroy();
+  expect(events).toEqual(["add 1 in 1", "remove 1"]);
+});
+
+test("clearing a multi-node list keeps adjacent siblings and disposes pending row work", async () => {
+  const reads: string[] = [];
+  const released: string[] = [];
+  class Root {
+    static template = xml`<section><header/><t t-foreach="this.rows()" t-as="row" t-key="row">
+      <b t-out="row"/><i t-out="this.read(row)"/>
+    </t><footer/></section>`;
+    rows = signal(["a", "b"]);
+    suffix = signal("!");
+    read(row: string) {
+      reads.push(row);
+      onCleanup(() => released.push(row));
+      return row + this.suffix();
+    }
+  }
+  const root = await mount(Root, fixture);
+  const header = fixture.querySelector("header");
+  const footer = fixture.querySelector("footer");
+  root.suffix.set("?");
+  root.rows.set([]);
+  await nextTick();
+  root.rows.set([]);
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<section><header></header><footer></footer></section>");
+  expect(reads).toEqual(["a", "b"]);
+  expect(released).toEqual(["a", "b"]);
+  root.rows.set(["b"]);
+  await nextTick();
+  expect(fixture.querySelector("header")).toBe(header);
+  expect(fixture.querySelector("footer")).toBe(footer);
+  expect(fixture.textContent).toBe("bb?");
+});
+
+test("empty nested lists can shadow an outer key and update retained map entries", async () => {
+  class Root {
+    static template = xml`<div t-foreach="this.groups" t-as="item" t-key="item.id">
+      <b t-out="item.id"/>
+      <i t-foreach="item.entries()" t-as="item" t-key="item">
+        <t t-out="item"/>:<t t-out="item_value"/>:<t t-out="item_index"/>:<t t-out="item_last"/>
+      </i>
+    </div>`;
+    entries = signal(new Map<string, number>());
+    groups = [{ id: "outer", entries: this.entries }];
+  }
+  const root = await mount(Root, fixture);
+  expect(fixture.textContent).toBe("outer");
+  root.entries.set(
+    new Map([
+      ["a", 1],
+      ["b", 2],
+    ])
+  );
+  await nextTick();
+  const a = fixture.querySelector("i");
+  expect(fixture.textContent).toBe("outera:1:0:falseb:2:1:true");
+  root.entries.set(
+    new Map([
+      ["b", 3],
+      ["a", 4],
+    ])
+  );
+  await nextTick();
+  expect(fixture.querySelector("i:last-child")).toBe(a);
+  expect(fixture.textContent).toBe("outerb:3:0:falsea:4:1:true");
+  root.entries.set(new Map());
+  await nextTick();
+  root.entries.set(new Map([["a", 5]]));
+  await nextTick();
+  expect(fixture.querySelector("i")).not.toBe(a);
+  expect(fixture.textContent).toBe("outera:5:0:true");
+});

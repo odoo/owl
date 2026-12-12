@@ -36,9 +36,10 @@ not the time spent waiting for a frame.
 
 ## Heap measurements
 
-Use `--heap` with Owl 4 builds to measure two keyed lists. The first uses one
+Use `--heap` with Owl 4 builds to measure three keyed lists. The first uses one
 component and one prop per row. The second uses plain DOM with two text
-bindings per row, one for the id and one for the label. The benchmark also
+bindings per row, one for the id and one for the label. The third gives
+each row an empty nested loop over a shared array. The benchmark also
 measures 10,000 unobserved numeric signals and three graphs with 10,000
 subscriptions each. The graph measurements start with the signals already
 allocated and include the immediate effects and their disposers.
@@ -176,3 +177,28 @@ down from four closures. Each block keeps one array for DOM references and
 previous values. Live plain rows used about 212 fewer bytes per row.
 The timing ranges overlapped. Replacing the list took longer in five of
 the six runs. The minified IIFE grew by 150 bytes after gzip.
+
+## Empty lists and keyed rows
+
+On 2026-12-12, headless Chrome 158 on Linux compared minified Owl 4 builds
+before (`9b5d03ad`) and after the empty-list changes. These JavaScript heap
+deltas cover two runs with reversed build order. No timing data was used.
+
+| Live list (KiB) | Before | After |
+| --- | ---: | ---: |
+| 5,000 rows with empty child lists | 7,007–7,058 | 3,151 |
+| 5,000 plain rows | 2,456–2,459 | 2,255 |
+| 5,000 component rows | 6,077 | 5,876 |
+
+In a separate check, 2,000 nested lists alternated between one child and
+zero children five times. At the fifth fill, heap use rose from 4,396 to
+4,453–4,460 KiB. After the fifth clear, it fell from 3,481 to 1,937–1,944 KiB.
+The list releases its loop contexts on clear and recreates them on refill.
+The minified IIFE grew by 95 bytes after gzip.
+
+A row serves as its own branch and item atom. In an intermediate build
+with 5,000 plain rows, a separate lightweight owner used 2,305 KiB versus
+2,301 KiB for the existing branch with optional fields allocated on demand.
+Grouping ownership by list used 2,286 KiB but changed teardown order after
+a reorder. We kept individual branches. The final build also drops the
+persistent key map.

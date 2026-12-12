@@ -180,6 +180,12 @@
               <b t-out="row.id"/><span t-out="row.label"/>
             </li>
           </ul>`);
+        const empty = await measureList(xml`
+          <ul>
+            <li t-foreach="this.rows()" t-as="row" t-key="row.id">
+              <i t-foreach="this.empty" t-as="child" t-key="child.id" t-out="child.label"/>
+            </li>
+          </ul>`);
         const signals = measureSignals();
         const wide = await measureGraph(10000, 1);
         const shared = await measureGraph(1, 10000);
@@ -189,6 +195,8 @@
           "after clearing components": components.cleared,
           "5000 plain rows": plain.live,
           "after clearing plain rows": plain.cleared,
+          "5000 rows with empty child lists": empty.live,
+          "after clearing empty child lists": empty.cleared,
           "10000 unobserved signals": signals,
           "10000 signals, 1 effect": wide.live,
           "after disposing the effect": wide.cleared,
@@ -208,6 +216,7 @@
           static template = template;
           static components = { Item };
           rows = signal([]);
+          empty = [];
         }
         const target = document.getElementById("app");
         const app = new owl.App();

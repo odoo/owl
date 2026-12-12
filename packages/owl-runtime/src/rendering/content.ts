@@ -71,9 +71,10 @@ export function attach(parent: RenderOwner, child: RenderOwner) {
 export class Branch implements Owner {
   boundary?: LoadingRegion;
   depth = 0;
-  children?: Set<RenderOwner>;
+  // Plain rows need neither child registration nor insertion callbacks.
+  declare children?: Set<RenderOwner>;
   cleanups?: Owner["cleanups"];
-  pending?: (() => void)[];
+  declare pending?: (() => void)[];
   get errorTarget() {
     return this.node ?? undefined;
   }
@@ -194,10 +195,10 @@ export function mountTree(owner: RenderOwner, reveal = false) {
 export function disposeTree(owner: RenderOwner) {
   if (owner instanceof Branch) owner.remote?.remove();
   const children = owner.children;
-  owner.children = undefined;
-  owner.pending = undefined;
+  if (owner.pending) owner.pending = undefined;
   let errors: unknown[] | undefined;
   if (children) {
+    owner.children = undefined;
     for (const child of children) {
       try {
         disposeTree(child);
@@ -207,7 +208,11 @@ export function disposeTree(owner: RenderOwner) {
     }
   }
   if (owner instanceof Branch) {
-    owner.parent?.children?.delete(owner);
+    const parent = owner.parent;
+    if (parent?.children) {
+      parent.children.delete(owner);
+      if (!parent.children.size) parent.children = undefined;
+    }
     try {
       runCleanups(owner);
     } catch (error) {
@@ -610,13 +615,14 @@ export function updateOutput(node: Text, previous: any, value: any, owner?: Rend
 // List (t-foreach)
 // -----------------------------------------------------------------------------
 
-export function prepareList(collection: unknown): [unknown[], unknown[], number] {
+function prepareList(collection: unknown): [unknown[], unknown[]] | undefined {
   let keys: unknown[];
   let values: unknown[];
 
   if (Array.isArray(collection)) {
     // Snapshot reactive arrays while tracking, before building any rows.
     const n = collection.length;
+    if (!n) return;
     keys = new Array(n);
     for (let i = 0; i < n; i++) keys[i] = collection[i];
     values = keys;
@@ -632,28 +638,37 @@ export function prepareList(collection: unknown): [unknown[], unknown[], number]
   } else {
     throw new OwlError(`Invalid loop expression: "${collection}" is not iterable`);
   }
-  return [keys, values, values.length];
+  return keys.length ? [keys, values] : undefined;
 }
 
-class Row extends Branch {
+// Every row owns its bindings and is itself the atom for the loop variable.
+// Additional loop variables only need storage when the template reads them.
+class Row extends Branch implements Atom {
   content!: Content;
-  item: Atom;
-  value?: Atom;
-  index?: Atom<number>;
-  last?: Atom<boolean>;
-  isNew = true;
+  observers?: Atom["observers"];
+  declare entry?: Atom;
+  declare index?: Atom<number>;
+  declare last?: Atom<boolean>;
+  isNew = false;
 
-  constructor(parent: RenderOwner, flags: number, item: any, value: any, index: number, n: number) {
+  constructor(
+    parent: RenderOwner,
+    flags: number,
+    readonly key: any,
+    public value: any,
+    entry: any,
+    index: number,
+    n: number
+  ) {
     super(parent);
-    this.item = createAtom(item);
-    if (!(flags & NO_VALUE)) this.value = createAtom(value);
+    if (!(flags & NO_VALUE)) this.entry = createAtom(entry);
     if (!(flags & NO_INDEX) || !(flags & NO_FIRST)) this.index = createAtom(index);
     if (!(flags & NO_LAST)) this.last = createAtom(index === n - 1);
   }
 
-  update(item: any, value: any, index: number, n: number) {
-    writeAtom(this.item, item);
-    if (this.value) writeAtom(this.value, value);
+  update(item: any, entry: any, index: number, n: number) {
+    writeAtom(this, item);
+    if (this.entry) writeAtom(this.entry, entry);
     if (this.index) writeAtom(this.index, index);
     if (this.last) writeAtom(this.last, index === n - 1);
   }
@@ -665,6 +680,8 @@ const NO_LAST = 2;
 const NO_INDEX = 4;
 const NO_VALUE = 8;
 
+const EMPTY_ROWS: readonly Row[] = [];
+
 /**
  * A keyed list. Its render effect reads the collection and the keys only:
  * rows are created once, and their loop variables are reactive, so a kept row
@@ -674,11 +691,10 @@ class List implements Content {
   anchor: Text = document.createTextNode("");
   owner: RenderOwner;
   ctx: any;
-  rowKey = Symbol();
+  rowKey?: symbol;
   noFlags: number;
   rowFn: (ctx: any) => Content;
-  rows: Row[] = [];
-  map: Map<any, Row> = new Map();
+  rows = EMPTY_ROWS;
 
   constructor(
     collectionFn: () => any,
@@ -690,37 +706,48 @@ class List implements Content {
     dev: boolean
   ) {
     this.owner = getCurrentOwner();
-    this.ctx = Object.create(ctx);
     this.noFlags = noFlags;
     this.rowFn = rowFn;
     const indexName = `${elem}_index`;
     const valueName = `${elem}_value`;
     const firstName = `${elem}_first`;
     const lastName = `${elem}_last`;
-    // One set of getters per list. Nested loops inherit the outer getters,
-    // so each list needs its own symbol to find the corresponding row.
-    const key = this.rowKey;
-    const local = (name: string, get: (row: Row) => any) => {
-      Object.defineProperty(this.ctx, name, {
-        enumerable: true,
-        get() {
-          return get(this[key]);
-        },
-      });
-    };
-    local(elem, (row) => readAtom(row.item));
-    if (!(noFlags & NO_VALUE)) local(valueName, (row) => readAtom(row.value!));
-    if (!(noFlags & NO_INDEX)) local(indexName, (row) => readAtom(row.index!));
-    if (!(noFlags & NO_FIRST)) local(firstName, (row) => readAtom(row.index!) === 0);
-    if (!(noFlags & NO_LAST)) local(lastName, (row) => readAtom(row.last!));
-
-    // A key can shadow a getter of an outer row with the same loop name.
-    const keyCtx = Object.create(ctx);
-    for (const name of [elem, indexName, valueName, firstName, lastName]) {
-      Object.defineProperty(keyCtx, name, { value: undefined, writable: true });
-    }
+    let keyCtx: any;
     renderEffect(() => {
-      const [keys, values, n] = prepareList(collectionFn());
+      const entries = prepareList(collectionFn());
+      if (!entries) {
+        if (this.rows.length) untrack(() => this.clear());
+        keyCtx = this.ctx = this.rowKey = undefined;
+        return;
+      }
+      if (!keyCtx) {
+        // One set of getters per list. Nested loops inherit the outer getters,
+        // so each list needs its own symbol to find the corresponding row.
+        const key = Symbol();
+        this.rowKey = key;
+        this.ctx = Object.create(ctx);
+        const local = (name: string, get: (row: Row) => any) => {
+          Object.defineProperty(this.ctx, name, {
+            enumerable: true,
+            get() {
+              return get(this[key]);
+            },
+          });
+        };
+        local(elem, (row) => readAtom(row));
+        if (!(noFlags & NO_VALUE)) local(valueName, (row) => readAtom(row.entry!));
+        if (!(noFlags & NO_INDEX)) local(indexName, (row) => readAtom(row.index!));
+        if (!(noFlags & NO_FIRST)) local(firstName, (row) => readAtom(row.index!) === 0);
+        if (!(noFlags & NO_LAST)) local(lastName, (row) => readAtom(row.last!));
+
+        // A key can shadow a getter of an outer row with the same loop name.
+        keyCtx = Object.create(ctx);
+        for (const name of [elem, indexName, valueName, firstName, lastName]) {
+          Object.defineProperty(keyCtx, name, { value: undefined, writable: true });
+        }
+      }
+      const [keys, values] = entries;
+      const n = keys.length;
       const rowKeys = new Array(n);
       const seen = dev ? new Set<string>() : null;
       for (let i = 0; i < n; i++) {
@@ -740,58 +767,69 @@ class List implements Content {
     }, EffectKind.STRUCTURAL);
   }
 
-  createRow(item: any, value: any, index: number, n: number): Row {
-    const row = new Row(this.owner, this.noFlags, item, value, index, n);
+  createRow(key: any, item: any, value: any, index: number, n: number): Row {
+    const row = new Row(this.owner, this.noFlags, key, item, value, index, n);
     const ctx = Object.create(this.ctx);
-    ctx[this.rowKey] = row;
+    ctx[this.rowKey!] = row;
     row.content = create(row, () => this.rowFn(ctx));
     return row;
+  }
+
+  clear() {
+    const parent = this.anchor.parentNode;
+    if (parent && this.isAlone(parent)) {
+      parent.textContent = "";
+      parent.appendChild(this.anchor);
+    } else {
+      for (const row of this.rows) row.content.remove();
+    }
+    for (const row of this.rows) disposeTree(row);
+    this.rows = EMPTY_ROWS;
   }
 
   update(keys: any[], values: any[], rowKeys: any[]) {
     const n = rowKeys.length;
     const previous = this.rows;
-    if (n === previous.length && rowKeys.every((key, i) => this.map.get(key) === previous[i])) {
+    if (n === previous.length && rowKeys.every((key, i) => key === previous[i].key)) {
       for (let i = 0; i < n; i++) previous[i].update(keys[i], values[i], i, n);
       return;
     }
     const rows = new Array<Row>(n);
-    const map = new Map<any, Row>();
+    const parent = this.anchor.parentNode;
+    if (!previous.length) {
+      // Insert the entire range before publishing refs.
+      for (let i = 0; i < n; i++) {
+        rows[i] = this.createRow(rowKeys[i], keys[i], values[i], i, n);
+      }
+      this.rows = rows;
+      if (parent) {
+        for (const row of rows) row.content.mount(parent, this.anchor);
+        for (const row of rows) mountBranch(row);
+      }
+      return;
+    }
+
+    // Only a change of keys needs an index. What remains after matching
+    // the new order is exactly the set of rows to remove.
+    const unmatched = new Map<any, Row>();
+    for (const row of previous) unmatched.set(row.key, row);
     for (let i = 0; i < n; i++) {
       const key = rowKeys[i];
-      const row = this.map.get(key) ?? this.createRow(keys[i], values[i], i, n);
-      rows[i] = row;
-      map.set(key, row);
-    }
-    const oldMap = this.map;
-    let removed: Row[] | null = null;
-    for (const [key, row] of oldMap) {
-      if (map.get(key) !== row) {
-        (removed ||= []).push(row);
+      const row = unmatched.get(key);
+      if (row) {
+        unmatched.delete(key);
+        rows[i] = row;
+      } else {
+        const created = this.createRow(key, keys[i], values[i], i, n);
+        created.isNew = true;
+        rows[i] = created;
       }
     }
     for (let i = 0; i < n; i++) {
-      const row = rows[i];
-      if (!row.isNew) {
-        row.update(keys[i], values[i], i, n);
-      }
+      if (!rows[i].isNew) rows[i].update(keys[i], values[i], i, n);
     }
-    const parent = this.anchor.parentNode;
-    if (removed) {
-      if (n === 0 && parent && this.isAlone(parent)) {
-        // the list is all its parent contains: clear it at once
-        parent.textContent = "";
-        parent.appendChild(this.anchor);
-      } else {
-        for (const row of removed) {
-          row.content.remove();
-        }
-      }
-      for (const row of removed) {
-        disposeTree(row);
-      }
-    }
-    this.map = map;
+    for (const row of unmatched.values()) row.content.remove();
+    for (const row of unmatched.values()) disposeTree(row);
     this.rows = rows;
 
     if (parent) {
@@ -818,10 +856,7 @@ class List implements Content {
 
   /** whether the (current) rows and the anchor are all that `parent` contains */
   isAlone(parent: Node): boolean {
-    return (
-      parent.lastChild === this.anchor &&
-      parent.firstChild === (this.rows.length ? this.rows[0].content.firstNode() : this.anchor)
-    );
+    return parent.lastChild === this.anchor && parent.firstChild === this.firstNode();
   }
 
   mount(parent: Node, ref: Node | null) {

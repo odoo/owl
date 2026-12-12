@@ -99,6 +99,7 @@ declare const target: HTMLElement;
 const screen = mount(Screen, target, { providers: [Selection] });
 assertEq<typeof screen, Promise<Screen>>();
 assertEq<Screen["selection"], Selection>();
+void [asyncCount, maybeAsyncCount, screen];
 
 class Store {
   static scoped(store: Store) {

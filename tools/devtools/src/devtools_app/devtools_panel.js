@@ -8,4 +8,6 @@ import { templates } from "../../assets/templates.js";
 for (const template in templates) {
   owl.App.registerTemplate(template, templates[template]);
 }
-mount(DevtoolsWindow, document.body, { providers: [StorePlugin, ComponentsPlugin, ProfilerPlugin] });
+mount(DevtoolsWindow, document.body, {
+  providers: [StorePlugin, ComponentsPlugin, ProfilerPlugin],
+});

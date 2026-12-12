@@ -146,4 +146,4 @@ assertEq<typeof fromComposedSchema.props.autocloseDelay, number>();
 assertEq<typeof fromComposedSchema.props.sticky, boolean | undefined>();
 
 void [ok1, ok2, ok3, ok4, ko1, ko2, ko3, ko4, _configCheck, _registryCheck];
-void [fromObjectSchema, fromComposedSchema];
+void [single, fromObjectSchema, fromComposedSchema];

@@ -140,17 +140,25 @@ test("useProps has one API and requires a component scope", () => {
   expect(() => useProps(["name"])).toThrow("No active scope");
 });
 
-test("the compiler rejects the removed .signal suffix", async () => {
+test.each([
+  ['<Child count.signal="1"/>', "signal"],
+  ['<Child fn.alike="() => 1"/>', "alike"],
+  ['<Child fn.bind.alike="this.method"/>', "bind.alike"],
+  ['<Child label.translate.alike="hello"/>', "translate.alike"],
+  ['<t t-call="other" fn.alike="this.method"/>', "alike"],
+  ['<t t-call-slot="default" fn.bind.alike="this.method"/>', "bind.alike"],
+  ['<Child><t t-set-slot="foo" fn.alike="this.method">text</t></Child>', "alike"],
+])("the compiler rejects %s", async (template, suffix) => {
   class Child {
     static template = xml``;
   }
   class Parent {
     static components = { Child };
-    static template = xml`<Child count.signal="1"/>`;
+    static template = xml`${template}`;
   }
   const app = new App();
   await expect(app.createRoot(Parent).mount(fixture)).rejects.toThrow(
-    "Invalid prop suffix: signal"
+    `Invalid prop suffix: ${suffix}`
   );
   app.destroy();
 });

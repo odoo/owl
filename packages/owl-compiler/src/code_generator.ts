@@ -844,27 +844,20 @@ export class CodeGenerator {
     value: string,
     attrsTranslationCtx: { [name: string]: string } | null
   ): [string, string] {
-    if (name.endsWith(".translate")) {
-      const attrTranslationCtx = attrsTranslationCtx?.[name] || this.state.translationCtx;
-      value = toStringExpression(this.translateFn(value, attrTranslationCtx));
-    } else {
-      value = this.expr(value);
+    const dot = name.indexOf(".");
+    if (dot === -1) {
+      return [propKey(name), this.expr(value) || "undefined"];
     }
-    if (name.includes(".")) {
-      let [_name, suffix] = name.split(".");
-      name = _name;
-      switch (suffix) {
-        case "bind":
-          value = `(${value}).bind(this)`;
-          break;
-        case "alike":
-        case "translate":
-          break;
-        default:
-          throw new OwlError(`Invalid prop suffix: ${suffix}`);
-      }
+    const key = propKey(name.slice(0, dot));
+    const suffix = name.slice(dot + 1);
+    if (suffix === "bind") {
+      return [key, `(${this.expr(value)}).bind(this)`];
     }
-    return [propKey(name), value || "undefined"];
+    if (suffix === "translate") {
+      const context = attrsTranslationCtx?.[name] || this.state.translationCtx;
+      return [key, toStringExpression(this.translateFn(value, context))];
+    }
+    throw new OwlError(`Invalid prop suffix: ${suffix}`);
   }
 
   /** `{ key: () => value, ... }`: values evaluated when read */

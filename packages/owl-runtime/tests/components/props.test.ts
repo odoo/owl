@@ -265,7 +265,7 @@ test("do not crash when binding anonymous function prop with bind suffix", async
   expect(fixture.innerHTML).toBe("child");
 });
 
-test("bound functions is not referentially equal after update", async () => {
+test("a bound prop gets a new identity when props are evaluated again", async () => {
   let isEqual: boolean | undefined;
   class Child {
     static template = xml`<t t-out="this.props.val"/>`;
@@ -292,7 +292,7 @@ test("bound functions is not referentially equal after update", async () => {
   expect(isEqual).toBe(false);
 });
 
-test("bound functions are considered 'alike'", async () => {
+test("an unrelated binding leaves the child callback alone", async () => {
   const bound: Function[] = [];
   class Child {
     static template = xml`child`;
@@ -378,47 +378,7 @@ test("throw if prop uses an unknown suffix", async () => {
   }).rejects.toThrow("Invalid prop suffix: somesuffix");
 });
 
-test(".alike suffix in a simple case", async () => {
-  const callbacks: Function[] = [];
-  class Child {
-    static template = xml`<t t-out="this.props.fn()"/>`;
-    props = useProps();
-    setup() {
-      effect(() => callbacks.push(this.props.fn));
-      useLogLifecycle();
-    }
-  }
-
-  class Parent {
-    static template = xml`
-      <t t-out="this.state.counter"/>
-      <Child fn.alike="() => 1"/>`;
-    static components = { Child };
-    state = proxy({ counter: 0 });
-    setup() {
-      useLogLifecycle();
-    }
-  }
-
-  const parent = await mount(Parent, fixture);
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:setup",
-      "Child:setup",
-      "Child:mounted",
-      "Parent:mounted",
-    ]
-  `);
-
-  expect(fixture.innerHTML).toBe("01");
-  parent.state.counter++;
-  await nextTick();
-  expect(fixture.innerHTML).toBe("11");
-  expect(callbacks).toHaveLength(1);
-  expect(steps.splice(0)).toEqual([]);
-});
-
-test(".alike suffix in a list", async () => {
+test("an in-place change keeps per-row callbacks stable", async () => {
   const callbacks: number[] = [];
   class Todo {
     static template = xml`
@@ -438,7 +398,7 @@ test(".alike suffix in a list", async () => {
   class Parent {
     static template = xml`
       <t t-foreach="this.state.elems" t-as="elem" t-key="elem.id">
-        <Todo todo="elem" toggle.alike="() => this.toggle(elem.id)"/>
+        <Todo todo="elem" toggle="() => this.toggle(elem.id)"/>
       </t>`;
     static components = { Todo };
     state = proxy({

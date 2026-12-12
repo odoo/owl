@@ -1,6 +1,58 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`.alike suffix in a list 1`] = `
+exports[`.translate props are translated 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({message: \`translated message\`}));
+    return c1;
+  }
+}"
+`;
+
+exports[`.translate props are translated 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = out(() => (ctx['this'].props.message));
+    return c1;
+  }
+}"
+`;
+
+exports[`a bound prop gets a new identity when props are evaluated again 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val, fn: (ctx['this'].someFunction).bind(this)}));
+    return c1;
+  }
+}"
+`;
+
+exports[`a bound prop gets a new identity when props are evaluated again 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = out(() => (ctx['this'].props.val));
+    return c1;
+  }
+}"
+`;
+
+exports[`an in-place change keeps per-row callbacks stable 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -16,7 +68,7 @@ exports[`.alike suffix in a list 1`] = `
 }"
 `;
 
-exports[`.alike suffix in a list 2`] = `
+exports[`an in-place change keeps per-row callbacks stable 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -40,55 +92,29 @@ exports[`.alike suffix in a list 2`] = `
 }"
 `;
 
-exports[`.alike suffix in a simple case 1`] = `
+exports[`an unrelated binding leaves the child callback alone 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
   let { out, component, multi } = helpers;
   
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].state.counter));
-    const c2 = component(this, ctx, node, \`Child\`, () => ({fn: ()=>1}));
+    const c1 = out(() => (ctx['this'].state.val));
+    const c2 = component(this, ctx, node, \`Child\`, () => ({fn: (ctx['this'].someFunction).bind(this)}));
     const c3 = multi([c1, c2]);
     return c3;
   }
 }"
 `;
 
-exports[`.alike suffix in a simple case 2`] = `
+exports[`an unrelated binding leaves the child callback alone 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
+  let { text } = helpers;
   
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.fn()));
-    return c1;
-  }
-}"
-`;
-
-exports[`.translate props are translated 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({message: \`translated message\`}));
-    return c1;
-  }
-}"
-`;
-
-exports[`.translate props are translated 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.message));
+    const c1 = text(\`child\`);
     return c1;
   }
 }"
@@ -487,60 +513,6 @@ exports[`basics > template string in prop 2`] = `
   
   return function template(ctx, node) {
     const c1 = text(\`\`);
-    return c1;
-  }
-}"
-`;
-
-exports[`bound functions are considered 'alike' 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out, component, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].state.val));
-    const c2 = component(this, ctx, node, \`Child\`, () => ({fn: (ctx['this'].someFunction).bind(this)}));
-    const c3 = multi([c1, c2]);
-    return c3;
-  }
-}"
-`;
-
-exports[`bound functions are considered 'alike' 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`child\`);
-    return c1;
-  }
-}"
-`;
-
-exports[`bound functions is not referentially equal after update 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({val: ctx['this'].state.val, fn: (ctx['this'].someFunction).bind(this)}));
-    return c1;
-  }
-}"
-`;
-
-exports[`bound functions is not referentially equal after update 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.val));
     return c1;
   }
 }"

@@ -231,6 +231,13 @@ their identity.
   `setup()`. Owl no longer checks that the parent keeps the same reference
   as it did with `useProps.static()`.
 
+Use `save.bind="this.save"` to pass a method with its receiver, or
+`save="(id) => this.save(id)"` to adapt the arguments. Both create a new
+function when the props expression runs again. For stable identity, define
+an arrow field on the parent and pass `save="this.save"`. An unrelated DOM
+binding can update without evaluating the child's props. Drop `.alike` from
+existing templates. Owl 4 accepts only `.bind` and `.translate`, one at a time.
+
 ### Providing an instance without rendering it
 
 Use `new App({ providers: [Selection] })` to share an instance across roots.

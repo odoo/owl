@@ -438,7 +438,13 @@
     </div>
   </div>
 
-  <div t-name="Playground" class="playground">
+  <t t-name="Playground">
+    <Loading>
+      <t t-if="this.ready()" t-call="Playground.body"/>
+    </Loading>
+  </t>
+
+  <div t-name="Playground.body" class="playground">
       <div class="navbar">
         <div class="navbar-left">
           <a class="navbar-site-link" href="../">🦉 Owl</a>

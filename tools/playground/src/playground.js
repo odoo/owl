@@ -4,7 +4,7 @@ import {
   computed,
   mount,
   onWillDestroy,
-  onWillStart,
+  Loading,
   usePlugin,
   providePlugins,
   signal,
@@ -30,11 +30,13 @@ import {
   ViewPlugin,
 } from "./plugins.js";
 import { HELLO_WORLD_JS, loadFile } from "./samples.js";
+import * as monaco from "@libs/monaco";
+import { initiateMonaco } from "./monaco/initialize_monaco.js";
 import { debounce, loadJS } from "./utils.js";
 
 class Playground extends Component {
   static template = "Playground";
-  static components = { CodeEditor, ContentView, Explorer, ProjectManager, TutorialBar };
+  static components = { Loading, CodeEditor, ContentView, Explorer, ProjectManager, TutorialBar };
 
   setup() {
     this.version = __info__.version;
@@ -136,29 +138,8 @@ class Playground extends Component {
       }
     }
 
-    onWillStart(async () => {
-      if (this.hashTutorial) {
-        await this.openTutorial(this.hashTutorial);
-      } else if (this.hashData) {
-        const { fileNames, contents } = this.hashData;
-        this.project.createProject("shared_code", fileNames, contents);
-      } else {
-        this.project.createProject(
-          "hello_world",
-          ["main.js"],
-          {
-            "main.js": HELLO_WORLD_JS,
-          },
-          "Hello World"
-        );
-      }
-
-      const searchParams = new URLSearchParams(window.location.search);
-      const version = searchParams.get('v');
-      if(version){
-        this.owlVersion.switchVersion(version);
-      }
-    });
+    const initialProject = this.initializeProject();
+    this.ready = computed(() => initialProject);
 
     this.hashHandled = false;
     useEffect(() => {
@@ -184,6 +165,31 @@ class Playground extends Component {
     };
     document.addEventListener("keydown", onKeyDown);
     onWillDestroy(() => document.removeEventListener("keydown", onKeyDown));
+  }
+
+  async initializeProject() {
+    if (this.hashTutorial) {
+      await this.openTutorial(this.hashTutorial);
+    } else if (this.hashData) {
+      const { fileNames, contents } = this.hashData;
+      this.project.createProject("shared_code", fileNames, contents);
+    } else {
+      this.project.createProject(
+        "hello_world",
+        ["main.js"],
+        {
+          "main.js": HELLO_WORLD_JS,
+        },
+        "Hello World"
+      );
+    }
+
+    const searchParams = new URLSearchParams(window.location.search);
+    const version = searchParams.get('v');
+    if(version){
+      this.owlVersion.switchVersion(version);
+    }
+    return true;
   }
 
   onVersionChange(ev){
@@ -333,7 +339,7 @@ async function start() {
   document.title = `${document.title} (v${__info__.version})`;
   const commit = `https://github.com/odoo/owl/commit/${__info__.hash}`;
   console.info(`This application is using Owl built with the following commit:`, commit);
-  const templates = await loadFile("templates.xml");
+  const [templates] = await Promise.all([loadFile("templates.xml"), initiateMonaco(monaco)]);
   await mount(Playground, document.body, {
     name: "Owl Playground",
     templates,

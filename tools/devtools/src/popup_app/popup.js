@@ -1,20 +1,18 @@
 import { templates } from "../../assets/templates.js";
 import { getOwlStatus } from "../utils";
-const { Component, signal, onWillStart, mount, App } = owl;
+const { computed, Loading, mount, App } = owl;
 
-class PopUpApp extends Component {
+class PopUpApp {
   static template = "popup.PopUpApp";
+  static components = { Loading };
 
-  setup() {
-    this.status = signal(0);
-    onWillStart(async () => {
-      try {
-        this.status.set(await getOwlStatus());
-      } catch (e) {
-        this.status.set(-1);
-      }
-    });
-  }
+  status = computed(async () => {
+    try {
+      return await getOwlStatus();
+    } catch {
+      return -1;
+    }
+  });
 }
 
 for (const template in templates) {

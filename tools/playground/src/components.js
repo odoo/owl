@@ -3,9 +3,6 @@ import {
   Component,
   computed,
   onMounted,
-  onPatched,
-  onWillPatch,
-  onWillStart,
   onWillUnmount,
   usePlugin,
   useProps,
@@ -29,7 +26,6 @@ import {
 } from "./plugins.js";
 import { HELLO_WORLD_JS } from "./samples.js";
 import { debounce } from "./utils.js";
-import { initiateMonaco } from "./monaco/initialize_monaco.js";
 
 class CodeEditor extends Component {
   static template = "CodeEditor";
@@ -67,10 +63,6 @@ class CodeEditor extends Component {
 
     let lastVersion = null;
     let owlTypesDisposable = null;
-
-    onWillStart(async () => {
-      await initiateMonaco(monaco);
-    });
 
     useEffect(() => {
       const files = this.code.files();
@@ -1623,25 +1615,24 @@ export class ${componentName} extends Component {
 }
 
 function useAutoscroll() {
-  const target = signal();
-  let isScrolledToBottom = true;
-
-  onWillPatch(() => {
+  const target = signal.ref();
+  useEffect(() => {
     const el = target();
-    if (el) {
-      isScrolledToBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 5;
-    }
+    if (!el) return;
+    let pinned = true;
+    const onScroll = () => {
+      pinned = el.scrollHeight - el.scrollTop <= el.clientHeight + 5;
+    };
+    const observer = new MutationObserver(() => {
+      if (pinned) el.scrollTop = el.scrollHeight;
+    });
+    el.addEventListener("scroll", onScroll);
+    observer.observe(el, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", onScroll);
+    };
   });
-
-  onPatched(() => {
-    if (isScrolledToBottom) {
-      const el = target();
-      if (el) {
-        el.scrollTop = el.scrollHeight;
-      }
-    }
-  });
-
   return target;
 }
 

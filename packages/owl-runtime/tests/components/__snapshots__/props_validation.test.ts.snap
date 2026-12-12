@@ -781,12 +781,13 @@ exports[`props validation > default values are applied before validating props a
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.p)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -860,12 +861,13 @@ exports[`props validation > props are validated in dev mode (code snapshot) 2`] 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.message))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.message)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -892,12 +894,13 @@ exports[`props validation > props are validated whenever component is updated 2`
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.p)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -1425,12 +1428,13 @@ exports[`schema defaults > a key with a schema default may be omitted 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.p)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -1459,12 +1463,13 @@ exports[`schema defaults > a plain default value is shared between component ins
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p.length))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.p.length)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -1491,12 +1496,13 @@ exports[`schema defaults > default values can be declared in the schema 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.p)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -1525,12 +1531,13 @@ exports[`schema defaults > factory defaults are resolved once per component inst
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p.length))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.p.length)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -1599,12 +1606,13 @@ exports[`schema defaults > schema defaults are applied whenever component is upd
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.p)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -1614,12 +1622,13 @@ exports[`schema defaults > schema defaults work next to optional props 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.p)), (b, ctx) => b.set(1, (ctx['this'].props.q))];
   
   let block1 = createBlock(\`<div><block-text-0/>|<block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.p)), () => b1.set(1, (ctx['this'].props.q)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -1737,12 +1746,13 @@ exports[`schema.toShape() > an object schema drives props via toShape() 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.title))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.title)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

@@ -470,6 +470,38 @@ test("nested rows keep their own variables through t-set and keyed moves", async
   expect(fixture.querySelectorAll("b")[3]).toBe(first);
 });
 
+test("shared text readers keep each row's contexts across t-set, moves and removal", async () => {
+  const a = { id: 1, label: signal("a") };
+  const b = { id: 2, label: signal("b") };
+  class Root {
+    static template = xml`
+      <p t-foreach="this.rows()" t-as="row" t-key="row.id" t-att-title="row.label()">
+        <t t-set="label" t-value="row.label()"/>
+        <b t-out="label"/>
+        <t t-set="label" t-value="label.toUpperCase()"/>
+        <i t-out="label"/>
+      </p>`;
+    rows = signal([a, b]);
+  }
+  const root = await mount(Root, fixture);
+  const [first, second] = fixture.querySelectorAll("p");
+  expect(first.textContent).toBe("aA");
+  expect(second.textContent).toBe("bB");
+  root.rows.set([b, a]);
+  b.label.set("c");
+  await nextTick();
+  expect(fixture.firstChild).toBe(second);
+  expect(second.outerHTML).toBe('<p title="c"><b>c</b><i>C</i></p>');
+  expect(first.textContent).toBe("aA");
+
+  root.rows.set([a]);
+  b.label.set("gone");
+  a.label.set("d");
+  await nextTick();
+  expect(second.textContent).toBe("cC");
+  expect(fixture.innerHTML).toBe('<p title="d"><b>d</b><i>D</i></p>');
+});
+
 test("a rich output keeps its owner across sibling updates and disposes it on replacement", async () => {
   const events: string[] = [];
   class Child {

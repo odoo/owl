@@ -315,6 +315,12 @@ can reevaluate its neighbors. Only changed values reach the DOM. Inside
 `Loading`, each read gets its own effect so pending requests start together.
 Markup and template bodies allocate a region on demand.
 
+Compile text readers once per template. Pass each reader the block and the
+context in which its expression was written. Rows share the reader functions
+and keep their own subscriptions. A block stores DOM references and previous
+values in one array. Render effects and user effects share the same execution
+and cleanup code.
+
 A keyed row is its own branch. The list shares loop variable getters across
 rows and updates the reactive inputs of retained rows in place. If keys keep
 their order, the list reuses its array and key map. A swap leaves rows at

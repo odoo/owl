@@ -27,12 +27,13 @@ exports[`list of components > components in a node in a t-foreach  2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.item))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.item)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -178,12 +179,13 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.blip))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.blip)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -222,12 +224,13 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.row+'_'+ctx['this'].props.col))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.row+'_'+ctx['this'].props.col)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -253,12 +256,13 @@ exports[`list of components > simple list 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -288,12 +292,13 @@ exports[`list of components > sub components rendered in a loop 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.n))];
   
   let block1 = createBlock(\`<p><block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.n)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -323,12 +328,13 @@ exports[`list of components > sub components with some state rendered in a loop 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.n))];
   
   let block1 = createBlock(\`<p><block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.n)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -358,12 +364,13 @@ exports[`list of components > switch component position 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.key))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.key)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -393,12 +400,13 @@ exports[`list of components > t-foreach with t-component, and update 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val)), (b, ctx) => b.set(1, (ctx['this'].props.val))];
   
   let block1 = createBlock(\`<span><block-text-0/><block-text-1/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.val)), () => b1.set(1, (ctx['this'].props.val)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

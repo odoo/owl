@@ -40,6 +40,7 @@ exports[`event handling > handler receive the event as argument 1`] = `
   let { createBlock } = bdom;
   let { callHandler, component } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
+  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].state.value))];
   
   let block1 = createBlock(\`<span block-handler-0="click"><block-child-0/><block-text-1/></span>\`);
   
@@ -48,7 +49,7 @@ exports[`event handling > handler receive the event as argument 1`] = `
     b1.set(0, [hdlr_fn1, ctx]);
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     b1.insert(0, c1);
-    b1.bindText(() => b1.set(1, (ctx['this'].state.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -151,13 +152,14 @@ exports[`event handling > support for callable expression in event handler 1`] =
   let { createBlock } = bdom;
   let { callHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].obj.onInput, ctx, ev);
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
   
   let block1 = createBlock(\`<div><block-text-0/><input type="text" block-handler-1="input"/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [hdlr_fn1, ctx]);
-    b1.bindText(() => b1.set(0, (ctx['this'].state.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

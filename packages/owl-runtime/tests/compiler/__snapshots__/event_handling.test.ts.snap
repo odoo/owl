@@ -265,13 +265,14 @@ exports[`t-on > t-on modifiers (native listener) > t-on combined with t-out 1`] 
   let { createBlock } = bdom;
   let { callHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['onClick'], ctx, ev);
+  const texts1 = [(b, ctx) => b.set(1, (ctx['html']))];
   
   let block1 = createBlock(\`<div><button block-handler-0="click"><block-text-1/></button></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
-    b1.bindText(() => b1.set(1, (ctx['html'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -389,6 +390,7 @@ exports[`t-on > t-on modifiers (native listener) > t-on with prevent modifier in
   let { createBlock } = bdom;
   let { list } = helpers;
   const hdlr_fn1 = (ctx,_ev)=>ctx['onEdit'](ctx['project'].id,_ev);
+  const texts1 = [(b, ctx1) => b.set(1, (ctx1['project'].name))];
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   let block2 = createBlock(\`<a href="#" block-handler-0="click.prevent"> Edit <block-text-1/></a>\`);
@@ -398,7 +400,7 @@ exports[`t-on > t-on modifiers (native listener) > t-on with prevent modifier in
     const c1 = list(() => (ctx['projects']), ctx, \`project\`, (ctx1) => (ctx1['project']), 15, (ctx1) => {
     const b2 = block2();
     b2.set(0, ["prevent", hdlr_fn1, ctx1]);
-    b2.bindText(() => b2.set(1, (ctx1['project'].name)));
+    b2.bindText(ctx1, texts1);
     return b2;
   }, false);
     b1.insert(0, c1);

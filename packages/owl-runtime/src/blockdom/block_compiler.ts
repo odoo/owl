@@ -54,11 +54,17 @@ export interface Block extends Content {
   /** sets the value of location `i`, if it changed */
   set(i: number, value: any): void;
   /** track text locations independently from the attributes */
-  bindText(...reads: (() => void)[]): void;
+  bindText(ctx: any, reads: TextRead[]): void;
   /** binds a t-ref callback to the element of location `i` */
   ref(i: number, fn: (el: HTMLElement | null, previousEl: HTMLElement | null) => void): void;
   /** inserts a content at child slot `i` */
   insert(i: number, content: Content): void;
+}
+
+type TextRead = (block: Block, ctx: any) => void;
+
+function updateText(this: Block, ctx: any, reads: TextRead[]) {
+  for (const read of reads) read(this, ctx);
 }
 
 type BlockType = () => Block;
@@ -523,8 +529,8 @@ function createBlockClass(template: HTMLElement, ctx: BlockCtx): BlockClass {
 
   class BlockInstance implements Block {
     el: HTMLElement;
-    refs: Node[] | null = null;
-    data: any[] | null = null;
+    // Node references first, then the previous value of each dynamic location.
+    slots!: any[];
     owner?: RenderOwner;
 
     constructor() {
@@ -532,55 +538,52 @@ function createBlockClass(template: HTMLElement, ctx: BlockCtx): BlockClass {
       this.el = el;
       if (isDynamic) {
         // collecting references
-        const refs: Node[] = new Array(refN);
+        const refs = new Array(refN + locN);
         refs[0] = el;
         for (let i = 0; i < colN; i++) {
           const packed = colPacked[i];
           refs[packed & 0x7fff] = GETTERS[(packed >> 30) & 1].call(refs[(packed >> 15) & 0x7fff])!;
         }
-        this.refs = refs;
-        if (locN) {
-          this.data = new Array(locN).fill(NOT_SET);
-        }
+        if (locN) refs.fill(NOT_SET, refN);
+        this.slots = refs;
       }
     }
 
     set(i: number, value: any) {
-      const data = this.data!;
-      const previous = data[i];
+      const slots = this.slots;
+      const slot = refN + i;
+      const node = slots[locRefIdxs[i]];
+      const previous = slots[slot];
       const setter = locSetters[i];
       if (!setter) {
-        const node = this.refs![locRefIdxs[i]] as Text;
-        data[i] = updateOutput(node, previous, value, this.owner);
+        slots[slot] = updateOutput(node, previous, value, this.owner);
       } else if (previous === NOT_SET) {
-        data[i] = value;
-        setter.call(this.refs![locRefIdxs[i]], value);
+        slots[slot] = value;
+        setter.call(node, value);
       } else if (previous !== value) {
-        data[i] = value;
-        locUpdaters[i].call(this.refs![locRefIdxs[i]], value, previous);
+        slots[slot] = value;
+        locUpdaters[i].call(node, value, previous);
       }
     }
 
-    bindText(...reads: (() => void)[]) {
+    bindText(ctx: any, reads: TextRead[]) {
       this.owner = getCurrentOwner();
       // A suspended read must not prevent sibling requests from starting.
       if (reads.length === 1 || this.owner.boundary) {
-        for (const read of reads) renderEffect(read);
+        for (const read of reads) renderEffect(read.bind(null, this, ctx));
       } else {
-        renderEffect(() => {
-          for (const read of reads) read();
-        });
+        renderEffect(updateText.bind(this, ctx, reads));
       }
     }
 
     ref(i: number, fn: (el: HTMLElement | null, previousEl: HTMLElement | null) => void) {
-      const el = this.refs![locRefIdxs[i]] as HTMLElement;
+      const el = this.slots[locRefIdxs[i]] as HTMLElement;
       bindRef(el, fn);
     }
 
     insert(i: number, content: Content) {
       const info = childInfos[i];
-      const refs = this.refs!;
+      const refs = this.slots;
       const afterRefIdx = (info >> 16) & 0x7fff;
       content.mount(refs[info & 0x7fff], afterRefIdx ? refs[afterRefIdx] : null);
     }

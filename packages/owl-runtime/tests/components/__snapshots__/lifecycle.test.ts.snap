@@ -138,12 +138,13 @@ exports[`lifecycle hooks > components are unmounted and destroyed if no longer i
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.n))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.n)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -427,12 +428,13 @@ exports[`lifecycle hooks > lifecycle semantics, part 4 4`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].data()))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].data())));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -588,12 +590,13 @@ exports[`lifecycle hooks > patched hook is called after updating State 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.a))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.a)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -603,12 +606,13 @@ exports[`lifecycle hooks > render in mounted 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].patched))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].patched)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -618,12 +622,13 @@ exports[`lifecycle hooks > render in patched 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].patched))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].patched)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -633,12 +638,13 @@ exports[`lifecycle hooks > render in willPatch 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].patched))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].patched)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

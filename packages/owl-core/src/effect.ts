@@ -2,7 +2,6 @@ import {
   ComputationFlags,
   type ComputationAtom,
   updateComputation,
-  createComputation,
   suspended,
 } from "./computations";
 import { isPromise } from "./utils";
@@ -31,26 +30,43 @@ export function immediateEffect<T>(fn: () => T) {
 }
 
 /** Each run owns just the work done during that run. The parent owns the effect. */
-export function createOwnedEffect<O extends Owner | undefined>(
-  parent: O,
-  fn: () => unknown,
-  flags: number,
-  onError?: (owner: O, effect: ComputationAtom, error: unknown) => void
-) {
-  const computation = createComputation(() => {
+class Effect<O extends Owner | undefined> implements ComputationAtom {
+  flags: number;
+  runId = 0;
+  value = undefined;
+  sources?: ComputationAtom["sources"];
+  lastSource?: ComputationAtom["lastSource"];
+  depth?: number;
+  cleanups?: Owner["cleanups"];
+  errorTarget?: Owner["errorTarget"];
+
+  constructor(
+    private readonly parent: O,
+    private readonly fn: () => unknown,
+    flags: number,
+    private readonly onError?: (owner: O, effect: ComputationAtom, error: unknown) => void
+  ) {
+    this.flags = flags | ComputationFlags.STALE;
+    if (parent) {
+      addCleanup(parent, this);
+      if (!onError) this.errorTarget = parent.errorTarget;
+    }
+  }
+
+  compute() {
     try {
-      if (computation.cleanups) {
-        runCleanups(computation);
-        if (computation.flags & ComputationFlags.DISPOSED) return;
+      if (this.cleanups) {
+        runCleanups(this);
+        if (this.flags & ComputationFlags.DISPOSED) return;
       }
-      const result = withOwner(computation, fn);
-      if (typeof result === "function" && !(computation.flags & ComputationFlags.RENDER)) {
-        addCleanup(computation, result as () => void);
-      } else if (computation.errorTarget && isPromise(result)) {
-        const target = computation.errorTarget;
+      const result = withOwner(this, this.fn);
+      if (typeof result === "function" && !(this.flags & ComputationFlags.RENDER)) {
+        addCleanup(this, result as () => void);
+      } else if (this.errorTarget && isPromise(result)) {
+        const target = this.errorTarget;
         // A later run or disposal ends this run's responsibility for the promise.
         let active = true;
-        addCleanup(computation, () => {
+        addCleanup(this, () => {
           active = false;
         });
         Promise.resolve(result).catch((error) => {
@@ -59,19 +75,23 @@ export function createOwnedEffect<O extends Owner | undefined>(
       }
     } catch (error) {
       // A suspended run keeps its dependency edges for the retry.
-      if (error === suspended) runCleanups(computation);
-      if (onError) onError(parent, computation, error);
-      else if (error !== suspended) reportError(computation, error);
+      if (error === suspended) runCleanups(this);
+      if (this.onError) this.onError(this.parent, this, error);
+      else if (error !== suspended) reportError(this, error);
     } finally {
       // A callback can dispose its own scope, then acquire more resources.
-      if (computation.flags & ComputationFlags.DISPOSED) disposeEffect(computation);
+      if (this.flags & ComputationFlags.DISPOSED) disposeEffect(this);
     }
-  }, flags | ComputationFlags.STALE);
-  if (parent) {
-    addCleanup(parent, computation);
-    if (!onError && parent.errorTarget) computation.errorTarget = parent.errorTarget;
   }
-  return computation;
+}
+
+export function createOwnedEffect<O extends Owner | undefined>(
+  parent: O,
+  fn: () => unknown,
+  flags: number,
+  onError?: (owner: O, effect: ComputationAtom, error: unknown) => void
+): ComputationAtom {
+  return new Effect(parent, fn, flags, onError);
 }
 
 function reportError(effect: ComputationAtom, error: unknown) {

@@ -148,3 +148,31 @@ The link implementation adds 271 bytes to the minified, gzipped IIFE.
 
 Selection and clearing improved in both orders. Creation was sensitive to
 run order. Machine load varied, so compare timings within this pair of builds.
+
+## Shared text readers and effect execution
+
+On 2026-12-12, headless Chrome 158 on Linux compared minified Owl 4 builds
+before (`504a768c`) and after sharing text readers across block instances.
+Both ran on AC power. The builds alternated first position. Heap values are
+medians of four runs, and list times are medians of six run medians.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| 5,000 plain rows (KiB) | 3,492 | 2,459 |
+| After clearing plain rows (KiB) | 16 | 19 |
+| 5,000 component rows (KiB) | 6,893 | 6,077 |
+| After clearing component rows (KiB) | 75 | 80 |
+| 10,000 effects reading one signal (KiB) | 1,855 | 1,432 |
+| Create 1,000 rows (ms) | 7.00 | 7.15 |
+| Replace all rows (ms) | 8.30 | 8.75 |
+| Update every tenth row (ms) | 0.30 | 0.30 |
+| Select a row (ms) | 0.45 | 0.45 |
+| Swap two rows (ms) | 1.00 | 1.05 |
+| Remove a row (ms) | 1.40 | 1.40 |
+| Clear the list (ms) | 1.15 | 1.10 |
+
+A heap snapshot of the two-text row showed one bound function per row,
+down from four closures. Each block keeps one array for DOM references and
+previous values. Live plain rows used about 212 fewer bytes per row.
+The timing ranges overlapped. Replacing the list took longer in five of
+the six runs. The minified IIFE grew by 150 bytes after gzip.

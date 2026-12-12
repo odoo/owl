@@ -478,13 +478,14 @@ exports[`refs > refs and recursive templates 1`] = `
 ) {
   let { createBlock } = bdom;
   let { createRef, component, toggle } = helpers;
+  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].props.tree.value))];
   
   let block1 = createBlock(\`<p block-ref="0"><block-text-1/><block-child-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.ref(0, createRef(ctx['this'].root, node));
-    b1.bindText(() => b1.set(1, (ctx['this'].props.tree.value)));
+    b1.bindText(ctx, texts1);
     const c2 = toggle(() => (ctx['this'].props.tree.child) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Test\`, () => ({tree: ctx['this'].props.tree.child}));
     return c1;
@@ -524,6 +525,7 @@ exports[`refs > refs are properly bound in slots 1`] = `
 ) {
   let { createBlock } = bdom;
   let { callHandler, createRef, makeSlots, component } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val))];
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].doSomething, ctx, ev);
   
   let block1 = createBlock(\`<div><span class="counter"><block-text-0/></span><block-child-0/></div>\`);
@@ -531,7 +533,7 @@ exports[`refs > refs are properly bound in slots 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.val)));
+    b1.bindText(ctx, texts1);
     const slots1 = makeSlots({'footer': {__render: (ctx1, node) => {
     const b2 = block2();
     b2.set(0, [hdlr_fn1, ctx1]);

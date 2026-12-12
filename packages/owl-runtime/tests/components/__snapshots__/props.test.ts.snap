@@ -74,13 +74,14 @@ exports[`an in-place change keeps per-row callbacks stable 2`] = `
   let { createBlock } = bdom;
   let { callHandler, text, toggle } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].props.toggle, ctx, ev);
+  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].props.todo.id))];
   
   let block1 = createBlock(\`<button block-handler-0="click"><block-text-1/><block-child-0/></button>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
-    b1.bindText(() => b1.set(1, (ctx['this'].props.todo.id)));
+    b1.bindText(ctx, texts1);
     const c2 = toggle(() => (ctx['this'].props.todo.isChecked) ? 0 : -1, [() => {
     const c1 = text(\`V\`);
     return c1;
@@ -169,13 +170,14 @@ exports[`arrow function props re-render when captured variable changes 2`] = `
   let { createBlock } = bdom;
   let { callHandler, text, toggle } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].props.toggle, ctx, ev);
+  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].props.todo.id))];
   
   let block1 = createBlock(\`<button block-handler-0="click"><block-text-1/><block-child-0/></button>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
-    b1.bindText(() => b1.set(1, (ctx['this'].props.todo.id)));
+    b1.bindText(ctx, texts1);
     const c2 = toggle(() => (ctx['this'].props.todo.isChecked) ? 0 : -1, [() => {
     const c1 = text(\`V\`);
     return c1;
@@ -207,12 +209,13 @@ exports[`basics > accept ES6-like syntax for props (with getters) 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.greetings))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.greetings)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -238,12 +241,13 @@ exports[`basics > arrow function props do not leak synthetic keys into useProps(
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.onClick))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.onClick)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -303,12 +307,13 @@ exports[`basics > explicit object prop 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.someval))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.someval)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -331,12 +336,13 @@ exports[`basics > prop names can contain - 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props['prop-name']))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props['prop-name'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -399,12 +405,13 @@ exports[`basics > t-set with a body expression can be passed in props, and then 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -432,12 +439,13 @@ exports[`basics > t-set with a body expression can be used as textual prop 2`] =
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -465,12 +473,13 @@ exports[`basics > t-set works  2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -560,13 +569,14 @@ exports[`default props don't cause spurious updates with t-props 1`] = `
   let { createBlock } = bdom;
   let { callHandler, component, multi } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
+  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].v()))];
   
   let block1 = createBlock(\`<div block-handler-0="click">tick: <block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
-    b1.bindText(() => b1.set(1, (ctx['this'].v())));
+    b1.bindText(ctx, texts1);
     const c1 = component(this, ctx, node, \`Child\`, () => (Object.assign({}, ctx['this'].makeProps())));
     const c2 = multi([b1, c1]);
     return c2;
@@ -665,12 +675,13 @@ exports[`reactive props (issue #1908) > effect observing a prop reacts to both i
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.o.val))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.o.val)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -693,12 +704,13 @@ exports[`reactive props (issue #1908) > effects observe applied prop values 2`] 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -725,12 +737,13 @@ exports[`reactive props (issue #1908) > making props reactive does not introduce
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].tick()))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].tick())));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -753,12 +766,13 @@ exports[`reactive props (issue #1908) > useProps() tracks new and deleted keys f
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].label()))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].label())));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

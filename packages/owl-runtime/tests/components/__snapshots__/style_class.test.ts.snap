@@ -452,12 +452,13 @@ exports[`style and class handling > error in subcomponent with class 2`] = `
 ) {
   let { createBlock } = bdom;
   let { renderEffect } = helpers;
+  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].will.crash))];
   
   let block1 = createBlock(\`<div block-attribute-0="class"><block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(1, (ctx['this'].will.crash)));
+    b1.bindText(ctx, texts1);
     renderEffect(() => {
       b1.set(0, ctx['this'].props.class);
     });

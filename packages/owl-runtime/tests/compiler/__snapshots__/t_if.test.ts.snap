@@ -245,6 +245,7 @@ exports[`t-if > dynamic content after t-if with two children nodes 1`] = `
 ) {
   let { createBlock } = bdom;
   let { multi, toggle } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
   
   let block1 = createBlock(\`<div><block-child-0/><block-text-0/></div>\`);
   let block2 = createBlock(\`<p>1</p>\`);
@@ -259,7 +260,7 @@ exports[`t-if > dynamic content after t-if with two children nodes 1`] = `
     return c1;
   }]);
     b1.insert(0, c2);
-    b1.bindText(() => b1.set(0, (ctx['text'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -598,6 +599,7 @@ exports[`t-if > two t-ifs next to each other 1`] = `
 ) {
   let { createBlock } = bdom;
   let { toggle, multi } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
   
   let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
   let block2 = createBlock(\`<span><block-text-0/></span>\`);
@@ -608,7 +610,7 @@ exports[`t-if > two t-ifs next to each other 1`] = `
     const b1 = block1();
     const c1 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const b2 = block2();
-    b2.bindText(() => b2.set(0, (ctx['text'])));
+    b2.bindText(ctx, texts1);
     return b2;
   }]);
     b1.insert(0, c1);

@@ -55,6 +55,12 @@ does not reevaluate labels. It starts another group at a structural child to
 preserve setup order if a `t-out` renders a component. Under a loading boundary
 each binding runs independently so one pending read cannot delay the next.
 
+The compiler defines text readers once per template. Instances pass their
+block and context to these readers. When a group spans a `t-set`, it passes
+the context layers together so each expression still reads its original
+locals. The block keeps DOM references at the start of one array and the last
+value of location `i` at `refN + i`.
+
 For example:
 
 ```xml
@@ -71,6 +77,7 @@ compiles to:
 
 ```js
 const hdlr_fn1 = (ctx) => ctx['this'].toggle(ctx['todo']);
+const texts1 = [(b, ctx1) => b.set(2, (ctx1['todo'].text))];
 let block1 = createBlock(`<ul><block-child-0/></ul>`);
 let block2 = createBlock(`<li block-attribute-0="class" block-handler-1="click"><block-text-2/></li>`);
 
@@ -79,7 +86,7 @@ return function template(ctx, node) {
   const c1 = list(() => (ctx['this'].todos), ctx, `todo`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
     const b2 = block2();
     b2.set(1, [hdlr_fn1, ctx1]);              // handler: set once
-    b2.bindText(() => b2.set(2, (ctx1['todo'].text)));
+    b2.bindText(ctx1, texts1);
     renderEffect(() => {
       b2.set(0, {done:ctx1['todo'].done});
     });

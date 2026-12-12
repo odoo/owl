@@ -180,6 +180,7 @@ exports[`t-call > handlers are properly bound through a dynamic t-call 1`] = `
 ) {
   let { createBlock } = bdom;
   let { callTemplate, keyed } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].counter))];
   
   let block1 = createBlock(\`<div><block-child-0/><block-text-0/></div>\`);
   
@@ -187,7 +188,7 @@ exports[`t-call > handlers are properly bound through a dynamic t-call 1`] = `
     const b1 = block1();
     const c1 = keyed(() => ('__template__999'), (name) => callTemplate(name, this, app, ctx, node));
     b1.insert(0, c1);
-    b1.bindText(() => b1.set(0, (ctx['this'].counter)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -214,6 +215,7 @@ exports[`t-call > handlers are properly bound through a t-call 1`] = `
 ) {
   let { createBlock } = bdom;
   let { callTemplate } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].counter))];
   
   let block1 = createBlock(\`<div><block-child-0/><block-text-0/></div>\`);
   
@@ -221,7 +223,7 @@ exports[`t-call > handlers are properly bound through a t-call 1`] = `
     const b1 = block1();
     const c1 = callTemplate(\`__template__999\`, this, app, ctx, node);
     b1.insert(0, c1);
-    b1.bindText(() => b1.set(0, (ctx['this'].counter)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -385,6 +387,7 @@ exports[`t-call > recursive t-call binding this -- static t-call 2`] = `
   let { createBlock } = bdom;
   let { callHandler, callCtx, callTemplate, multi, toggle } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onClicked.bind(ctx['this']), ctx, ev);
+  const texts1 = [(b, ctx) => b.set(1, (ctx['level']))];
   
   let block1 = createBlock(\`<div block-handler-0="click.stop"><block-text-1/></div>\`);
   
@@ -392,7 +395,7 @@ exports[`t-call > recursive t-call binding this -- static t-call 2`] = `
     const c3 = toggle(() => (ctx['level']<2) ? 0 : -1, [() => {
     const b1 = block1();
     b1.set(0, ["stop", hdlr_fn1, ctx]);
-    b1.bindText(() => b1.set(1, (ctx['level'])));
+    b1.bindText(ctx, texts1);
     const ctx1 = callCtx(ctx, {level: () => (ctx['level']+1)}, null);
     const c1 = callTemplate(\`recursive\`, this, app, ctx1, node);
     const c2 = multi([b1, c1]);
@@ -443,12 +446,13 @@ exports[`t-call > sub components in two t-calls 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -517,12 +521,13 @@ exports[`t-call > t-call in t-foreach and children component 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -664,6 +669,7 @@ exports[`t-call > t-call-context: ComponentNode is not looked up in the context 
 ) {
   let { createBlock } = bdom;
   let { createRef, tset, multi, makeSlots, component } = helpers;
+  const texts1 = [(b, ctx2) => b.set(0, (ctx2['test']))];
   
   let block1 = createBlock(\`<div block-ref="0">outside slot</div>\`);
   let block2 = createBlock(\`<div block-ref="0">I'm the default slot</div>\`);
@@ -677,7 +683,7 @@ exports[`t-call > t-call-context: ComponentNode is not looked up in the context 
     b2.ref(0, createRef(ctx1['this'].myRef2, node));
     const ctx2 = tset(ctx1, \`test\`, () => (3));
     const b3 = block3();
-    b3.bindText(() => b3.set(0, (ctx2['test'])));
+    b3.bindText(ctx2, texts1);
     const c1 = multi([b2, b3]);
     return c1;
   }, __ctx: ctx}});

@@ -89,12 +89,13 @@ exports[`hooks > effect > effect that depends on a value is rerun if value chang
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -118,12 +119,13 @@ exports[`hooks > immediateEffect > effect re-runs synchronously on change and is
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -133,12 +135,13 @@ exports[`hooks > insertion follows registration order and cleanup runs in revers
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
   
   let block1 = createBlock(\`<div>hey<block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -148,12 +151,13 @@ exports[`hooks > two different call to willPatch/patched should work 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
   
   let block1 = createBlock(\`<div>hey<block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -179,12 +183,13 @@ exports[`hooks > useListener 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -311,13 +316,14 @@ exports[`hooks > useListener work with references 1`] = `
 ) {
   let { createBlock } = bdom;
   let { createRef } = helpers;
+  const texts1 = [(b, ctx) => b.set(1, (ctx['this'].value()))];
   
   let block1 = createBlock(\`<span block-ref="0"><block-text-1/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.ref(0, createRef(ctx['this'].span, node));
-    b1.bindText(() => b1.set(1, (ctx['this'].value())));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

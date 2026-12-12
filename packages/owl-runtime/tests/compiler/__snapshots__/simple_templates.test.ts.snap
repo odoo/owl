@@ -102,12 +102,13 @@ exports[`simple templates, mostly static > dom node with t-out 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['text'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -117,12 +118,13 @@ exports[`simple templates, mostly static > dom node with t-out 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['text'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -299,12 +301,13 @@ exports[`simple templates, mostly static > t-out in dom node 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['text'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -314,12 +317,13 @@ exports[`simple templates, mostly static > t-out in dom node, variations 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
   
   let block1 = createBlock(\`<div>hello <block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['text'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -329,12 +333,13 @@ exports[`simple templates, mostly static > t-out in dom node, variations 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['text']))];
   
   let block1 = createBlock(\`<div>hello <block-text-0/> world</div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['text'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -344,12 +349,13 @@ exports[`simple templates, mostly static > template with multiple t tag with mul
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['a'])), (b, ctx) => b.set(1, (ctx['b'])), (b, ctx) => b.set(2, (ctx['c']))];
   
   let block1 = createBlock(\`<div><block-text-0/><block-text-1/>Loading<block-text-2/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['a'])), () => b1.set(1, (ctx['b'])), () => b1.set(2, (ctx['c'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -448,12 +454,13 @@ exports[`simple templates, mostly static > two t-outs next to each other, in a d
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['text1'])), (b, ctx) => b.set(1, (ctx['text2']))];
   
   let block1 = createBlock(\`<div><block-text-0/><block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['text1'])), () => b1.set(1, (ctx['text2'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

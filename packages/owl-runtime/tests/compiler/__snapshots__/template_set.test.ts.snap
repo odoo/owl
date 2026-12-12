@@ -4,12 +4,13 @@ exports[`loading templates > addTemplates does not modify its xml document in pl
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['value']))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['value'])));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

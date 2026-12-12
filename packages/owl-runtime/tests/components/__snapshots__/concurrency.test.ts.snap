@@ -100,12 +100,13 @@ exports[`child props change at each microtask 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].val()))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].val())));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -256,12 +257,13 @@ exports[`mounted children can update a sibling 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.val))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].state.val)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -305,12 +307,13 @@ exports[`parent and child changes reach the grandchild in one flush 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.fromA)), (b, ctx) => b.set(1, (ctx['this'].props.fromB)), (b, ctx) => b.set(2, (ctx['this'].state.fromC))];
   
   let block1 = createBlock(\`<p><span><block-text-0/></span><span><block-text-1/></span><span><block-text-2/></span></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.fromA)), () => b1.set(1, (ctx['this'].props.fromB)), () => b1.set(2, (ctx['this'].state.fromC)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -321,6 +324,7 @@ exports[`slot content renders synchronously 1`] = `
 ) {
   let { createBlock } = bdom;
   let { makeSlots, component } = helpers;
+  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].log()))];
   
   let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
   let block2 = createBlock(\`<p><block-text-0/></p>\`);
@@ -329,7 +333,7 @@ exports[`slot content renders synchronously 1`] = `
     const b1 = block1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const b2 = block2();
-    b2.bindText(() => b2.set(0, (ctx1['this'].log())));
+    b2.bindText(ctx1, texts1);
     return b2;
   }, __ctx: ctx}});
     const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
@@ -362,12 +366,13 @@ exports[`slot content renders synchronously 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].log()))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].log())));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

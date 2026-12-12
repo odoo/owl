@@ -129,6 +129,7 @@ class BlockDescription {
   // Attribute updates and text reads are tracked independently.
   dynamic: string[] = [];
   texts: string[] = [];
+  textContexts = new Set<string>();
   hasDynamicTag = false;
 
   constructor() {
@@ -674,10 +675,17 @@ export class CodeGenerator {
   }
 
   bindText(block: BlockDescription) {
-    if (block.texts.length) {
-      this.addLine(`${block.varName}.bindText(${block.texts.join(", ")});`);
-      block.texts.length = 0;
-    }
+    if (!block.texts.length) return;
+    // A t-set can change the context between reads in the same group.
+    // Pass the usual single context directly, or destructure the layers.
+    const contexts = [...block.textContexts].join(", ");
+    const arg = block.textContexts.size === 1 ? contexts : `[${contexts}]`;
+    const reads = block.texts.map((text) => `(b, ${arg}) => b.set(${text})`);
+    const id = generateId("texts");
+    this.staticDefs.push({ id, expr: `[${reads.join(", ")}]` });
+    this.addLine(`${block.varName}.bindText(${arg}, ${id});`);
+    block.texts.length = 0;
+    block.textContexts.clear();
   }
 
   genChildInBlock(child: AST, block: BlockDescription) {
@@ -692,7 +700,8 @@ export class CodeGenerator {
         if (!child.body && child.expr !== "0") {
           const index = block.dataNumber++;
           block.insert(xmlDoc.createElement(`block-text-${index}`));
-          block.texts.push(`() => ${block.varName}.set(${index}, (${this.expr(child.expr)}))`);
+          block.textContexts.add(this.ctxVar);
+          block.texts.push(`${index}, (${this.expr(child.expr)})`);
           return;
         }
         break;

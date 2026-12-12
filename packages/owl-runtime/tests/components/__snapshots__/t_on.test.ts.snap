@@ -31,6 +31,7 @@ exports[`t-on > t-on expression in t-foreach 1`] = `
   let { createBlock } = bdom;
   let { list } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].otherState.vals.push(ctx['val']);
+  const texts1 = [(b, ctx1) => b.set(0, (ctx1['val_index'])), (b, ctx1) => b.set(1, (ctx1['val']+''))];
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   let block2 = createBlock(\`<div><block-text-0/>: <block-text-1/><button block-handler-2="click">Expr</button></div>\`);
@@ -40,7 +41,7 @@ exports[`t-on > t-on expression in t-foreach 1`] = `
     const c1 = list(() => (ctx['this'].state.values), ctx, \`val\`, (ctx1) => (ctx1['val']), 11, (ctx1) => {
     const b2 = block2();
     b2.set(2, [hdlr_fn1, ctx1]);
-    b2.bindText(() => b2.set(0, (ctx1['val_index'])), () => b2.set(1, (ctx1['val']+'')));
+    b2.bindText(ctx1, texts1);
     return b2;
   }, false);
     b1.insert(0, c1);
@@ -55,6 +56,7 @@ exports[`t-on > t-on expression in t-foreach with t-set 1`] = `
   let { createBlock } = bdom;
   let { tset, list } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].otherState.vals.push(ctx['val']+'_'+ctx['bossa']);
+  const texts1 = [(b, ctx3) => b.set(0, (ctx3['val_index'])), (b, ctx3) => b.set(1, (ctx3['val']+''))];
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   let block2 = createBlock(\`<div><block-text-0/>: <block-text-1/><button block-handler-2="click">Expr</button></div>\`);
@@ -66,7 +68,7 @@ exports[`t-on > t-on expression in t-foreach with t-set 1`] = `
     const b2 = block2();
     const ctx3 = tset(ctx2, \`bossa\`, () => (ctx2['bossa']+'_'+ctx2['val_index']));
     b2.set(2, [hdlr_fn1, ctx3]);
-    b2.bindText(() => b2.set(0, (ctx3['val_index'])), () => b2.set(1, (ctx3['val']+'')));
+    b2.bindText(ctx3, texts1);
     return b2;
   }, false);
     b1.insert(0, c1);
@@ -81,6 +83,7 @@ exports[`t-on > t-on method call in t-foreach 1`] = `
   let { createBlock } = bdom;
   let { list } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].addVal(ctx['val']);
+  const texts1 = [(b, ctx1) => b.set(0, (ctx1['val_index'])), (b, ctx1) => b.set(1, (ctx1['val']+''))];
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
   let block2 = createBlock(\`<div><block-text-0/>: <block-text-1/><button block-handler-2="click">meth call</button></div>\`);
@@ -90,7 +93,7 @@ exports[`t-on > t-on method call in t-foreach 1`] = `
     const c1 = list(() => (ctx['this'].state.values), ctx, \`val\`, (ctx1) => (ctx1['val']), 11, (ctx1) => {
     const b2 = block2();
     b2.set(2, [hdlr_fn1, ctx1]);
-    b2.bindText(() => b2.set(0, (ctx1['val_index'])), () => b2.set(1, (ctx1['val']+'')));
+    b2.bindText(ctx1, texts1);
     return b2;
   }, false);
     b1.insert(0, c1);
@@ -124,12 +127,13 @@ exports[`t-on > t-on on component next to t-on on div 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<button><block-text-0/></button>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -154,12 +158,13 @@ exports[`t-on > t-on on components 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<button><block-text-0/></button>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -187,12 +192,13 @@ exports[`t-on > t-on on components and t-foreach 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -221,12 +227,13 @@ exports[`t-on > t-on on components, variation 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<button><block-text-0/></button>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -251,12 +258,13 @@ exports[`t-on > t-on on components, with 'prevent' modifier 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<button><block-text-0/></button>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -282,12 +290,13 @@ exports[`t-on > t-on on components, with a handler update 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.value))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -469,13 +478,14 @@ exports[`t-on > t-on when first component child is an empty component 2`] = `
 ) {
   let { createBlock } = bdom;
   let { list } = helpers;
+  const texts1 = [(b, ctx1) => b.set(0, (ctx1['c']))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const c1 = list(() => (ctx['this'].props.list), ctx, \`c\`, (ctx1) => (ctx1['c_index']), 11, (ctx1) => {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx1['c'])));
+    b1.bindText(ctx1, texts1);
     return b1;
   }, false);
     return c1;

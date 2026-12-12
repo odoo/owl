@@ -5,6 +5,8 @@ exports[`misc > complex template 1`] = `
 ) {
   let { createBlock } = bdom;
   let { toggle, component, list, renderEffect } = helpers;
+  const texts1 = [(b, ctx) => b.set(4, (ctx['batch'].formated_age))];
+  const texts2 = [(b, ctx3) => b.set(2, (ctx3['commit_link'].commit_dname)), (b, ctx3) => b.set(4, (ctx3['commit_link'].commit_subject))];
   
   let block1 = createBlock(\`<div block-attribute-0="class"><div block-attribute-1="class"><div class="batch_header"><a block-attribute-2="href" block-attribute-3="class" title="View Batch"><block-text-4/><block-child-0/><i class="arrow fa fa-window-maximize"/></a></div><block-child-1/><div class="batch_slots"><block-child-2/><block-child-3/></div><div class="batch_commits"><block-child-4/></div></div></div>\`);
   let block2 = createBlock(\`<i class="fa fa-exclamation-triangle"/>\`);
@@ -18,7 +20,7 @@ exports[`misc > complex template 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(4, (ctx['batch'].formated_age)));
+    b1.bindText(ctx, texts1);
     const c1 = toggle(() => (ctx['batch'].has_warning) ? 0 : -1, [() => {
     const b2 = block2();
     return b2;
@@ -61,7 +63,7 @@ exports[`misc > complex template 1`] = `
       return b9;
     }]);
     b5.insert(3, c9);
-    b5.bindText(() => b5.set(2, (ctx3['commit_link'].commit_dname)), () => b5.set(4, (ctx3['commit_link'].commit_subject)));
+    b5.bindText(ctx3, texts2);
     renderEffect(() => {
       b5.set(0, \`/runbot/commit/\${ctx3['commit_link'].commit_id}\`);
       b5.set(1, \`badge badge-light batch_commit match_type_\${ctx3['commit_link'].match_type}\`);
@@ -86,6 +88,7 @@ exports[`misc > global 1`] = `
 ) {
   let { createBlock } = bdom;
   let { callCtx, callTemplate, tset, multi, list } = helpers;
+  const texts1 = [(b, ctx1) => b.set(0, (ctx1['value']))];
   
   let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
   let block2 = createBlock(\`<span><block-text-0/></span>\`);
@@ -94,7 +97,7 @@ exports[`misc > global 1`] = `
     const b1 = block1();
     const c7 = list(() => ([4,5,6]), ctx, \`value\`, (ctx1) => (ctx1['value']), 0, (ctx1) => {
     const b2 = block2();
-    b2.bindText(() => b2.set(0, (ctx1['value'])));
+    b2.bindText(ctx1, texts1);
     const ctx4 = callCtx(ctx1, {}, () => {
       const ctx2 = callCtx(ctx1, {foo: () => ('aaa')}, null);
       const c1 = callTemplate(\`_callee-uses-foo\`, this, app, ctx2, node);
@@ -181,17 +184,24 @@ exports[`misc > other complex template 1`] = `
 ) {
   let { createBlock } = bdom;
   let { callHandler, list, renderEffect, multi, toggle, createRef, callTemplate, component } = helpers;
+  const texts1 = [(b, ctx) => b.set(1, (ctx['project'].name))];
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['selectProject'](ctx['project']), ctx, ev);
+  const texts2 = [(b, ctx1) => b.set(1, (ctx1['project'].name))];
+  const texts3 = [(b, ctx) => b.set(1, (ctx['nb_assigned_errors']))];
+  const texts4 = [(b, ctx) => b.set(0, (ctx['user'].name.length>25?ctx['user'].namesubstring(0,23)+'...':ctx['user'].name))];
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
   const hdlr_fn3 = (ctx, ev) => callHandler(ctx['toggleMore'], ctx, ev);
+  const texts5 = [(b, ctx2) => b.set(2, (ctx2['category'].name))];
   const hdlr_fn4 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
   const hdlr_fn5 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
   const hdlr_fn6 = (ctx, ev) => callHandler(ctx['clearSearch'], ctx, ev);
   const hdlr_fn7 = (ctx, ev) => callHandler(ctx['updateTriggerDisplay'], ctx, ev);
+  const texts6 = [(b, ctx3) => b.set(6, (ctx3['trigger'].name))];
   const hdlr_fn8 = (ctx, ev) => callHandler(ctx['triggerAll'], ctx, ev);
   const hdlr_fn9 = (ctx, ev) => callHandler(ctx['triggerNone'], ctx, ev);
   const hdlr_fn10 = (ctx, ev) => callHandler(ctx['triggerDefault'], ctx, ev);
   const hdlr_fn11 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
+  const texts7 = [(b, ctx) => b.set(0, (ctx['message']))];
   
   let block1 = createBlock(\`<div><header><nav class="navbar navbar-expand-md navbar-light bg-light"><a block-attribute-0="href"><b style="color:#777;"><block-text-1/></b></a><button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#top_menu_collapse"><span class="navbar-toggler-icon"/></button><div class="collapse navbar-collapse" id="top_menu_collapse" aria-expanded="false"><ul class="nav navbar-nav ml-auto text-right" id="top_menu"><block-child-0/><li class="nav-item divider"/><block-child-1/></ul><div><div class="input-group input-group-sm"><div class="input-group-prepend input-group-sm"><button class="btn btn-default fa fa-cog" title="Settings" block-handler-2="click"/><button class="btn btn-default" block-handler-3="click"> More </button><block-child-2/></div><input class="form-control" type="text" placeholder="Search" aria-label="Search" name="search" block-property-4="value" block-handler-5="keyup" block-handler-6="change" block-ref="7"/><div class="input-group-append"><button class="btn btn-default fa fa-eraser" block-handler-8="click"/></div></div></div></div></nav></header><div class="container-fluid" block-ref="9"><div class="row"><div class="form-group col-md-6"><h5>Triggers</h5><block-child-3/></div></div></div><div class="container-fluid frontend"><div class="row"><div class="col-md-12"><block-child-4/></div><div class="col-md-12"><block-child-5/><block-child-6/></div></div></div></div>\`);
   let block2 = createBlock(\`<li class="nav-item"><a class="nav-link" href="#" block-handler-0="click"><block-text-1/></a></li>\`);
@@ -211,11 +221,11 @@ exports[`misc > other complex template 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(1, (ctx['project'].name)));
+    b1.bindText(ctx, texts1);
     const c1 = list(() => (ctx['projects']), ctx, \`project\`, (ctx1) => (ctx1['project'].id), 15, (ctx1) => {
     const b2 = block2();
     b2.set(0, [hdlr_fn1, ctx1]);
-    b2.bindText(() => b2.set(1, (ctx1['project'].name)));
+    b2.bindText(ctx1, texts2);
     return b2;
   }, false);
     b1.insert(0, c1);
@@ -229,7 +239,7 @@ exports[`misc > other complex template 1`] = `
     }, () => {
       const c4 = toggle(() => (ctx['nb_assigned_errors']&&ctx['nb_assigned_errors']>0) ? 0 : (ctx['nb_build_errors']&&ctx['nb_build_errors']>0) ? 1 : -1, [() => {
         const b4 = block4();
-        b4.bindText(() => b4.set(1, (ctx['nb_assigned_errors'])));
+        b4.bindText(ctx, texts3);
         renderEffect(() => {
           b4.set(0, \`You have \${ctx['nb_assigned_errors']} random bug assigned\`);
         });
@@ -243,7 +253,7 @@ exports[`misc > other complex template 1`] = `
         return c3;
       }]);
       const b8 = block8();
-      b8.bindText(() => b8.set(0, (ctx['user'].name.length>25?ctx['user'].namesubstring(0,23)+'...':ctx['user'].name)));
+      b8.bindText(ctx, texts4);
       renderEffect(() => {
         b8.set(1, \`/web/session/logout?redirect=/\`);
         b8.set(2, \`/web\`);
@@ -260,7 +270,7 @@ exports[`misc > other complex template 1`] = `
     const b9 = block9();
     const c8 = list(() => (ctx['categories']), ctx, \`category\`, (ctx2) => (ctx2['category'].id), 15, (ctx2) => {
       const b10 = block10();
-      b10.bindText(() => b10.set(2, (ctx2['category'].name)));
+      b10.bindText(ctx2, texts5);
       renderEffect(() => {
         b10.set(0, ctx2['category'].id);
         b10.set(1, new Boolean(ctx2['category'].id==ctx2['options'].active_category_id));
@@ -281,7 +291,7 @@ exports[`misc > other complex template 1`] = `
       const c10 = toggle(() => (!ctx3['trigger'].manual&&ctx3['trigger'].project_id===ctx3['project'].id&&ctx3['trigger'].category_id===ctx3['options'].active_category_id) ? 0 : -1, [() => {
         const b11 = block11();
         b11.set(4, [hdlr_fn7, ctx3]);
-        b11.bindText(() => b11.set(6, (ctx3['trigger'].name)));
+        b11.bindText(ctx3, texts6);
         renderEffect(() => {
           b11.set(0, \`trigger_\${ctx3['trigger'].id}\`);
           b11.set(1, \`trigger_\${ctx3['trigger'].id}\`);
@@ -309,7 +319,7 @@ exports[`misc > other complex template 1`] = `
     b1.insert(4, c15);
     const c16 = toggle(() => (ctx['message']) ? 0 : -1, [() => {
     const b13 = block13();
-    b13.bindText(() => b13.set(0, (ctx['message'])));
+    b13.bindText(ctx, texts7);
     return b13;
   }]);
     b1.insert(5, c16);

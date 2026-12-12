@@ -155,13 +155,14 @@ exports[`t-component > modifying a sub widget 2`] = `
 ) {
   let { createBlock } = bdom;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
   
   let block1 = createBlock(\`<div><block-text-0/><button block-handler-1="click">Inc</button></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(1, [hdlr_fn1, ctx]);
-    b1.bindText(() => b1.set(0, (ctx['this'].state.counter)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

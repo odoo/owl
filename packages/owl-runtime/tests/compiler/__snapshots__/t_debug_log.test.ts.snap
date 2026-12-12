@@ -60,6 +60,7 @@ exports[`debugging > t-debug: interaction with t-set 1`] = `
 ) {
   let { createBlock } = bdom;
   let { tset, text, multi } = helpers;
+  const texts1 = [(b, ctx2) => b.set(0, (ctx2['foo']+ctx2['bar']))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
@@ -71,7 +72,7 @@ exports[`debugging > t-debug: interaction with t-set 1`] = `
     const ctx2 = tset(ctx1, \`bar\`, () => (49));
     const c2 = text("");
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx2['foo']+ctx2['bar'])));
+    b1.bindText(ctx2, texts1);
     const c3 = multi([c1, c2, b1]);
     return c3;
   }
@@ -100,6 +101,7 @@ exports[`debugging > t-log: interaction with t-set 1`] = `
 ) {
   let { createBlock } = bdom;
   let { tset, text, multi } = helpers;
+  const texts1 = [(b, ctx2) => b.set(0, (ctx2['foo']+ctx2['bar']))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
@@ -111,7 +113,7 @@ exports[`debugging > t-log: interaction with t-set 1`] = `
     const ctx2 = tset(ctx1, \`bar\`, () => (49));
     const c2 = text("");
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx2['foo']+ctx2['bar'])));
+    b1.bindText(ctx2, texts1);
     const c3 = multi([c1, c2, b1]);
     return c3;
   }

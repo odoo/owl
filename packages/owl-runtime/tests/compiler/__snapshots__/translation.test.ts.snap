@@ -53,12 +53,13 @@ exports[`translation context > props with modifier .translate are translated in 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.text))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(() => b1.set(0, (ctx['this'].props.text)));
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

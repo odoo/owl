@@ -9,7 +9,6 @@ function componentType(): Type<ComponentConstructor> {
   );
 }
 
-export const types: typeof coreTypes & { component: () => Type<ComponentConstructor> } = {
-  ...coreTypes,
-  component: componentType,
-};
+// Only the new namespace is mutated. Apps without schemas can drop it entirely.
+export const types: typeof coreTypes & { component: typeof componentType } =
+  /* @__PURE__ */ Object.assign({}, coreTypes, { component: componentType });

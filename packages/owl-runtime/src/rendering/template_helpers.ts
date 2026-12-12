@@ -100,7 +100,7 @@ export function defaultSlot(ctx: any, node: ComponentNode): Content {
   return callSlot(ctx, node, "default", null, null, null);
 }
 
-function callSlot(
+export function callSlot(
   ctx: any,
   node: ComponentNode,
   name: string,

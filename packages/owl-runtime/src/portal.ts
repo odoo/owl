@@ -10,11 +10,13 @@ import {
   mountBranch,
   renderEffect,
 } from "./rendering/content";
-import { helpers } from "./rendering/template_helpers";
+import { defaultSlot } from "./rendering/template_helpers";
 import { xml } from "./template_set";
 import { types as t } from "./types";
 
 export type PortalTarget = string | HTMLElement | Signal<HTMLElement | null> | null | undefined;
+
+const template = xml``;
 
 /**
  * Renders its default slot in another element. The slot content belongs to
@@ -22,7 +24,7 @@ export type PortalTarget = string | HTMLElement | Signal<HTMLElement | null> | n
  * the portal's parents), it is only inserted elsewhere.
  */
 export class Portal {
-  static template = xml``;
+  static template = template;
 
   props = useProps({
     slots: t.object(["default"]),
@@ -47,7 +49,7 @@ export class Portal {
         if (node.children?.has(owner)) disposeTree(owner);
       });
       create(owner, () => {
-        const content = helpers.callSlot(ctx, node, "default", null, null, null);
+        const content = defaultSlot(ctx, node);
         owner.remote = content;
         const boundary = owner.boundary;
         const anchor = boundary ? target.appendChild(document.createTextNode("")) : null;

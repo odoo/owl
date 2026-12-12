@@ -4,16 +4,18 @@ import { useProps } from "./props";
 import { xml } from "./template_set";
 import { types as t } from "./types";
 
-export class ErrorBoundary {
-  static template = xml`
-    <t t-if="this.showFallback()">
-      <t t-call-slot="fallback"/>
-    </t>
-    <t t-else="">
-      <t t-call-slot="default"/>
-    </t>
-  `;
+// Keep template registration separate so bundlers can drop the unused class.
+const template = xml`
+  <t t-if="this.showFallback()">
+    <t t-call-slot="fallback"/>
+  </t>
+  <t t-else="">
+    <t t-call-slot="default"/>
+  </t>
+`;
 
+export class ErrorBoundary {
+  static template = template;
   props = useProps({ error: t.signal().optional(() => signal<any>(null)) });
 
   // The signal may already hold an error while the default slot is still

@@ -10,19 +10,23 @@ import {
 } from "./attributes";
 import { config } from "./config";
 import { createEventHandler } from "./events";
-import { bindRef, type Content } from "../rendering/content";
-import { toText } from "./text";
+import {
+  bindRef,
+  type Content,
+  getCurrentOwner,
+  type RenderOwner,
+  renderEffect,
+  updateOutput,
+} from "../rendering/content";
 
 const getDescriptor = (o: any, p: any) => Object.getOwnPropertyDescriptor(o, p)!;
 let nodeProto: Node;
 let elementProto: Element;
-let characterDataSetData: (v: string) => void;
 let nodeGetFirstChild: () => ChildNode | null;
 let nodeGetNextSibling: () => ChildNode | null;
 if (typeof Node !== "undefined") {
   nodeProto = Node.prototype;
   elementProto = Element.prototype;
-  characterDataSetData = getDescriptor(CharacterData.prototype, "data").set!;
   nodeGetFirstChild = getDescriptor(nodeProto, "firstChild").get!;
   nodeGetNextSibling = getDescriptor(nodeProto, "nextSibling").get!;
 }
@@ -49,6 +53,8 @@ export interface Block extends Content {
   el: HTMLElement;
   /** sets the value of location `i`, if it changed */
   set(i: number, value: any): void;
+  /** track text locations independently from the attributes */
+  bindText(...reads: (() => void)[]): void;
   /** binds a t-ref callback to the element of location `i` */
   ref(i: number, fn: (el: HTMLElement | null, previousEl: HTMLElement | null) => void): void;
   /** inserts a content at child slot `i` */
@@ -313,7 +319,7 @@ type Updater<T = any> = (this: T, value: any, oldVal: any) => void;
 
 interface Location {
   refIdx: number;
-  setData: Setter;
+  setData: Setter | null; // text locations can switch to rich content
   updateData: Updater;
 }
 
@@ -381,8 +387,8 @@ function updateCtx(ctx: BlockCtx, tree: IntermediateTree) {
         ctx.locations.push({
           idx: info.idx,
           refIdx: info.refIdx!,
-          setData: setText,
-          updateData: setText,
+          setData: null,
+          updateData: NO_OP,
         });
         break;
       case "child":
@@ -486,7 +492,7 @@ function createBlockClass(template: HTMLElement, ctx: BlockCtx): BlockClass {
 
   // Flatten locations into parallel arrays (hot path optimization)
   const locRefIdxs: number[] = locations.map((l) => l.refIdx);
-  const locSetters: Setter[] = locations.map((l) => l.setData);
+  const locSetters = locations.map((l) => l.setData);
   const locUpdaters: Updater[] = locations.map((l) => l.updateData);
 
   // Bitpack collectors into uint32 array
@@ -519,6 +525,7 @@ function createBlockClass(template: HTMLElement, ctx: BlockCtx): BlockClass {
     el: HTMLElement;
     refs: Node[] | null = null;
     data: any[] | null = null;
+    owner?: RenderOwner;
 
     constructor() {
       const el = nodeCloneNode.call(template, true) as HTMLElement;
@@ -541,12 +548,28 @@ function createBlockClass(template: HTMLElement, ctx: BlockCtx): BlockClass {
     set(i: number, value: any) {
       const data = this.data!;
       const previous = data[i];
-      if (previous === NOT_SET) {
+      const setter = locSetters[i];
+      if (!setter) {
+        const node = this.refs![locRefIdxs[i]] as Text;
+        data[i] = updateOutput(node, previous, value, this.owner);
+      } else if (previous === NOT_SET) {
         data[i] = value;
-        locSetters[i].call(this.refs![locRefIdxs[i]], value);
+        setter.call(this.refs![locRefIdxs[i]], value);
       } else if (previous !== value) {
         data[i] = value;
         locUpdaters[i].call(this.refs![locRefIdxs[i]], value, previous);
+      }
+    }
+
+    bindText(...reads: (() => void)[]) {
+      this.owner = getCurrentOwner();
+      // A suspended read must not prevent sibling requests from starting.
+      if (reads.length === 1 || this.owner.boundary) {
+        for (const read of reads) renderEffect(read);
+      } else {
+        renderEffect(() => {
+          for (const read of reads) read();
+        });
       }
     }
 
@@ -579,8 +602,4 @@ function createBlockClass(template: HTMLElement, ctx: BlockCtx): BlockClass {
     }
   }
   return BlockInstance;
-}
-
-function setText(this: Text, value: any) {
-  characterDataSetData.call(this, toText(value));
 }

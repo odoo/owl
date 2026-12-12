@@ -152,16 +152,14 @@ exports[`basics > can be clicked on and updated 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
   
-  let block1 = createBlock(\`<div><block-child-0/><button block-handler-0="click">Inc</button></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/><button block-handler-1="click">Inc</button></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.counter));
-    b1.insert(0, c1);
-    b1.set(0, [hdlr_fn1, ctx]);
+    b1.set(1, [hdlr_fn1, ctx]);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.counter)));
     return b1;
   }
 }"
@@ -188,14 +186,12 @@ exports[`basics > can handle empty props 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
     return b1;
   }
 }"
@@ -218,14 +214,12 @@ exports[`basics > can inject values in tagged templates 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.n));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.n)));
     return b1;
   }
 }"
@@ -293,14 +287,12 @@ exports[`basics > can mount a simple component with props 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
     return b1;
   }
 }"
@@ -350,14 +342,12 @@ exports[`basics > class component with dynamic text 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span>My value: <block-child-0/></span>\`);
+  let block1 = createBlock(\`<span>My value: <block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].value)));
     return b1;
   }
 }"
@@ -380,14 +370,12 @@ exports[`basics > class parent, class child component with props 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
     return b1;
   }
 }"
@@ -457,14 +445,12 @@ exports[`basics > component with dynamic content can be updated 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].value)));
     return b1;
   }
 }"
@@ -488,14 +474,12 @@ exports[`basics > do not remove previously rendered dom if not necessary, variat
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><h1>h1</h1><span><block-child-0/></span></div>\`);
+  let block1 = createBlock(\`<div><h1>h1</h1><span><block-text-0/></span></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.value)));
     return b1;
   }
 }"
@@ -764,16 +748,14 @@ exports[`basics > rerendering a widget with a sub widget 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
   
-  let block1 = createBlock(\`<div><block-child-0/><button block-handler-0="click">Inc</button></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/><button block-handler-1="click">Inc</button></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.counter));
-    b1.insert(0, c1);
-    b1.set(0, [hdlr_fn1, ctx]);
+    b1.set(1, [hdlr_fn1, ctx]);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.counter)));
     return b1;
   }
 }"
@@ -808,14 +790,12 @@ exports[`basics > same t-keys in two different places 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.blip));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.blip)));
     return b1;
   }
 }"
@@ -825,14 +805,12 @@ exports[`basics > simple component with a dynamic text 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].value)));
     return b1;
   }
 }"
@@ -842,14 +820,12 @@ exports[`basics > simple component, proxy 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.value)));
     return b1;
   }
 }"
@@ -1107,9 +1083,9 @@ exports[`basics > text after a conditional component 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component, toggle, out } = helpers;
+  let { component, toggle } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/><span><block-child-1/></span></div>\`);
+  let block1 = createBlock(\`<div><block-child-0/><span><block-text-0/></span></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
@@ -1118,8 +1094,7 @@ exports[`basics > text after a conditional component 1`] = `
     return c1;
   }]);
     b1.insert(0, c2);
-    const c3 = out(() => (ctx['this'].state.text));
-    b1.insert(1, c3);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.text)));
     return b1;
   }
 }"
@@ -1262,16 +1237,12 @@ exports[`basics > update props of component without concrete own node 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div class="widget-subkey"><block-child-0/>__<block-child-1/></div>\`);
+  let block1 = createBlock(\`<div class="widget-subkey"><block-text-0/>__<block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.key));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].props.subKey));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.key)), () => b1.set(1, (ctx['this'].props.subKey)));
     return b1;
   }
 }"
@@ -1531,14 +1502,12 @@ exports[`t-out in components > update properly on state changes 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.value)));
     return b1;
   }
 }"

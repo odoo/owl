@@ -296,14 +296,12 @@ exports[`t-call (template calling) > dynamic t-call 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<foo><block-child-0/></foo>\`);
+  let block1 = createBlock(\`<foo><block-text-0/></foo>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['val']));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['val'])));
     return b1;
   }
 }"
@@ -313,14 +311,12 @@ exports[`t-call (template calling) > dynamic t-call 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<bar><block-child-0/></bar>\`);
+  let block1 = createBlock(\`<bar><block-text-0/></bar>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['val']));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['val'])));
     return b1;
   }
 }"
@@ -454,20 +450,19 @@ exports[`t-call (template calling) > recursive template, part 2 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callCtx, callTemplate, list } = helpers;
+  let { callCtx, callTemplate, list } = helpers;
   
-  let block1 = createBlock(\`<div><p><block-child-0/></p><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><p><block-text-0/></p><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['node'].val));
-    b1.insert(0, c1);
-    const c3 = list(() => (ctx['node'].children||[]), ctx, \`subtree\`, (ctx1) => (ctx1['subtree_index']), 0, (ctx1) => {
+    b1.bindText(() => b1.set(0, (ctx['node'].val)));
+    const c2 = list(() => (ctx['node'].children||[]), ctx, \`subtree\`, (ctx1) => (ctx1['subtree_index']), 0, (ctx1) => {
     const ctx2 = callCtx(ctx1, {node: () => (ctx1['subtree'])}, null);
-    const c2 = callTemplate(\`nodeTemplate\`, this, app, ctx2, node);
-    return c2;
+    const c1 = callTemplate(\`nodeTemplate\`, this, app, ctx2, node);
+    return c1;
   }, false);
-    b1.insert(1, c3);
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -495,20 +490,19 @@ exports[`t-call (template calling) > recursive template, part 3 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callCtx, callTemplate, list } = helpers;
+  let { callCtx, callTemplate, list } = helpers;
   
-  let block1 = createBlock(\`<div><p><block-child-0/></p><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><p><block-text-0/></p><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['node'].val));
-    b1.insert(0, c1);
-    const c3 = list(() => (ctx['node'].children||[]), ctx, \`subtree\`, (ctx1) => (ctx1['subtree_index']), 0, (ctx1) => {
+    b1.bindText(() => b1.set(0, (ctx['node'].val)));
+    const c2 = list(() => (ctx['node'].children||[]), ctx, \`subtree\`, (ctx1) => (ctx1['subtree_index']), 0, (ctx1) => {
     const ctx2 = callCtx(ctx1, {node: () => (ctx1['subtree'])}, null);
-    const c2 = callTemplate(\`nodeTemplate\`, this, app, ctx2, node);
-    return c2;
+    const c1 = callTemplate(\`nodeTemplate\`, this, app, ctx2, node);
+    return c1;
   }, false);
-    b1.insert(1, c3);
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -536,23 +530,20 @@ exports[`t-call (template calling) > recursive template, part 4: with t-set recu
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out, callCtx, callTemplate, list } = helpers;
+  let { tset, callCtx, callTemplate, list } = helpers;
   
-  let block1 = createBlock(\`<div><p><block-child-0/> <block-child-1/></p><block-child-2/></div>\`);
+  let block1 = createBlock(\`<div><p><block-text-0/> <block-text-1/></p><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = tset(ctx, \`recursive_idx\`, () => (ctx['recursive_idx']+1));
-    const c1 = out(() => (ctx1['node'].val));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx1['recursive_idx']));
-    b1.insert(1, c2);
-    const c4 = list(() => (ctx1['node'].children||[]), ctx1, \`subtree\`, (ctx2) => (ctx2['subtree_index']), 0, (ctx2) => {
+    b1.bindText(() => b1.set(0, (ctx1['node'].val)), () => b1.set(1, (ctx1['recursive_idx'])));
+    const c2 = list(() => (ctx1['node'].children||[]), ctx1, \`subtree\`, (ctx2) => (ctx2['subtree_index']), 0, (ctx2) => {
     const ctx3 = callCtx(ctx2, {node: () => (ctx2['subtree']), recursive_idx: () => (ctx2['recursive_idx'])}, null);
-    const c3 = callTemplate(\`nodeTemplate\`, this, app, ctx3, node);
-    return c3;
+    const c1 = callTemplate(\`nodeTemplate\`, this, app, ctx3, node);
+    return c1;
   }, false);
-    b1.insert(2, c4);
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -691,9 +682,9 @@ exports[`t-call (template calling) > scoped parameters 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, text, callCtx, callTemplate, out } = helpers;
+  let { tset, text, callCtx, callTemplate } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><block-child-0/><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
@@ -704,8 +695,7 @@ exports[`t-call (template calling) > scoped parameters 1`] = `
   });
     const c2 = callTemplate(\`sub\`, this, app, ctx2, node);
     b1.insert(0, c2);
-    const c3 = out(() => (ctx['foo']));
-    b1.insert(1, c3);
+    b1.bindText(() => b1.set(0, (ctx['foo'])));
     return b1;
   }
 }"
@@ -730,7 +720,7 @@ exports[`t-call (template calling) > scoped parameters, part 2 1`] = `
   let { createBlock } = bdom;
   let { tset, out, callCtx, callTemplate } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><block-child-0/><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
@@ -742,8 +732,7 @@ exports[`t-call (template calling) > scoped parameters, part 2 1`] = `
   });
     const c2 = callTemplate(\`sub\`, this, app, ctx3, node);
     b1.insert(0, c2);
-    const c3 = out(() => (ctx1['foo']));
-    b1.insert(1, c3);
+    b1.bindText(() => b1.set(0, (ctx1['foo'])));
     return b1;
   }
 }"
@@ -785,16 +774,15 @@ exports[`t-call (template calling) > t-call and translation contexts 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callZero } = helpers;
+  let { callZero } = helpers;
   
-  let block1 = createBlock(\`<span title="title"><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span title="title"><block-text-0/><block-child-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['title']));
+    b1.bindText(() => b1.set(0, (ctx['title'])));
+    const c1 = callZero(ctx);
     b1.insert(0, c1);
-    const c2 = callZero(ctx);
-    b1.insert(1, c2);
     return b1;
   }
 }"
@@ -821,16 +809,15 @@ exports[`t-call (template calling) > t-call and translation contexts, variation 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callZero } = helpers;
+  let { callZero } = helpers;
   
-  let block1 = createBlock(\`<span title="title"><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span title="title"><block-text-0/><block-child-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['title']));
+    b1.bindText(() => b1.set(0, (ctx['title'])));
+    const c1 = callZero(ctx);
     b1.insert(0, c1);
-    const c2 = callZero(ctx);
-    b1.insert(1, c2);
     return b1;
   }
 }"
@@ -854,16 +841,12 @@ exports[`t-call (template calling) > t-call with attributes 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-text-1/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['v1']));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['v2']));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(0, (ctx['v1'])), () => b1.set(1, (ctx['v2'])));
     return b1;
   }
 }"
@@ -887,20 +870,12 @@ exports[`t-call (template calling) > t-call with attributes and t-call-context 2
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/><block-child-2/><block-child-3/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-text-1/><block-text-2/><block-text-3/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['v1']));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['v2']));
-    b1.insert(1, c2);
-    const c3 = out(() => (ctx['this'].v3));
-    b1.insert(2, c3);
-    const c4 = out(() => (ctx['this'].v4));
-    b1.insert(3, c4);
+    b1.bindText(() => b1.set(0, (ctx['v1'])), () => b1.set(1, (ctx['v2'])), () => b1.set(2, (ctx['this'].v3)), () => b1.set(3, (ctx['this'].v4)));
     return b1;
   }
 }"
@@ -927,16 +902,15 @@ exports[`t-call (template calling) > t-call with attributes and t-out='0' 2`] = 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callZero } = helpers;
+  let { callZero } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-child-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['v_2']));
+    b1.bindText(() => b1.set(0, (ctx['v_2'])));
+    const c1 = callZero(ctx);
     b1.insert(0, c1);
-    const c2 = callZero(ctx);
-    b1.insert(1, c2);
     return b1;
   }
 }"
@@ -1035,14 +1009,12 @@ exports[`t-call (template calling) > t-call with t-set inside and body text cont
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
+  let block1 = createBlock(\`<p><block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['val']));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['val'])));
     return b1;
   }
 }"
@@ -1074,14 +1046,12 @@ exports[`t-call (template calling) > t-call with t-set inside and outside 2`] = 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['val3']));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['val3'])));
     return b1;
   }
 }"
@@ -1134,15 +1104,14 @@ exports[`t-call (template calling) > t-call with t-set inside and outside. 2 3`]
   let { createBlock } = bdom;
   let { out, multi } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['val3']));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['w']));
-    const c3 = multi([b1, c2]);
-    return c3;
+    b1.bindText(() => b1.set(0, (ctx['val3'])));
+    const c1 = out(() => (ctx['w']));
+    const c2 = multi([b1, c1]);
+    return c2;
   }
 }"
 `;
@@ -1180,14 +1149,12 @@ exports[`t-call (template calling) > t-call, conditional and t-set in t-call bod
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div>callee2 <block-child-0/></div>\`);
+  let block1 = createBlock(\`<div>callee2 <block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['v']));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['v'])));
     return b1;
   }
 }"
@@ -1211,14 +1178,12 @@ exports[`t-call (template calling) > t-call-context 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].value)));
     return b1;
   }
 }"
@@ -1246,16 +1211,12 @@ exports[`t-call (template calling) > t-call-context and value in body 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-text-1/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value1));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].value2));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(0, (ctx['this'].value1)), () => b1.set(1, (ctx['this'].value2)));
     return b1;
   }
 }"
@@ -1283,14 +1244,12 @@ exports[`t-call (template calling) > t-out inside t-call, with t-set outside 2`]
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['v']));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['v'])));
     return b1;
   }
 }"

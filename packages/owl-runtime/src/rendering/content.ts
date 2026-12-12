@@ -11,13 +11,14 @@ import {
   isSuspension,
   OwlError,
   signal,
-  Signal,
+  type Atom,
   STATUS,
   untrack,
   updateComputation,
 } from "@odoo/owl-core";
 import type { ComponentNode } from "../component_node";
 import { createEventHandler } from "../blockdom/events";
+import { dependency, notify, read } from "../dependency";
 import { toText } from "../blockdom/text";
 import { Markup } from "../utils";
 import { handleError } from "./error_handling";
@@ -105,7 +106,7 @@ export function bindRef(
   else publish();
 }
 
-function getCurrentOwner(): RenderOwner {
+export function getCurrentOwner(): RenderOwner {
   const owner = getOwner();
   // Standalone compiled templates have no parent to retain their effects.
   return owner && "node" in owner ? (owner as RenderOwner) : new Branch(null);
@@ -359,8 +360,8 @@ export abstract class Region implements Content {
   contentOwner: Branch | null = null;
   key: any = NO_KEY;
 
-  constructor() {
-    this.owner = getCurrentOwner();
+  constructor(owner = getCurrentOwner()) {
+    this.owner = owner;
   }
 
   /** Runs the render effect of the region (which sets its content). */
@@ -550,41 +551,57 @@ class Out extends Region {
   // the text to show, if the content to show is a text
   text = "";
 
-  constructor(valueFn: () => any, defaultContent?: () => Content) {
-    super();
-    this.init(() => {
-      const value = valueFn();
-      if (value === undefined || value === null) {
-        if (this.key !== OUT_EMPTY) {
-          this.replace(OUT_EMPTY, defaultContent || null);
-        }
-      } else if (value instanceof Markup) {
-        const html = value.toString();
-        if (this.key !== html) {
-          this.replace(html, () => new HtmlContent(html), false);
-        }
-      } else if (value instanceof LazyValue) {
-        if (this.key !== value) {
-          this.replace(value, () => value.evaluate());
+  update(value: any, defaultContent?: () => Content) {
+    if (value === undefined || value === null) {
+      if (this.key !== OUT_EMPTY) {
+        this.replace(OUT_EMPTY, defaultContent || null);
+      }
+    } else if (value instanceof Markup) {
+      const html = value.toString();
+      if (this.key !== html) {
+        this.replace(html, () => new HtmlContent(html), false);
+      }
+    } else if (value instanceof LazyValue) {
+      if (this.key !== value) {
+        this.replace(value, () => value.evaluate());
+      }
+    } else {
+      const str = toText(value);
+      if (this.key === OUT_TEXT) {
+        if (this.text !== str) {
+          this.text = str;
+          (this.content as TextContent).node.data = str;
         }
       } else {
-        const str = toText(value);
-        if (this.key === OUT_TEXT) {
-          if (this.text !== str) {
-            this.text = str;
-            (this.content as TextContent).node.data = str;
-          }
-        } else {
-          this.text = str;
-          this.replace(OUT_TEXT, () => new TextContent(str), false);
-        }
+        this.text = str;
+        this.replace(OUT_TEXT, () => new TextContent(str), false);
       }
-    }, EffectKind.LEAF);
+    }
   }
 }
 
 export function out(valueFn: () => any, defaultContent?: () => Content): Content {
-  return new Out(valueFn, defaultContent);
+  const region = new Out();
+  region.init(() => region.update(valueFn(), defaultContent), EffectKind.LEAF);
+  return region;
+}
+
+/** A block already has a text node. Only rich output needs a replaceable range. */
+export function updateOutput(node: Text, previous: any, value: any, owner?: RenderOwner) {
+  if (previous instanceof Out) {
+    previous.update(value);
+    return previous;
+  }
+  if (value instanceof Markup || value instanceof LazyValue) {
+    const region = new Out(owner);
+    region.update(value);
+    region.mount(node.parentNode!, node);
+    node.remove();
+    return region;
+  }
+  const text = toText(value);
+  if (text !== previous) node.data = text;
+  return text;
 }
 
 // -----------------------------------------------------------------------------
@@ -596,8 +613,11 @@ export function prepareList(collection: unknown): [unknown[], unknown[], number]
   let values: unknown[];
 
   if (Array.isArray(collection)) {
-    keys = collection;
-    values = collection;
+    // Snapshot reactive arrays while tracking, before building any rows.
+    const n = collection.length;
+    keys = new Array(n);
+    for (let i = 0; i < n; i++) keys[i] = collection[i];
+    values = keys;
   } else if (collection instanceof Map) {
     keys = [...collection.keys()];
     values = [...collection.values()];
@@ -613,22 +633,28 @@ export function prepareList(collection: unknown): [unknown[], unknown[], number]
   return [keys, values, values.length];
 }
 
-interface Row {
-  owner: Branch;
-  content: Content;
-  item: Signal<any>;
-  // only for the loop variables that the body uses
-  value: Signal<any> | null;
-  index: Signal<number> | null;
-  last: Signal<boolean> | null;
-  isNew: boolean;
-}
+class Row extends Branch {
+  content!: Content;
+  item: Atom;
+  value?: Atom;
+  index?: Atom<number>;
+  last?: Atom<boolean>;
+  isNew = true;
 
-function setRow(row: Row, item: any, value: any, index: number, n: number) {
-  row.item.set(item);
-  row.value?.set(value);
-  row.index?.set(index);
-  row.last?.set(index === n - 1);
+  constructor(parent: RenderOwner, flags: number, item: any, value: any, index: number, n: number) {
+    super(parent);
+    this.item = dependency(item);
+    if (!(flags & NO_VALUE)) this.value = dependency(value);
+    if (!(flags & NO_INDEX) || !(flags & NO_FIRST)) this.index = dependency(index);
+    if (!(flags & NO_LAST)) this.last = dependency(index === n - 1);
+  }
+
+  update(item: any, value: any, index: number, n: number) {
+    notify(this.item, item);
+    if (this.value) notify(this.value, value);
+    if (this.index) notify(this.index, index);
+    if (this.last) notify(this.last, index === n - 1);
+  }
 }
 
 // same flags as ForEachNoFlag in the compiler
@@ -639,14 +665,14 @@ const NO_VALUE = 8;
 
 /**
  * A keyed list. Its render effect reads the collection and the keys only:
- * rows are created once, and their loop variables are signals, so a kept row
+ * rows are created once, and their loop variables are reactive, so a kept row
  * only updates what depends on a changed variable.
  */
 class List implements Content {
   anchor: Text = document.createTextNode("");
   owner: RenderOwner;
   ctx: any;
-  elem: string;
+  rowKey = Symbol();
   noFlags: number;
   rowFn: (ctx: any) => Content;
   rows: Row[] = [];
@@ -656,65 +682,56 @@ class List implements Content {
     collectionFn: () => any,
     ctx: any,
     elem: string,
-    keyFn: ((ctx: any) => any) | null,
+    keyFn: (ctx: any) => any,
     noFlags: number,
     rowFn: (ctx: any) => Content,
     dev: boolean
   ) {
     this.owner = getCurrentOwner();
-    this.ctx = ctx;
-    this.elem = elem;
+    this.ctx = Object.create(ctx);
     this.noFlags = noFlags;
     this.rowFn = rowFn;
-    // context used to evaluate the keys, before the rows exist. Its variables
-    // are own writable properties: they may shadow getters of an outer row
-    // with the same loop variable name.
     const indexName = `${elem}_index`;
     const valueName = `${elem}_value`;
     const firstName = `${elem}_first`;
     const lastName = `${elem}_last`;
-    const keyCtx = keyFn ? Object.create(ctx) : null;
-    if (keyCtx) {
-      for (const name of [elem, indexName, valueName, firstName, lastName]) {
-        Object.defineProperty(keyCtx, name, { value: undefined, writable: true });
-      }
+    // One set of getters per list. Nested loops inherit the outer getters,
+    // so each list needs its own symbol to find the corresponding row.
+    const key = this.rowKey;
+    const local = (name: string, get: (row: Row) => any) => {
+      Object.defineProperty(this.ctx, name, {
+        enumerable: true,
+        get() {
+          return get(this[key]);
+        },
+      });
+    };
+    local(elem, (row) => read(row.item));
+    if (!(noFlags & NO_VALUE)) local(valueName, (row) => read(row.value!));
+    if (!(noFlags & NO_INDEX)) local(indexName, (row) => read(row.index!));
+    if (!(noFlags & NO_FIRST)) local(firstName, (row) => read(row.index!) === 0);
+    if (!(noFlags & NO_LAST)) local(lastName, (row) => read(row.last!));
+
+    // A key can shadow a getter of an outer row with the same loop name.
+    const keyCtx = Object.create(ctx);
+    for (const name of [elem, indexName, valueName, firstName, lastName]) {
+      Object.defineProperty(keyCtx, name, { value: undefined, writable: true });
     }
     renderEffect(() => {
-      const [collectionKeys, collectionValues, n] = prepareList(collectionFn());
-      // read the collection once (subscribing to it), into plain arrays
-      const keys = new Array(n);
-      for (let i = 0; i < n; i++) {
-        keys[i] = collectionKeys[i];
-      }
-      let values = keys;
-      if (collectionValues !== collectionKeys) {
-        values = new Array(n);
-        for (let i = 0; i < n; i++) {
-          values[i] = collectionValues[i];
-        }
-      }
+      const [keys, values, n] = prepareList(collectionFn());
       const rowKeys = new Array(n);
-      if (keyFn) {
-        for (let i = 0; i < n; i++) {
-          keyCtx[elem] = keys[i];
-          keyCtx[indexName] = i;
-          keyCtx[valueName] = values[i];
-          keyCtx[firstName] = i === 0;
-          keyCtx[lastName] = i === n - 1;
-          rowKeys[i] = keyFn(keyCtx);
-        }
-        if (dev) {
-          const seen = new Set();
-          for (const key of rowKeys) {
-            if (seen.has(String(key))) {
-              throw new OwlError(`Got duplicate key in t-foreach: ${key}`);
-            }
-            seen.add(String(key));
-          }
-        }
-      } else {
-        for (let i = 0; i < n; i++) {
-          rowKeys[i] = i;
+      const seen = dev ? new Set<string>() : null;
+      for (let i = 0; i < n; i++) {
+        keyCtx[elem] = keys[i];
+        keyCtx[indexName] = i;
+        keyCtx[valueName] = values[i];
+        keyCtx[firstName] = i === 0;
+        keyCtx[lastName] = i === n - 1;
+        rowKeys[i] = keyFn(keyCtx);
+        if (seen) {
+          const key = String(rowKeys[i]);
+          if (seen.has(key)) throw new OwlError(`Got duplicate key in t-foreach: ${key}`);
+          seen.add(key);
         }
       }
       untrack(() => this.update(keys, values, rowKeys));
@@ -722,41 +739,20 @@ class List implements Content {
   }
 
   createRow(item: any, value: any, index: number, n: number): Row {
-    const owner = new Branch(this.owner);
-    const noFlags = this.noFlags;
-    const row: Row = {
-      owner,
-      content: null as any,
-      item: signal(item),
-      value: noFlags & NO_VALUE ? null : signal(value),
-      index: noFlags & NO_INDEX && noFlags & NO_FIRST ? null : signal(index),
-      last: noFlags & NO_LAST ? null : signal(index === n - 1),
-      isNew: true,
-    };
-    const elem = this.elem;
+    const row = new Row(this.owner, this.noFlags, item, value, index, n);
     const ctx = Object.create(this.ctx);
-    Object.defineProperty(ctx, elem, { get: row.item, enumerable: true });
-    if (row.value) {
-      Object.defineProperty(ctx, `${elem}_value`, { get: row.value, enumerable: true });
-    }
-    if (!(noFlags & NO_INDEX)) {
-      Object.defineProperty(ctx, `${elem}_index`, { get: row.index!, enumerable: true });
-    }
-    if (!(noFlags & NO_FIRST)) {
-      Object.defineProperty(ctx, `${elem}_first`, {
-        get: () => row.index!() === 0,
-        enumerable: true,
-      });
-    }
-    if (row.last) {
-      Object.defineProperty(ctx, `${elem}_last`, { get: row.last, enumerable: true });
-    }
-    row.content = create(owner, () => this.rowFn(ctx));
+    ctx[this.rowKey] = row;
+    row.content = create(row, () => this.rowFn(ctx));
     return row;
   }
 
   update(keys: any[], values: any[], rowKeys: any[]) {
     const n = rowKeys.length;
+    const previous = this.rows;
+    if (n === previous.length && rowKeys.every((key, i) => this.map.get(key) === previous[i])) {
+      for (let i = 0; i < n; i++) previous[i].update(keys[i], values[i], i, n);
+      return;
+    }
     const rows = new Array<Row>(n);
     const map = new Map<any, Row>();
     for (let i = 0; i < n; i++) {
@@ -775,7 +771,7 @@ class List implements Content {
     for (let i = 0; i < n; i++) {
       const row = rows[i];
       if (!row.isNew) {
-        setRow(row, keys[i], values[i], i, n);
+        row.update(keys[i], values[i], i, n);
       }
     }
     const parent = this.anchor.parentNode;
@@ -790,19 +786,19 @@ class List implements Content {
         }
       }
       for (const row of removed) {
-        disposeTree(row.owner);
+        disposeTree(row);
       }
     }
     this.map = map;
     this.rows = rows;
 
     if (parent) {
-      // place the rows from the end: a kept row only moves if it is not
-      // already right before the next one
+      // Rows at unchanged indices are already in relative order. Leave them
+      // in place even if a row that still needs to move separates them.
       let next: Node = this.anchor;
       for (let i = n - 1; i >= 0; i--) {
         const row = rows[i];
-        if (row.isNew || row.content.lastNode().nextSibling !== next) {
+        if (row !== previous[i] && (row.isNew || row.content.lastNode().nextSibling !== next)) {
           row.content.mount(parent, next);
         }
         next = row.content.firstNode();
@@ -812,7 +808,7 @@ class List implements Content {
       if (row.isNew) {
         row.isNew = false;
         if (parent) {
-          mountBranch(row.owner);
+          mountBranch(row);
         }
       }
     }
@@ -853,7 +849,7 @@ export function list(
   collectionFn: () => any,
   ctx: any,
   elem: string,
-  keyFn: ((ctx: any) => any) | null,
+  keyFn: (ctx: any) => any,
   noFlags: number,
   rowFn: (ctx: any) => Content,
   dev: boolean

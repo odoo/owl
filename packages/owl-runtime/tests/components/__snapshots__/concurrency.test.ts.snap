@@ -100,14 +100,12 @@ exports[`child props change at each microtask 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].val()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].val())));
     return b1;
   }
 }"
@@ -258,14 +256,12 @@ exports[`mounted children can update a sibling 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.val)));
     return b1;
   }
 }"
@@ -309,18 +305,12 @@ exports[`parent and child changes reach the grandchild in one flush 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<p><span><block-child-0/></span><span><block-child-1/></span><span><block-child-2/></span></p>\`);
+  let block1 = createBlock(\`<p><span><block-text-0/></span><span><block-text-1/></span><span><block-text-2/></span></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.fromA));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].props.fromB));
-    b1.insert(1, c2);
-    const c3 = out(() => (ctx['this'].state.fromC));
-    b1.insert(2, c3);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.fromA)), () => b1.set(1, (ctx['this'].props.fromB)), () => b1.set(2, (ctx['this'].state.fromC)));
     return b1;
   }
 }"
@@ -330,23 +320,22 @@ exports[`slot content renders synchronously 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, makeSlots, component } = helpers;
+  let { makeSlots, component } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
-  let block2 = createBlock(\`<p><block-child-0/></p>\`);
+  let block2 = createBlock(\`<p><block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const b2 = block2();
-    const c1 = out(() => (ctx1['this'].log()));
-    b2.insert(0, c1);
+    b2.bindText(() => b2.set(0, (ctx1['this'].log())));
     return b2;
   }, __ctx: ctx}});
-    const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
-    const c3 = component(this, ctx, node, \`Sibling\`, () => ({}));
-    b1.insert(1, c3);
+    const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+    b1.insert(0, c1);
+    const c2 = component(this, ctx, node, \`Sibling\`, () => ({}));
+    b1.insert(1, c2);
     return b1;
   }
 }"
@@ -373,14 +362,12 @@ exports[`slot content renders synchronously 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].log()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].log())));
     return b1;
   }
 }"

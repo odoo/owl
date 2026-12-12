@@ -39,7 +39,7 @@ The kinds of content:
 
 As before, the static dom of a template is split in blocks: `createBlock`
 parses the xml of a block once, and each instance is a deep clone of it. The
-dynamic parts of a block are **locations** (attributes, properties, event
+dynamic parts of a block are **locations** (text, attributes, properties, event
 handlers, refs) and **child slots** (where structural contents are inserted).
 
 A block instance has:
@@ -49,9 +49,11 @@ A block instance has:
 - `ref(i, fn)`: binds a `t-ref`, unbound when its owner is disposed;
 - `insert(i, content)`: inserts a content at child slot `i`.
 
-Event handlers and refs are set once. All the other values of a block are set
-by **one render effect per block**, which re-runs when one of the values it
-read changes, and writes only those that changed.
+Event handlers and refs are set once. One render effect updates attributes
+and properties. `bindText` groups text reads separately so changing a class
+does not reevaluate labels. It starts another group at a structural child to
+preserve setup order if a `t-out` renders a component. Under a loading boundary
+each binding runs independently so one pending read cannot delay the next.
 
 For example:
 
@@ -70,21 +72,20 @@ compiles to:
 ```js
 const hdlr_fn1 = (ctx) => ctx['this'].toggle(ctx['todo']);
 let block1 = createBlock(`<ul><block-child-0/></ul>`);
-let block2 = createBlock(`<li block-attribute-0="class" block-handler-1="click"><block-child-0/></li>`);
+let block2 = createBlock(`<li block-attribute-0="class" block-handler-1="click"><block-text-2/></li>`);
 
 return function template(ctx, node) {
   const b1 = block1();
-  const c2 = list(() => (ctx['this'].todos), ctx, `todo`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
+  const c1 = list(() => (ctx['this'].todos), ctx, `todo`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
     const b2 = block2();
     b2.set(1, [hdlr_fn1, ctx1]);              // handler: set once
-    const c1 = out(() => (ctx1['todo'].text)); // a region
-    b2.insert(0, c1);
-    renderEffect(() => {                      // the render effect of the block
+    b2.bindText(() => b2.set(2, (ctx1['todo'].text)));
+    renderEffect(() => {
       b2.set(0, {done:ctx1['todo'].done});
     });
     return b2;
   }, false);
-  b1.insert(0, c2);
+  b1.insert(0, c1);
   return b1;
 }
 ```
@@ -162,21 +163,25 @@ without tracking what the creation reads), inserts it before the current one,
 then removes and disposes the current one. A region always has a sub-content (an
 empty text when there is nothing to show), so it needs no anchor node.
 
-`Out` updates a text in place, and creates texts and markup without an owner.
+Top-level `t-out` and outputs with fallback bodies use `Out`. Inside a block,
+a plain `t-out` starts with a cloned text node. If the binding yields markup
+or a lazy template body, the block stores an `Out` at that location and
+continues driving it from the same effect. Replacing a body disposes its branch.
 
 ## Lists
 
-The render effect of a list reads the collection and the keys only. Rows are
-created once, with a context whose loop variables (`todo`, `todo_index`,
-`todo_first`, `todo_last`, `todo_value`, for the ones the body uses) are
-getters on per-row signals. When the collection changes:
+The list effect reads the collection and its keys. Each row is a `Branch`.
+All row contexts inherit getters from one object per list. A symbol unique
+to the list identifies the row, including when a nested loop reads an outer
+variable. Loop variables use the same reactive storage as props. Only the
+variables the body uses need storage, and `_first` shares `_index`.
 
-- a kept row gets the new values of its variables (signals with an equality
-  check: only what depends on a changed variable runs);
-- a new row is created, a removed row is unmounted, removed and disposed;
-- the rows are placed from the end: a kept row only moves if it is not already
-  before the next one, so a reorder moves the existing nodes;
-- a list that is all its parent contains is cleared at once.
+When the sequence of keys is unchanged, only the row inputs need updating.
+Otherwise the list matches rows by key, creates missing rows and disposes
+removed ones. It places rows from the end. Rows at unchanged indices retain
+their relative order, so a distant swap leaves every intervening row in
+place. The renderer clears a whole parent at once when the list is its only
+child and becomes empty.
 
 ## Components
 
@@ -245,7 +250,5 @@ are created once and run later. So the rendering context is never reassigned:
 
 ## Next steps
 
-- A plain `t-out` text inside a block could be a location set by the render
-  effect of the block, instead of a region with its own effect.
-- Creating and disposing rows costs more than with the vdom (an owner, signals
-  and render effects per row): see `tools/benchmark`.
+Measure the cost of tracking reactive array indices and keys on large lists
+with [the list benchmark](../../../../tools/benchmark).

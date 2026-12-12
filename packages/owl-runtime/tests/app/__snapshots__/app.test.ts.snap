@@ -50,14 +50,12 @@ exports[`app > can configure an app with props 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
     return b1;
   }
 }"
@@ -131,14 +129,12 @@ exports[`app > destroy aborts a pending child and drops its queued updates 2`] =
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<b><block-child-0/></b>\`);
+  let block1 = createBlock(\`<b><block-text-0/></b>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].value())));
     return b1;
   }
 }"

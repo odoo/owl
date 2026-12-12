@@ -263,16 +263,15 @@ exports[`t-on > t-on modifiers (native listener) > t-on combined with t-out 1`] 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { callHandler, out } = helpers;
+  let { callHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['onClick'], ctx, ev);
   
-  let block1 = createBlock(\`<div><button block-handler-0="click"><block-child-0/></button></div>\`);
+  let block1 = createBlock(\`<div><button block-handler-0="click"><block-text-1/></button></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
-    const c1 = out(() => (ctx['html']));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(1, (ctx['html'])));
     return b1;
   }
 }"
@@ -388,22 +387,21 @@ exports[`t-on > t-on modifiers (native listener) > t-on with prevent modifier in
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, list } = helpers;
+  let { list } = helpers;
   const hdlr_fn1 = (ctx,_ev)=>ctx['onEdit'](ctx['project'].id,_ev);
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<a href="#" block-handler-0="click.prevent"> Edit <block-child-0/></a>\`);
+  let block2 = createBlock(\`<a href="#" block-handler-0="click.prevent"> Edit <block-text-1/></a>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c2 = list(() => (ctx['projects']), ctx, \`project\`, (ctx1) => (ctx1['project']), 15, (ctx1) => {
+    const c1 = list(() => (ctx['projects']), ctx, \`project\`, (ctx1) => (ctx1['project']), 15, (ctx1) => {
     const b2 = block2();
     b2.set(0, ["prevent", hdlr_fn1, ctx1]);
-    const c1 = out(() => (ctx1['project'].name));
-    b2.insert(0, c1);
+    b2.bindText(() => b2.set(1, (ctx1['project'].name)));
     return b2;
   }, false);
-    b1.insert(0, c2);
+    b1.insert(0, c1);
     return b1;
   }
 }"

@@ -29,6 +29,7 @@ import {
 // - the dynamic values of a block (attributes, properties) are kept up to date
 //   by one render effect per block, which re-runs when a value it read
 //   changes, and only writes the values that changed;
+// - text locations share a separate effect unless they can suspend;
 // - event handlers and refs are set once;
 // - structural nodes (t-if, t-foreach, t-out, components, slots, ...) are
 //   runtime helpers that own their sub-contents, and create or dispose them
@@ -123,10 +124,11 @@ class BlockDescription {
   currentDom?: Element;
   // next block-child-N index
   childNumber = 0;
-  // next data location index (attributes, properties, handlers, refs)
+  // next data location index (text, attributes, properties, handlers, refs)
   dataNumber = 0;
-  // statements run by the render effect of the block
+  // Attribute updates and text reads are tracked independently.
   dynamic: string[] = [];
+  texts: string[] = [];
   hasDynamicTag = false;
 
   constructor() {
@@ -451,6 +453,7 @@ export class CodeGenerator {
     const factory = tagVar ? `${block.blockName}(${tagVar})` : block.blockName;
     this.addLine(`const ${block.varName} = ${factory}();`);
     this.genDomNode(ast, block);
+    this.bindText(block);
     if (block.dynamic.length) {
       this.helpers.add("renderEffect");
       this.addLine(`renderEffect(() => {`);
@@ -670,11 +673,26 @@ export class CodeGenerator {
     }
   }
 
+  bindText(block: BlockDescription) {
+    if (block.texts.length) {
+      this.addLine(`${block.varName}.bindText(${block.texts.join(", ")});`);
+      block.texts.length = 0;
+    }
+  }
+
   genChildInBlock(child: AST, block: BlockDescription) {
     switch (child.type) {
       case ASTType.DomNode:
         if (!child.dynamicTag && !child.ns) {
           this.genDomNode(child, block);
+          return;
+        }
+        break;
+      case ASTType.TOut:
+        if (!child.body && child.expr !== "0") {
+          const index = block.dataNumber++;
+          block.insert(xmlDoc.createElement(`block-text-${index}`));
+          block.texts.push(`() => ${block.varName}.set(${index}, (${this.expr(child.expr)}))`);
           return;
         }
         break;
@@ -716,6 +734,8 @@ export class CodeGenerator {
         }
         return;
     }
+    // A t-out can itself create components. Keep setup in template order.
+    this.bindText(block);
     // a structural child: inserted at an anchor in the template
     const index = block.childNumber++;
     block.insert(xmlDoc.createElement(`block-child-${index}`));
@@ -762,12 +782,10 @@ export class CodeGenerator {
   genTForEach(ast: ASTTForEach): string {
     const rowCtx = generateId("ctx");
     const collection = this.expr(ast.collection);
-    const keyFn = ast.key
-      ? thunk(
-          withCtxName(rowCtx, () => compileExpr(ast.key!)),
-          rowCtx
-        )
-      : "null";
+    const keyFn = thunk(
+      withCtxName(rowCtx, () => compileExpr(ast.key)),
+      rowCtx
+    );
     const rowFn = this.genFunction(rowCtx, () => {
       this.ctxVar = rowCtx;
       return this.genContent(ast.body);

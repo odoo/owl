@@ -131,15 +131,31 @@
       }
 
       async function measureHeap() {
+        const components = await measureList(xml`
+          <ul>
+            <Item t-foreach="this.rows()" t-as="row" t-key="row.id" label="row.label"/>
+          </ul>`);
+        const plain = await measureList(xml`
+          <ul>
+            <li t-foreach="this.rows()" t-as="row" t-key="row.id">
+              <b t-out="row.id"/><span t-out="row.label"/>
+            </li>
+          </ul>`);
+        return {
+          "5000 live components": components.live,
+          "after clearing components": components.cleared,
+          "5000 plain rows": plain.live,
+          "after clearing plain rows": plain.cleared,
+        };
+      }
+
+      async function measureList(template) {
         class Item {
           static template = xml`<li t-out="this.props.label"/>`;
           props = owl.useProps(["label"]);
         }
         class List {
-          static template = xml`
-            <ul>
-              <Item t-foreach="this.rows()" t-as="row" t-key="row.id" label="row.label"/>
-            </ul>`;
+          static template = template;
           static components = { Item };
           rows = signal([]);
         }
@@ -161,8 +177,8 @@
         const cleared = await sample(0);
         app.destroy();
         return {
-          "5000 live components": Math.round((loaded - base) / 1024),
-          "after clear": Math.round((cleared - base) / 1024),
+          live: Math.round((loaded - base) / 1024),
+          cleared: Math.round((cleared - base) / 1024),
         };
       }
     </script>

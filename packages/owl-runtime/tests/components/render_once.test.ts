@@ -409,3 +409,178 @@ test("a throwing cleanup still releases sibling branches and the host", async ()
   app.destroy();
   expect(events).toEqual(["failed", "second", "host"]);
 });
+
+test("distant keyed swaps leave every intervening row in place", async () => {
+  class Root {
+    static template = xml`
+      <div>
+        <i>before</i>
+        <t t-foreach="this.items()" t-as="item" t-key="item">
+          <span t-out="item"/><input/>
+        </t>
+        <b>after</b>
+      </div>`;
+    items = signal([0, 1, 2, 3, 4, 5, 6]);
+  }
+  const root = await mount(Root, fixture);
+  const div = fixture.firstElementChild!;
+  const inputs = div.querySelectorAll("input");
+  const removed: Node[] = [];
+  const observer = new MutationObserver((records) => {
+    for (const record of records) removed.push(...record.removedNodes);
+  });
+  observer.observe(div, { childList: true });
+  root.items.set([0, 5, 2, 3, 4, 1, 6]);
+  await nextTick();
+  observer.disconnect();
+  expect(div.textContent).toBe("before0523416after");
+  expect(div.querySelectorAll("input")[1]).toBe(inputs[5]);
+  expect(div.querySelectorAll("input")[5]).toBe(inputs[1]);
+  expect(removed.filter((node) => node instanceof HTMLInputElement)).toHaveLength(2);
+  expect(removed).not.toContain(inputs[3]);
+});
+
+test("nested rows keep their own variables through t-set and keyed moves", async () => {
+  class Root {
+    static template = xml`
+      <section t-foreach="this.groups()" t-as="group" t-key="group.id">
+        <t t-set="title" t-value="group.id + group_index"/>
+        <b t-foreach="group.values" t-as="val" t-key="val">
+          <t t-out="title"/>/<t t-out="group.id"/>/<t t-out="val"/>/<t t-out="val_index"/>/<t t-out="val_first"/>/<t t-out="val_last"/>
+        </b>
+      </section>`;
+    groups = signal([
+      { id: "a", values: [1, 2] },
+      { id: "b", values: [3] },
+    ]);
+  }
+  const root = await mount(Root, fixture);
+  const first = fixture.querySelector("b");
+  root.groups.set([
+    { id: "b", values: [4, 3] },
+    { id: "a", values: [2, 1] },
+  ]);
+  await nextTick();
+  expect([...fixture.querySelectorAll("b")].map((b) => b.textContent)).toEqual([
+    "b0/b/4/0/true/false",
+    "b0/b/3/1/false/true",
+    "a1/a/2/0/true/false",
+    "a1/a/1/1/false/true",
+  ]);
+  expect(fixture.querySelectorAll("b")[3]).toBe(first);
+});
+
+test("a rich output keeps its owner across sibling updates and disposes it on replacement", async () => {
+  const events: string[] = [];
+  class Child {
+    static template = xml`<em>child</em>`;
+    setup() {
+      events.push("create");
+      onCleanup(() => events.push("dispose"));
+    }
+  }
+  class Root {
+    static components = { Child };
+    static template = xml`
+      <t t-set="body"><Child/></t>
+      <p><t t-out="this.rich() ? body : this.value()"/><t t-out="this.value()"/></p>`;
+    rich = signal(false);
+    value = signal<string | null>(null);
+  }
+  const app = new App();
+  const root = await app.createRoot(Root).mount(fixture);
+  const text = fixture.querySelector("p")!.firstChild;
+  root.value.set("a");
+  await nextTick();
+  expect(fixture.querySelector("p")!.firstChild).toBe(text);
+  root.rich.set(true);
+  await nextTick();
+  const child = fixture.querySelector("em");
+  root.value.set("b");
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<p><em>child</em>b</p>");
+  expect(fixture.querySelector("em")).toBe(child);
+  expect(events).toEqual(["create"]);
+  root.rich.set(false);
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<p>bb</p>");
+  expect(events).toEqual(["create", "dispose"]);
+  root.rich.set(true);
+  await nextTick();
+  app.destroy();
+  expect(events).toEqual(["create", "dispose", "create", "dispose"]);
+});
+
+test("sibling text bindings in a loading boundary start both requests immediately", async () => {
+  const first = makeDeferred<string>();
+  const second = makeDeferred<string>();
+  const started: string[] = [];
+  class Root {
+    static components = { Loading };
+    static template = xml`
+      <Loading>
+        <t t-set-slot="fallback">wait</t>
+        <p><t t-out="this.first()"/>/<t t-out="this.second()"/></p>
+      </Loading>`;
+    first = computed(() => {
+      started.push("first");
+      return first;
+    });
+    second = computed(() => {
+      started.push("second");
+      return second;
+    });
+  }
+  await mount(Root, fixture);
+  expect(started).toEqual(["first", "second"]);
+  expect(fixture.textContent).toBe("wait");
+  second.resolve("B");
+  await nextTick();
+  expect(fixture.textContent).toBe("wait");
+  first.resolve("A");
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<p>A/B</p>");
+});
+
+test("a t-out containing a component runs before its next sibling", async () => {
+  const calls: string[] = [];
+  class Child {
+    static template = xml`<i t-out="this.props.name"/>`;
+    props = useProps(["name"]);
+    setup() {
+      calls.push(this.props.name);
+    }
+  }
+  class Root {
+    static components = { Child };
+    static template = xml`
+      <t t-set="body"><Child name="'first'"/></t>
+      <div><t t-out="body"/><Child name="'second'"/></div>`;
+  }
+  await mount(Root, fixture);
+  expect(fixture.innerHTML).toBe("<div><i>first</i><i>second</i></div>");
+  expect(calls).toEqual(["first", "second"]);
+});
+
+test("attribute updates leave text reads alone and unchanged text stays in place", async () => {
+  let reads = 0;
+  class Root {
+    static template = xml`
+      <p t-att-title="this.title()"><t t-out="this.label()"/><t t-out="this.count()"/></p>`;
+    title = signal("initial");
+    count = signal(0);
+    label() {
+      reads++;
+      return "label";
+    }
+  }
+  const root = await mount(Root, fixture);
+  const label = fixture.querySelector("p")!.firstChild;
+  root.title.set("next");
+  await nextTick();
+  expect(reads).toBe(1);
+  root.count.set(1);
+  await nextTick();
+  expect(fixture.innerHTML).toBe('<p title="next">label1</p>');
+  expect(fixture.querySelector("p")!.firstChild).toBe(label);
+});

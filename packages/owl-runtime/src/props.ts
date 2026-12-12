@@ -7,10 +7,10 @@ import {
   type Atom,
   getCurrentComputation,
   onReadAtom,
-  onWriteAtom,
   shallowEqual,
 } from "@odoo/owl-core";
 import { type ComponentNode, getComponentScope } from "./component_node";
+import { dependency, notify } from "./dependency";
 import { types } from "./types";
 
 export declare const isProps: unique symbol;
@@ -37,17 +37,6 @@ export type GetProps<T> = {
 function propValue(props: Record<string, any>, key: string, fallback?: unknown) {
   const raw = Object.hasOwn(props, key) ? props[key] : undefined;
   return raw === undefined ? fallback : raw;
-}
-
-function dependency<T>(value: T): Atom<T> {
-  return { value, observers: new Set() };
-}
-
-function notify(atom: Atom, next: unknown) {
-  if (!Object.is(atom.value, next)) {
-    atom.value = next;
-    onWriteAtom(atom);
-  }
 }
 
 // Values come from the current snapshot, even during synchronous notification.

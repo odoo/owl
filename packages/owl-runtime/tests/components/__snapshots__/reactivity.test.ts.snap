@@ -47,22 +47,20 @@ exports[`computed with equals in components > a recompute with a shallow-equal r
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, list } = helpers;
+  let { list } = helpers;
   
-  let block1 = createBlock(\`<ul><block-child-0/><block-child-1/></ul>\`);
-  let block2 = createBlock(\`<li><block-child-0/></li>\`);
+  let block1 = createBlock(\`<ul><block-text-0/><block-child-0/></ul>\`);
+  let block2 = createBlock(\`<li><block-text-0/></li>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].track()));
-    b1.insert(0, c1);
-    const c3 = list(() => (ctx['this'].visible()), ctx, \`todo\`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
+    b1.bindText(() => b1.set(0, (ctx['this'].track())));
+    const c1 = list(() => (ctx['this'].visible()), ctx, \`todo\`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
     const b2 = block2();
-    const c2 = out(() => (ctx1['todo'].text));
-    b2.insert(0, c2);
+    b2.bindText(() => b2.set(0, (ctx1['todo'].text)));
     return b2;
   }, false);
-    b1.insert(1, c3);
+    b1.insert(0, c1);
     return b1;
   }
 }"
@@ -92,16 +90,13 @@ exports[`reactive cleanup on component destruction > benchmark-like scenario: si
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, renderEffect } = helpers;
+  let { renderEffect } = helpers;
   
-  let block1 = createBlock(\`<tr block-attribute-0="class"><td><block-child-0/></td><td><a><block-child-1/></a></td></tr>\`);
+  let block1 = createBlock(\`<tr block-attribute-0="class"><td><block-text-1/></td><td><a><block-text-2/></a></td></tr>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].p.row.id));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].p.row.label()));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(1, (ctx['this'].p.row.id)), () => b1.set(2, (ctx['this'].p.row.label())));
     renderEffect(() => {
       b1.set(0, ctx['this'].isSelected()?'danger':'');
     });
@@ -134,14 +129,12 @@ exports[`reactive cleanup on component destruction > destroying a component with
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].isSelected()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].isSelected())));
     return b1;
   }
 }"
@@ -171,14 +164,12 @@ exports[`reactive cleanup on component destruction > destroying multiple childre
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].isSelected()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].isSelected())));
     return b1;
   }
 }"
@@ -247,16 +238,15 @@ exports[`reactivity in lifecycle > an external proxy object should be tracked 1`
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, component } = helpers;
+  let { component } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].obj1.value));
+    b1.bindText(() => b1.set(0, (ctx['this'].obj1.value)));
+    const c1 = component(this, ctx, node, \`TestSubComponent\`, () => ({}));
     b1.insert(0, c1);
-    const c2 = component(this, ctx, node, \`TestSubComponent\`, () => ({}));
-    b1.insert(1, c2);
     return b1;
   }
 }"
@@ -266,14 +256,12 @@ exports[`reactivity in lifecycle > an external proxy object should be tracked 2`
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].obj2.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].obj2.value)));
     return b1;
   }
 }"
@@ -283,14 +271,12 @@ exports[`reactivity in lifecycle > can use a state hook 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].counter.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].counter.value)));
     return b1;
   }
 }"
@@ -300,15 +286,14 @@ exports[`reactivity in lifecycle > can use a state hook 2 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out } = helpers;
+  let { tset } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
-    const c1 = out(() => (ctx1['this'].state.a));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx1['this'].state.a)));
     return b1;
   }
 }"
@@ -318,14 +303,12 @@ exports[`reactivity in lifecycle > can use a state hook on Map 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].counter.get('value')));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].counter.get('value'))));
     return b1;
   }
 }"
@@ -335,15 +318,14 @@ exports[`reactivity in lifecycle > change state while mounting component 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out } = helpers;
+  let { tset } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
-    const c1 = out(() => (ctx1['this'].state.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx1['this'].state.val)));
     return b1;
   }
 }"
@@ -409,17 +391,14 @@ exports[`reactivity in lifecycle > state changes in willUnmount do not trigger r
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out } = helpers;
+  let { tset } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-text-1/></span>\`);
   
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
-    const c1 = out(() => (ctx1['this'].props.val));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx1['this'].state.n));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(0, (ctx1['this'].props.val)), () => b1.set(1, (ctx1['this'].state.n)));
     return b1;
   }
 }"

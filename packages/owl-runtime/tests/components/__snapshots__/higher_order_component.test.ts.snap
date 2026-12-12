@@ -17,14 +17,12 @@ exports[`basics > basic use 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span>child<block-child-0/></span>\`);
+  let block1 = createBlock(\`<span>child<block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.p));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.p)));
     return b1;
   }
 }"
@@ -131,16 +129,15 @@ exports[`basics > sub widget is interactive 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { callHandler, out } = helpers;
+  let { callHandler } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   
-  let block1 = createBlock(\`<span><button block-handler-0="click">click</button>child<block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><button block-handler-0="click">click</button>child<block-text-1/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(1, (ctx['this'].state.val)));
     return b1;
   }
 }"

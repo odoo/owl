@@ -4,18 +4,17 @@ exports[`t-key > can use t-key directive on a node 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { keyed, out } = helpers;
+  let { keyed } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['beer'].id), () => {
+    const c1 = keyed(() => (ctx['beer'].id), () => {
     const b1 = block1();
-    const c1 = out(() => (ctx['beer'].name));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['beer'].name)));
     return b1;
   });
-    return c2;
+    return c1;
   }
 }"
 `;
@@ -24,18 +23,17 @@ exports[`t-key > can use t-key directive on a node 2 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { keyed, out } = helpers;
+  let { keyed } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['beer'].id), () => {
+    const c1 = keyed(() => (ctx['beer'].id), () => {
     const b1 = block1();
-    const c1 = out(() => (ctx['beer'].name));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['beer'].name)));
     return b1;
   });
-    return c2;
+    return c1;
   }
 }"
 `;
@@ -44,18 +42,17 @@ exports[`t-key > can use t-key directive on a node as a function 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { keyed, out } = helpers;
+  let { keyed } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['getKey'](ctx['beer'])), () => {
+    const c1 = keyed(() => (ctx['getKey'](ctx['beer'])), () => {
     const b1 = block1();
-    const c1 = out(() => (ctx['beer'].name));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['beer'].name)));
     return b1;
   });
-    return c2;
+    return c1;
   }
 }"
 `;
@@ -64,20 +61,19 @@ exports[`t-key > t-key directive in a list 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, list } = helpers;
+  let { list } = helpers;
   
   let block1 = createBlock(\`<ul><block-child-0/></ul>\`);
-  let block2 = createBlock(\`<li><block-child-0/></li>\`);
+  let block2 = createBlock(\`<li><block-text-0/></li>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c2 = list(() => (ctx['beers']), ctx, \`beer\`, (ctx1) => (ctx1['beer'].id), 15, (ctx1) => {
+    const c1 = list(() => (ctx['beers']), ctx, \`beer\`, (ctx1) => (ctx1['beer'].id), 15, (ctx1) => {
     const b2 = block2();
-    const c1 = out(() => (ctx1['beer'].name));
-    b2.insert(0, c1);
+    b2.bindText(() => b2.set(0, (ctx1['beer'].name)));
     return b2;
   }, false);
-    b1.insert(0, c2);
+    b1.insert(0, c1);
     return b1;
   }
 }"
@@ -132,18 +128,17 @@ exports[`t-key > t-key: interaction with t-out 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { keyed, out } = helpers;
+  let { keyed } = helpers;
   
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
+  let block1 = createBlock(\`<p><block-text-0/></p>\`);
   
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['key']), () => {
+    const c1 = keyed(() => (ctx['key']), () => {
     const b1 = block1();
-    const c1 = out(() => (ctx['text']));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['text'])));
     return b1;
   });
-    return c2;
+    return c1;
   }
 }"
 `;

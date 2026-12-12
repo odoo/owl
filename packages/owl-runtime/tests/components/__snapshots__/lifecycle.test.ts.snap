@@ -138,14 +138,12 @@ exports[`lifecycle hooks > components are unmounted and destroyed if no longer i
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.n));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.n)));
     return b1;
   }
 }"
@@ -429,14 +427,12 @@ exports[`lifecycle hooks > lifecycle semantics, part 4 4`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].data()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].data())));
     return b1;
   }
 }"
@@ -592,14 +588,12 @@ exports[`lifecycle hooks > patched hook is called after updating State 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.a));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.a)));
     return b1;
   }
 }"
@@ -609,14 +603,12 @@ exports[`lifecycle hooks > render in mounted 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].patched));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].patched)));
     return b1;
   }
 }"
@@ -626,14 +618,12 @@ exports[`lifecycle hooks > render in patched 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].patched));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].patched)));
     return b1;
   }
 }"
@@ -643,14 +633,12 @@ exports[`lifecycle hooks > render in willPatch 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].patched));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].patched)));
     return b1;
   }
 }"

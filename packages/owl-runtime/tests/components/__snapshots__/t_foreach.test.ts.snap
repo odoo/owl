@@ -27,14 +27,12 @@ exports[`list of components > components in a node in a t-foreach  2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.item));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.item)));
     return b1;
   }
 }"
@@ -180,14 +178,12 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.blip));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.blip)));
     return b1;
   }
 }"
@@ -226,14 +222,12 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.row+'_'+ctx['this'].props.col));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.row+'_'+ctx['this'].props.col)));
     return b1;
   }
 }"
@@ -259,14 +253,12 @@ exports[`list of components > simple list 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
     return b1;
   }
 }"
@@ -296,14 +288,12 @@ exports[`list of components > sub components rendered in a loop 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
+  let block1 = createBlock(\`<p><block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.n));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.n)));
     return b1;
   }
 }"
@@ -333,14 +323,12 @@ exports[`list of components > sub components with some state rendered in a loop 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
+  let block1 = createBlock(\`<p><block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.n));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.n)));
     return b1;
   }
 }"
@@ -370,14 +358,12 @@ exports[`list of components > switch component position 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.key));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.key)));
     return b1;
   }
 }"
@@ -407,16 +393,12 @@ exports[`list of components > t-foreach with t-component, and update 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-text-1/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].props.val));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.val)), () => b1.set(1, (ctx['this'].props.val)));
     return b1;
   }
 }"

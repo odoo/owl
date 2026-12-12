@@ -30,14 +30,12 @@ exports[`basics > a sync re-render error deep in the tree is only wrapped once 3
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.flag&&ctx['this'].state.this.will.crash));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.flag&&ctx['this'].state.this.will.crash)));
     return b1;
   }
 }"
@@ -64,14 +62,12 @@ exports[`basics > async computed errors keep their identity and restore tracking
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].data()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].data())));
     return b1;
   }
 }"
@@ -98,14 +94,12 @@ exports[`basics > async computed errors keep their identity and restore tracking
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].data()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].data())));
     return b1;
   }
 }"
@@ -128,14 +122,12 @@ exports[`basics > currentComputation does not leak when an uncaught render error
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.flag&&ctx['this'].state.this.will.crash));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.flag&&ctx['this'].state.this.will.crash)));
     return b1;
   }
 }"
@@ -231,14 +223,12 @@ exports[`basics > no component catching error lead to full app destruction 2`] =
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div>hey<block-child-0/></div>\`);
+  let block1 = createBlock(\`<div>hey<block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.flag&&ctx['this'].state.this.will.crash));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.flag&&ctx['this'].state.this.will.crash)));
     return b1;
   }
 }"
@@ -284,14 +274,12 @@ exports[`basics > render from above on error -- handler is not a Root or MountFi
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['a'].b.c));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['a'].b.c)));
     return b1;
   }
 }"
@@ -324,14 +312,12 @@ exports[`basics > simple catchError 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['a'].b.c));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['a'].b.c)));
     return b1;
   }
 }"
@@ -518,14 +504,12 @@ exports[`can catch errors > can catch an error from an async computed 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].data()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].data())));
     return b1;
   }
 }"
@@ -579,14 +563,12 @@ exports[`can catch errors > can catch an error in a component render function 3`
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div>hey<block-child-0/></div>\`);
+  let block1 = createBlock(\`<div>hey<block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.flag&&ctx['this'].state.this.will.crash));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.flag&&ctx['this'].state.this.will.crash)));
     return b1;
   }
 }"
@@ -818,14 +800,12 @@ exports[`can catch errors > can catch an error in the initial call of a componen
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div>hey<block-child-0/></div>\`);
+  let block1 = createBlock(\`<div>hey<block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.this.will.crash));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.this.will.crash)));
     return b1;
   }
 }"
@@ -882,14 +862,12 @@ exports[`can catch errors > can catch an error in the initial call of a componen
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div>hey<block-child-0/></div>\`);
+  let block1 = createBlock(\`<div>hey<block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.this.will.crash));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.this.will.crash)));
     return b1;
   }
 }"
@@ -1061,20 +1039,19 @@ exports[`can catch errors > can catch an error in the willPatch call 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, component, makeSlots } = helpers;
+  let { component, makeSlots } = helpers;
   
-  let block1 = createBlock(\`<div><span><block-child-0/></span><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><span><block-text-0/></span><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.message));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.message)));
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const c2 = component(this, ctx1, node, \`ErrorComponent\`, () => ({message: ctx1['this'].state.message}));
-    return c2;
+    const c1 = component(this, ctx1, node, \`ErrorComponent\`, () => ({message: ctx1['this'].state.message}));
+    return c1;
   }, __ctx: ctx}});
-    const c3 = component(this, ctx, node, \`ErrorBoundary\`, () => ({slots: slots1}));
-    b1.insert(1, c3);
+    const c2 = component(this, ctx, node, \`ErrorBoundary\`, () => ({slots: slots1}));
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -1107,14 +1084,12 @@ exports[`can catch errors > can catch an error in the willPatch call 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.message));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.message)));
     return b1;
   }
 }"
@@ -1238,14 +1213,12 @@ exports[`can catch errors > catchError in catchError 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['a'].b.c));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['a'].b.c)));
     return b1;
   }
 }"
@@ -1639,14 +1612,12 @@ exports[`errors and promises > a rendering error in a sub component will reject 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].will.crash));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].will.crash)));
     return b1;
   }
 }"
@@ -1656,14 +1627,12 @@ exports[`errors and promises > a rendering error will reject the mount promise 1
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].will.crash));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].will.crash)));
     return b1;
   }
 }"
@@ -1673,16 +1642,15 @@ exports[`errors and promises > a rendering error will reject the render promise 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component, out } = helpers;
+  let { component } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><block-child-0/><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     b1.insert(0, c1);
-    const c2 = out(() => (ctx['x'].y));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(0, (ctx['x'].y)));
     return b1;
   }
 }"
@@ -1754,14 +1722,12 @@ exports[`errors and promises > an error in patched call will reject the render p
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].val)));
     return b1;
   }
 }"
@@ -1771,14 +1737,12 @@ exports[`errors and promises > an error in willPatch call will reject the render
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].val)));
     return b1;
   }
 }"
@@ -1815,14 +1779,12 @@ exports[`errors and promises > errors in rerender 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.a.b));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.a.b)));
     return b1;
   }
 }"
@@ -1849,14 +1811,12 @@ exports[`errors while deriving data from new props > async error reaches the clo
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].value())));
     return b1;
   }
 }"
@@ -1883,14 +1843,12 @@ exports[`errors while deriving data from new props > local error reaches the clo
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].value())));
     return b1;
   }
 }"
@@ -1917,14 +1875,12 @@ exports[`errors while deriving data from new props > sync error reaches the clos
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].value()));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].value())));
     return b1;
   }
 }"

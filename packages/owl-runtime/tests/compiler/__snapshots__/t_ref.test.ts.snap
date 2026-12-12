@@ -75,24 +75,23 @@ exports[`t-ref > refs in a loop 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { keyed, createRef, out, list } = helpers;
+  let { keyed, createRef, list } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div block-ref="0"><block-child-0/></div>\`);
+  let block2 = createBlock(\`<div block-ref="0"><block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c3 = list(() => (ctx['items']), ctx, \`item\`, (ctx1) => (ctx1['item'].id), 15, (ctx1) => {
-    const c2 = keyed(() => (ctx1['item'].id), () => {
+    const c2 = list(() => (ctx['items']), ctx, \`item\`, (ctx1) => (ctx1['item'].id), 15, (ctx1) => {
+    const c1 = keyed(() => (ctx1['item'].id), () => {
       const b2 = block2();
       b2.ref(0, createRef(ctx1['item'].ref, node));
-      const c1 = out(() => (ctx1['item'].id));
-      b2.insert(0, c1);
+      b2.bindText(() => b2.set(1, (ctx1['item'].id)));
       return b2;
     });
-    return c2;
+    return c1;
   }, false);
-    b1.insert(0, c3);
+    b1.insert(0, c2);
     return b1;
   }
 }"

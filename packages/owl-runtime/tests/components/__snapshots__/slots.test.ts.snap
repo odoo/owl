@@ -171,20 +171,18 @@ exports[`slots > can define and call slots with params 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callSlot } = helpers;
+  let { callSlot } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/><div><block-child-1/></div><block-child-2/><div><block-child-3/></div></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/><div><block-child-0/></div><block-text-1/><div><block-child-1/></div></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.slots['header'].param));
+    b1.bindText(() => b1.set(0, (ctx['this'].props.slots['header'].param)));
+    const c1 = callSlot(ctx, node, 'header', null, null, null);
     b1.insert(0, c1);
-    const c2 = callSlot(ctx, node, 'header', null, null, null);
+    b1.bindText(() => b1.set(1, (ctx['this'].props.slots['footer'].param)));
+    const c2 = callSlot(ctx, node, 'footer', null, null, null);
     b1.insert(1, c2);
-    const c3 = out(() => (ctx['this'].props.slots['footer'].param));
-    b1.insert(2, c3);
-    const c4 = callSlot(ctx, node, 'footer', null, null, null);
-    b1.insert(3, c4);
     return b1;
   }
 }"
@@ -1152,14 +1150,12 @@ exports[`slots > multiple slots containing components 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
     return b1;
   }
 }"
@@ -1205,31 +1201,29 @@ exports[`slots > named slot inside slot 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, makeSlots, component } = helpers;
+  let { makeSlots, component } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<p>A<block-child-0/></p>\`);
-  let block3 = createBlock(\`<p>B<block-child-0/></p>\`);
+  let block2 = createBlock(\`<p>A<block-text-0/></p>\`);
+  let block3 = createBlock(\`<p>B<block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     const slots2 = makeSlots({'brol': {__render: (ctx1, node) => {
     const b2 = block2();
-    const c1 = out(() => (ctx1['this'].value));
-    b2.insert(0, c1);
+    b2.bindText(() => b2.set(0, (ctx1['this'].value)));
     return b2;
   }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
     const slots1 = makeSlots({'brol': {__render: (ctx3, node) => {
       const b3 = block3();
-      const c2 = out(() => (ctx3['this'].value));
-      b3.insert(0, c2);
+      b3.bindText(() => b3.set(0, (ctx3['this'].value)));
       return b3;
     }, __ctx: ctx2}});
-    const c3 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
-    return c3;
+    const c1 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
+    return c1;
   }, __ctx: ctx}});
-    const c4 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
-    b1.insert(0, c4);
+    const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -1258,31 +1252,29 @@ exports[`slots > named slot inside slot, part 3 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, makeSlots, component } = helpers;
+  let { makeSlots, component } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<p>A<block-child-0/></p>\`);
-  let block3 = createBlock(\`<p>B<block-child-0/></p>\`);
+  let block2 = createBlock(\`<p>A<block-text-0/></p>\`);
+  let block3 = createBlock(\`<p>B<block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     const slots2 = makeSlots({'brol': {__render: (ctx1, node) => {
     const b2 = block2();
-    const c1 = out(() => (ctx1['this'].value));
-    b2.insert(0, c1);
+    b2.bindText(() => b2.set(0, (ctx1['this'].value)));
     return b2;
   }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
     const slots1 = makeSlots({'brol': {__render: (ctx3, node) => {
       const b3 = block3();
-      const c2 = out(() => (ctx3['this'].value));
-      b3.insert(0, c2);
+      b3.bindText(() => b3.set(0, (ctx3['this'].value)));
       return b3;
     }, __ctx: ctx2}});
-    const c3 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
-    return c3;
+    const c1 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
+    return c1;
   }, __ctx: ctx}});
-    const c4 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
-    b1.insert(0, c4);
+    const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -1348,31 +1340,29 @@ exports[`slots > named slots inside slot, again 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, makeSlots, component } = helpers;
+  let { makeSlots, component } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<p>A<block-child-0/></p>\`);
-  let block3 = createBlock(\`<p>B<block-child-0/></p>\`);
+  let block2 = createBlock(\`<p>A<block-text-0/></p>\`);
+  let block3 = createBlock(\`<p>B<block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     const slots2 = makeSlots({'brol1': {__render: (ctx1, node) => {
     const b2 = block2();
-    const c1 = out(() => (ctx1['this'].value));
-    b2.insert(0, c1);
+    b2.bindText(() => b2.set(0, (ctx1['this'].value)));
     return b2;
   }, __ctx: ctx}, 'default': {__render: (ctx2, node) => {
     const slots1 = makeSlots({'brol2': {__render: (ctx3, node) => {
       const b3 = block3();
-      const c2 = out(() => (ctx3['this'].value));
-      b3.insert(0, c2);
+      b3.bindText(() => b3.set(0, (ctx3['this'].value)));
       return b3;
     }, __ctx: ctx2}});
-    const c3 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
-    return c3;
+    const c1 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
+    return c1;
   }, __ctx: ctx}});
-    const c4 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
-    b1.insert(0, c4);
+    const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots2}));
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -1533,14 +1523,12 @@ exports[`slots > nested slots: evaluation context and parented relationship 4`] 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
     return b1;
   }
 }"
@@ -1954,22 +1942,21 @@ exports[`slots > slot are properly rendered if inner props are changed 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { callHandler, out, component, makeSlots } = helpers;
+  let { callHandler, component, makeSlots } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   
-  let block1 = createBlock(\`<div><button block-handler-0="click">Inc[<block-child-0/>]</button><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><button block-handler-0="click">Inc[<block-text-1/>]</button><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(1, (ctx['this'].state.val)));
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
-    const c2 = component(this, ctx1, node, \`SomeComponent\`, () => ({val: ctx1['this'].state.val}));
-    return c2;
+    const c1 = component(this, ctx1, node, \`SomeComponent\`, () => ({val: ctx1['this'].state.val}));
+    return c1;
   }, __ctx: ctx}});
-    const c3 = component(this, ctx, node, \`GenericComponent\`, () => ({slots: slots1}));
-    b1.insert(1, c3);
+    const c2 = component(this, ctx, node, \`GenericComponent\`, () => ({slots: slots1}));
+    b1.insert(0, c2);
     return b1;
   }
 }"
@@ -1996,14 +1983,12 @@ exports[`slots > slot are properly rendered if inner props are changed 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div> SC:<block-child-0/></div>\`);
+  let block1 = createBlock(\`<div> SC:<block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.val)));
     return b1;
   }
 }"
@@ -2045,14 +2030,12 @@ exports[`slots > slot content has different key from other content -- dynamic sl
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.parent));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.parent)));
     return b1;
   }
 }"
@@ -2094,14 +2077,12 @@ exports[`slots > slot content has different key from other content -- static slo
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.parent));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.parent)));
     return b1;
   }
 }"
@@ -2265,20 +2246,19 @@ exports[`slots > slot in t-foreach locations 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callSlot, list } = helpers;
+  let { callSlot, list } = helpers;
   
-  let block1 = createBlock(\`<p><block-child-0/><block-child-1/></p>\`);
+  let block1 = createBlock(\`<p><block-text-0/><block-child-0/></p>\`);
   
   return function template(ctx, node) {
-    const c3 = list(() => (ctx['this'].props.list), ctx, \`elem\`, (ctx1) => (ctx1['elem_index']), 0, (ctx1) => {
+    const c2 = list(() => (ctx['this'].props.list), ctx, \`elem\`, (ctx1) => (ctx1['elem_index']), 0, (ctx1) => {
     const b1 = block1();
-    const c1 = out(() => (ctx1['elem']));
+    b1.bindText(() => b1.set(0, (ctx1['elem'])));
+    const c1 = callSlot(ctx1, node, 'default', null, null, null);
     b1.insert(0, c1);
-    const c2 = callSlot(ctx1, node, 'default', null, null, null);
-    b1.insert(1, c2);
     return b1;
   }, false);
-    return c3;
+    return c2;
   }
 }"
 `;
@@ -2408,25 +2388,23 @@ exports[`slots > slot scope shadows an outer t-set and keeps explicit attributes
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out, makeSlots, component, multi } = helpers;
+  let { tset, makeSlots, component, multi } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  let block2 = createBlock(\`<b><block-child-0/></b>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
+  let block2 = createBlock(\`<b><block-text-0/></b>\`);
   
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`item\`, () => ('outside'));
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
     const b1 = block1();
-    const c1 = out(() => (ctx2['item'].label));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx2['item'].label)));
     return b1;
   }, __ctx: ctx1, __scope: "item"}});
-    const c2 = component(this, ctx1, node, \`Child\`, () => ({slots: slots1}));
+    const c1 = component(this, ctx1, node, \`Child\`, () => ({slots: slots1}));
     const b2 = block2();
-    const c3 = out(() => (ctx1['item']));
-    b2.insert(0, c3);
-    const c4 = multi([c2, b2]);
-    return c4;
+    b2.bindText(() => b2.set(0, (ctx1['item'])));
+    const c2 = multi([c1, b2]);
+    return c2;
   }
 }"
 `;
@@ -2448,21 +2426,18 @@ exports[`slots > slot t-props follows replacements and explicit attributes take 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, makeSlots, component } = helpers;
+  let { makeSlots, component } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-text-1/></span>\`);
   
   return function template(ctx, node) {
     const slots1 = makeSlots({'default': {__render: (ctx1, node) => {
     const b1 = block1();
-    const c1 = out(() => (ctx1['item'].label));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx1['item'].count));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(0, (ctx1['item'].label)), () => b1.set(1, (ctx1['item'].count)));
     return b1;
   }, __ctx: ctx, __scope: "item"}});
-    const c3 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
-    return c3;
+    const c1 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+    return c1;
   }
 }"
 `;
@@ -2484,24 +2459,22 @@ exports[`slots > slot with slot scope and t-props 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, multi, makeSlots, component } = helpers;
+  let { multi, makeSlots, component } = helpers;
   
-  let block1 = createBlock(\`<p><block-child-0/></p>\`);
-  let block2 = createBlock(\`<p><block-child-0/></p>\`);
+  let block1 = createBlock(\`<p><block-text-0/></p>\`);
+  let block2 = createBlock(\`<p><block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const slots1 = makeSlots({'slotName': {__render: (ctx1, node) => {
     const b1 = block1();
-    const c1 = out(() => (ctx1['info'].a));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx1['info'].a)));
     const b2 = block2();
-    const c2 = out(() => (ctx1['info'].b));
-    b2.insert(0, c2);
-    const c3 = multi([b1, b2]);
-    return c3;
+    b2.bindText(() => b2.set(0, (ctx1['info'].b)));
+    const c1 = multi([b1, b2]);
+    return c1;
   }, __ctx: ctx, __scope: "info"}});
-    const c4 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
-    return c4;
+    const c2 = component(this, ctx, node, \`Child\`, () => ({slots: slots1}));
+    return c2;
   }
 }"
 `;
@@ -2570,21 +2543,20 @@ exports[`slots > slots are properly bound to correct component 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out, callSlot } = helpers;
+  let { tset, callSlot } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].increment();
   
-  let block1 = createBlock(\`<button block-handler-0="click"><block-child-0/></button>\`);
+  let block1 = createBlock(\`<button block-handler-0="click"><block-text-1/></button>\`);
   
   return function template(ctx, node) {
-    const c2 = callSlot(ctx, node, 'default', null, null, () => {
+    const c1 = callSlot(ctx, node, 'default', null, null, () => {
     const ctx1 = tset(ctx, \`var\`, () => (1));
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx1]);
-    const c1 = out(() => (ctx1['this'].state.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(1, (ctx1['this'].state.value)));
     return b1;
   });
-    return c2;
+    return c1;
   }
 }"
 `;
@@ -2593,23 +2565,22 @@ exports[`slots > slots are rendered with proper context 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callHandler, makeSlots, component } = helpers;
+  let { callHandler, makeSlots, component } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].doSomething, ctx, ev);
   
-  let block1 = createBlock(\`<div><span class="counter"><block-child-0/></span><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><span class="counter"><block-text-0/></span><block-child-0/></div>\`);
   let block2 = createBlock(\`<button block-handler-0="click">do something</button>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.val));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].state.val)));
     const slots1 = makeSlots({'footer': {__render: (ctx1, node) => {
     const b2 = block2();
     b2.set(0, [hdlr_fn1, ctx1]);
     return b2;
   }, __ctx: ctx}});
-    const c2 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
-    b1.insert(1, c2);
+    const c1 = component(this, ctx, node, \`Dialog\`, () => ({slots: slots1}));
+    b1.insert(0, c1);
     return b1;
   }
 }"
@@ -2775,22 +2746,21 @@ exports[`slots > slots in slots, with vars 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out, makeSlots, component } = helpers;
+  let { tset, makeSlots, component } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<p>hey<block-child-0/></p>\`);
+  let block2 = createBlock(\`<p>hey<block-text-0/></p>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
     const ctx1 = tset(ctx, \`test\`, () => (ctx['this'].state.name));
     const slots1 = makeSlots({'default': {__render: (ctx2, node) => {
     const b2 = block2();
-    const c1 = out(() => (ctx2['test']));
-    b2.insert(0, c1);
+    b2.bindText(() => b2.set(0, (ctx2['test'])));
     return b2;
   }, __ctx: ctx1}});
-    const c2 = component(this, ctx1, node, \`A\`, () => ({slots: slots1}));
-    b1.insert(0, c2);
+    const c1 = component(this, ctx1, node, \`A\`, () => ({slots: slots1}));
+    b1.insert(0, c1);
     return b1;
   }
 }"
@@ -2862,16 +2832,15 @@ exports[`slots > slots in t-foreach and re-rendering 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callSlot } = helpers;
+  let { callSlot } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-child-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.val));
+    b1.bindText(() => b1.set(0, (ctx['this'].state.val)));
+    const c1 = callSlot(ctx, node, 'default', null, null, null);
     b1.insert(0, c1);
-    const c2 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(1, c2);
     return b1;
   }
 }"
@@ -2881,35 +2850,33 @@ exports[`slots > slots in t-foreach in t-foreach 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, makeSlots, component, list, multi } = helpers;
+  let { makeSlots, component, list, multi } = helpers;
   
   let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div><block-child-0/></div>\`);
+  let block2 = createBlock(\`<div><block-text-0/></div>\`);
   let block3 = createBlock(\`<ul><block-child-0/></ul>\`);
-  let block4 = createBlock(\`<li><block-child-0/></li>\`);
+  let block4 = createBlock(\`<li><block-text-0/></li>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c6 = list(() => (ctx['this'].tree), ctx, \`node1\`, (ctx1) => (ctx1['node1'].key), 15, (ctx1) => {
+    const c4 = list(() => (ctx['this'].tree), ctx, \`node1\`, (ctx1) => (ctx1['node1'].key), 15, (ctx1) => {
     const b2 = block2();
-    const c1 = out(() => (ctx1['node1'].value));
-    b2.insert(0, c1);
+    b2.bindText(() => b2.set(0, (ctx1['node1'].value)));
     const b3 = block3();
-    const c4 = list(() => (ctx1['node1'].nodes), ctx1, \`node2\`, (ctx2) => (ctx2['node2'].key), 15, (ctx2) => {
+    const c2 = list(() => (ctx1['node1'].nodes), ctx1, \`node2\`, (ctx2) => (ctx2['node2'].key), 15, (ctx2) => {
       const slots1 = makeSlots({'default': {__render: (ctx3, node) => {
         const b4 = block4();
-        const c2 = out(() => (ctx3['node1'].value));
-        b4.insert(0, c2);
+        b4.bindText(() => b4.set(0, (ctx3['node1'].value)));
         return b4;
       }, __ctx: ctx2}});
-      const c3 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
-      return c3;
+      const c1 = component(this, ctx2, node, \`Child\`, () => ({slots: slots1}));
+      return c1;
     }, false);
-    b3.insert(0, c4);
-    const c5 = multi([b2, b3]);
-    return c5;
+    b3.insert(0, c2);
+    const c3 = multi([b2, b3]);
+    return c3;
   }, false);
-    b1.insert(0, c6);
+    b1.insert(0, c4);
     return b1;
   }
 }"
@@ -2961,16 +2928,15 @@ exports[`slots > slots in t-foreach with t-set and re-rendering 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out, callSlot } = helpers;
+  let { callSlot } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/><block-child-1/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/><block-child-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.val));
+    b1.bindText(() => b1.set(0, (ctx['this'].state.val)));
+    const c1 = callSlot(ctx, node, 'default', null, null, null);
     b1.insert(0, c1);
-    const c2 = callSlot(ctx, node, 'default', null, null, null);
-    b1.insert(1, c2);
     return b1;
   }
 }"
@@ -3386,14 +3352,12 @@ exports[`slots > template can just return a slot 3`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.value));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.value)));
     return b1;
   }
 }"

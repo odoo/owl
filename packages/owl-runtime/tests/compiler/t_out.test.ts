@@ -5,8 +5,10 @@ import {
   TestContext,
   makeTestFixture,
   getConsoleOutput,
+  nextTick,
 } from "../helpers";
-import { mount, patch } from "../../src/blockdom";
+import { signal } from "../../src";
+import { mount } from "../../src/blockdom";
 import { createBlock } from "../../src/blockdom/index";
 import { markup } from "../../src/utils";
 
@@ -159,48 +161,30 @@ describe("t-out", () => {
     );
   });
 
-  test("t-out switch escaped", () => {
-    const template = `<span t-out="var" />`;
-    const node = renderToBdom(template, { var: "<div>nope</div>" });
-    mount(node, fixture);
+  test("switch between escaped text and markup without replacing siblings", async () => {
+    const value = signal<string | String>("<b>plain</b>");
+    const template = `<span>before<t t-out="value()"/><i>after</i></span>`;
+    mount(renderToBdom(template, { value }), fixture);
+    const span = fixture.firstElementChild!;
+    const after = span.lastChild;
+    const text = span.childNodes[1];
+    expect(span.innerHTML).toBe("before&lt;b&gt;plain&lt;/b&gt;<i>after</i>");
 
-    expect(fixture.innerHTML).toBe("<span>&lt;div&gt;nope&lt;/div&gt;</span>");
-    patch(node, renderToBdom(template, { var: "<li>yep</li>" }));
+    value.set("<b>next</b>");
+    await nextTick();
+    expect(span.childNodes[1]).toBe(text);
+    expect(span.innerHTML).toBe("before&lt;b&gt;next&lt;/b&gt;<i>after</i>");
 
-    expect(fixture.innerHTML).toBe("<span>&lt;li&gt;yep&lt;/li&gt;</span>");
-  });
-
-  test("t-out switch markup", () => {
-    const template = `<span t-out="var" />`;
-    const node = renderToBdom(template, { var: markup("<div>nope</div>") });
-    mount(node, fixture);
-
-    expect(fixture.innerHTML).toBe("<span><div>nope</div></span>");
-    patch(node, renderToBdom(template, { var: markup("<li>yep</li>") }));
-
-    expect(fixture.innerHTML).toBe("<span><li>yep</li></span>");
-  });
-
-  test("t-out switch markup on escaped", () => {
-    const template = `<span t-out="var" />`;
-    const node = renderToBdom(template, { var: "<div>nope</div>" });
-    mount(node, fixture);
-
-    expect(fixture.innerHTML).toBe("<span>&lt;div&gt;nope&lt;/div&gt;</span>");
-    patch(node, renderToBdom(template, { var: markup("<li>yep</li>") }));
-
-    expect(fixture.innerHTML).toBe("<span><li>yep</li></span>");
-  });
-
-  test("t-out switch escaped on markup", () => {
-    const template = `<span t-out="var" />`;
-    const node = renderToBdom(template, { var: markup("<div>nope</div>") });
-    mount(node, fixture);
-
-    expect(fixture.innerHTML).toBe("<span><div>nope</div></span>");
-    patch(node, renderToBdom(template, { var: "<li>yep</li>" }));
-
-    expect(fixture.innerHTML).toBe("<span>&lt;li&gt;yep&lt;/li&gt;</span>");
+    value.set(markup("<b>one</b><em>two</em>"));
+    await nextTick();
+    expect(span.innerHTML).toBe("before<b>one</b><em>two</em><i>after</i>");
+    value.set(markup("<u>three</u>"));
+    await nextTick();
+    expect(span.innerHTML).toBe("before<u>three</u><i>after</i>");
+    value.set("<b>plain</b>");
+    await nextTick();
+    expect(span.innerHTML).toBe("before&lt;b&gt;plain&lt;/b&gt;<i>after</i>");
+    expect(span.lastChild).toBe(after);
   });
 
   test.skip("t-out block", () => {
@@ -214,24 +198,20 @@ describe("t-out", () => {
     expect(renderToString(template)).toBe("<div><span><ol>set</ol></span></div>");
   });
 
-  test("t-out switch markup on bdom", () => {
+  test("a single output can alternate between a template body and markup", async () => {
     const template = `<div>
-      <t t-set="bdom"><ol>set</ol></t>
-      <t t-if="hasBdom">
-        <span t-out="bdom" />
-      </t>
-      <t t-else="">
-        <span t-out="var" />
-      </t>
+      <t t-set="body"><ol>set</ol></t>
+      <span t-out="show() ? body : html"/>
     </div>`;
-
-    const node = renderToBdom(template, { hasBdom: true, var: markup("<li>yep</li>") });
-    mount(node, fixture);
-
+    const show = signal(true);
+    mount(renderToBdom(template, { show, html: markup("<li>yep</li>") }), fixture);
     expect(fixture.innerHTML).toBe("<div><span><ol>set</ol></span></div>");
-    patch(node, renderToBdom(template, { hasBdom: false, var: markup("<li>yep</li>") }));
-
+    show.set(false);
+    await nextTick();
     expect(fixture.innerHTML).toBe("<div><span><li>yep</li></span></div>");
+    show.set(true);
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<div><span><ol>set</ol></span></div>");
   });
 
   test("t-out 0", () => {

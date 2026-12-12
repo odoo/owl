@@ -21,14 +21,12 @@ exports[`t-props > basic use 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.a+ctx['this'].props.b));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.a+ctx['this'].props.b)));
     return b1;
   }
 }"
@@ -82,16 +80,12 @@ exports[`t-props > t-props and other props 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/><block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.a));
-    b1.insert(0, c1);
-    const c2 = out(() => (ctx['this'].props.b));
-    b1.insert(1, c2);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.a)), () => b1.set(1, (ctx['this'].props.b)));
     return b1;
   }
 }"
@@ -118,14 +112,12 @@ exports[`t-props > t-props only 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { out } = helpers;
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = out(() => (ctx['this'].props.a));
-    b1.insert(0, c1);
+    b1.bindText(() => b1.set(0, (ctx['this'].props.a)));
     return b1;
   }
 }"

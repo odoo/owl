@@ -34,18 +34,19 @@ A vdom build commits its renderings on animation frames: the benchmark makes it
 commit in a microtask instead, so that the comparison is about the work done,
 not the time spent waiting for a frame.
 
-## Component memory
+## Keyed list memory
 
-Use `--heap` with Owl 4 builds to measure the JavaScript heap used by a keyed
-list with one component and one prop per row.
+Use `--heap` with Owl 4 builds to measure two keyed lists. The first uses one
+component and one prop per row. The second uses plain DOM with two text
+bindings per row, one for the id and one for the label.
 
 ```sh
 node tools/benchmark/run.mjs --heap before=/tmp/before.js after=packages/owl/dist/owl.iife.js
 ```
 
 The runner enables precise heap reporting and explicit garbage collection
-in its temporary Chrome profile. After warming up with 100 components, it
-measures the change from an empty list to 5,000 components, then measures
+in its temporary Chrome profile. After warming up each list with 100 rows, it
+measures the change from an empty list to 5,000 rows, then measures
 again after clearing the list. Values include row data and reactive state.
 They exclude native DOM memory. Compare builds in the same browser and repeat
 in reverse order to check for noise.
@@ -69,3 +70,26 @@ Updating rows is faster without the vdom: only the render effects reading what
 changed run, instead of the whole component and a diff of its rows. Creating
 and disposing rows costs more: each row has an owner, signals for its loop
 variables, and render effects (one per block, and one per `t-out`).
+
+## Owl 4 text bindings and keyed rows
+
+On 2026-12-12, headless Chrome 158 on Linux compared the Owl 4 build at
+`ed52f278` with the changes to text bindings and keyed rows. The ranges
+cover two runs with the order of the builds reversed. Each timing is the
+median of 15 iterations per run. Machine load affects the timings.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| 5,000 plain rows, JS heap (KiB) | 7,445 | 4,413 |
+| 5,000 component rows, JS heap (KiB) | 10,222–10,226 | 8,728 |
+| Create 1,000 rows (ms) | 7.9–8.1 | 7.1–7.9 |
+| Replace all rows (ms) | 10.3–11.5 | 8.8–9.8 |
+| Update every tenth row (ms) | 0.3–0.4 | 0.3 |
+| Select a row (ms) | 0.9 | 0.7 |
+| Swap two rows (ms) | 1.9–2.0 | 1.2 |
+| Remove a row (ms) | 1.4–1.5 | 1.2–1.3 |
+| Clear the list (ms) | 1.8–2.2 | 1.6–1.8 |
+
+A plain row now shares one effect across its two text bindings. A row is
+its own owner, and all rows in a list share getter functions. Only the two
+displaced rows move during the swap.

@@ -286,8 +286,16 @@ The prototype drops the `Component` and `Plugin` base classes, `PluginManager`,
 
 Instantiate a template once per live occurrence. Clone static DOM blocks,
 install handlers once and update dynamic locations through tracked effects.
-A block can group several bindings. Regions decide which content exists.
-Keyed lists reconcile rows by key and update their inputs in place.
+A plain `t-out` inside a block writes to a cloned text node. Adjacent text
+bindings share a render effect, separate from attributes. A change to one
+can reevaluate its neighbors. Only changed values reach the DOM. Inside
+`Loading`, each read gets its own effect so pending requests start together.
+Markup and template bodies allocate a region on demand.
+
+A keyed row is its own branch. The list shares loop variable getters across
+rows and updates the reactive inputs of retained rows in place. If keys keep
+their order, the list reuses its array and key map. A swap leaves rows at
+unchanged indices in place.
 [Content](packages/owl-runtime/src/rendering/content.ts) describes a movable
 DOM range. Its owner determines what ends when the range is discarded.
 

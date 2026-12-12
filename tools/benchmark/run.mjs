@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Runs list.html in headless Chrome for each given owl build (an owl.iife.js
-// file). By default it reports median time in ms. --heap measures live components in KiB.
+// file). By default it reports median time in ms. --heap measures live keyed rows in KiB.
 //
 //   node tools/benchmark/run.mjs [--heap] [label=]path/to/owl.iife.js ...
 //

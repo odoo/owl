@@ -9,8 +9,7 @@ import {
   untrack,
 } from "@odoo/owl-core";
 import type { App } from "../app";
-import { Component } from "../component";
-import { ComponentNode, propsChanged } from "../component_node";
+import { ComponentNode, propsChanged, resolveInstance } from "../component_node";
 import {
   catcher,
   Content,
@@ -112,6 +111,12 @@ function callTemplate(name: string, owner: any, app: App, ctx: any, node: Compon
   return app.getTemplate(name).call(owner, ctx, node);
 }
 
+const viewArgs = Symbol("view arguments");
+
+export function defaultSlot(ctx: any, node: ComponentNode): Content {
+  return callSlot(ctx, node, "default", null, null, null);
+}
+
 function callSlot(
   ctx: any,
   node: ComponentNode,
@@ -120,8 +125,7 @@ function callSlot(
   dynScope: (() => any) | null,
   defaultContent: (() => Content) | null
 ): Content {
-  const slots = ctx.__owl__.props.slots || {};
-  const slot = slots[name];
+  const slot = (ctx[viewArgs] ?? ctx.__owl__.props).slots?.[name];
   if (slot && slot.__render) {
     const slotCtx = Object.create(slot.__ctx || {});
     if (slot.__scope) {
@@ -149,8 +153,8 @@ function resolveComponent(parent: any, name: string): any {
   const C = components[name];
   if (!C) {
     throw new OwlError(`Cannot find the definition of component "${name}"`);
-  } else if (!(C.prototype instanceof Component)) {
-    throw new OwlError(`"${name}" is not a Component. It must inherit from the Component class`);
+  } else if (typeof C !== "function" || !C.prototype) {
+    throw new OwlError(`"${name}" is not a class`);
   }
   return C;
 }
@@ -275,7 +279,26 @@ function component(
   name: string,
   propsFn: () => any
 ): Content {
-  return createComponent(resolveComponent(parent, name), node, propsFn);
+  const dot = name.indexOf(".");
+  if (dot === -1) return createComponent(resolveComponent(parent, name), node, propsFn);
+
+  // The provider supplies only `this`. The current owner keeps all DOM,
+  // subscriptions and child instances created by this occurrence of the view.
+  const C = resolveComponent(parent, name.slice(0, dot));
+  const instance = resolveInstance(C, node, true);
+  const template = instance.constructor[name.slice(dot + 1)];
+  if (typeof template !== "string") throw new OwlError(`Unknown view "${name}"`);
+  const args = computed(propsFn);
+  const locals = new Proxy(
+    { this: instance, __owl__: node },
+    {
+      get(target: any, key) {
+        if (key === "this" || key === "__owl__") return target[key];
+        return key === viewArgs ? args() : args()[key];
+      },
+    }
+  );
+  return node.app.getTemplate(template).call(instance, locals, node);
 }
 
 function dynamicComponent(

@@ -4,13 +4,14 @@ import {
   OwlError,
   PluginManager,
   Scope,
-  untrack,
   setComputation,
+  untrack,
   STATUS,
   useScope,
 } from "@odoo/owl-core";
 import type { App } from "./app";
-import { Component, ComponentConstructor } from "./component";
+import type { ComponentConstructor } from "./component";
+import { defaultSlot } from "./rendering/template_helpers";
 import {
   Content,
   create,
@@ -39,7 +40,7 @@ import { handleError } from "./rendering/error_handling";
 type LifecycleHook = Function;
 
 export class ComponentNode extends Scope implements Content {
-  component!: Component;
+  component!: object;
   componentName: string;
   props: Record<string, any>;
   defaultProps: Record<string, any> | null = null;
@@ -87,9 +88,9 @@ export class ComponentNode extends Scope implements Content {
     try {
       untrack(() =>
         this.run(() => {
-          this.component = new C(this);
-          this.template = app.getTemplate(C.template);
-          this.component.setup();
+          this.component = new C();
+          this.template = C.template === undefined ? defaultSlot : app.getTemplate(C.template);
+          (this.component as { setup?(): void }).setup?.();
         })
       );
     } catch (error) {
@@ -403,4 +404,24 @@ export function getComponentScope(): ComponentNode {
     throw new OwlError("Expected to be in a component scope");
   }
   return scope;
+}
+
+/** A view sees its insertion site. During construction only ancestors exist. */
+export function resolveInstance<C extends ComponentConstructor>(
+  C: C,
+  scope: Scope,
+  includeSelf: boolean
+): InstanceType<C> {
+  if (scope instanceof ComponentNode) {
+    for (let node = includeSelf ? scope : scope.parent; node; node = node.parent) {
+      if (node.component instanceof C) return node.component as InstanceType<C>;
+    }
+  }
+  const instance = scope.pluginManager.findInstance(C);
+  if (!instance) throw new OwlError(`No provider for ${C.name}`);
+  return instance;
+}
+
+export function use<C extends ComponentConstructor>(C: C): InstanceType<C> {
+  return resolveInstance(C, useScope(), false);
 }

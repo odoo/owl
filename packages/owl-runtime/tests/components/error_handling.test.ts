@@ -94,8 +94,8 @@ describe("basics", () => {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("display a nice error if a component is not a component", async () => {
-    function notAComponentConstructor() {}
+  test("display a nice error if a component cannot be constructed", async () => {
+    const notAComponentConstructor = () => {};
     class Parent extends Component {
       static template = xml`<SomeComponent />`;
       static components = { SomeComponent: notAComponentConstructor };
@@ -106,9 +106,7 @@ describe("basics", () => {
     } catch (e) {
       error = e;
     }
-    expect(error!.message).toBe(
-      '"SomeComponent" is not a Component. It must inherit from the Component class'
-    );
+    expect(error!.message).toBe('"SomeComponent" is not a class');
   });
 
   test("display a nice error if the components key is missing with subcomponents", async () => {

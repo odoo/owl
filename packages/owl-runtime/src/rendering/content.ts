@@ -6,7 +6,7 @@ import {
   getCurrentComputation,
   invalidateComputation,
   OwlError,
-  removeSources,
+  disposeComputation,
   setComputation,
   signal,
   Signal,
@@ -503,8 +503,8 @@ export class Owner {
     }
     for (const effect of this.effects) {
       // executed and disposed: a queued run is skipped
-      effect.flags = (effect.flags & ~ComputationFlags.STATE_MASK) | ComputationFlags.DISPOSED;
-      removeSources(effect);
+      disposeComputation(effect);
+      effect.flags = ComputationFlags.DISPOSED;
     }
     if (this.cleanups) {
       for (const cleanup of this.cleanups) {

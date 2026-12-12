@@ -1,6 +1,6 @@
 // Compile-time checks for hook signatures. This file is only typechecked
 // (npm run test:types); it is not executed.
-import { computed, signal, useOnChange } from "../src";
+import { computed, mount, signal, use, useOnChange, xml } from "../src";
 
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 declare function assertEq<A, B>(...args: Eq<A, B> extends true ? [] : [never]): void;
@@ -76,3 +76,16 @@ const asyncCount = computed(async () => count());
 assertEq<ReturnType<typeof asyncCount>, number>();
 const maybeAsyncCount = computed(() => (count() ? count() : Promise.resolve(0)));
 assertEq<ReturnType<typeof maybeAsyncCount>, number>();
+
+class Selection {
+  count = signal(0);
+}
+class Screen {
+  static components = { Selection };
+  static template = xml`<Selection/>`;
+  selection = use(Selection);
+}
+declare const target: HTMLElement;
+const screen = mount(Screen, target, { plugins: [Selection] });
+assertEq<typeof screen, Promise<Screen>>();
+assertEq<Screen["selection"], Selection>();

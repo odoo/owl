@@ -2,9 +2,10 @@
 
 Working draft based on the [render-once prototype](packages/owl-runtime/src/rendering/README.md)
 at `master-no-vdom` (`834de6d7`). The examples describe proposed Owl 4 behavior.
-Implementation is incremental. The [ownership tests](packages/owl-core/tests/ownership.test.ts)
-and [async tests](packages/owl-core/tests/async_computed.test.ts) exercise the
-first two steps. The prototype renderer still lacks loading boundaries.
+Implementation is incremental. The [ownership tests](packages/owl-core/tests/ownership.test.ts),
+[async tests](packages/owl-core/tests/async_computed.test.ts) and
+[view tests](packages/owl-runtime/tests/components/views.test.ts) exercise the
+first three steps. The prototype renderer still lacks loading boundaries.
 
 ## Design criterion
 
@@ -31,7 +32,7 @@ it. Prefer a small working implementation to speculative generality.
   as a first-class, patchable extension point for Odoo.
 - Unify components and plugins. An instance may have no view, a default template,
   or several named views. Every instance automatically provides itself to
-  descendants. Both `use(P)` and `<P.someView/>` resolve the nearest P.
+  descendants. Both `use(P)` and `<P.someView/>` resolve the nearest P, including subclasses.
 - `computed` automatically unwraps promises. Keep getters pure. Forbid creating
   effects or acquiring resources inside them, even inside `untrack`. Owl can
   supply cancellation for work that produces the value.
@@ -172,16 +173,25 @@ and the instance intact. Creating a second view never calls `setup()` again.
 
 Instance props are readonly reactive inputs, usable in computed values and
 effects. A named view receives local arguments and slots, much like `t-call`.
-In `<Notebook.tab index="2"/>`, `index` belongs to that tab. It cannot replace
-`this.props` on the shared notebook. A view needing its own imperative state
+In `<Notebook.tab index="2"/>`, read the bare name `index` inside the tab
+template. Two tabs can pass different values. Both see the same `this.props`
+on the shared notebook. A view needing its own imperative state
 or a single-element ref can instantiate a local component. A single ref on a
 shared instance cannot identify two simultaneous DOM elements.
 
 Keep class lookup in a template distinct from instance lookup. The template
 namespace identifies the class P. The enclosing scope supplies its instance.
-Test nested providers and caller-authored slots explicitly. App-level services
-also need a way to resolve dependencies in the same scope regardless of
-registration order.
+Look up the closest instance satisfying `instance instanceof P`. Inside a
+constructor or `setup()`, start at the parent. Inside a view, start at the
+insertion site. A caller-authored slot keeps the caller's template namespace
+and can see the providers around its insertion site. A subclass can override a
+static view.
+
+A plain class can also be registered at app level using the prototype's
+`plugins` option. Class identity distinguishes unrelated providers with the
+same name. A provider can depend on a later registration in its startup batch.
+The Owl 3 base classes and plugin hooks remain available during this transition.
+New classes need neither base class.
 
 ## Rendering
 

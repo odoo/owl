@@ -10,6 +10,7 @@ config.mainEventHandler = mainEventHandler;
 export { App, mount } from "./app";
 export { xml, TemplateSet, globalTemplates } from "./template_set";
 export type { TemplateSetConfig } from "./template_set";
+export { use } from "./component_node";
 export { Component } from "./component";
 export type { ComponentConstructor } from "./component";
 export { ErrorBoundary } from "./error_boundary";

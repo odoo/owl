@@ -6,9 +6,9 @@ import { STATUS } from "./status";
 import { untrack } from "./computations";
 
 export interface PluginConstructor {
-  new (...args: any[]): Plugin;
-  id: string;
-  sequence: number;
+  new (): object;
+  id?: string;
+  sequence?: number;
   /**
    * Optional factory producing a specialized view of the plugin for a
    * consumer scope. When defined, `usePlugin` returns
@@ -63,7 +63,9 @@ interface PluginManagerOptions {
 
 export class PluginManager extends Scope {
   config: Record<string, any>;
-  plugins: Record<string, Plugin>;
+  private plugins = new Map<string | PluginConstructor, object>();
+  private parent?: PluginManager | null;
+  private starting?: Set<PluginConstructor>;
 
   // Resolves once all batches of plugins have started and their willStart
   // callbacks have settled. The scope transitions to MOUNTED as the last step
@@ -72,93 +74,74 @@ export class PluginManager extends Scope {
   // from Scope.
   ready: Promise<void> = Promise.resolve();
   private hasPendingReady = false;
-  // Plugins given to `startPlugins` that are not started yet, by id (see
-  // getDependency).
-  private pendingPlugins = new Map<string, PluginConstructor>();
-  // The plugin being started, to name it in errors.
-  private startingPlugin: PluginConstructor | null = null;
 
   constructor(app: ScopeApp, options: PluginManagerOptions = {}) {
     super(app);
     this.config = options.config ?? {};
     this.pluginManager = this;
 
-    if (options.parent) {
-      // The parent deliberately keeps NO reference to this sub manager: an
-      // onDestroy callback on the parent is never removed, so a long-lived
-      // parent would retain every destroyed sub manager (and all its plugin
-      // instances). Whoever creates a sub manager is responsible for
-      // destroying it — providePlugins ties it to its host component's
-      // lifetime, and the app destroys its own manager.
-      this.plugins = Object.create(options.parent.plugins);
-    } else {
-      this.plugins = {};
-    }
+    this.parent = options.parent;
   }
 
   destroy() {
     this.finalize((e) => console.error(e));
   }
 
-  getPluginById<T extends Plugin>(id: string): T | null {
-    return (this.plugins[id] as T) || null;
+  getPluginById<T extends object>(id: string): T | null {
+    return (this.plugins.get(id) as T) ?? this.parent?.getPluginById<T>(id) ?? null;
   }
 
   getPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null {
-    return this.getPluginById<InstanceType<T>>(pluginConstructor.id);
+    if (pluginConstructor.id !== undefined)
+      return this.getPluginById<InstanceType<T>>(pluginConstructor.id);
+    return this.findInstance(pluginConstructor);
   }
 
-  /**
-   * Returns the plugin that a plugin of this manager depends on, which this
-   * manager or a parent must provide. A plugin that this manager is about to
-   * start is started now: otherwise, the lookup would find the one of a parent
-   * manager, and the result would depend on the order of the plugins given to
-   * `startPlugins`.
-   */
-  getDependency<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> {
-    const pending = this.pendingPlugins.get(pluginConstructor.id);
-    if (pending) {
-      return this.startPlugin(pending) as InstanceType<T>;
+  findInstance<C extends new () => object>(C: C): InstanceType<C> | null {
+    for (const instance of this.plugins.values()) {
+      if (instance instanceof C) return instance as InstanceType<C>;
     }
-    const plugin = this.getPlugin(pluginConstructor);
-    if (!plugin) {
-      const user = this.startingPlugin ? ` (used by plugin "${this.startingPlugin.id}")` : "";
-      throw new OwlError(`Unknown plugin "${pluginConstructor.id}"${user}`);
+    // A field initializer can depend on a later provider in the same scope.
+    if (this.starting) {
+      for (const candidate of this.starting) {
+        if (candidate === C || candidate.prototype instanceof C) {
+          return this.startPlugin(candidate) as InstanceType<C>;
+        }
+      }
     }
-    return plugin;
+    return this.parent?.findInstance(C) ?? null;
   }
 
   startPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null {
-    if (!pluginConstructor.id) {
+    // A plain class is its own key, even after minification. Owl 3 plugins
+    // can still deliberately share a string id across scopes.
+    const id = pluginConstructor.id ?? pluginConstructor;
+    if (!id) {
       throw new OwlError(`Plugin "${pluginConstructor.name}" has no id`);
     }
 
-    if (this.plugins.hasOwnProperty(pluginConstructor.id)) {
-      const existingPluginType = this.getPluginById(pluginConstructor.id)!.constructor;
+    const existing = this.plugins.get(id);
+    if (existing) {
+      const existingPluginType = existing.constructor;
       if (existingPluginType !== pluginConstructor) {
         throw new OwlError(
-          `Trying to start a plugin with the same id as an other plugin (id: '${pluginConstructor.id}', existing plugin: '${existingPluginType.name}', starting plugin: '${pluginConstructor.name}')`
+          `Trying to start a plugin with the same id as an other plugin (id: '${id}', existing plugin: '${existingPluginType.name}', starting plugin: '${pluginConstructor.name}')`
         );
       }
       return null;
     }
 
-    this.pendingPlugins.delete(pluginConstructor.id);
-    const previous = this.startingPlugin;
-    this.startingPlugin = pluginConstructor;
-    try {
-      const plugin = new pluginConstructor();
-      this.plugins[pluginConstructor.id] = plugin;
-      plugin.setup();
-      return plugin as InstanceType<T>;
-    } finally {
-      this.startingPlugin = previous;
-    }
+    this.starting?.delete(pluginConstructor);
+    const plugin = new pluginConstructor();
+    this.plugins.set(id, plugin);
+    (plugin as { setup?(): void }).setup?.();
+    return plugin as InstanceType<T>;
   }
 
   startPlugins(pluginConstructors: PluginConstructor[]): void {
     const fresh = pluginConstructors.filter((ctor) => {
-      if (!ctor.id || this.plugins.hasOwnProperty(ctor.id)) {
+      const id = ctor.id ?? ctor;
+      if (!id || this.plugins.has(id)) {
         // already started (or invalid): startPlugin throws on missing ids and
         // id conflicts, and is a no-op otherwise
         this.startPlugin(ctor);
@@ -169,18 +152,15 @@ export class PluginManager extends Scope {
     if (!fresh.length) {
       return;
     }
-    for (const ctor of fresh) {
-      this.pendingPlugins.set(ctor.id, ctor);
-    }
     // Sort ascending by sequence and group plugins of equal sequence into
     // batches. A batch's willStart callbacks all settle before the next batch
     // is even instantiated, so foundational (low sequence) plugins are fully
     // ready before later plugins run their setup.
-    fresh.sort((p1, p2) => p1.sequence - p2.sequence);
+    fresh.sort((p1, p2) => (p1.sequence ?? 50) - (p2.sequence ?? 50));
     const batches: PluginConstructor[][] = [];
     for (const ctor of fresh) {
       const batch = batches[batches.length - 1];
-      if (batch && batch[0].sequence === ctor.sequence) {
+      if (batch && (batch[0].sequence ?? 50) === (ctor.sequence ?? 50)) {
         batch.push(ctor);
       } else {
         batches.push([ctor]);
@@ -188,6 +168,8 @@ export class PluginManager extends Scope {
     }
 
     const startBatch = (batch: PluginConstructor[]): Promise<unknown> | null => {
+      const previous = this.starting;
+      this.starting = new Set(batch);
       try {
         this.run(() => {
           for (const ctor of batch) this.startPlugin(ctor);
@@ -195,6 +177,8 @@ export class PluginManager extends Scope {
       } catch (error) {
         this.destroy();
         throw error;
+      } finally {
+        this.starting = previous;
       }
       const pending = this.willStart.splice(0);
       return pending.length ? Promise.all(pending.map((fn) => fn())) : null;

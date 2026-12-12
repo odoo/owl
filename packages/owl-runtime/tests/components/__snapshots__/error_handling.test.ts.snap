@@ -100,7 +100,7 @@ exports[`basics > currentComputation does not leak when an uncaught render error
 }"
 `;
 
-exports[`basics > display a nice error if a component is not a component 1`] = `
+exports[`basics > display a nice error if a component cannot be constructed 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;

@@ -60,6 +60,19 @@ Build dependency injection, instance construction and rendering on top. A
 concept does not automatically need a public constructor, a new object per use,
 or a separate package.
 
+### One way to track a value
+
+Internally, an atom stores a value and its readers. A tracked read registers
+the computation. A write compares the values with `Object.is` by default,
+stores the new value and invalidates readers. The first tracked read allocates
+the observer set. A render effect that only consumes values never needs one.
+
+`signal()` exposes a callable reader and a setter. Props and loop variables
+already have getters, so they use the same operations directly. Props read
+from the current snapshot even during a synchronous update. Proxy keys and
+computed values share the tracking mechanism and decide when to notify
+readers themselves. These are implementation details of the four concepts.
+
 ### Two independent relationships
 
 A read answers **what should run again?** Creation answers **who should clean

@@ -6,11 +6,12 @@ import {
   ResolveReaderObjectType,
   type Atom,
   getCurrentComputation,
-  onReadAtom,
+  createAtom,
+  readAtom,
+  writeAtom,
   shallowEqual,
 } from "@odoo/owl-core";
 import { type ComponentNode, getComponentScope } from "./component_node";
-import { dependency, notify } from "./dependency";
 import { types } from "./types";
 
 export declare const isProps: unique symbol;
@@ -47,10 +48,12 @@ function propGetter(node: ComponentNode, key: string, fallback?: unknown) {
     const current = propValue(node.props, key, fallback);
     if (getCurrentComputation()) {
       if (!atom) {
-        atom = dependency(current);
-        (node.propsUpdated ??= []).push(() => notify(atom, propValue(node.props, key, fallback)));
+        atom = createAtom(current);
+        (node.propsUpdated ??= []).push(() =>
+          writeAtom(atom, propValue(node.props, key, fallback))
+        );
       }
-      onReadAtom(atom);
+      readAtom(atom);
     }
     return current;
   };
@@ -90,18 +93,18 @@ function openProps(node: ComponentNode) {
   (node.propsUpdated ??= []).push(() => {
     for (const key in reads) {
       // A computed key can change arbitrarily often. Drop abandoned keys.
-      if (!reads[key].observers.size) delete reads[key];
-      else notify(reads[key], propValue(node.props, key));
+      if (!reads[key].observers?.size) delete reads[key];
+      else writeAtom(reads[key], propValue(node.props, key));
     }
     if (keys) {
       const next = Object.keys(node.props);
-      if (!shallowEqual(keys.value, next)) notify(keys, next);
+      writeAtom(keys, next, shallowEqual);
     }
   });
 
   function trackKeys() {
     if (getCurrentComputation()) {
-      onReadAtom((keys ??= dependency(Object.keys(node.props))));
+      readAtom((keys ??= createAtom(Object.keys(node.props))));
     }
   }
   function has(_: object, key: PropertyKey) {
@@ -113,7 +116,7 @@ function openProps(node: ComponentNode) {
       if (typeof key !== "string") return;
       const current = propValue(node.props, key);
       if (getCurrentComputation()) {
-        onReadAtom((reads[key] ??= dependency(current)));
+        readAtom((reads[key] ??= createAtom(current)));
       }
       return current;
     },

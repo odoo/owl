@@ -34,11 +34,12 @@ A vdom build commits its renderings on animation frames: the benchmark makes it
 commit in a microtask instead, so that the comparison is about the work done,
 not the time spent waiting for a frame.
 
-## Keyed list memory
+## Heap measurements
 
 Use `--heap` with Owl 4 builds to measure two keyed lists. The first uses one
 component and one prop per row. The second uses plain DOM with two text
-bindings per row, one for the id and one for the label.
+bindings per row, one for the id and one for the label. The final measurement
+keeps an array of 10,000 numeric signals alive without subscribing to them.
 
 ```sh
 node tools/benchmark/run.mjs --heap before=/tmp/before.js after=packages/owl/dist/owl.iife.js
@@ -93,3 +94,20 @@ median of 15 iterations per run. Machine load affects the timings.
 A plain row now shares one effect across its two text bindings. A row is
 its own owner, and all rows in a list share getter functions. Only the two
 displaced rows move during the swap.
+
+## Shared reactive storage
+
+On 2026-12-12, headless Chrome 158 on Linux compared `519f8142` with the
+implementation that shares atom operations across signals, props and loop
+variables. Each build ran first once and second once.
+
+| JavaScript heap delta | Before (KiB) | After (KiB) |
+| --- | ---: | ---: |
+| 10,000 unobserved numeric signals | 2,395 | 1,218 |
+| 5,000 plain rows | 4,413–4,414 | 4,037 |
+| 5,000 component rows | 8,728 | 7,986 |
+
+Signals allocate their observer sets on the first tracked read. Render
+effects usually have no downstream readers, so they also save an empty set.
+The first build in each run generally finished the list operations faster.
+The timings did not establish a speed difference between builds.

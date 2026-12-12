@@ -1,4 +1,12 @@
-import { atomSymbol, shallowEqual, signal } from "../src";
+import {
+  atomSymbol,
+  immediateEffect,
+  proxy,
+  shallowEqual,
+  signal,
+  toRaw,
+  type Signal,
+} from "../src";
 import { expectSpy, spyEffect, waitScheduler } from "./helpers";
 
 test("signal can be created and read", () => {
@@ -67,6 +75,72 @@ describe("peek", () => {
     await waitScheduler();
     expectSpy(e.spy, 2, { result: 3 });
   });
+});
+
+test("untracked reads and writes allocate no observers, repeated reads subscribe once", () => {
+  const count = signal(0);
+  const atom = (count as any)[atomSymbol];
+  count.set(1);
+  expect(count()).toBe(1);
+  expect(atom.observers).toBeUndefined();
+
+  const values: number[] = [];
+  const stop = immediateEffect(() => values.push(count() + count()));
+  expect(atom.observers.size).toBe(1);
+  const set = count.set;
+  set(2);
+  stop();
+  set(3);
+  expect(values).toEqual([2, 4]);
+  expect(atom.observers.size).toBe(0);
+});
+
+test.each([true, false])(
+  "shallow signals and deep proxies share key notifications (deep first: %s)",
+  (deepFirst) => {
+    const raw = { nested: { n: 1 } };
+    const deep = deepFirst ? proxy(raw) : undefined;
+    const shallow = signal.Object(raw);
+    const state = deep ?? proxy(raw);
+    expect(shallow().nested).toBe(raw.nested);
+    expect(state.nested).not.toBe(raw.nested);
+    expect(toRaw(state.nested)).toBe(raw.nested);
+    expect(proxy(raw)).toBe(state);
+    expect(signal.Object(raw)()).toBe(shallow());
+
+    const shallowReads: number[] = [];
+    const deepReads: number[] = [];
+    const stopShallow = immediateEffect(() => shallowReads.push(shallow().nested.n));
+    const stopDeep = immediateEffect(() => deepReads.push(state.nested.n));
+    state.nested.n = 2;
+    shallow().nested = { n: 3 };
+    expect(shallowReads).toEqual([1, 3]);
+    expect(deepReads).toEqual([1, 2, 3]);
+    stopShallow();
+    stopDeep();
+  }
+);
+
+test("collection equality compares raw inputs before publishing the replacement", () => {
+  const first = [1];
+  const second = [2];
+  const seen: number[][] = [];
+  const list = signal.Array(first, {
+    equals(previous, next) {
+      seen.push(previous, next);
+      return previous === next;
+    },
+  });
+  const reads: number[] = [];
+  const stop = immediateEffect(() => reads.push(list()[0]));
+  const set = list.set;
+  set(second);
+  set(second);
+  expect(seen[0]).toBe(first);
+  expect(seen[1]).toBe(second);
+  expect(seen[2]).toBe(second);
+  expect(reads).toEqual([1, 2]);
+  stop();
 });
 
 describe("signal.ref", () => {
@@ -550,19 +624,14 @@ describe("signal.Set", () => {
 });
 
 describe("signal atom notifications", () => {
-  // Counts how many times onWriteAtom is called on the signal's atom by
-  // counting iterations of its observers set (onWriteAtom iterates it once
-  // per call).
-  function countAtomNotifications(sig: any): () => number {
-    const atom = sig[atomSymbol];
+  // Observe only replacement of the collection, never its individual keys.
+  function countAtomNotifications(sig: Signal<unknown>): () => number {
     let count = 0;
-    atom.observers = new (class extends Set<any> {
-      [Symbol.iterator]() {
-        count++;
-        return super[Symbol.iterator]();
-      }
-    })(atom.observers);
-    return () => count;
+    immediateEffect(() => {
+      sig();
+      count++;
+    });
+    return () => count - 1;
   }
 
   test("writing in a signal.Array does not notify its atom", () => {

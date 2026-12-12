@@ -1,16 +1,17 @@
 import { OwlError } from "./owl_error";
 import {
-  Atom,
+  createAtom,
   atomSymbol,
   ComputationFlags,
   Equals,
   invalidateComputation,
-  onReadAtom,
+  readAtom,
+  writeAtom,
   onWriteAtom,
   ReactiveValue,
   toEqualsFn,
 } from "./computations";
-import { proxifyTarget } from "./proxy";
+import { shallowProxy } from "./proxy";
 import type { Constructor } from "./types";
 
 export interface Signal<T> extends ReactiveValue<T> {
@@ -31,41 +32,28 @@ interface SignalOptions<TValue, TElem = TValue> {
   equals?: Equals<TValue>;
 }
 
-function buildSignal<T>(value: T, set: (atom: Atom) => T, equals?: Equals<T>): Signal<T> {
-  const atom: Atom & { type: "signal" } = {
-    type: "signal",
-    value,
-    observers: new Set(),
+// Collection equality compares the caller's inputs. Store the shallow proxy
+// before notifying so synchronous readers already see the new collection.
+function collectionSignal<T extends object>(raw: T, equals?: Equals<T>): Signal<T> {
+  const equal = toEqualsFn(equals);
+  const result = signal(shallowProxy(raw), { equals: false });
+  const set = result.set;
+  result.set = (next) => {
+    if (equal(raw, next)) return;
+    const wrapped = shallowProxy(next);
+    raw = next;
+    set(wrapped);
   };
-  const equalsFn = toEqualsFn(equals);
-
-  let readValue = set(atom);
-  const readSignal = () => {
-    onReadAtom(atom);
-    return readValue;
-  };
-  readSignal[atomSymbol] = atom;
-  readSignal.peek = () => readValue;
-
-  readSignal.set = function writeSignal(newValue: T) {
-    if (equalsFn(atom.value, newValue)) {
-      return;
-    }
-    atom.value = newValue;
-    readValue = set(atom);
-    onWriteAtom(atom);
-  };
-
-  return readSignal;
+  return result;
 }
 
 function triggerSignal(value: ReactiveValue<any, any>): void {
   const atom = typeof value === "function" ? (value as any)[atomSymbol] : undefined;
-  if (atom?.type === "signal") {
-    onWriteAtom(atom);
-  } else if (atom?.flags & ComputationFlags.DERIVED) {
+  if (atom?.flags & ComputationFlags.DERIVED) {
     // a computed: its getter may read something that is not reactive
     invalidateComputation(atom);
+  } else if (atom) {
+    onWriteAtom(atom);
   } else {
     throw new OwlError(`Value is not a signal or a computed (${value})`);
   }
@@ -79,14 +67,14 @@ function triggerSignal(value: ReactiveValue<any, any>): void {
 function signalRef(): Signal<HTMLElement | null>;
 function signalRef<T extends Constructor<HTMLElement>>(type: T): Signal<InstanceType<T> | null>;
 function signalRef(): Signal<any> {
-  return buildSignal<any>(null, (atom) => atom.value);
+  return signal(null);
 }
 
 function signalArray<T>(): Signal<T[]>;
 function signalArray<T>(initialValue: T[], options?: { equals?: Equals<T[]> }): Signal<T[]>;
 function signalArray<T>(initialValue: NoInfer<T>[], options: SignalOptions<T[], T>): Signal<T[]>;
 function signalArray<T>(initialValue: T[] = [], options: SignalOptions<T[], T> = {}): Signal<T[]> {
-  return buildSignal<T[]>(initialValue, (atom) => proxifyTarget(atom.value, atom), options.equals);
+  return collectionSignal(initialValue, options.equals);
 }
 
 function signalObject<T extends Record<PropertyKey, any>>(): Signal<T>;
@@ -102,7 +90,7 @@ function signalObject<T extends Record<PropertyKey, any>>(
   initialValue: T = {} as T,
   options: SignalOptions<T> = {}
 ): Signal<T> {
-  return buildSignal<T>(initialValue, (atom) => proxifyTarget(atom.value, atom), options.equals);
+  return collectionSignal(initialValue, options.equals);
 }
 
 interface MapSignalOptions<K, V> {
@@ -126,11 +114,7 @@ function signalMap<K, V>(
   initialValue: Map<K, V> = new Map(),
   options: MapSignalOptions<K, V> = {}
 ): Signal<Map<K, V>> {
-  return buildSignal<Map<K, V>>(
-    initialValue,
-    (atom) => proxifyTarget(atom.value, atom),
-    options.equals
-  );
+  return collectionSignal(initialValue, options.equals);
 }
 
 function signalSet<T>(): Signal<Set<T>>;
@@ -143,17 +127,19 @@ function signalSet<T>(
   initialValue: Set<T> = new Set(),
   options: SignalOptions<Set<T>, T> = {}
 ): Signal<Set<T>> {
-  return buildSignal<Set<T>>(
-    initialValue,
-    (atom) => proxifyTarget(atom.value, atom),
-    options.equals
-  );
+  return collectionSignal(initialValue, options.equals);
 }
 
 export function signal<T>(value: T, options?: { equals?: Equals<T> }): Signal<T>;
 export function signal<T>(value: NoInfer<T>, options: SignalOptions<T>): Signal<T>;
 export function signal<T>(value: T, options: SignalOptions<T> = {}): Signal<T> {
-  return buildSignal<T>(value, (atom) => atom.value, options.equals);
+  const atom = createAtom(value);
+  const equals = toEqualsFn(options.equals);
+  const read = () => readAtom(atom);
+  read[atomSymbol] = atom;
+  read.peek = () => atom.value;
+  read.set = (next: T) => writeAtom(atom, next, equals);
+  return read;
 }
 signal.trigger = triggerSignal;
 signal.ref = signalRef;

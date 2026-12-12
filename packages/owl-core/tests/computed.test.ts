@@ -234,7 +234,7 @@ describe("throwing compute", () => {
     const witness = signal(42);
     witness();
     const witnessAtom = (witness as any)[atomSymbol] as ComputationAtom;
-    expect(witnessAtom.observers.size).toBe(0);
+    expect(witnessAtom.observers).toBeUndefined();
     expect(brokenAtom.sources.size).toBe(0);
   });
 
@@ -297,7 +297,7 @@ describe("throwing compute", () => {
 });
 
 describe("unsubscription", () => {
-  test("computed shoud unsubscribes from dependencies when effect is unsubscribed", async () => {
+  test("a computed allocates observers on the first tracked read and releases its subscriber", async () => {
     function computedWithDerived<T>(fn: () => T): SpyComputed<T> & { atom: ComputationAtom } {
       const compute: any = spyComputed(fn);
       compute.atom = compute[atomSymbol];
@@ -308,11 +308,11 @@ describe("unsubscription", () => {
     const d = computedWithDerived(() => state.a + state.b);
     const e = spyEffect(() => d());
     d();
-    expect(d.atom.observers.size).toBe(0);
+    expect(d.atom.observers).toBeUndefined();
     const unsubscribe = e();
-    expect(d.atom.observers.size).toBe(1);
+    expect(d.atom.observers?.size).toBe(1);
     unsubscribe();
-    expect(d.atom.observers.size).toBe(0);
+    expect(d.atom.observers?.size).toBe(0);
   });
 });
 
@@ -404,12 +404,12 @@ describe("detach on write", () => {
     const storeAtom = atomOf(store);
     const d = spyComputed(() => store() * 2);
     expect(d()).toBe(2);
-    expect(storeAtom.observers.size).toBe(1);
+    expect(storeAtom.observers?.size).toBe(1);
 
     // nothing observes d: the next write to store severs the subscription
     store.set(2);
     await waitScheduler();
-    expect(storeAtom.observers.size).toBe(0);
+    expect(storeAtom.observers?.size).toBe(0);
     // still lazy: the write did not recompute it
     expectSpy(d.spy, 1);
   });
@@ -421,15 +421,15 @@ describe("detach on write", () => {
     d();
     store.set(2);
     await waitScheduler();
-    expect(storeAtom.observers.size).toBe(0);
+    expect(storeAtom.observers?.size).toBe(0);
 
     expect(d()).toBe(4);
     expectSpy(d.spy, 2);
-    expect(storeAtom.observers.size).toBe(1);
+    expect(storeAtom.observers?.size).toBe(1);
 
     store.set(3);
     await waitScheduler();
-    expect(storeAtom.observers.size).toBe(0);
+    expect(storeAtom.observers?.size).toBe(0);
     expect(d()).toBe(6);
   });
 
@@ -439,14 +439,14 @@ describe("detach on write", () => {
     const a = computed(() => store() + 1);
     const b = computed(() => a() * 10);
     expect(b()).toBe(20);
-    expect(storeAtom.observers.size).toBe(1);
-    expect(atomOf(a).observers.size).toBe(1);
+    expect(storeAtom.observers?.size).toBe(1);
+    expect(atomOf(a).observers?.size).toBe(1);
 
     store.set(2);
     await waitScheduler();
     // disposing b drops a's last observer, which recursively detaches a
-    expect(atomOf(a).observers.size).toBe(0);
-    expect(storeAtom.observers.size).toBe(0);
+    expect(atomOf(a).observers?.size).toBe(0);
+    expect(storeAtom.observers?.size).toBe(0);
   });
 
   test("computed observed by an effect stays subscribed", async () => {
@@ -459,7 +459,7 @@ describe("detach on write", () => {
     store.set(2);
     await waitScheduler();
     expectSpy(e.spy, 2);
-    expect(storeAtom.observers.size).toBe(1);
+    expect(storeAtom.observers?.size).toBe(1);
     stop();
   });
 
@@ -473,7 +473,7 @@ describe("detach on write", () => {
     const e = spyEffect(() => d());
     const stop = e();
     await waitScheduler();
-    expect(atomOf(store).observers.size).toBe(1);
+    expect(atomOf(store).observers?.size).toBe(1);
 
     store.set(3);
     await waitScheduler();
@@ -489,18 +489,18 @@ describe("detach on write", () => {
     const d = spyComputed(() => store() * 2);
     const e = spyEffect(() => (cond() ? d() : 0));
     const stop = e();
-    expect(storeAtom.observers.size).toBe(1);
+    expect(storeAtom.observers?.size).toBe(1);
 
     cond.set(false);
     await waitScheduler();
     // the effect dropped d, but d is still subscribed to store...
-    expect(atomOf(d).observers.size).toBe(0);
-    expect(storeAtom.observers.size).toBe(1);
+    expect(atomOf(d).observers?.size).toBe(0);
+    expect(storeAtom.observers?.size).toBe(1);
 
     // ...until the next write to store mops it up
     store.set(2);
     await waitScheduler();
-    expect(storeAtom.observers.size).toBe(0);
+    expect(storeAtom.observers?.size).toBe(0);
     stop();
   });
 });

@@ -564,12 +564,12 @@ test("destroying a plugin with computed cleans up signal observers", () => {
 
   // Evaluate the computed to establish subscriptions
   a.isSelected();
-  expect(selectedIdAtom.observers.size).toBe(1);
+  expect(selectedIdAtom.observers?.size).toBe(1);
 
   outer.destroy();
 
   // After destruction, the computed should be cleaned up from selectedId's observers
-  expect(selectedIdAtom.observers.size).toBe(0);
+  expect(selectedIdAtom.observers?.size).toBe(0);
 });
 
 test("independent plugin reads start together and only delay their consumers", async () => {

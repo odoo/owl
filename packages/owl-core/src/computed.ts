@@ -5,7 +5,7 @@ import {
   suspended,
   suspendReader,
   Equals,
-  onReadAtom,
+  readAtom,
   onWriteAtom,
   ReactiveValue,
   toEqualsFn,
@@ -99,10 +99,10 @@ export function computed<TRead, TWrite = TRead>(
 
   function readComputed() {
     if (computation.flags & ComputationFlags.STATE_MASK) updateComputation(computation);
-    onReadAtom(computation);
+    const value = readAtom(computation);
     if (state === "waiting") suspendReader(computation);
-    if (state === "failed") throw computation.value;
-    return computation.value;
+    if (state === "failed") throw value;
+    return value;
   }
   readComputed[atomSymbol] = computation;
   readComputed.peek = () => untrack(readComputed);

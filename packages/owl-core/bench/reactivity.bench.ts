@@ -13,13 +13,8 @@ async function flushMicrotasks() {
   await Promise.resolve();
 }
 
-describe("signal read inside an effect", () => {
+describe("untracked signal read", () => {
   const s = signal(0);
-  // Keep an active effect so reads from `s` propagate through the tracking
-  // path; without it `onReadAtom` short-circuits on the early return.
-  effect(() => {
-    s();
-  });
   bench("signal()", () => {
     s();
   });

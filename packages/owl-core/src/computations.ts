@@ -4,10 +4,7 @@ import { batched } from "./batched";
 
 export interface ReactiveValue<TRead, TWrite = TRead> {
   (): TRead;
-  /**
-   * Read the value without subscribing the current computation (an effect, a
-   * computed value or a render) to it, like `untrack(() => value())`.
-   */
+  /** Read the value without subscribing the current computation. */
   peek(): TRead;
   /**
    * Update the value of the reactive with a new value. If the new value is different
@@ -88,7 +85,8 @@ export enum ComputationFlags {
 }
 
 export interface Atom<T = any> {
-  observers: Set<ComputationAtom>;
+  // Most effects have no downstream readers. Allocate on the first tracked read.
+  observers?: Set<ComputationAtom>;
   value: T;
 }
 
@@ -132,7 +130,7 @@ export function createComputation(
     value: undefined,
     compute,
     sources: new Set(),
-    observers: new Set(),
+    observers: undefined,
   };
 }
 
@@ -153,22 +151,39 @@ export function suspendReader(source: ComputationAtom): never {
   throw suspended;
 }
 
-export function onReadAtom(atom: Atom) {
-  if (!currentComputation) {
-    return;
+// All mutable inputs share one storage and notification rule. Proxies and
+// computed values use the same edges but decide for themselves when to notify.
+export function createAtom<T>(value: T): Atom<T> {
+  return { value, observers: undefined };
+}
+
+export function readAtom<T>(atom: Atom<T>): T {
+  if (currentComputation) {
+    currentComputation.sources.add(atom);
+    (atom.observers ??= new Set()).add(currentComputation);
   }
-  currentComputation.sources.add(atom);
-  atom.observers.add(currentComputation);
+  return atom.value;
+}
+
+export function writeAtom<T>(atom: Atom<T>, next: T, equals: (a: T, b: T) => boolean = Object.is) {
+  if (equals(atom.value, next)) return;
+  atom.value = next;
+  onWriteAtom(atom);
 }
 
 export function onWriteAtom(atom: Atom) {
-  invalidateAtom(atom);
-  runWriteEffects();
+  if (atom.observers?.size) notify(atom.observers);
 }
 
-export function invalidateAtom(atom: Atom) {
+function enqueueEffect(effect: ComputationAtom) {
+  if (effect.flags & ComputationFlags.IMMEDIATE) immediateObservers.push(effect);
+  else if (effect.flags & ComputationFlags.RENDER) renderObservers.push(effect);
+  else observers.push(effect);
+}
+
+function notify(readers: Iterable<ComputationAtom>) {
   let aborts: AbortController[] | undefined;
-  for (const ctx of atom.observers) {
+  for (const ctx of readers) {
     const flags = ctx.flags;
     if (flags & ComputationFlags.RUNNING) {
       ctx.flags = flags | ComputationFlags.DIRTY;
@@ -176,28 +191,18 @@ export function invalidateAtom(atom: Atom) {
     }
     if (!(flags & ComputationFlags.STATE_MASK)) {
       // EXECUTED
-      if (flags & ComputationFlags.DERIVED) {
-        markDownstream(ctx);
-      } else if (flags & ComputationFlags.IMMEDIATE) {
-        immediateObservers.push(ctx);
-      } else if (flags & ComputationFlags.RENDER) {
-        renderObservers.push(ctx);
-      } else {
-        observers.push(ctx);
-      }
+      if (flags & ComputationFlags.DERIVED) markDownstream(ctx);
+      else enqueueEffect(ctx);
     }
     ctx.flags = (flags & ~ComputationFlags.STATE_MASK) | ComputationFlags.STALE;
     if (ctx.request) {
       if (ctx.request.controller) (aborts ??= []).push(ctx.request.controller);
       ctx.request = undefined;
     }
-    if (flags & ComputationFlags.DERIVED && ctx.observers.size === 0) {
+    if (flags & ComputationFlags.DERIVED && !ctx.observers?.size) {
       pendingDisposals.add(ctx);
     }
   }
-}
-
-export function runWriteEffects() {
   // An abort listener may synchronously read or write another signal.
   if (aborts) {
     for (const controller of aborts) controller.abort();
@@ -206,7 +211,7 @@ export function runWriteEffects() {
   let error: unknown;
   if (immediateObservers.length) {
     // Swap the queue out before running: an immediate effect may itself write
-    // an atom, and that nested write collects and flushes its own queue.
+    // an atom, and that nested onWriteAtom collects and flushes its own queue.
     const toRun = immediateObservers;
     immediateObservers = [];
     for (let i = 0; i < toRun.length; i++) {
@@ -232,7 +237,7 @@ export function runWriteEffects() {
  * differs (according to its `equals` option).
  */
 export function invalidateComputation(computation: ComputationAtom) {
-  onWriteAtom({ value: undefined, observers: new Set([computation]) });
+  notify([computation]);
 }
 
 /**
@@ -310,7 +315,7 @@ export function processEffects() {
     for (const computation of candidates) {
       // Re-check: the effects above (or any read since the write) may have
       // re-subscribed to the candidate. Disposal marks it stale for the next read.
-      if (computation.observers.size === 0) {
+      if (!computation.observers?.size) {
         disposeComputation(computation);
       }
     }
@@ -368,7 +373,7 @@ export function updateComputation(computation: ComputationAtom) {
   try {
     computation.value = computation.compute();
   } finally {
-    // mark executed even after a throw, as invalidateAtom only notifies an executed computation
+    // mark executed even after a throw, as onWriteAtom only notifies an executed computation
     computation.flags &= ~ComputationFlags.STATE_MASK;
     if (isRender) {
       const isDirty = computation.flags & ComputationFlags.DIRTY;
@@ -386,14 +391,17 @@ export function updateComputation(computation: ComputationAtom) {
   }
 }
 
-export function removeSources(computation: ComputationAtom) {
+export function removeSources(computation: ComputationAtom, disposing = false) {
   const sources = computation.sources;
   for (const source of sources) {
-    const observers = source.observers;
-    observers.delete(computation);
-    // A branch may stop reading a pending request without changing its inputs.
-    // Wait until the end of the flush in case the next run reads it again.
-    if (source.value === suspended && !observers.size) {
+    const readers = source.observers!;
+    readers.delete(computation);
+    if (readers.size) continue;
+    if (disposing) {
+      const derived = source as ComputationAtom;
+      if (derived.flags & ComputationFlags.DERIVED) disposeComputation(derived);
+    } else if (source.value === suspended) {
+      // A retry can read the same pending request. Check again after the flush.
       pendingDisposals.add(source as ComputationAtom);
       batchProcessEffects();
     }
@@ -402,20 +410,7 @@ export function removeSources(computation: ComputationAtom) {
 }
 
 export function disposeComputation(computation: ComputationAtom) {
-  const sources = computation.sources;
-  for (const source of sources) {
-    source.observers.delete(computation);
-    // Recursively dispose derived computations that lost all observers.
-    // Only ComputationAtoms produced by `computed` carry the DERIVED flag (a
-    // plain atom has no `flags` at all), so this check also acts as the "is
-    // this a ComputationAtom?" discriminator that the previous
-    // `"compute" in source` test served.
-    const derived = source as ComputationAtom;
-    if (derived.flags & ComputationFlags.DERIVED && derived.observers.size === 0) {
-      disposeComputation(derived);
-    }
-  }
-  sources.clear();
+  removeSources(computation, true);
   // Mark as stale so it recomputes correctly if ever re-used (shared computed case)
   computation.flags = (computation.flags & ~ComputationFlags.STATE_MASK) | ComputationFlags.STALE;
   if (computation.request) {
@@ -426,14 +421,15 @@ export function disposeComputation(computation: ComputationAtom) {
 }
 
 function markDownstream(computation: ComputationAtom) {
+  if (!computation.observers?.size) return;
   const stack: ComputationAtom[] = [computation];
   let current: ComputationAtom | undefined;
   while ((current = stack.pop())) {
-    for (const observer of current.observers) {
+    for (const observer of current.observers!) {
       const flags = observer.flags;
       // Collect dead branches before the staleness short-circuit below: an
       // already-stale unobserved derived still needs to be unsubscribed.
-      if (flags & ComputationFlags.DERIVED && observer.observers.size === 0) {
+      if (flags & ComputationFlags.DERIVED && !observer.observers?.size) {
         pendingDisposals.add(observer);
       }
       if (flags & ComputationFlags.RUNNING) {
@@ -446,13 +442,9 @@ function markDownstream(computation: ComputationAtom) {
       // the state bits are 0 (EXECUTED) here
       observer.flags = flags | ComputationFlags.PENDING;
       if (flags & ComputationFlags.DERIVED) {
-        stack.push(observer);
-      } else if (flags & ComputationFlags.IMMEDIATE) {
-        immediateObservers.push(observer);
-      } else if (flags & ComputationFlags.RENDER) {
-        renderObservers.push(observer);
+        if (observer.observers?.size) stack.push(observer);
       } else {
-        observers.push(observer);
+        enqueueEffect(observer);
       }
     }
   }
@@ -461,11 +453,9 @@ function markDownstream(computation: ComputationAtom) {
 export function untrack<T>(fn: (...args: any[]) => T): T {
   const previousComputation = currentComputation;
   currentComputation = undefined;
-  let result: T;
   try {
-    result = fn();
+    return fn();
   } finally {
     currentComputation = previousComputation;
   }
-  return result;
 }

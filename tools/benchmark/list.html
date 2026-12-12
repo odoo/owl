@@ -130,6 +130,21 @@
         return result;
       }
 
+      function heapSize() {
+        gc();
+        gc();
+        return performance.memory.usedJSHeapSize;
+      }
+
+      function measureSignals() {
+        const base = heapSize();
+        const signals = Array.from({ length: 10000 }, (_, i) => signal(i));
+        const loaded = heapSize();
+        // Keep the entire array live through collection without subscribing.
+        if (signals.some((read, i) => read() !== i)) throw new Error("Incorrect signal value");
+        return Math.round((loaded - base) / 1024);
+      }
+
       async function measureHeap() {
         const components = await measureList(xml`
           <ul>
@@ -146,6 +161,7 @@
           "after clearing components": components.cleared,
           "5000 plain rows": plain.live,
           "after clearing plain rows": plain.cleared,
+          "10000 unobserved signals": measureSignals(),
         };
       }
 
@@ -167,9 +183,7 @@
           await waitFor(() => target.firstElementChild.childElementCount === count);
           // Let queued effects drain and release transient references.
           await new Promise((resolve) => setTimeout(resolve, 30));
-          gc();
-          gc();
-          return performance.memory.usedJSHeapSize;
+          return heapSize();
         }
         await sample(100);
         const base = await sample(0);

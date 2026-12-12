@@ -84,7 +84,7 @@ export function disposeEffect(effect: ComputationAtom) {
 function releaseOne(cleanup: Cleanup) {
   if (typeof cleanup === "function") cleanup();
   else if (!(cleanup.flags & ComputationFlags.DERIVED)) disposeEffect(cleanup);
-  else if (!cleanup.observers.size) disposeComputation(cleanup);
+  else if (!cleanup.observers?.size) disposeComputation(cleanup);
 }
 
 function release(callbacks: Cleanup | Cleanup[]) {

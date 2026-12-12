@@ -12,13 +12,15 @@ import {
   OwlError,
   signal,
   type Atom,
+  createAtom,
+  readAtom,
+  writeAtom,
   STATUS,
   untrack,
   updateComputation,
 } from "@odoo/owl-core";
 import type { ComponentNode } from "../component_node";
 import { createEventHandler } from "../blockdom/events";
-import { dependency, notify, read } from "../dependency";
 import { toText } from "../blockdom/text";
 import { Markup } from "../utils";
 import { handleError } from "./error_handling";
@@ -643,17 +645,17 @@ class Row extends Branch {
 
   constructor(parent: RenderOwner, flags: number, item: any, value: any, index: number, n: number) {
     super(parent);
-    this.item = dependency(item);
-    if (!(flags & NO_VALUE)) this.value = dependency(value);
-    if (!(flags & NO_INDEX) || !(flags & NO_FIRST)) this.index = dependency(index);
-    if (!(flags & NO_LAST)) this.last = dependency(index === n - 1);
+    this.item = createAtom(item);
+    if (!(flags & NO_VALUE)) this.value = createAtom(value);
+    if (!(flags & NO_INDEX) || !(flags & NO_FIRST)) this.index = createAtom(index);
+    if (!(flags & NO_LAST)) this.last = createAtom(index === n - 1);
   }
 
   update(item: any, value: any, index: number, n: number) {
-    notify(this.item, item);
-    if (this.value) notify(this.value, value);
-    if (this.index) notify(this.index, index);
-    if (this.last) notify(this.last, index === n - 1);
+    writeAtom(this.item, item);
+    if (this.value) writeAtom(this.value, value);
+    if (this.index) writeAtom(this.index, index);
+    if (this.last) writeAtom(this.last, index === n - 1);
   }
 }
 
@@ -706,11 +708,11 @@ class List implements Content {
         },
       });
     };
-    local(elem, (row) => read(row.item));
-    if (!(noFlags & NO_VALUE)) local(valueName, (row) => read(row.value!));
-    if (!(noFlags & NO_INDEX)) local(indexName, (row) => read(row.index!));
-    if (!(noFlags & NO_FIRST)) local(firstName, (row) => read(row.index!) === 0);
-    if (!(noFlags & NO_LAST)) local(lastName, (row) => read(row.last!));
+    local(elem, (row) => readAtom(row.item));
+    if (!(noFlags & NO_VALUE)) local(valueName, (row) => readAtom(row.value!));
+    if (!(noFlags & NO_INDEX)) local(indexName, (row) => readAtom(row.index!));
+    if (!(noFlags & NO_FIRST)) local(firstName, (row) => readAtom(row.index!) === 0);
+    if (!(noFlags & NO_LAST)) local(lastName, (row) => readAtom(row.last!));
 
     // A key can shadow a getter of an outer row with the same loop name.
     const keyCtx = Object.create(ctx);

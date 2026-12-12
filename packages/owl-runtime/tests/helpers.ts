@@ -162,15 +162,15 @@ export function useLogLifecycle(key?: string) {
     name = `${name} (${key})`;
   }
   logStep(`${name}:setup`);
-  expect(name + ": " + scope.status).toBe(name + ": 0");
+  expect(scope.mounted).toBe(false);
 
   observeInsertion(() => {
-    expect(name + ": " + scope.status).toBe(name + ": 1");
+    expect(scope.mounted).toBe(true);
     logStep(`${name}:mounted`);
   });
 
   onCleanup(() => {
-    expect(scope.status).not.toBe(2);
+    expect(scope.isDestroyed()).toBe(false);
     logStep(`${name}:willDestroy`);
   });
 }

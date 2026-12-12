@@ -7,7 +7,6 @@ import {
   signal,
   onCleanup,
   proxy,
-  STATUS,
   useProps,
   useScope,
   xml,
@@ -39,7 +38,7 @@ describe("lifecycle hooks", () => {
       scope = useScope();
 
       setup() {
-        expect(this.scope.status).toBe(STATUS.NEW);
+        expect(this.scope.isDestroyed()).toBe(false);
       }
     }
 
@@ -48,12 +47,12 @@ describe("lifecycle hooks", () => {
     const component = await app.createRoot(Test).mount(fixture);
 
     expect(fixture.innerHTML).toBe("<span>test</span>");
-    expect(component.scope.status).toBe(STATUS.MOUNTED);
+    expect(component.scope.isDestroyed()).toBe(false);
 
     app.destroy();
 
     expect(fixture.innerHTML).toBe("");
-    expect(component.scope.status).toBe(STATUS.DESTROYED);
+    expect(component.scope.isDestroyed()).toBe(true);
   });
 
   test("mounted hook is called if mounted in DOM", async () => {

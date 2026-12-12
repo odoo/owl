@@ -56,7 +56,6 @@ export type {
 export { OwlError } from "@odoo/owl-core";
 export { provide, use, useConfig, type Provider, type Providers } from "@odoo/owl-core";
 export { getScope, Scope, useScope } from "@odoo/owl-core";
-export { STATUS } from "@odoo/owl-core";
 
 export const __info__: Record<string, string> = {
   version: App.version,

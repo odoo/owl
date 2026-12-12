@@ -1,4 +1,3 @@
-import { STATUS } from "@odoo/owl-core";
 import { mount } from "../../src/blockdom";
 import { TemplateSet } from "../../src/template_set";
 import { markup } from "../../src/utils";
@@ -12,7 +11,7 @@ snapshotEverything();
 describe("t-on", () => {
   function mountToFixture(template: string, ctx: any = {}, node?: any): HTMLDivElement {
     if (!node) {
-      node = { component: ctx, status: STATUS.MOUNTED };
+      node = { component: ctx, mounted: true };
       ctx.__owl__ = node;
       ctx.this = ctx;
     }
@@ -159,7 +158,7 @@ describe("t-on", () => {
       },
     };
     owner.this = owner;
-    const node = { component: owner, status: STATUS.MOUNTED };
+    const node = { component: owner, mounted: true };
     owner.__owl__ = node;
     const fixture = makeTestFixture();
     const render = context.getTemplate("main");
@@ -185,7 +184,7 @@ describe("t-on", () => {
       },
     };
     owner.this = owner;
-    const node = { component: owner, status: STATUS.MOUNTED };
+    const node = { component: owner, mounted: true };
     owner.__owl__ = node;
     const fixture = makeTestFixture();
     const render = context.getTemplate("main");
@@ -265,7 +264,7 @@ describe("t-on", () => {
       },
     };
     owner.this = owner;
-    const node = { component: owner, status: STATUS.MOUNTED };
+    const node = { component: owner, mounted: true };
     owner.__owl__ = node;
 
     const fixture = makeTestFixture();
@@ -294,7 +293,7 @@ describe("t-on", () => {
       value: 444,
     };
 
-    const node = { component: owner, status: STATUS.MOUNTED };
+    const node = { component: owner, mounted: true };
     owner.__owl__ = node;
 
     const fixture = makeTestFixture();

@@ -1,4 +1,4 @@
-import { Scope, STATUS } from "@odoo/owl-core";
+import { Scope } from "@odoo/owl-core";
 import { describe, expect, test } from "vitest";
 import {
   signal,
@@ -183,18 +183,18 @@ describe("basics", () => {
     await mount(Test, fixture, { props: p });
   });
 
-  test("some simple sanity checks (el/status)", async () => {
+  test("simple scope stays live during setup and after insertion", async () => {
     expect.assertions(3);
     class Test {
       static template = xml`<span>simple vnode</span>`;
       scope = useScope();
       setup() {
-        expect(this.scope.status).toBe(STATUS.NEW);
+        expect(this.scope.isDestroyed()).toBe(false);
       }
     }
 
     const test = await mount(Test, fixture);
-    expect(test.scope.status).toBe(STATUS.MOUNTED);
+    expect(test.scope.isDestroyed()).toBe(false);
   });
 
   test("throws if mounting on target=null", async () => {
@@ -771,7 +771,7 @@ describe("basics", () => {
     parent.state.flag = true;
     await nextTick();
     expect(children(parent)[0]).toBe(child);
-    expect(child.scope.status).toBe(STATUS.MOUNTED);
+    expect(child.scope.isDestroyed()).toBe(false);
     expect(fixture.innerHTML).toBe(
       `<div><h1>hey</h1><span><span>child</span></span><span>test</span></div>`
     );

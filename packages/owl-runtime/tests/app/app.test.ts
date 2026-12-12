@@ -1,5 +1,5 @@
 import { compile } from "@odoo/owl-compiler";
-import { App, computed, Loading, getAbortSignal, proxy, STATUS, useProps, xml } from "../../src";
+import { App, computed, Loading, getAbortSignal, proxy, useProps, xml } from "../../src";
 import { useApp } from "../../src/hooks";
 import {
   observeInsertion,
@@ -289,11 +289,11 @@ describe("app", () => {
     expect(steps).toEqual(["click"]);
   });
 
-  test("app creates and destroys a plugin manager", () => {
+  test("app owns its scope until destruction", () => {
     const app = new App();
-    expect(app.scope.status).toBe(STATUS.MOUNTED);
+    expect(app.scope.isDestroyed()).toBe(false);
     app.destroy();
-    expect(app.scope.status).toBe(STATUS.DESTROYED);
+    expect(app.scope.isDestroyed()).toBe(true);
   });
 });
 

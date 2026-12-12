@@ -1,9 +1,6 @@
 // Errors
 export { OwlError } from "./owl_error";
 
-// Status constants
-export { STATUS } from "./status";
-
 // Utilities
 export { batched } from "./batched";
 

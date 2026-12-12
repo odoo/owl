@@ -1,5 +1,5 @@
 import { filterOutModifiersFromData } from "./blockdom/config";
-import { invokeEvent, OwlError, setCurrentEvent, STATUS } from "@odoo/owl-core";
+import { invokeEvent, OwlError, setCurrentEvent } from "@odoo/owl-core";
 
 // A slot retains the caller's expressions but belongs to its insertion site.
 export const eventHost = Symbol("event host");
@@ -38,7 +38,7 @@ export const mainEventHandler = (data: any, ev: Event, currentTarget?: EventTarg
   if (Object.hasOwnProperty.call(data, 0)) {
     const [handler, ctx] = data;
     const node = ctx?.[eventHost] ?? ctx?.__owl__;
-    if (!node || node.status === STATUS.MOUNTED) {
+    if (!node || node.mounted) {
       invokeEvent(node, () => {
         if (typeof handler !== "function") {
           throw new OwlError(`Invalid handler (expected a function, received: '${handler}')`);

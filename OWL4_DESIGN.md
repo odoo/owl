@@ -611,9 +611,9 @@ Keep the following conveniences outside the list of reactive primitives.
   owned by the current scope or effect run. Cleanup removes exactly that
   registration, even when two owners supply the same value.
 - `static scoped` lets a shared ORM guard a request with the lifetime of
-  its consumer. The provider can outlive that consumer. `STATUS` still
-  distinguishes a prepared instance from a mounted one. Prefer
-  `scope.isDestroyed()` when only lifetime matters.
+  its consumer. The provider can outlive that consumer. Use
+  `scope.isDestroyed()` to check lifetime. Only the renderer tracks whether
+  a component has been mounted. App and provider scopes have no DOM state.
 - `proxy` serves existing mutable object graphs. Collection signals share
   its tracking code and wrap only the collection itself.
 

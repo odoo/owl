@@ -847,7 +847,7 @@ exports[`basics > simple component, proxy 1`] = `
 }"
 `;
 
-exports[`basics > some simple sanity checks (el/status) 1`] = `
+exports[`basics > simple scope stays live during setup and after insertion 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;

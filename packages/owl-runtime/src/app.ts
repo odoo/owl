@@ -2,7 +2,7 @@ import { version } from "./version";
 import { ComponentConstructor } from "./component";
 import { ComponentNode } from "./component_node";
 import { GetProps } from "./props";
-import { makeAbortError, provide, Providers, proxy, Scope, STATUS, toRaw } from "@odoo/owl-core";
+import { makeAbortError, provide, Providers, proxy, Scope, toRaw } from "@odoo/owl-core";
 import { mountTree } from "./rendering/content";
 import { nodeErrorHandlers } from "./rendering/error_handling";
 import { TemplateSet, TemplateSetConfig } from "./template_set";
@@ -86,7 +86,6 @@ export class App extends TemplateSet {
     this.scope = new Scope(this, undefined, config.config);
     try {
       if (config.providers) this.scope.run(provide, config.providers);
-      this.scope.status = STATUS.MOUNTED;
     } catch (error) {
       this.destroy();
       throw error;
@@ -156,7 +155,7 @@ export class App extends TemplateSet {
       App.validateTarget(target);
       const insert = () => {
         const n = node!;
-        if (destroyed || this.destroyed || n.status !== STATUS.NEW) {
+        if (destroyed || this.destroyed || n.mounted || n.isDestroyed()) {
           return;
         }
         App.validateTarget(target);

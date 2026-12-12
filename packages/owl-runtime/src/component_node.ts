@@ -20,6 +20,7 @@ export class ComponentNode extends Scope {
   root: ComponentNode;
   children?: Set<RenderOwner>;
   depth = 0;
+  mounted = false;
   boundary?: LoadingRegion;
   template!: Function;
   content: Content | null = null;

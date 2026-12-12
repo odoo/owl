@@ -15,7 +15,6 @@ import {
   createAtom,
   readAtom,
   writeAtom,
-  STATUS,
   untrack,
   updateComputation,
 } from "@odoo/owl-core";
@@ -165,18 +164,14 @@ function renderError(owner: RenderOwner, effect: ComputationAtom, error: unknown
 /** Activate children first, preserving registration order for multi-element refs. */
 export function mountTree(owner: RenderOwner, reveal = false) {
   const node = owner instanceof Branch ? null : owner;
-  if (
-    owner.boundary?.hidden ||
-    node?.status === STATUS.DESTROYED ||
-    (node?.status === STATUS.MOUNTED && !reveal)
-  ) {
+  if (owner.boundary?.hidden || node?.isDestroyed() || (node?.mounted && !reveal)) {
     return;
   }
   if (owner.children) {
     for (const child of owner.children) mountTree(child, reveal);
   }
   if (owner.node?.isDestroyed()) return;
-  if (node) node.status = STATUS.MOUNTED;
+  if (node) node.mounted = true;
   const pending = owner.pending;
   if (pending) {
     owner.pending = undefined;
@@ -219,14 +214,18 @@ export function disposeTree(owner: RenderOwner) {
       handleError({ node: owner.node, error });
     }
   } else {
-    owner.finalize((error) => handleError({ node: owner, error }));
+    try {
+      owner.finalize((error) => handleError({ node: owner, error }));
+    } finally {
+      owner.mounted = false;
+    }
   }
   if (errors) throw errors.length === 1 ? errors[0] : new AggregateError(errors);
 }
 
 /** Mount newly inserted content. A detached host mounts its own children later. */
 export function mountBranch(owner: Branch) {
-  if ((!owner.pending && !owner.children) || owner.node?.status !== STATUS.MOUNTED) return;
+  if ((!owner.pending && !owner.children) || !owner.node?.mounted) return;
   if (owner.boundary) owner.boundary.insert(owner);
   else mountTree(owner);
 }
@@ -503,7 +502,7 @@ export class LoadingRegion extends Region {
     const revealing = this.key === true && !loading;
     super.show(loading, content, owner);
     // Children created while detached get their first mount on reveal.
-    if (revealing && this.owner.node?.status === STATUS.MOUNTED) {
+    if (revealing && this.owner.node?.mounted) {
       mountTree(this.owner.node, true);
       const el = this.focused;
       this.focused = undefined;

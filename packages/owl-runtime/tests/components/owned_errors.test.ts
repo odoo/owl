@@ -19,6 +19,26 @@ beforeEach(() => {
   fixture = makeTestFixture();
 });
 
+test("template events run only while the host is mounted", async () => {
+  const click = vi.fn();
+  class Button {
+    static template = xml`<button t-on-click="this.click"/>`;
+    click = click;
+  }
+  const app = new App();
+  const root = app.createRoot(Button);
+  await root.prepare();
+  const button = root.node!.content!.firstNode() as HTMLButtonElement;
+  button.click();
+  expect(click).not.toHaveBeenCalled();
+  await root.mount(fixture);
+  button.click();
+  expect(click).toHaveBeenCalledTimes(1);
+  app.destroy();
+  button.click();
+  expect(click).toHaveBeenCalledTimes(1);
+});
+
 test.each([
   ['t-on-click="this.save"', false],
   ['t-on-click="this.save"', true],

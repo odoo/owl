@@ -1,6 +1,5 @@
 import { OwlError } from "./owl_error";
 import { addCleanup, currentOwner, getOwner, Owner, runCleanups, withOwner } from "./ownership";
-import { STATUS, StatusValue } from "./status";
 import { isPromise } from "./utils";
 import { untrack } from "./computations";
 
@@ -34,10 +33,11 @@ export class Scope {
   // A registered class starts undefined. Null marks a constructor on the stack.
   instance?: object | null;
   private providers?: Map<Provider, Scope>;
-  status: StatusValue = STATUS.NEW;
   private _controller: AbortController | null = null;
   cleanups?: Owner["cleanups"];
-  private finalizing = false;
+  // Closing blocks new work immediately. Destruction completes after cleanup.
+  private closing = false;
+  private destroyed = false;
 
   constructor(
     readonly app: ScopeApp,
@@ -79,7 +79,7 @@ export class Scope {
 
   /** Declare the whole group before running any field initializers. */
   provide(classes: readonly Provider[], config = this.config) {
-    if (this.finalizing) throw new OwlError("Cannot provide in a destroyed scope");
+    if (this.closing) throw new OwlError("Cannot provide in a destroyed scope");
     getOwner();
     const providers = (this.providers ??= new Map());
     for (const C of classes) {
@@ -98,7 +98,6 @@ export class Scope {
         this.providers?.delete(C);
         throw error;
       }
-      scope.status = STATUS.MOUNTED;
       // Register in actual construction order. Consumers release dependencies last.
       this.onDestroy(() => scope.destroy());
     }
@@ -107,7 +106,7 @@ export class Scope {
 
   /** Templates include their host. Constructors and setup look outwards. */
   resolve<C extends Provider>(C: C, includeSelf = false): InstanceType<C> {
-    if (this.finalizing) throw new OwlError("Cannot resolve in a destroyed scope");
+    if (this.closing) throw new OwlError("Cannot resolve in a destroyed scope");
     for (let scope: Scope | undefined = this; scope; scope = scope.outer) {
       if ((scope !== this || includeSelf) && scope.instance instanceof C) {
         return scope.instance as InstanceType<C>;
@@ -145,10 +144,10 @@ export class Scope {
    * lifetime: the returned promise rejects with an AbortError if the scope
    * dies during the await. AbortError is part of the normal async workflow,
    * unlike the up-front OwlError above. This does not allocate an
-   * AbortController — status checks are sufficient for guarding between awaits.
+   * AbortController — lifetime checks are sufficient for guarding between awaits.
    */
   run<Args extends any[], T>(fn: (...args: Args) => T, ...args: Args): T {
-    if (this.finalizing || this.status > STATUS.MOUNTED) {
+    if (this.closing) {
       throw new OwlError("Cannot run a callback in a destroyed scope");
     }
     getOwner(); // A computed getter cannot enter a resource-owning scope.
@@ -161,7 +160,7 @@ export class Scope {
 
   private async _guard<T>(p: PromiseLike<T>): Promise<T> {
     const result = await p;
-    if (this.status > STATUS.MOUNTED) {
+    if (this.isDestroyed()) {
       throw makeAbortError();
     }
     return result;
@@ -173,14 +172,11 @@ export class Scope {
    * on first access.
    */
   get abortSignal(): AbortSignal {
-    if (this.status > STATUS.MOUNTED) {
-      if (!this._controller) {
-        this._controller = new AbortController();
-        this._controller.abort();
-      }
-      return this._controller.signal;
+    if (!this._controller) {
+      this._controller = new AbortController();
+      if (this.closing) this._controller.abort();
     }
-    return (this._controller ??= new AbortController()).signal;
+    return this._controller.signal;
   }
 
   /**
@@ -189,7 +185,7 @@ export class Scope {
    * computations are disposed.
    */
   isDestroyed(): boolean {
-    return this.status >= STATUS.DESTROYED;
+    return this.destroyed;
   }
 
   /**
@@ -197,7 +193,7 @@ export class Scope {
    * already destroyed, the callback is invoked immediately.
    */
   onDestroy(cb: () => void): void {
-    if (this.finalizing || this.isDestroyed()) {
+    if (this.closing) {
       cb();
       return;
     }
@@ -206,9 +202,8 @@ export class Scope {
   }
 
   finalize(reportError: (e: unknown) => void): void {
-    if (this.finalizing || this.isDestroyed()) return;
-    // Cleanup still sees the previous status. Guard reentrant disposal.
-    this.finalizing = true;
+    if (this.closing) return;
+    this.closing = true;
     this._controller?.abort();
     try {
       runCleanups(this);
@@ -216,7 +211,7 @@ export class Scope {
       reportError(e);
     } finally {
       this.providers = undefined;
-      this.status = STATUS.DESTROYED;
+      this.destroyed = true;
     }
   }
 }

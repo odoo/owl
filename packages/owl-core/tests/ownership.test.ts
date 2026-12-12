@@ -10,6 +10,20 @@ import {
   useScope,
 } from "../src";
 
+test("a scope closes before cleanup and finishes destruction afterwards", () => {
+  const scope = new Scope({});
+  const states: boolean[] = [];
+  scope.onDestroy(() => {
+    states.push(scope.abortSignal.aborted, scope.isDestroyed());
+    scope.destroy();
+  });
+  scope.destroy();
+  expect(states).toEqual([true, false]);
+  expect(scope.isDestroyed()).toBe(true);
+  expect(scope.abortSignal.aborted).toBe(true);
+  expect(() => scope.run(() => {})).toThrow(/destroyed scope/);
+});
+
 test("a scope owns effects, including queued work and cleanup of the last run", async () => {
   const scope = new Scope({});
   const value = signal(0);

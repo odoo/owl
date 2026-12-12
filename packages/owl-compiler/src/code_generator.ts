@@ -922,12 +922,6 @@ export class CodeGenerator {
   }
 
   genComponent(ast: ASTComponent): string {
-    const props: string[] = [];
-    for (const p in ast.props || {}) {
-      const [key, value] = this.formatProp(p, ast.props![p], ast.propsTranslationCtx);
-      props.push(`${key}: ${value}`);
-    }
-
     // slots: created once
     let slots: string | null = null;
     if (ast.slots) {
@@ -959,6 +953,22 @@ export class CodeGenerator {
       slots = this.define("slots", `makeSlots({${entries.join(", ")}})`);
     }
 
+    if (!ast.isDynamic && ast.name.includes(".")) {
+      this.helpers.add("view");
+      const args = this.getterFns(ast.props || {}, ast.propsTranslationCtx);
+      const spread = ast.dynamicProps ? thunk(this.expr(ast.dynamicProps)) : "null";
+      const content = this.define(
+        "c",
+        `view(this, node, \`${ast.name}\`, {${args.join(", ")}}, ${spread}, ${slots})`
+      );
+      return ast.on ? this.genCatcher(content, ast.on) : content;
+    }
+
+    const props: string[] = [];
+    for (const p in ast.props || {}) {
+      const [key, value] = this.formatProp(p, ast.props![p], ast.propsTranslationCtx);
+      props.push(`${key}: ${value}`);
+    }
     const hasSlotsProp = "slots" in (ast.props || {});
     if (slots && !(ast.dynamicProps || hasSlotsProp)) {
       props.push(`slots: ${slots}`);

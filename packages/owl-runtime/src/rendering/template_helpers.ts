@@ -94,7 +94,7 @@ function callTemplate(name: string, owner: any, app: App, ctx: any, node: Compon
   return app.getTemplate(name).call(owner, ctx, node);
 }
 
-const viewArgs = Symbol("view arguments");
+const viewSlots = Symbol("view slots");
 
 export function defaultSlot(ctx: any, node: ComponentNode): Content {
   return callSlot(ctx, node, "default", null, null, null);
@@ -108,7 +108,30 @@ function callSlot(
   dynScope: (() => any) | null,
   defaultContent: (() => Content) | null
 ): Content {
-  const slot = (ctx[viewArgs] ?? ctx.__owl__.props).slots?.[name];
+  const slots = ctx[viewSlots];
+  // A dynamic slots argument can itself suspend or change which slot is used.
+  if (typeof slots === "function") {
+    return keyed(
+      () => slots()?.[name],
+      (slot) => renderSlot(slot, node, scope, dynScope, defaultContent)
+    );
+  }
+  return renderSlot(
+    (slots ?? ctx.__owl__.props.slots)?.[name],
+    node,
+    scope,
+    dynScope,
+    defaultContent
+  );
+}
+
+function renderSlot(
+  slot: any,
+  node: ComponentNode,
+  scope: Record<string, () => any> | null,
+  dynScope: (() => any) | null,
+  defaultContent: (() => Content) | null
+): Content {
   if (slot && slot.__render) {
     const slotCtx = Object.create(slot.__ctx || {});
     slotCtx[eventHost] = node;
@@ -173,25 +196,48 @@ function component(
   name: string,
   propsFn: () => any
 ): Content {
-  const dot = name.indexOf(".");
-  if (dot === -1) return new ComponentSite(resolveComponent(parent, name), node, propsFn);
+  return new ComponentSite(resolveComponent(parent, name), node, propsFn);
+}
 
-  // The provider supplies only `this`. The current owner keeps all DOM,
-  // subscriptions and child instances created by this occurrence of the view.
+// A named view borrows its instance, but owns its locals at the insertion site.
+function view(
+  parent: any,
+  node: ComponentNode,
+  name: string,
+  getters: Record<string, () => any>,
+  spread: (() => any) | null,
+  slots: Record<string, any> | null
+): Content {
+  const dot = name.indexOf(".");
   const C = resolveComponent(parent, name.slice(0, dot));
   const instance = node.resolve(C, true);
   const template = instance.constructor[name.slice(dot + 1)];
   if (typeof template !== "string") throw new OwlError(`Unknown view "${name}"`);
-  const args = computed(propsFn);
-  const locals = new Proxy(
-    { this: instance, __owl__: node },
-    {
-      get(target: any, key) {
-        if (key === "this" || key === "__owl__" || key === eventHost) return target[key];
-        return key === viewArgs ? args() : args()[key];
-      },
-    }
-  );
+  const dynamic = spread && computed(spread);
+  // Only a spread needs a fallback for names unknown at compile time. Never
+  // consult it for internal symbols, such as a loop's row or an event host.
+  const locals = dynamic
+    ? new Proxy(Object.create(null), {
+        get(target, key) {
+          return typeof key === "string" && !Object.hasOwn(target, key)
+            ? dynamic()?.[key]
+            : target[key];
+        },
+      })
+    : Object.create(null);
+  delete getters.this;
+  delete getters.__owl__;
+  locals.this = instance;
+  locals.__owl__ = node;
+  if (getters.slots || dynamic) {
+    const read = getters.slots || (() => dynamic!()?.slots);
+    getters.slots = slots ? () => markRaw(Object.assign({}, slots, read())) : read;
+    locals[viewSlots] = () => locals.slots;
+  } else {
+    locals[viewSlots] = slots ?? {};
+    locals.slots = slots ?? undefined;
+  }
+  defineLocals(locals, getters);
   return node.app.getTemplate(template).call(instance, locals, node);
 }
 
@@ -275,6 +321,7 @@ export const helpers = {
   callCtx,
   callSlot,
   component,
+  view,
   dynamicComponent,
   tset,
   lazy,

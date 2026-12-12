@@ -1,5 +1,7 @@
 import {
   App,
+  computed,
+  Loading,
   provide,
   Scope,
   useConfig,
@@ -11,7 +13,7 @@ import {
   useProps,
   xml,
 } from "../../src";
-import { makeTestFixture, nextTick } from "../helpers";
+import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
 beforeEach(() => {
@@ -298,4 +300,93 @@ test("use can bind a service to a consumer while a view borrows the raw instance
   await nextTick();
   expect(consumer.aborted).toBe(true);
   expect(fixture.innerHTML).toBe("<b>42</b>");
+});
+
+test("a view with a slot reads each argument only when needed", async () => {
+  const request = makeDeferred<string>();
+  const load = vi.fn(() => request);
+  const title = vi.fn(() => "ready");
+  class Notebook {
+    static tab = xml`<b t-out="title"/><i t-out="title"/><t t-call-slot="default"/><span t-if="open" t-out="data"/>`;
+  }
+  class Screen {
+    static components = { Notebook, Loading };
+    static template = xml`
+      <Notebook><Loading>
+        <t t-set-slot="fallback">loading</t>
+        <Notebook.tab title="this.title()" open="this.open()" data="this.data()">slot</Notebook.tab>
+      </Loading></Notebook>`;
+    title = title;
+    open = signal(false);
+    data = computed(load);
+  }
+  const screen = await mount(Screen, fixture);
+  expect(fixture.textContent).toBe("readyreadyslot");
+  expect(load).not.toHaveBeenCalled();
+  screen.open.set(true);
+  await nextTick();
+  expect(fixture.textContent).toBe("loading");
+  request.resolve("done");
+  await nextTick();
+  expect(fixture.textContent).toBe("readyreadyslotdone");
+  expect(title).toHaveBeenCalledTimes(1);
+  expect(load).toHaveBeenCalledTimes(1);
+});
+
+test("view arguments shadow a lazy spread and preserve the caller's slot and receiver", async () => {
+  const read = vi.fn();
+  class Toolbar {
+    static button = xml`<button t-on-click="save"><t t-out="name"/><i t-if="show" t-out="extra"/></button>`;
+    static label = xml`<t t-call-slot="default"/>`;
+  }
+  class Screen {
+    static components = { Toolbar };
+    static template = xml`
+      <Toolbar>
+        <Toolbar.button t-props="this.args()" name="'save'" save.bind="this.save" show="this.show()"/>
+        <Toolbar.label t-props="this.values()"><b t-out="this.text"/></Toolbar.label>
+      </Toolbar>`;
+    text = "slot";
+    show = signal(false);
+    values = signal({ name: "ignore", extra: "1" });
+    args() {
+      read();
+      return this.values();
+    }
+    save() {
+      this.show.set(true);
+    }
+  }
+  const screen = await mount(Screen, fixture);
+  const label = fixture.querySelector("b");
+  expect(fixture.textContent).toBe("saveslot");
+  expect(read).not.toHaveBeenCalled();
+  fixture.querySelector("button")!.click();
+  await nextTick();
+  expect(fixture.textContent).toBe("save1slot");
+  screen.values.set({ name: "ignore again", extra: "2" });
+  await nextTick();
+  expect(fixture.textContent).toBe("save2slot");
+  expect(fixture.querySelector("b")).toBe(label);
+});
+
+test("a dynamic slot source can suspend inside a view", async () => {
+  const request = makeDeferred<{}>();
+  class Host {
+    static content = xml`<t t-call-slot="default"/>`;
+  }
+  class Screen {
+    static components = { Host, Loading };
+    static template = xml`
+      <Host><Loading>
+        <t t-set-slot="fallback">loading</t>
+        <Host.content slots="this.slots()">ready</Host.content>
+      </Loading></Host>`;
+    slots = computed(() => request);
+  }
+  await mount(Screen, fixture);
+  expect(fixture.textContent).toBe("loading");
+  request.resolve({});
+  await nextTick();
+  expect(fixture.textContent).toBe("ready");
 });

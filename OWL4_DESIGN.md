@@ -272,7 +272,12 @@ For example, `<t t-set="price" t-value="price * this.rate()"/>` derives a
 local price from the outer one. Owl evaluates the expression on demand.
 Use a computed on the instance for a total across rows.
 
-Arguments to `t-call` and slot attributes follow the same lazy rule.
+Arguments to `t-call`, named views and slot attributes follow the same lazy
+rule. Reading `title` in `<Notebook.tab title="..." data="this.data()"/>`
+does not start the request for `data`. Each expression is cached independently.
+A view reads `t-props` for names without an explicit argument and for slots
+the spread can supply. A dynamic slot can suspend under `Loading`.
+Component props remain a snapshot so validation and setup see all inputs.
 A `t-slot-scope` can shadow an outer name. When `t-props` supplies the slot
 arguments, replacing the object updates the slot in place. Explicit
 attributes on `t-call-slot` take precedence over keys from `t-props`.

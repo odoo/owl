@@ -242,9 +242,11 @@ are created once and run later. So the rendering context is never reassigned:
   empty value or a lazy body directly. It wraps every `t-value` expression
   in a function that closes over the preceding context, even when the
   expression returns a callback.
-- `t-set`, `t-call` arguments and slot attributes share the same local
+- `t-set`, `t-call` arguments, named view arguments and slot attributes share the same local
   binding logic. Each expression becomes a computed getter. An own property
-  can shadow a getter on the parent context.
+  can shadow a getter on the parent context. A view evaluates a spread only
+  to look up missing names or supplied slots. Dynamic slots are keyed by
+  slot identity so unrelated argument changes keep their DOM.
 - a slot with `t-props` computes its scope from the current input object.
   Explicit attributes override spread keys.
 - a `t-model` expression is evaluated where it is used (it may designate

@@ -1,12 +1,5 @@
-import { mount, proxy, xml } from "../../src";
-import {
-  makeTestFixture,
-  nextTick,
-  render,
-  snapshotEverything,
-  steps,
-  useLogLifecycle,
-} from "../helpers";
+import { signal, mount, proxy, xml } from "../../src";
+import { makeTestFixture, nextTick, snapshotEverything, steps, useLogLifecycle } from "../helpers";
 
 let fixture: HTMLElement;
 
@@ -62,8 +55,8 @@ describe("t-component", () => {
     }
 
     class Parent {
-      static template = xml`<t t-component="this.Child"/>`;
-      Child = ChildA;
+      static template = xml`<t t-component="this.Child()"/>`;
+      Child = signal(ChildA);
       setup() {
         useLogLifecycle();
       }
@@ -80,17 +73,14 @@ describe("t-component", () => {
       ]
     `);
 
-    parent.Child = ChildB;
-    render(parent);
+    parent.Child.set(ChildB);
     await nextTick();
     expect(fixture.innerHTML).toBe("child b");
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "ChildB:setup",
-        "Parent:willPatch",
         "ChildA:willDestroy",
         "ChildB:mounted",
-        "Parent:patched",
       ]
     `);
   });

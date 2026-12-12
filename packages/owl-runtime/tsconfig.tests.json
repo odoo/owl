@@ -8,6 +8,11 @@
     "noEmit": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "paths": {
+      "@odoo/owl-core": ["../owl-core/src/index"],
+      "@odoo/owl-compiler": ["../owl-compiler/src/index"],
+      "@odoo/owl-compiler/src/*": ["../owl-compiler/src/*"]
+    },
     "types": ["node", "vitest/globals"]
   }
 }

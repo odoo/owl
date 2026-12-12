@@ -1,5 +1,12 @@
-import { renderToString, renderToBdom, snapshotEverything, makeTestFixture } from "../helpers";
-import { mount, patch } from "../../src/blockdom/index";
+import {
+  renderToString,
+  renderToContent,
+  snapshotEverything,
+  makeTestFixture,
+  waitScheduler,
+} from "../helpers";
+import { proxy } from "../../src";
+import { mount } from "../../src/blockdom/index";
 
 snapshotEverything();
 
@@ -21,14 +28,15 @@ describe("t-key", () => {
 
   test("can use t-key directive on a node 2", async () => {
     const template = `<div t-key="beer.id"><t t-out="beer.name"/></div>`;
-    const bd = renderToBdom(template, { beer: { id: 12, name: "Chimay Rouge" } });
+    const state = proxy({ beer: { id: 12, name: "Chimay Rouge" } });
+    const content = renderToContent(template, state);
     const fixture = makeTestFixture();
-    await mount(bd, fixture);
+    mount(content, fixture);
     const div = fixture.firstChild;
 
     expect((div as HTMLElement).outerHTML).toBe("<div>Chimay Rouge</div>");
-    const bd2 = renderToBdom(template, { beer: { id: 13, name: "Chimay Rouge" } });
-    await patch(bd, bd2);
+    Object.assign(state, { beer: { id: 13, name: "Chimay Rouge" } });
+    await waitScheduler();
     expect(div !== fixture.firstChild).toBeTruthy();
     expect((div as HTMLElement).outerHTML).toBe("<div>Chimay Rouge</div>");
   });

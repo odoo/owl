@@ -125,7 +125,9 @@ export class App extends TemplateSet {
       const handlers = nodeErrorHandlers.get(node) ?? [];
       if (subConfig.onError) handlers.unshift(subConfig.onError);
       handlers.unshift((_, finalize) => {
-        // Finalization destroys the root. Preserve the original render error.
+        // Finalization can report a second failure from a cleanup before
+        // reject() gets the original error. Only the first handler wins.
+        if (failed) return;
         failed = true;
         reject(finalize());
       });

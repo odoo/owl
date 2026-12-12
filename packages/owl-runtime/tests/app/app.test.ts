@@ -1,24 +1,12 @@
 import { compile } from "@odoo/owl-compiler";
-import {
-  App,
-  onWillPatch,
-  computed,
-  Loading,
-  getAbortSignal,
-  proxy,
-  STATUS,
-  useProps,
-  xml,
-} from "../../src";
+import { App, computed, Loading, getAbortSignal, proxy, STATUS, useProps, xml } from "../../src";
 import { useApp } from "../../src/hooks";
 import {
   observeInsertion,
   elem,
   makeDeferred,
   makeTestFixture,
-  nextMicroTick,
   nextTick,
-  render,
   snapshotEverything,
   steps,
   useLogLifecycle,
@@ -266,21 +254,21 @@ describe("app", () => {
     expect(fixture.innerHTML).toBe(`<div class="from-fn">hello</div>`);
   });
 
-  test("can call processTask twice in a row without crashing", async () => {
-    class Child {
-      static template = xml`<div/>`;
-      setup() {
-        onWillPatch(() => app.scheduler.processTasks());
+  test("a second update scheduled during a flush reaches the DOM", async () => {
+    class Root {
+      static template = xml`<b t-out="this.read()"/><i t-out="this.state.b"/>`;
+      state = proxy({ a: 0, b: 0 });
+      read() {
+        this.state.b = this.state.a + 1;
+        return this.state.a;
       }
     }
-    class SomeComponent {
-      static template = xml`parent<Child/>`;
-      static components = { Child };
-    }
-
     const app = new App();
-    await app.createRoot(SomeComponent).mount(fixture);
-    expect(fixture.innerHTML).toBe("parent<div></div>");
+    const root = await app.createRoot(Root).mount(fixture);
+    root.state.a = 2;
+    await nextTick();
+    expect(fixture.innerHTML).toBe("<b>2</b><i>3</i>");
+    app.destroy();
   });
 
   test("can add functions to the bdom", async () => {

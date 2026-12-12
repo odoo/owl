@@ -48,18 +48,16 @@ exports[`computed with equals in components > a recompute with a shallow-equal r
 ) {
   let { createBlock } = bdom;
   let { list } = helpers;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].track()))];
-  const texts2 = [(b, ctx1) => b.set(0, (ctx1['todo'].text))];
+  const texts1 = [(b, ctx1) => b.set(0, (ctx1['todo'].text))];
   
-  let block1 = createBlock(\`<ul><block-text-0/><block-child-0/></ul>\`);
+  let block1 = createBlock(\`<ul><block-child-0/></ul>\`);
   let block2 = createBlock(\`<li><block-text-0/></li>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.bindText(ctx, texts1);
-    const c1 = list(() => (ctx['this'].visible()), ctx, \`todo\`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
+    const c1 = list(() => (ctx['this'].track()), ctx, \`todo\`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
     const b2 = block2();
-    b2.bindText(ctx1, texts2);
+    b2.bindText(ctx1, texts1);
     return b2;
   }, false);
     b1.insert(0, c1);
@@ -213,11 +211,10 @@ exports[`reactivity in lifecycle > Component is automatically subscribed to prox
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, component } = helpers;
+  let { component } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
-    const c1 = component(this, ctx1, node, \`Child\`, () => ({obj: ctx1['this'].obj, proxyObj: ctx1['this'].proxyObj}));
+    const c1 = component(this, ctx, node, \`Child\`, () => ({obj: ctx['this'].read(), proxyObj: ctx['this'].proxyObj}));
     return c1;
   }
 }"
@@ -227,14 +224,44 @@ exports[`reactivity in lifecycle > Component is automatically subscribed to prox
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, out, multi } = helpers;
+  let { out, multi } = helpers;
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
-    const c1 = out(() => (ctx1['this'].props.obj.a));
-    const c2 = out(() => (ctx1['this'].props.proxyObj.b));
+    const c1 = out(() => (ctx['this'].props.obj.a));
+    const c2 = out(() => (ctx['this'].read()));
     const c3 = multi([c1, c2]);
     return c3;
+  }
+}"
+`;
+
+exports[`reactivity in lifecycle > a shared signal updates both levels after a prop change in the preceding microtask 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component, text, out, multi } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({bv: ctx['this'].b()}));
+    const c2 = text(\`parent:a=\`);
+    const c3 = out(() => (ctx['this'].a()));
+    const c4 = text(\`:b=\`);
+    const c5 = out(() => (ctx['this'].b()));
+    const c6 = multi([c1, c2, c3, c4, c5]);
+    return c6;
+  }
+}"
+`;
+
+exports[`reactivity in lifecycle > a shared signal updates both levels after a prop change in the preceding microtask 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = out(() => (ctx['this'].read()));
+    return c1;
   }
 }"
 `;
@@ -294,15 +321,13 @@ exports[`reactivity in lifecycle > can use a state hook 2 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].state.a))];
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
-    b1.bindText(ctx1, texts1);
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -328,57 +353,19 @@ exports[`reactivity in lifecycle > change state while mounting component 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].state.val))];
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
-    b1.bindText(ctx1, texts1);
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
 `;
 
-exports[`reactivity in lifecycle > child re-renders when shared atom changes while parent has an in-flight fiber 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component, text, out, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({bv: ctx['this'].b()}));
-    const c2 = text(\`parent:a=\`);
-    const c3 = out(() => (ctx['this'].a()));
-    const c4 = text(\`:b=\`);
-    const c5 = out(() => (ctx['this'].b()));
-    const c6 = multi([c1, c2, c3, c4, c5]);
-    return c6;
-  }
-}"
-`;
-
-exports[`reactivity in lifecycle > child re-renders when shared atom changes while parent has an in-flight fiber 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { tset, text, out, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`_\`, () => (ctx['this'].notify()));
-    const c1 = text(\`child:bv=\`);
-    const c2 = out(() => (ctx1['this'].props.bv));
-    const c3 = text(\`:a=\`);
-    const c4 = out(() => (ctx1['this'].a()));
-    const c5 = multi([c1, c2, c3, c4]);
-    return c5;
-  }
-}"
-`;
-
-exports[`reactivity in lifecycle > state changes in willUnmount do not trigger rerender 1`] = `
+exports[`reactivity in lifecycle > state changes in cleanup do not trigger rerender 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -398,19 +385,17 @@ exports[`reactivity in lifecycle > state changes in willUnmount do not trigger r
 }"
 `;
 
-exports[`reactivity in lifecycle > state changes in willUnmount do not trigger rerender 2`] = `
+exports[`reactivity in lifecycle > state changes in cleanup do not trigger rerender 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].props.val)), (b, ctx1) => b.set(1, (ctx1['this'].state.n))];
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.val)), (b, ctx) => b.set(1, (ctx['this'].read()))];
   
   let block1 = createBlock(\`<span><block-text-0/><block-text-1/></span>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
-    b1.bindText(ctx1, texts1);
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

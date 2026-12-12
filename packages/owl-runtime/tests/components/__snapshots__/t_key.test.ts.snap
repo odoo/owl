@@ -10,9 +10,9 @@ exports[`t-key > t-foreach with t-key switch component position 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c3 = list(() => (ctx['this'].clist), ctx, \`c\`, (ctx1) => (ctx1['c']), 15, (ctx1) => {
-    const c2 = keyed(() => (ctx1['this'].key1), () => {
-      const c1 = component(this, ctx1, node, \`Child\`, () => ({key: ctx1['c']+ctx1['this'].key1}));
+    const c3 = list(() => (ctx['this'].clist()), ctx, \`c\`, (ctx1) => (ctx1['c']), 15, (ctx1) => {
+    const c2 = keyed(() => (ctx1['this'].key1()), () => {
+      const c1 = component(this, ctx1, node, \`Child\`, () => ({key: ctx1['c']+ctx1['this'].key1()}));
       return c1;
     });
     return c2;
@@ -50,7 +50,7 @@ exports[`t-key > t-key change on a component rendering an empty list 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c2 = keyed(() => (ctx['this'].key), () => {
+    const c2 = keyed(() => (ctx['this'].key()), () => {
     const c1 = component(this, ctx, node, \`List\`, () => ({items: ctx['this'].items}));
     return c1;
   });
@@ -84,8 +84,8 @@ exports[`t-key > t-key on Component 1`] = `
   let { keyed, component } = helpers;
   
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['this'].key), () => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key}));
+    const c2 = keyed(() => (ctx['this'].key()), () => {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key()}));
     return c1;
   });
     return c2;
@@ -155,13 +155,13 @@ exports[`t-key > t-key on multiple Components 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c2 = keyed(() => (ctx['this'].key1), () => {
-    const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key1}));
+    const c2 = keyed(() => (ctx['this'].key1()), () => {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key1()}));
     return c1;
   });
     b1.insert(0, c2);
-    const c4 = keyed(() => (ctx['this'].key2), () => {
-    const c3 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key2}));
+    const c4 = keyed(() => (ctx['this'].key2()), () => {
+    const c3 = component(this, ctx, node, \`Child\`, () => ({key: ctx['this'].key2()}));
     return c3;
   });
     b1.insert(1, c4);
@@ -196,10 +196,10 @@ exports[`t-key > t-key on multiple Components with t-call 1 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = callCtx(ctx, {key: () => (ctx['this'].key1)}, null);
+    const ctx1 = callCtx(ctx, {key: () => (ctx['this'].key1())}, null);
     const c1 = callTemplate(\`calledTemplate\`, this, app, ctx1, node);
     b1.insert(0, c1);
-    const ctx2 = callCtx(ctx, {key: () => (ctx['this'].key2)}, null);
+    const ctx2 = callCtx(ctx, {key: () => (ctx['this'].key2())}, null);
     const c2 = callTemplate(\`calledTemplate\`, this, app, ctx2, node);
     b1.insert(1, c2);
     return b1;
@@ -249,7 +249,7 @@ exports[`t-key > t-key on multiple Components with t-call 2 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = callCtx(ctx, {'key1': () => (ctx['this'].key1), 'key2': () => (ctx['this'].key2)}, null);
+    const ctx1 = callCtx(ctx, {'key1': () => (ctx['this'].key1()), 'key2': () => (ctx['this'].key2())}, null);
     const c1 = callTemplate(\`calledTemplate\`, this, app, ctx1, node);
     b1.insert(0, c1);
     return b1;

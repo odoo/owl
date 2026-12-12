@@ -580,33 +580,21 @@ describe("props validation", () => {
     ).rejects.toThrow("Invalid component props (SubComp)");
   });
 
-  test.skip("props: extra props cause an error", async () => {
-    class SubComp {
-      static template = xml``;
-      props = useProps(["message"]);
-    }
-
-    await expect(
-      mount(SubComp, fixture, {
-        dev: true,
+  test.each([["message"], [{ message: t.any() }]])(
+    "useProps selects declared keys from a larger input",
+    async (declaration) => {
+      class SubComp {
+        static template = xml`<b t-out="this.props.message"/>`;
+        props = useProps(typeof declaration === "string" ? [declaration] : declaration);
+      }
+      const child = await mount(SubComp, fixture, {
+        test: true,
         props: { message: 1, flag: true } as any,
-      })
-    ).rejects.toThrow(expect.anything());
-  });
-
-  test.skip("props: extra props cause an error, part 2", async () => {
-    class SubComp {
-      static template = xml``;
-      props = useProps({ message: t.any() });
+      });
+      expect(fixture.innerHTML).toBe("<b>1</b>");
+      expect(Object.keys(child.props)).toEqual(["message"]);
     }
-
-    await expect(
-      mount(SubComp, fixture, {
-        dev: true,
-        props: { message: 1, flag: true } as any,
-      })
-    ).rejects.toThrow(expect.anything());
-  });
+  );
 
   test("props: optional prop do not cause an error", async () => {
     class SubComp {

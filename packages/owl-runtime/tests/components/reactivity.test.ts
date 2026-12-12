@@ -1,17 +1,6 @@
 import { observersOf } from "../../../owl-core/tests/graph";
 import { Atom, atomSymbol } from "@odoo/owl-core";
-import {
-  computed,
-  mount,
-  onPatched,
-  onWillPatch,
-  onCleanup,
-  proxy,
-  shallowEqual,
-  signal,
-  useProps,
-  xml,
-} from "../../src";
+import { computed, mount, onCleanup, proxy, shallowEqual, signal, useProps, xml } from "../../src";
 import {
   makeDeferred,
   makeTestFixture,
@@ -71,10 +60,11 @@ describe("reactivity in lifecycle", () => {
   test("can use a state hook 2", async () => {
     let n = 0;
     class Comp {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="this.state.a"/></div>`;
+      static template = xml`<div><t t-out="this.read()"/></div>`;
       state = proxy({ a: 5, b: 7 });
-      notify() {
+      read() {
         n++;
+        return this.state.a;
       }
     }
     const comp = await mount(Comp, fixture);
@@ -102,30 +92,25 @@ describe("reactivity in lifecycle", () => {
     expect(fixture.innerHTML).toBe("<div>3</div>");
   });
 
-  test("state changes in willUnmount do not trigger rerender", async () => {
+  test("state changes in cleanup do not trigger rerender", async () => {
     const steps: string[] = [];
     class Child {
       static template = xml`
-          <t t-set="noop" t-value="this.notify()"/>
-          <span><t t-out="this.props.val"/><t t-out="this.state.n"/></span>
+
+          <span><t t-out="this.props.val"/><t t-out="this.read()"/></span>
         `;
       props = useProps();
       state = proxy({ n: 2 });
       setup() {
-        onWillPatch(() => {
-          steps.push("willPatch");
-        });
-        onPatched(() => {
-          steps.push("patched");
-        });
         onCleanup(() => {
-          steps.push("willUnmount");
+          steps.push("cleanup");
           this.state.n = 3;
         });
       }
 
-      notify() {
+      read() {
         steps.push("render");
+        return this.state.n;
       }
     }
     class Parent {
@@ -143,7 +128,7 @@ describe("reactivity in lifecycle", () => {
     parent.state.flag = false;
     await nextTick();
     // we make sure here that no call to __render is done
-    expect(steps).toEqual(["render", "willUnmount"]);
+    expect(steps).toEqual(["render", "cleanup"]);
   });
 
   test("change state just before mounting component", async () => {
@@ -179,15 +164,16 @@ describe("reactivity in lifecycle", () => {
     let STATE;
     class Comp {
       static template = xml`
-          <t t-set="noop" t-value="this.notify()"/>
-          <div><t t-out="this.state.val"/></div>
+
+          <div><t t-out="this.read()"/></div>
         `;
       state = proxy({ val: 1 });
       setup() {
         STATE = this.state;
       }
-      notify() {
+      read() {
         steps.push(this.state.val);
+        return this.state.val;
       }
     }
     const prom = mount(Comp, fixture);
@@ -232,9 +218,7 @@ describe("reactivity in lifecycle", () => {
     await nextTick();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willPatch",
         "Child:willDestroy",
-        "Parent:patched",
       ]
     `);
   });
@@ -244,20 +228,22 @@ describe("reactivity in lifecycle", () => {
     let parentRenderCount = 0;
     class Child {
       static template = xml`
-          <t t-set="noop" t-value="this.notify()"/>
-          <t t-out="this.props.obj.a"/><t t-out="this.props.proxyObj.b"/>`;
+
+          <t t-out="this.props.obj.a"/><t t-out="this.read()"/>`;
       props = useProps();
-      notify() {
+      read() {
         childRenderCount++;
+        return this.props.proxyObj.b;
       }
     }
     class Parent {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><Child obj="this.obj" proxyObj="this.proxyObj"/>`;
+      static template = xml`<Child obj="this.read()" proxyObj="this.proxyObj"/>`;
       static components = { Child };
       obj = { a: 1 };
       proxyObj = proxy({ b: 2 });
-      notify() {
+      read() {
         parentRenderCount++;
+        return this.obj;
       }
     }
     const comp = await mount(Parent, fixture);
@@ -271,33 +257,25 @@ describe("reactivity in lifecycle", () => {
     await nextTick();
     // Only child should be rendered: the parent never read the b key in proxyObj
     expect([parentRenderCount, childRenderCount]).toEqual([1, 2]);
-    expect(fixture.innerHTML).toBe("34");
+    expect(fixture.innerHTML).toBe("14");
   });
 
-  test("child re-renders when shared atom changes while parent has an in-flight fiber", async () => {
-    // Repro of a race condition: parent and child both observe atom `a`. After a
-    // parent-only update (via `b`) leaves a pending root fiber on the parent (and
-    // a corresponding child fiber from a prop update), a write to `a` queues both
-    // computations. When the child's computation runs first in processEffects,
-    // its render() recycles the existing child fiber and clears its bdom. Then
-    // the parent's render() cancels its children (including the child fiber),
-    // but with bdom now null, cancelFibers used to skip forceNextRender — so the
-    // parent then skipped the child as well (props unchanged), leaving the child
-    // visually stale and signalComputation.sources empty.
+  test("a shared signal updates both levels after a prop change in the preceding microtask", async () => {
     const a = signal(0);
     const b = signal(0);
     let childRenderCount = 0;
     const secondRender = makeDeferred();
 
     class Child {
-      static template = xml`<t t-set="_" t-value="this.notify()"/>child:bv=<t t-out="this.props.bv"/>:a=<t t-out="this.a()"/>`;
+      static template = xml`<t t-out="this.read()"/>`;
       props = useProps();
       a = a;
-      notify() {
+      read() {
         childRenderCount++;
         if (childRenderCount === 2) {
           secondRender.resolve();
         }
+        return `child:bv=${this.props.bv}:a=${this.a()}`;
       }
     }
 
@@ -314,10 +292,6 @@ describe("reactivity in lifecycle", () => {
     expect(fixture.innerHTML).toBe("child:bv=0:a=0parent:a=0:b=0");
     expect(childRenderCount).toBe(1);
 
-    // Trigger a parent-only re-render that updates the child's prop. Wait
-    // until the child's renderFn has actually run (notify() resolves the
-    // deferred on its second invocation) — but stop before requestAnimationFrame
-    // fires, so processTasks doesn't run and node.fiber stays set on both.
     b.set(1);
     await secondRender;
     expect(childRenderCount).toBe(2);
@@ -536,8 +510,7 @@ describe("computed with equals in components", () => {
     class TodoList {
       static template = xml`
         <ul>
-          <t t-out="this.track()"/>
-          <t t-foreach="this.visible()" t-as="todo" t-key="todo.id">
+          <t t-foreach="this.track()" t-as="todo" t-key="todo.id">
             <li t-out="todo.text"/>
           </t>
         </ul>`;
@@ -551,7 +524,7 @@ describe("computed with equals in components", () => {
 
       track() {
         renders++;
-        return "";
+        return this.visible();
       }
     }
     const list = await mount(TodoList, fixture);

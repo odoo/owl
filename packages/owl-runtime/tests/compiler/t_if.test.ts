@@ -1,6 +1,12 @@
-// import { mountBlock } from "../../src/blockdom/block";
+import { proxy } from "../../src";
 import { mount } from "../../src/blockdom";
-import { makeTestFixture, renderToBdom, renderToString, snapshotEverything } from "../helpers";
+import {
+  makeTestFixture,
+  renderToContent,
+  renderToString,
+  snapshotEverything,
+  waitScheduler,
+} from "../helpers";
 
 snapshotEverything();
 
@@ -206,29 +212,29 @@ describe("t-if", () => {
     expect(renderToString(template, { condition: false })).toBe("<span>a</span><span>b</span>");
   });
 
-  test("dynamic content after t-if with two children nodes", () => {
+  test("dynamic content after t-if with two children nodes", async () => {
     const template = `<div><t t-if="condition"><p>1</p><p>2</p></t><t t-out="text"/></div>`;
 
-    // need to do it with bdom to go through the update path
-    const bdom = renderToBdom(template, { condition: true, text: "owl" });
+    const state = proxy({ condition: true, text: "owl" });
+    const content = renderToContent(template, state);
     const fixture = makeTestFixture();
-    mount(bdom, fixture);
+    mount(content, fixture);
     expect(fixture.innerHTML).toBe("<div><p>1</p><p>2</p>owl</div>");
-    const bdom2 = renderToBdom(template, { condition: false, text: "halloween" });
-    bdom.patch(bdom2, true);
+    Object.assign(state, { condition: false, text: "halloween" });
+    await waitScheduler();
     expect(fixture.innerHTML).toBe("<div>halloween</div>");
   });
 
-  test("two t-ifs next to each other", () => {
+  test("two t-ifs next to each other", async () => {
     const template = `<div><span t-if="condition"><t t-out="text"/></span><t t-if="condition"><p>1</p><p>2</p></t></div>`;
 
-    // need to do it with bdom to go through the update path
-    const bdom = renderToBdom(template, { condition: true, text: "owl" });
+    const state = proxy({ condition: true, text: "owl" });
+    const content = renderToContent(template, state);
     const fixture = makeTestFixture();
-    mount(bdom, fixture);
+    mount(content, fixture);
     expect(fixture.innerHTML).toBe("<div><span>owl</span><p>1</p><p>2</p></div>");
-    const bdom2 = renderToBdom(template, { condition: false, text: "halloween" });
-    bdom.patch(bdom2, true);
+    Object.assign(state, { condition: false, text: "halloween" });
+    await waitScheduler();
     expect(fixture.innerHTML).toBe("<div></div>");
   });
 });

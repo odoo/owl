@@ -36,6 +36,60 @@ exports[`dynamic input value: falsy values 1`] = `
 }"
 `;
 
+exports[`dynamic input value: falsy values 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { renderEffect } = helpers;
+  
+  let block1 = createBlock(\`<input block-property-0="value"/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    renderEffect(() => {
+      b1.set(0, new String((false) === 0 ? 0 : ((false) || "")));
+    });
+    return b1;
+  }
+}"
+`;
+
+exports[`dynamic input value: falsy values 3`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { renderEffect } = helpers;
+  
+  let block1 = createBlock(\`<input block-property-0="value"/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    renderEffect(() => {
+      b1.set(0, new String((undefined) === 0 ? 0 : ((undefined) || "")));
+    });
+    return b1;
+  }
+}"
+`;
+
+exports[`dynamic input value: falsy values 4`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { renderEffect } = helpers;
+  
+  let block1 = createBlock(\`<input block-property-0="value"/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    renderEffect(() => {
+      b1.set(0, new String(('') === 0 ? 0 : (('') || "")));
+    });
+    return b1;
+  }
+}"
+`;
+
 exports[`input of type checkbox with t-att-indeterminate 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -72,24 +126,6 @@ exports[`input type= checkbox, with t-att-checked 1`] = `
 }"
 `;
 
-exports[`input with t-att-value (patching with same value 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { renderEffect } = helpers;
-  
-  let block1 = createBlock(\`<input block-property-0="value"/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    renderEffect(() => {
-      b1.set(0, new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || "")));
-    });
-    return b1;
-  }
-}"
-`;
-
 exports[`input with t-att-value 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -108,7 +144,25 @@ exports[`input with t-att-value 1`] = `
 }"
 `;
 
-exports[`input, type checkbox, with t-att-checked (patching with same value 1`] = `
+exports[`input with t-att-value on explicit invalidation 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { renderEffect } = helpers;
+  
+  let block1 = createBlock(\`<input block-property-0="value"/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    renderEffect(() => {
+      b1.set(0, new String((ctx['v']) === 0 ? 0 : ((ctx['v']) || "")));
+    });
+    return b1;
+  }
+}"
+`;
+
+exports[`input, type checkbox, with t-att-checked on explicit invalidation 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -155,6 +209,24 @@ exports[`readonly and readOnly are both interpreted as the readOnly property 2`]
 `;
 
 exports[`readonly and readOnly are both interpreted as the readOnly property 3`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { renderEffect } = helpers;
+  
+  let block1 = createBlock(\`<input block-property-0="readOnly"/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    renderEffect(() => {
+      b1.set(0, new Boolean(ctx['val']));
+    });
+    return b1;
+  }
+}"
+`;
+
+exports[`readonly and readOnly are both interpreted as the readOnly property 4`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;

@@ -1,10 +1,9 @@
-import { mount, proxy, useProps, xml } from "../../src";
+import { signal, mount, proxy, useProps, xml } from "../../src";
 import {
   observeInsertion,
   getConsoleOutput,
   makeTestFixture,
   nextTick,
-  render,
   snapshotEverything,
   steps,
   useLogLifecycle,
@@ -249,6 +248,7 @@ describe("list of components", () => {
       state = proxy({ val: "A" });
       setup() {
         observeInsertion(() => {
+          expect(fixture.innerHTML).toBe("<div><span>A0</span><span>A1</span></div>");
           this.state.val = "B";
         });
       }
@@ -264,9 +264,6 @@ describe("list of components", () => {
     }
 
     await mount(Parent, fixture);
-    expect(fixture.innerHTML).toBe("<div><span>A0</span><span>A1</span></div>");
-
-    await nextTick(); // wait for changes triggered in mounted to be applied
     expect(fixture.innerHTML).toBe("<div><span>B0</span><span>B1</span></div>");
   });
 
@@ -283,18 +280,17 @@ describe("list of components", () => {
     class Parent {
       static components = { Child };
       static template = xml`<span>
-        <t t-foreach="this.clist" t-as="c" t-key="c">
+        <t t-foreach="this.clist()" t-as="c" t-key="c">
           <Child key="c"/>
         </t>
       </span>`;
 
-      clist = [1, 2];
+      clist = signal([1, 2]);
     }
 
     const parent = await mount(Parent, fixture);
     expect(fixture.innerHTML).toBe("<span><div>1</div><div>2</div></span>");
-    parent.clist = [2, 1];
-    render(parent);
+    parent.clist.set([2, 1]);
     await nextTick();
     expect(fixture.innerHTML).toBe("<span><div>2</div><div>1</div></span>");
     expect(childInstances.length).toBe(2);

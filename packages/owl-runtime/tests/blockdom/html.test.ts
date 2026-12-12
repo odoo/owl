@@ -1,48 +1,33 @@
-import { html, mount, patch, text } from "../../src/blockdom";
-import { makeTestFixture } from "./helpers";
+import { markup, signal } from "../../src";
+import { renderToContent, waitScheduler } from "../helpers";
 
-//------------------------------------------------------------------------------
-// Setup and helpers
-//------------------------------------------------------------------------------
-
-let fixture: HTMLElement;
-
-beforeEach(() => {
-  fixture = makeTestFixture();
+test("live markup replaces its whole range and keeps neighboring nodes", async () => {
+  const value = signal<unknown>(markup("<b>hi</b><i>there</i>"));
+  const content = renderToContent('<section><hr/><t t-out="value()"/><br/></section>', { value });
+  const host = document.createElement("div");
+  content.mount(host, null);
+  const section = host.firstChild!;
+  const first = section.firstChild,
+    last = section.lastChild;
+  expect(host.innerHTML).toBe("<section><hr><b>hi</b><i>there</i><br></section>");
+  for (const next of [markup(""), markup("<p>hi</p>"), "<strong>text</strong>"]) {
+    value.set(next);
+    await waitScheduler();
+    expect(section.firstChild).toBe(first);
+    expect(section.lastChild).toBe(last);
+    expect(host.innerHTML).toBe(
+      `<section><hr>${typeof next === "string" ? "&lt;strong&gt;text&lt;/strong&gt;" : next}<br></section>`
+    );
+  }
+  content.remove();
+  expect(host.childNodes).toHaveLength(0);
 });
 
-afterEach(() => {
-  fixture.remove();
-});
-
-//------------------------------------------------------------------------------
-// Tests
-//------------------------------------------------------------------------------
-
-describe("html block", () => {
-  test("can be mounted and patched", async () => {
-    const tree = html("<span>1</span><span>2</span>");
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<span>1</span><span>2</span>");
-
-    patch(tree, html("<div>coucou</div>"));
-    expect(fixture.innerHTML).toBe("<div>coucou</div>");
-  });
-
-  test("html vnode can be used as text", () => {
-    mount(text(html("<p>a</p>") as any), fixture);
-    expect(fixture.textContent).toBe("<p>a</p>");
-  });
-
-  test("html vnode can represent <tr>", () => {
-    const fixture = document.createElement("table");
-    // const block = createBlock('<table><block-child-0/></table>');
-    // const tree = block([], [html(`<tr><td>tomato</td></tr>`)]);
-    const tree = html(`<tr><td>tomato</td></tr>`);
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<tr><td>tomato</td></tr>");
-
-    patch(tree, html(`<tr><td>potato</td></tr>`));
-    expect(fixture.innerHTML).toBe("<tr><td>potato</td></tr>");
-  });
+test("markup can represent a table row", () => {
+  const host = document.createElement("table");
+  renderToContent('<t t-out="row"/>', { row: markup("<tr><td>tomato</td></tr>") }).mount(
+    host,
+    null
+  );
+  expect(host.rows[0].cells[0].textContent).toBe("tomato");
 });

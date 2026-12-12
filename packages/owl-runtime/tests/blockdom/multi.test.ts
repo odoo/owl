@@ -1,91 +1,49 @@
-import { mount, multi, patch, text, createBlock } from "../../src/blockdom";
-import { makeTestFixture } from "./helpers";
+import { createBlock } from "../../src/blockdom";
+import { multi, text } from "../../src/rendering/content";
+import { signal } from "../../src";
+import { renderToContent, waitScheduler } from "../helpers";
 
-//------------------------------------------------------------------------------
-// Setup and helpers
-//------------------------------------------------------------------------------
-
-let fixture: HTMLElement;
-
-beforeEach(() => {
-  fixture = makeTestFixture();
+test("a multi-node range can move and leaves no nodes on removal", () => {
+  const host = document.createElement("div");
+  const sibling = host.appendChild(document.createElement("hr"));
+  const first = text("foo"),
+    last = text("bar");
+  const content = multi([first, createBlock("<i/>")(), last]);
+  content.mount(host, sibling);
+  expect(host.innerHTML).toBe("foo<i></i>bar<hr>");
+  expect(content.firstNode()).toBe(host.firstChild);
+  expect(content.lastNode()).toBe(sibling.previousSibling);
+  content.mount(host, null);
+  expect(host.innerHTML).toBe("<hr>foo<i></i>bar");
+  content.remove();
+  expect(host.childNodes).toHaveLength(1);
+  expect(host.firstChild).toBe(sibling);
 });
 
-afterEach(() => {
-  fixture.remove();
+test("a block can insert multiple children into one position", () => {
+  const host = document.createElement("div");
+  const block = createBlock("<section><block-child-0/><hr/></section>")();
+  block.insert(0, multi([text("hello"), text("world")]));
+  block.mount(host, null);
+  expect(host.innerHTML).toBe("<section>helloworld<hr></section>");
 });
 
-describe("multi blocks", () => {
-  test("multiblock with 2 text blocks", async () => {
-    const tree = multi([text("foo"), text("bar")]);
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("foobar");
+test("independent roots update around an initially empty branch", async () => {
+  const value = signal("a"),
+    show = signal(false);
+  const host = document.createElement("div");
+  const content = renderToContent('<b t-out="value()"/><i t-if="show()"/><span>tail</span>', {
+    value,
+    show,
   });
-
-  test("a multiblock can be removed and leaves no extra text nodes", async () => {
-    const block1 = createBlock("<div>foo</div>");
-    const block2 = createBlock("<span>bar</span>");
-
-    const tree = multi([block1(), block2()]);
-
-    expect(fixture.childNodes.length).toBe(0);
-    mount(tree, fixture);
-    expect(fixture.childNodes.length).toBe(2);
-    tree.remove();
-    expect(fixture.childNodes.length).toBe(0);
-  });
-
-  test("multiblock with an empty children", async () => {
-    const block = createBlock("<div>foo</div>");
-    const tree = multi([block(), undefined]);
-
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<div>foo</div>");
-  });
-
-  test("multi block in a regular block", async () => {
-    const block1 = createBlock("<div><block-child-0/></div>");
-    const block2 = createBlock("<span>yip yip</span>");
-
-    const tree = block1([], [multi([block2()])]);
-
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<div><span>yip yip</span></div>");
-  });
-
-  test("patching a multiblock ", async () => {
-    const tree = multi([text("foo"), text("bar")]);
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("foobar");
-
-    patch(tree, multi([text("blip"), text("bar")]));
-    expect(fixture.innerHTML).toBe("blipbar");
-  });
-
-  test("simple multi with multiple roots", async () => {
-    const block1 = createBlock("<div>foo</div>");
-    const block2 = createBlock("<span>bar</span>");
-
-    const tree = multi([block1(), block2()]);
-
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<div>foo</div><span>bar</span>");
-  });
-
-  test("multi vnode can be used as text", () => {
-    mount(text(multi([text("a"), text("b")]) as any), fixture);
-    expect(fixture.innerHTML).toBe("ab");
-  });
-
-  test("multi vnode can be used as text", () => {
-    mount(text(multi([text("a"), undefined]) as any), fixture);
-    expect(fixture.innerHTML).toBe("a");
-  });
-
-  test("multi inside a block", async () => {
-    const block = createBlock("<div><block-child-0/></div>");
-    const tree = block([], [multi([text("foo"), text("bar")])]);
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<div>foobar</div>");
-  });
+  content.mount(host, null);
+  const last = host.lastChild;
+  expect(host.innerHTML).toBe("<b>a</b><span>tail</span>");
+  value.set("b");
+  show.set(true);
+  await waitScheduler();
+  expect(host.innerHTML).toBe("<b>b</b><i></i><span>tail</span>");
+  expect(host.lastChild).toBe(last);
+  content.remove();
+  expect(host.childNodes).toHaveLength(0);
 });

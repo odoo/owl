@@ -11,7 +11,7 @@ import { Content, create, onInsertion, Branch, type RenderOwner } from "../src/r
 import { TemplateSet, globalTemplates } from "../src/template_set";
 import { createBlock } from "../src/blockdom";
 import { compile } from "@odoo/owl-compiler";
-import { OwlError, useScope } from "@odoo/owl-core";
+import { OwlError } from "@odoo/owl-core";
 
 const bdom = { createBlock };
 
@@ -40,14 +40,14 @@ export function makeTestFixture() {
 beforeEach(() => {
   xml.nextId = 999;
 });
-export async function nextTick(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve));
-  await new Promise((resolve) => requestAnimationFrame(resolve));
+// Let the current microtask queue drain, including work queued by effects.
+export function nextTick(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve));
 }
 
 interface Deferred<T = any> extends Promise<T> {
   resolve(val?: T): void;
-  reject(val?: T): void;
+  reject(reason?: unknown): void;
 }
 
 export function makeDeferred<T = any>(): Deferred<T> {
@@ -156,7 +156,7 @@ export function observeInsertion(fn: () => void) {
 }
 
 export function useLogLifecycle(key?: string) {
-  const scope = useScope();
+  const scope = getComponentScope();
   let name = scope.componentName;
   if (key) {
     name = `${name} (${key})`;
@@ -192,6 +192,7 @@ export function nodeOf(instance: object): ComponentNode {
       const match = find(child);
       if (match) return match;
     }
+    return undefined;
   }
   for (const app of App.apps) {
     for (const root of app.roots) {

@@ -1,12 +1,19 @@
-import { nodeOf } from "../helpers";
-import { mount, OwlError, proxy, signal, t, useProps, xml } from "../../src";
-import { Fiber } from "../../src/rendering/fibers";
 import {
-  getConsoleOutput,
+  App,
+  computed,
+  mount,
+  onError,
+  OwlError,
+  proxy,
+  signal,
+  t,
+  useProps,
+  xml,
+} from "../../src";
+import {
   makeTestFixture,
   nextMicroTick,
   nextTick,
-  render,
   snapshotEverything,
   steps,
   useLogLifecycle,
@@ -57,115 +64,38 @@ describe("rendering semantics", () => {
     parent.state.value = "B";
     await nextTick();
     expect(fixture.innerHTML).toBe("Bchild");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Parent:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toEqual([]);
   });
 
-  test("can force a render to update sub tree", async () => {
-    let childN = 0;
-    let parentN = 0;
+  test("explicit invalidation refreshes a nonreactive source without rebuilding the subtree", async () => {
+    let external = 3;
+    const source = computed(() => external);
+    const setup = vi.fn();
     class Child {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/>child`;
-      notify() {
-        childN++;
-      }
-    }
-
-    class Parent {
-      static template = xml`
-        <t t-out="this.state.value"/>
-        <Child/>
-        <t t-set="noop" t-value="this.notify()"/>
-      `;
-      static components = { Child };
-
-      state = { value: "A" };
-      notify() {
-        parentN++;
-      }
-    }
-
-    const parent = await mount(Parent, fixture);
-
-    expect(fixture.innerHTML).toBe("Achild");
-    expect(parentN).toBe(1);
-    expect(childN).toBe(1);
-
-    parent.state.value = "B";
-    render(parent, true);
-    await nextTick();
-    expect(fixture.innerHTML).toBe("Bchild");
-    expect(parentN).toBe(2);
-    expect(childN).toBe(2);
-  });
-
-  test("render with deep=true followed by render with deep=false work as expected", async () => {
-    class Child {
-      static template = xml`child<t t-out="this.state.getValue()"/>`;
-      state = state;
+      static template = xml`<b t-out="this.source()"/>`;
+      source = source;
       setup() {
-        useLogLifecycle();
+        setup();
       }
     }
-
     class Parent {
-      static template = xml`parent<t t-out="this.state.value"/><Child/>`;
       static components = { Child };
-
-      state = proxy({ value: "A" });
-
-      setup() {
-        useLogLifecycle();
-      }
+      static template = xml`<t t-out="this.label()"/><Child/>`;
+      label = signal("A");
     }
-    let value = 3;
-    const state = {
-      getValue() {
-        return value;
-      },
-    };
-
-    const parent = await mount(Parent, fixture);
-
-    expect(fixture.innerHTML).toBe("parentAchild3");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:setup",
-        "Child:setup",
-        "Child:mounted",
-        "Parent:mounted",
-      ]
-    `);
-
-    value = 4;
-    render(parent, true);
-
-    // wait for child to be rendered, but dom not yet patched
+    const root = await mount(Parent, fixture);
+    const child = fixture.querySelector("b");
+    expect(fixture.textContent).toBe("A3");
+    external = 4;
+    root.label.set("B");
     await nextMicroTick();
+    expect(fixture.textContent).toBe("B3");
+    signal.trigger(source);
+    root.label.set("C");
     await nextMicroTick();
-    await nextMicroTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-      ]
-    `);
-
-    parent.state.value = "B";
-
-    await nextTick();
-
-    expect(fixture.innerHTML).toBe("parentBchild4");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Child:willPatch",
-        "Child:patched",
-        "Parent:patched",
-      ]
-    `);
+    expect(fixture.textContent).toBe("C4");
+    expect(fixture.querySelector("b")).toBe(child);
+    expect(setup).toHaveBeenCalledTimes(1);
   });
 
   test("props are proxy", async () => {
@@ -203,12 +133,7 @@ describe("rendering semantics", () => {
     parent.state.b = 3;
     await nextTick();
     expect(fixture.innerHTML).toBe("3");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Child:willPatch",
-        "Child:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toEqual([]);
   });
 
   test("props are proxy (nested prop)", async () => {
@@ -248,22 +173,12 @@ describe("rendering semantics", () => {
     parent.state.b.c = 3; // parent is now subscribed to 'b' key
     await nextTick();
     expect(fixture.innerHTML).toBe("3");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Child:willPatch",
-        "Child:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toEqual([]);
 
     parent.state.b = { c: 444 }; // triggers a parent and a child render
     await nextTick();
     expect(fixture.innerHTML).toBe("444");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Child:willPatch",
-        "Child:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toEqual([]);
   });
 
   test("works as expected for dynamic number of props", async () => {
@@ -291,9 +206,9 @@ describe("rendering semantics", () => {
 
 test("children, default props and renderings", async () => {
   class Child {
-    static template = xml`child`;
+    static template = xml`child<t t-out="this.props.value"/>`;
     props = useProps({
-      value: { optional: true, defaultValue: 1 },
+      value: t.number().optional(() => 1),
     });
     setup() {
       useLogLifecycle();
@@ -315,7 +230,7 @@ test("children, default props and renderings", async () => {
 
   const parent = await mount(Parent, fixture);
 
-  expect(fixture.innerHTML).toBe("Achild");
+  expect(fixture.innerHTML).toBe("Achild1");
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "Parent:setup",
@@ -327,32 +242,18 @@ test("children, default props and renderings", async () => {
 
   parent.state.value = "B";
   await nextTick();
-  expect(fixture.innerHTML).toBe("Bchild");
-  expect(steps.splice(0)).toMatchInlineSnapshot(`
-    [
-      "Parent:willPatch",
-      "Parent:patched",
-    ]
-  `);
+  expect(fixture.innerHTML).toBe("Bchild1");
+  expect(steps.splice(0)).toEqual([]);
 });
 
 describe("render loop detection", () => {
-  // a low limit keeps the tests below fast
-  const maxRenderIterations = Fiber.maxRenderIterations;
-  beforeEach(() => {
-    Fiber.maxRenderIterations = 5;
-  });
-  afterEach(() => {
-    Fiber.maxRenderIterations = maxRenderIterations;
-  });
-
-  test("throws a clear error instead of freezing on a render loop (#1968)", async () => {
+  test("a child can change its own input during setup without being recreated", async () => {
+    const setup = vi.fn();
     class Child {
       static template = xml`<t t-out="this.props.value"/>`;
-      props = useProps({ value: t.number(), inc: t.function() });
+      props = useProps();
       setup() {
-        // Updating parent state during setup retriggers the parent render, which
-        // recreates this child, whose setup runs again: an infinite render loop.
+        setup();
         this.props.inc();
       }
     }
@@ -360,50 +261,71 @@ describe("render loop detection", () => {
       static components = { Child };
       static template = xml`<Child value="this.value()" inc="this.inc"/>`;
       value = signal(1);
-      // arrow so it stays bound to the Root instance when called from the child
       inc = () => this.value.set(this.value() + 1);
     }
-
-    let error: any;
-    // Before the fix this never resolves (the tab freezes); now it rejects.
-    await mount(Root, fixture, { test: true }).catch((e) => (error = e));
-
-    expect(error).toBeInstanceOf(OwlError);
-    expect(error.message).toMatch(/render loop/);
-    expect(error.message).toContain("Root");
-    expect(getConsoleOutput()).toEqual([]);
+    await mount(Root, fixture);
+    expect(fixture.textContent).toBe("2");
+    expect(setup).toHaveBeenCalledTimes(1);
   });
 
-  test("updates from separate tasks while commits are on hold are not a render loop (#2062)", async () => {
-    // In a hidden tab, rAF does not run but timers do: each timer update
-    // recycles the same uncommitted fiber, possibly more times than the limit
-    // before the tab is visible again. Those updates are spread over separate
-    // tasks, so this is not a render loop.
-    const n = signal(0);
+  test("an unbounded binding fails mount with a clear component error", async () => {
+    class Root {
+      static template = xml`<t t-out="this.read()"/>`;
+      n = signal(0);
+      read() {
+        const n = this.n();
+        if (n > 200) throw new Error("loop guard did not fire");
+        this.n.set(n + 1);
+        return n;
+      }
+    }
+    await expect(mount(Root, fixture)).rejects.toThrow(/render loop.*Root/);
+    expect(fixture.innerHTML).toBe("");
+  });
+
+  test("a boundary can handle a loop and the binding can recover on the next update", async () => {
+    const caught = vi.fn();
+    class Root {
+      static template = xml`<b t-out="this.read()"/><i t-out="this.label()"/>`;
+      active = signal(false);
+      label = signal("before");
+      n = signal(0);
+      read() {
+        const n = this.n();
+        if (this.active() && n < 200) this.n.set(n + 1);
+        return n;
+      }
+      setup() {
+        onError((error) => {
+          caught(error);
+          if (caught.mock.calls.length === 1) this.n.set(-1);
+        });
+      }
+    }
+    const app = new App();
+    const root = await app.createRoot(Root).mount(fixture);
+    root.active.set(true);
+    root.label.set("after");
+    await nextMicroTick();
+    expect(caught).toHaveBeenCalledExactlyOnceWith(expect.any(OwlError));
+    expect(fixture.querySelector("i")!.textContent).toBe("after");
+    root.active.set(false);
+    root.n.set(42);
+    await nextMicroTick();
+    expect(fixture.querySelector("b")!.textContent).toBe("42");
+    app.destroy();
+  });
+
+  test("many separate flushes work without an animation frame", async () => {
     class Root {
       static template = xml`<t t-out="this.n()"/>`;
-      n = n;
+      n = signal(0);
     }
-    const comp: any = await mount(Root, fixture, { test: true });
-    const scheduler = nodeOf(comp).app.scheduler;
-    const requestAnimationFrame = scheduler.requestAnimationFrame;
-    let frame: any = null;
-    scheduler.requestAnimationFrame = (cb: any) => {
-      frame = cb;
-      return 1;
-    };
-
-    const updates = Fiber.maxRenderIterations + 5;
-    for (let i = 1; i <= updates; i++) {
-      n.set(i);
-      await new Promise((resolve) => setTimeout(resolve));
+    const root = await mount(Root, fixture);
+    for (let i = 1; i <= 150; i++) {
+      root.n.set(i);
+      await nextMicroTick();
+      expect(fixture.textContent).toBe(String(i));
     }
-    expect(fixture.innerHTML).toBe("0");
-
-    // tab visible again
-    scheduler.requestAnimationFrame = requestAnimationFrame;
-    frame();
-    expect(fixture.innerHTML).toBe(String(updates));
-    expect(getConsoleOutput()).toEqual([]);
   });
 });

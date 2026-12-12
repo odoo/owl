@@ -9,7 +9,6 @@ import {
 } from "../helpers";
 import { signal } from "../../src";
 import { mount } from "../../src/blockdom";
-import { createBlock } from "../../src/blockdom/index";
 import { markup } from "../../src/utils";
 
 snapshotEverything();
@@ -187,10 +186,9 @@ describe("t-out", () => {
     expect(span.lastChild).toBe(after);
   });
 
-  test.skip("t-out block", () => {
-    const block = createBlock("<div>block</div>");
-    const template = `<span t-out="bdom"/>`;
-    expect(renderToString(template, { bdom: block() })).toBe("<span><div>block</div></span>");
+  test("a template body can insert a block inside an element", () => {
+    const template = `<t t-set="body"><div>block</div></t><span t-out="body"/>`;
+    expect(renderToString(template)).toBe("<span><div>block</div></span>");
   });
 
   test("t-out bdom", () => {

@@ -64,6 +64,20 @@ exports[`basics > can select a sub widget  2`] = `
 }"
 `;
 
+exports[`basics > can select a sub widget  3`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  
+  let block1 = createBlock(\`<div>CHILD 2</div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
 exports[`basics > can select a sub widget, part 2 1`] = `
 "function anonymous(app, bdom, helpers
 ) {

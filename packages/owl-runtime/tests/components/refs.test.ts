@@ -11,14 +11,7 @@ import {
   useProps,
   xml,
 } from "../../src";
-import {
-  children,
-  logStep,
-  makeTestFixture,
-  nextAppError,
-  nextTick,
-  snapshotEverything,
-} from "../helpers";
+import { children, logStep, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
 let fixture: HTMLElement;
@@ -151,27 +144,21 @@ describe("refs", () => {
     expect(comp!.ref()).not.toBeNull();
   });
 
-  test.skip("throws if there are 2 same refs at the same time", async () => {
-    class Test {
-      static template = xml`
-        <div t-ref="this.ref"/>
-        <span t-ref="this.ref"/>`;
-
-      state = proxy({ value: true });
-      ref = signal<HTMLElement | null>(null);
+  test("removing an earlier ref leaves the later element in the shared signal", async () => {
+    class Root {
+      static template = xml`<div t-if="this.first()" t-ref="this.ref"/><span t-ref="this.ref"/>`;
+      first = signal(true);
+      ref = signal.ref();
     }
-
-    const app = new App({ test: true });
-    const root = app.createRoot(Test);
-    const errorProm = nextAppError(app);
-    const mountProm = expect(root.mount(fixture)).rejects.toThrow(
-      'Cannot set the same ref more than once in the same component, ref "coucou" was set multiple times in Test'
-    );
-    const error = await errorProm;
-    expect(error.message).toContain(
-      'Cannot set the same ref more than once in the same component, ref "coucou" was set multiple times in Test'
-    );
-    await mountProm;
+    const app = new App();
+    const root = await app.createRoot(Root).mount(fixture);
+    const span = fixture.querySelector("span");
+    expect(root.ref()).toBe(span);
+    root.first.set(false);
+    await nextTick();
+    expect(root.ref()).toBe(span);
+    app.destroy();
+    expect(root.ref()).toBeNull();
   });
 
   test("refs and recursive templates", async () => {
@@ -507,9 +494,7 @@ describe("refs", () => {
   });
 
   test("a listener firing during the removal still sees its ref", async () => {
-    // Reached in practice because owl patches on an animation frame: the frame
-    // can land between the keydown handler that hides the input and the key
-    // press that commits its value, so the input is still dirty when detached.
+    // A dirty input can dispatch change synchronously while it is being detached.
     const steps: string[] = [];
     class Test {
       static template = xml`<div><input t-if="this.show()" t-ref="this.input"/></div>`;

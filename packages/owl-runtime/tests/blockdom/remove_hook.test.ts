@@ -1,84 +1,47 @@
-import { createBlock, mount, multi, patch } from "../../src/blockdom";
-import { makeTestFixture } from "./helpers";
+import { App, onCleanup, signal, xml } from "../../src";
+import { makeTestFixture, waitScheduler } from "../helpers";
 
-//------------------------------------------------------------------------------
-// Setup and helpers
-//------------------------------------------------------------------------------
+test.each(["<Child/>", "<div><Child/></div>", "<Child/><i/>", "<i/><Child/><Child/>"])(
+  "discarding %s detaches and releases all descendants once",
+  async (body) => {
+    const released: HTMLElement[] = [];
+    class Child {
+      static template = xml`<b t-ref="this.el"/>`;
+      el = {
+        add: (el: HTMLElement) => {
+          this.node = el;
+        },
+        delete: () => {},
+      };
+      node!: HTMLElement;
+      setup() {
+        onCleanup(() => {
+          expect(this.node.isConnected).toBe(false);
+          released.push(this.node);
+        });
+      }
+    }
+    class Root {
+      static components = { Child };
+      static template = xml`<section><t t-key="this.key()"><t t-if="this.show()">${body}</t></t><hr/></section>`;
+      key = signal(0);
+      show = signal(true);
+    }
+    const host = makeTestFixture(),
+      app = new App();
+    const root = await app.createRoot(Root).mount(host);
+    const initial = [...host.querySelectorAll("b")];
 
-let fixture: HTMLElement;
+    root.key.set(1);
+    await waitScheduler();
+    expect(released).toEqual(initial);
+    expect(initial.every((el) => !el.isConnected)).toBe(true);
+    const next = [...host.querySelectorAll("b")];
 
-beforeEach(() => {
-  fixture = makeTestFixture();
-});
-
-afterEach(() => {
-  fixture.remove();
-});
-
-describe("before remove is called", () => {
-  test("simple removal", async () => {
-    const block1 = createBlock("<div><block-child-0/></div>");
-    const block2 = createBlock("<p>coucou</p>");
-
-    const child = block2();
-    const tree = block1([], [child]);
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<div><p>coucou</p></div>");
-
-    let n = 1;
-    child.beforeRemove = () => n++;
-    patch(tree, block1([], []), true);
-    expect(fixture.innerHTML).toBe("<div></div>");
-    expect(n).toBe(2);
-  });
-
-  test("removal, variation with grandchild", async () => {
-    const block1 = createBlock("<p><block-child-0/></p>");
-    const block2 = createBlock("<span>coucou</span>");
-
-    const child = block2();
-    const tree = block1([], [block1([], [child])]);
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<p><p><span>coucou</span></p></p>");
-
-    let n = 1;
-    child.beforeRemove = () => n++;
-    patch(tree, block1([], []), true);
-    expect(fixture.innerHTML).toBe("<p></p>");
-    expect(n).toBe(2);
-  });
-
-  test("remove a child of a multi", async () => {
-    const block1 = createBlock("<div><block-child-0/></div>");
-    const block2 = createBlock("<p>coucou</p>");
-
-    const child1 = block2();
-    const child2 = block2();
-    const tree = block1([], [multi([child1, child2])]);
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<div><p>coucou</p><p>coucou</p></div>");
-
-    let n = 1;
-    child1.beforeRemove = () => n++;
-    patch(tree, block1([], [multi([])]), true);
-    expect(fixture.innerHTML).toBe("<div></div>");
-    expect(n).toBe(2);
-  });
-
-  test("remove a multi", async () => {
-    const block1 = createBlock("<div><block-child-0/></div>");
-    const block2 = createBlock("<p>coucou</p>");
-
-    const child1 = block2();
-    const child2 = block2();
-    const tree = block1([], [multi([child1, child2])]);
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<div><p>coucou</p><p>coucou</p></div>");
-
-    let n = 1;
-    child1.beforeRemove = () => n++;
-    patch(tree, block1([], []), true);
-    expect(fixture.innerHTML).toBe("<div></div>");
-    expect(n).toBe(2);
-  });
-});
+    root.show.set(false);
+    await waitScheduler();
+    expect(host.innerHTML).toBe("<section><hr></section>");
+    app.destroy();
+    expect(released).toEqual([...initial, ...next]);
+  }
+);

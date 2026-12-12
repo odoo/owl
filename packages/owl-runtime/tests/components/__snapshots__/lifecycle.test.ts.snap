@@ -1,5 +1,21 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`lifecycle hooks > an insertion callback can update a binding without remounting 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].message()))];
+  
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.bindText(ctx, texts1);
+    return b1;
+  }
+}"
+`;
+
 exports[`lifecycle hooks > basic checks for a component 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -180,27 +196,26 @@ exports[`lifecycle hooks > components are unmounted destroyed if no longer in DO
 }"
 `;
 
-exports[`lifecycle hooks > destroy new children before being mountged 1`] = `
+exports[`lifecycle hooks > destroying a prepared tree disposes new children before insertion 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { text, component, toggle, tset, multi } = helpers;
+  let { text, component, toggle, multi } = helpers;
   
   return function template(ctx, node) {
     const c1 = text(\`before\`);
-    const c3 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
+    const c3 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
     const c2 = component(this, ctx, node, \`Child\`, () => ({}));
     return c2;
   }]);
     const c4 = text(\`after\`);
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const c5 = multi([c1, c3, c4]);
     return c5;
   }
 }"
 `;
 
-exports[`lifecycle hooks > destroy new children before being mountged 3`] = `
+exports[`lifecycle hooks > destroying a prepared tree disposes new children before insertion 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -586,61 +601,55 @@ exports[`lifecycle hooks > mounted, willunmount, willdestroy hook, same componen
 }"
 `;
 
-exports[`lifecycle hooks > patched hook is called after updating State 1`] = `
+exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.a))];
+  let { component } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].n()}));
+    return c1;
+  }
+}"
+`;
+
+exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Leaf\`, () => ({n: ctx['this'].props.n}));
+    return c1;
+  }
+}"
+`;
+
+exports[`lifecycle hooks > nested effects see the updated DOM after prop propagation 3`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].props.n))];
+  
+  let block1 = createBlock(\`<b><block-text-0/></b>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.bindText(ctx, texts1);
+    return b1;
+  }
+}"
+`;
+
+exports[`lifecycle hooks > only a value change triggers the DOM effect 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > render in mounted 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].patched))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > render in patched 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].patched))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
-  }
-}"
-`;
-
-exports[`lifecycle hooks > render in willPatch 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].patched))];
-  
-  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
@@ -769,18 +778,33 @@ exports[`lifecycle hooks > various hooks are called on subsubcomponents, in prop
 }"
 `;
 
-exports[`lifecycle hooks > willPatch, patched hook are called on subsubcomponents, in proper order 1`] = `
+exports[`lifecycle hooks > writes during cleanup schedule a subsequent DOM update 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { component } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].message()))];
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c1 = component(this, ctx, node, \`Child\`, () => ({n: ctx['this'].state.n}));
-    b1.insert(0, c1);
+    b1.bindText(ctx, texts1);
+    return b1;
+  }
+}"
+`;
+
+exports[`lifecycle hooks > writes during effect schedule a subsequent DOM update 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].message()))];
+  
+  let block1 = createBlock(\`<span><block-text-0/></span>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

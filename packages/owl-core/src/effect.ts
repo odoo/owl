@@ -49,7 +49,7 @@ class Effect<O extends Owner | undefined> implements ComputationAtom {
     this.flags = flags | ComputationFlags.STALE;
     if (parent) {
       addCleanup(parent, this);
-      if (!onError) this.errorTarget = parent.errorTarget;
+      this.errorTarget = parent.errorTarget;
     }
   }
 

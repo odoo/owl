@@ -4,9 +4,8 @@ import {
   effect,
   Loading,
   mount,
-  onPatched,
+  signal,
   onCleanup,
-  onWillPatch,
   proxy,
   STATUS,
   useProps,
@@ -16,13 +15,10 @@ import {
 import {
   observeInsertion,
   elem,
-  getConsoleOutput,
   logStep,
   makeDeferred,
   makeTestFixture,
-  nextMicroTick,
   nextTick,
-  render,
   snapshotEverything,
   steps,
   useLogLifecycle,
@@ -192,75 +188,41 @@ describe("lifecycle hooks", () => {
     Object.freeze(steps);
   });
 
-  test("willPatch, patched hook are called on subsubcomponents, in proper order", async () => {
-    const steps: any[] = [];
-
-    class ChildChild {
-      static template = xml`
-        <div><t t-out="this.props.n"/></div>
-      `;
+  test("nested effects see the updated DOM after prop propagation", async () => {
+    const seen: string[] = [];
+    function observe(label: string, read: () => number) {
+      effect(() => {
+        const n = read();
+        if (n === 2) seen.push(label + ":" + fixture.textContent);
+      });
+    }
+    class Leaf {
+      static template = xml`<b t-out="this.props.n"/>`;
       props = useProps();
-
       setup() {
-        onWillPatch(() => {
-          steps.push("childchild:willPatch");
-        });
-        onPatched(() => {
-          steps.push("childchild:patched");
-        });
+        observe("leaf", () => this.props.n);
       }
     }
-
     class Child {
-      static template = xml`
-        <div><ChildChild n="this.props.n"/></div>
-      `;
-      static components = { ChildChild };
+      static components = { Leaf };
+      static template = xml`<Leaf n="this.props.n"/>`;
       props = useProps();
-
       setup() {
-        onWillPatch(() => {
-          steps.push("child:willPatch");
-        });
-        onPatched(() => {
-          steps.push("child:patched");
-        });
+        observe("child", () => this.props.n);
       }
     }
-
-    class Parent {
-      static template = xml`
-        <div><Child n="this.state.n"/></div>
-      `;
+    class Root {
       static components = { Child };
-
-      state = proxy({ n: 1 });
-
+      static template = xml`<Child n="this.n()"/>`;
+      n = signal(1);
       setup() {
-        onWillPatch(() => {
-          steps.push("parent:willPatch");
-        });
-        onPatched(() => {
-          steps.push("parent:patched");
-        });
+        observe("root", this.n);
       }
     }
-
-    const app = new App();
-    const parent = await app.createRoot(Parent).mount(fixture);
-    expect(steps).toEqual([]);
-    parent.state.n = 2;
+    const root = await mount(Root, fixture);
+    root.n.set(2);
     await nextTick();
-    app.destroy();
-    expect(steps).toEqual([
-      "parent:willPatch",
-      "child:willPatch",
-      "childchild:willPatch",
-      "childchild:patched",
-      "child:patched",
-      "parent:patched",
-    ]);
-    Object.freeze(steps);
+    expect(seen).toEqual(["root:2", "child:2", "leaf:2"]);
   });
 
   test("setup and mount on subwidget rendered after main is mounted in some other position", async () => {
@@ -374,23 +336,14 @@ describe("lifecycle hooks", () => {
     parent.increment();
     await nextTick();
     expect(fixture.innerHTML).toBe("<div><span>1</span></div>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Child:willPatch",
-        "Child:patched",
-        "Parent:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 
     parent.toggleSubWidget();
     await nextTick();
     expect(fixture.innerHTML).toBe("");
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willPatch",
         "Child:willDestroy",
-        "Parent:patched",
       ]
     `);
   });
@@ -431,27 +384,25 @@ describe("lifecycle hooks", () => {
     `);
   });
 
-  test("patched hook is called after updating State", async () => {
-    let n = 0;
-
-    class Test {
-      static template = xml`<div><t t-out="this.state.a"/></div>`;
-      state = proxy({ a: 1 });
-
+  test("only a value change triggers the DOM effect", async () => {
+    const seen: string[] = [];
+    class Root {
+      static template = xml`<div t-out="this.value()"/>`;
+      value = signal(1);
       setup() {
-        onPatched(() => n++);
+        effect(() => {
+          this.value();
+          seen.push(fixture.innerHTML);
+        });
       }
     }
-    const widget = await mount(Test, fixture);
-    expect(n).toBe(0);
-
-    widget.state.a = 1; // empty update, should do nothing
+    const root = await mount(Root, fixture);
+    root.value.set(1);
     await nextTick();
-    expect(n).toBe(0);
-
-    widget.state.a = 3;
+    expect(seen).toEqual([""]);
+    root.value.set(3);
     await nextTick();
-    expect(n).toBe(1);
+    expect(seen).toEqual(["", "<div>3</div>"]);
   });
 
   test("effect sees the updated prop", async () => {
@@ -555,10 +506,8 @@ describe("lifecycle hooks", () => {
       [
         "Child:setup",
         "GrandChild:setup",
-        "Parent:willPatch",
         "GrandChild:mounted",
         "Child:mounted",
-        "Parent:patched",
       ]
     `);
 
@@ -703,9 +652,7 @@ describe("lifecycle hooks", () => {
     await nextTick();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willPatch",
         "Child:willDestroy",
-        "Parent:patched",
       ]
     `);
   });
@@ -739,14 +686,7 @@ describe("lifecycle hooks", () => {
 
     parent.state.value = 2;
     await nextTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Child:willPatch",
-        "Child:patched",
-        "Parent:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
   });
 
   // TODO: rename (remove? seems covered by lifecycle semantics)
@@ -848,10 +788,8 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "F:setup",
-        "C:willPatch",
         "E:willDestroy",
         "F:mounted",
-        "C:patched",
       ]
     `);
   });
@@ -887,9 +825,7 @@ describe("lifecycle hooks", () => {
     await nextTick();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willPatch",
         "Child:willDestroy",
-        "Parent:patched",
       ]
     `);
 
@@ -898,135 +834,50 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Parent:willPatch",
         "Child:mounted",
-        "Parent:patched",
       ]
     `);
   });
 
-  test("render in mounted", async () => {
-    class Parent {
-      static template = xml`<span t-out="this.patched"/>`;
-      patched: any;
+  test("an insertion callback can update a binding without remounting", async () => {
+    class Root {
+      static template = xml`<span t-out="this.message()"/>`;
+      message = signal("");
       setup() {
-        useLogLifecycle();
         observeInsertion(() => {
-          this.patched = "Patched";
-          render(this);
+          expect(fixture.innerHTML).toBe("<span></span>");
+          this.message.set("ready");
         });
       }
     }
-
-    await mount(Parent, fixture);
-    expect(fixture.innerHTML).toBe("<span></span>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:setup",
-        "Parent:mounted",
-      ]
-    `);
-
-    await nextTick();
-    expect(fixture.innerHTML).toBe("<span>Patched</span>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Parent:patched",
-      ]
-    `);
+    await mount(Root, fixture);
+    expect(fixture.innerHTML).toBe("<span>ready</span>");
   });
 
-  test("render in patched", async () => {
-    class Parent {
-      static template = xml`<span t-out="this.patched"/>`;
-      patched: any;
-      setup() {
-        useLogLifecycle();
-        onPatched(() => {
-          if (this.patched === "Patched") {
-            return;
-          }
-          this.patched = "Patched";
-          render(this);
-        });
+  test.each(["effect", "cleanup"])(
+    "writes during %s schedule a subsequent DOM update",
+    async (phase) => {
+      const trigger = signal(false);
+      class Root {
+        static template = xml`<span t-out="this.message()"/>`;
+        message = signal("");
+        setup() {
+          effect(() => {
+            if (trigger()) {
+              if (phase === "effect") this.message.set("ready");
+            } else if (phase === "cleanup") {
+              onCleanup(() => this.message.set("ready"));
+            }
+          });
+        }
       }
+      await mount(Root, fixture);
+      expect(fixture.innerHTML).toBe("<span></span>");
+      trigger.set(true);
+      await nextTick();
+      expect(fixture.innerHTML).toBe("<span>ready</span>");
     }
-
-    const parent = await mount(Parent, fixture);
-    expect(fixture.innerHTML).toBe("<span></span>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:setup",
-        "Parent:mounted",
-      ]
-    `);
-
-    render(parent);
-    await nextTick();
-    expect(fixture.innerHTML).toBe("<span></span>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Parent:patched",
-      ]
-    `);
-
-    await nextTick();
-    expect(fixture.innerHTML).toBe("<span>Patched</span>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Parent:patched",
-      ]
-    `);
-  });
-
-  test("render in willPatch", async () => {
-    class Parent {
-      static template = xml`<span t-out="this.patched"/>`;
-      patched: any;
-      setup() {
-        useLogLifecycle();
-        onWillPatch(() => {
-          if (this.patched === "Patched") {
-            return;
-          }
-          this.patched = "Patched";
-          render(this);
-        });
-      }
-    }
-
-    const parent = await mount(Parent, fixture);
-    expect(fixture.innerHTML).toBe("<span></span>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:setup",
-        "Parent:mounted",
-      ]
-    `);
-
-    render(parent);
-    await nextTick();
-    expect(fixture.innerHTML).toBe("<span></span>");
-
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Parent:patched",
-      ]
-    `);
-
-    await nextTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:willPatch",
-        "Parent:patched",
-      ]
-    `);
-    expect(fixture.innerHTML).toBe("<span>Patched</span>");
-  });
+  );
 
   test("insertion and cleanup closures capture the component", async () => {
     let instance: any;
@@ -1063,52 +914,29 @@ describe("lifecycle hooks", () => {
     `);
   });
 
-  test("destroy new children before being mountged", async () => {
+  test("destroying a prepared tree disposes new children before insertion", async () => {
     class Child {
       static template = xml`child`;
       setup() {
         useLogLifecycle();
       }
     }
-
     class Parent {
-      static template = xml`before<Child t-if="this.state.flag"/>after<t t-set="noop" t-value="this.notify()"/>`;
       static components = { Child };
-
-      state = proxy({ flag: false });
+      static template = xml`before<Child t-if="this.show()"/>after`;
+      show = signal(false);
       setup() {
         useLogLifecycle();
       }
-      async notify() {
-        // we destroy here the app after the new child component has been
-        // created, but before this rendering has been patched to the DOM
-        if (this.state.flag) {
-          await Promise.resolve();
-          app.destroy();
-        }
-      }
     }
-
     const app = new App();
-    const parent = await app.createRoot(Parent).mount(fixture);
-    expect(fixture.innerHTML).toBe("beforeafter");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Parent:setup",
-        "Parent:mounted",
-      ]
-    `);
-
-    parent.state.flag = true;
-
+    const root = app.createRoot(Parent);
+    await root.prepare();
+    (root.node!.instance as Parent).show.set(true);
     await nextTick();
+    expect(steps.splice(0)).toEqual(["Parent:setup", "Child:setup"]);
+    app.destroy();
     expect(fixture.innerHTML).toBe("");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Child:setup",
-        "Child:willDestroy",
-        "Parent:willDestroy",
-      ]
-    `);
+    expect(steps.splice(0)).toEqual(["Child:willDestroy", "Parent:willDestroy"]);
   });
 });

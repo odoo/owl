@@ -1,8 +1,6 @@
 import {
   App,
   mount,
-  onPatched,
-  onWillPatch,
   onCleanup,
   proxy,
   signal,
@@ -32,32 +30,29 @@ beforeEach(() => {
 });
 
 describe("hooks", () => {
-  // TODO: rename like next test (ensures willPatch/patched calls are symmetrical)
-  test("two different call to willPatch/patched should work", async () => {
+  test("each effect cleans up its own previous execution before observing the update", async () => {
     const steps: string[] = [];
-    function useMyHook(i: number) {
-      onPatched(() => {
-        steps.push("hook:patched" + i);
-      });
-      onWillPatch(() => {
-        steps.push("hook:willPatch" + i);
-      });
-    }
-    class Test {
-      static template = xml`<div>hey<t t-out="this.state.value"/></div>`;
-      state = proxy({ value: 1 });
+    class Root {
+      static template = xml`<div t-out="this.value()"/>`;
+      value = signal(1);
       setup() {
-        useMyHook(1);
-        useMyHook(2);
+        for (const id of ["a", "b"]) {
+          effect(() => {
+            const value = this.value();
+            steps.push(id + value);
+            return () => steps.push("release " + id + value);
+          });
+        }
       }
     }
-    const component = await mount(Test, fixture);
-    expect(fixture.innerHTML).toBe("<div>hey1</div>");
-    component.state.value++;
+    const app = new App();
+    const root = await app.createRoot(Root).mount(fixture);
+    root.value.set(2);
     await nextTick();
-    expect(fixture.innerHTML).toBe("<div>hey2</div>");
-
-    expect(steps).toEqual(["hook:willPatch2", "hook:willPatch1", "hook:patched1", "hook:patched2"]);
+    expect(fixture.innerHTML).toBe("<div>2</div>");
+    expect(steps.splice(0)).toEqual(["a1", "b1", "release a1", "a2", "release b1", "b2"]);
+    app.destroy();
+    expect(steps).toEqual(["release b2", "release a2"]);
   });
 
   test("insertion follows registration order and cleanup runs in reverse", async () => {
@@ -357,6 +352,7 @@ describe("hooks", () => {
       let cleanupRun = 0;
       let steps = [];
       class MyComponent {
+        static template = xml`<div/>`;
         state = proxy({
           value: 0,
         });
@@ -368,14 +364,12 @@ describe("hooks", () => {
           });
         }
       }
-      MyComponent.template = xml`<div/>`;
 
       const component = await mount(MyComponent, fixture);
 
       steps.push("before state mutation");
       component.state.value++;
-      // Wait for an owl render
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await nextTick();
       steps.push("after state mutation");
       await nodeOf(component).destroy();
 
@@ -423,6 +417,7 @@ describe("hooks", () => {
     test("dependencies prevent effects from rerunning when unchanged", async () => {
       let steps = [];
       class MyComponent {
+        static template = xml`<div/>`;
         state = proxy({
           a: 0,
           b: 0,
@@ -446,21 +441,18 @@ describe("hooks", () => {
           });
         }
       }
-      MyComponent.template = xml`<div/>`;
       steps.push("before mount");
       const component = await mount(MyComponent, fixture);
       steps.push("after mount");
 
       steps.push("before state mutation: a");
       component.state.a++;
-      // Wait for an owl render
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await nextTick();
       steps.push("after state mutation: a");
 
       steps.push("before state mutation: b");
       component.state.b++;
-      // Wait for an owl render
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await nextTick();
       steps.push("after state mutation: b");
       await nodeOf(component).destroy();
 
@@ -503,6 +495,7 @@ describe("hooks", () => {
     test("effect that depends on a value is rerun if value changes", async () => {
       let steps = [];
       class MyComponent {
+        static template = xml`<div t-out="this.state.value"/>`;
         state = proxy({
           value: 0,
         });
@@ -514,14 +507,12 @@ describe("hooks", () => {
           });
         }
       }
-      MyComponent.template = xml`<div t-out="this.state.value"/>`;
 
       const component = await mount(MyComponent, fixture);
 
       steps.push("before state mutation");
       component.state.value++;
-      // Wait for an owl render
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await nextTick();
       // Value was correctly changed inside the component
       expect(elem(component).textContent).toBe("1");
       steps.push("after state mutation");
@@ -547,7 +538,7 @@ describe("hooks", () => {
         }
       }
 
-      let error: OwlError;
+      let error: Error;
       try {
         await mount(MyComponent, fixture);
       } catch (e: any) {

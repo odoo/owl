@@ -1,6 +1,7 @@
 import { Scope, STATUS } from "@odoo/owl-core";
 import { describe, expect, test } from "vitest";
 import {
+  signal,
   App,
   mount,
   provide,
@@ -19,7 +20,6 @@ import {
   getConsoleOutput,
   makeTestFixture,
   nextTick,
-  render,
   snapshotEverything,
   steps,
   useLogLifecycle,
@@ -106,16 +106,15 @@ describe("basics", () => {
 
   test("component with dynamic content can be updated", async () => {
     class Test {
-      static template = xml`<span><t t-out="this.value"/></span>`;
-      value = 1;
+      static template = xml`<span><t t-out="this.value()"/></span>`;
+      value = signal(1);
     }
 
     const component = await mount(Test, fixture);
 
     expect(fixture.innerHTML).toBe("<span>1</span>");
 
-    component.value = 2;
-    render(component);
+    component.value.set(2);
     await nextTick();
     expect(fixture.innerHTML).toBe("<span>2</span>");
   });
@@ -123,17 +122,16 @@ describe("basics", () => {
   test("updating a component with t-foreach as root", async () => {
     class Test {
       static template = xml`
-        <t t-foreach="this.items" t-as="item" t-key="item">
+        <t t-foreach="this.items()" t-as="item" t-key="item">
           <t t-out="item"/>
         </t>`;
-      items = ["one", "two", "three"];
+      items = signal(["one", "two", "three"]);
     }
 
     const component = await mount(Test, fixture);
 
     expect(fixture.innerHTML).toBe("onetwothree");
-    component.items = ["two", "three", "one"];
-    render(component);
+    component.items.set(["two", "three", "one"]);
     await nextTick();
     expect(fixture.innerHTML).toBe("twothreeone");
   });
@@ -235,7 +233,6 @@ describe("basics", () => {
     let error: any;
     const app = new App();
     const prom = app.createRoot(Test).mount(fixture);
-    await Promise.resolve();
     fixture.remove();
     try {
       await prom;
@@ -314,14 +311,13 @@ describe("basics", () => {
 
   test("simple component with a dynamic text", async () => {
     class Test {
-      static template = xml`<div><t t-out="this.value" /></div>`;
-      value = 3;
+      static template = xml`<div><t t-out="this.value()" /></div>`;
+      value = signal(3);
     }
 
     const test = await mount(Test, fixture);
     expect(fixture.innerHTML).toBe("<div>3</div>");
-    test.value = 5;
-    render(test);
+    test.value.set(5);
     await nextTick();
     expect(fixture.innerHTML).toBe("<div>5</div>");
   });
@@ -449,8 +445,7 @@ describe("basics", () => {
     expect(fixture.innerHTML).toBe("<div>1<button>Inc</button></div>");
   });
 
-  // TODO: rename
-  test("rerendering a widget with a sub widget", async () => {
+  test("a parent prop update preserves child state and DOM", async () => {
     class Counter {
       static template = xml`
       <div><t t-out="this.state.counter"/><button t-on-click="() => this.state.counter++">Inc</button></div>`;
@@ -459,7 +454,8 @@ describe("basics", () => {
       });
     }
     class Parent {
-      static template = xml`<Counter/>`;
+      static template = xml`<Counter label="this.label()"/>`;
+      label = signal("a");
       static components = { Counter };
     }
     const parent = await mount(Parent, fixture);
@@ -467,7 +463,9 @@ describe("basics", () => {
     button.click();
     await nextTick();
     expect(fixture.innerHTML).toBe("<div>1<button>Inc</button></div>");
-    await render(parent);
+    parent.label.set("b");
+    await nextTick();
+    expect(fixture.querySelector("button")).toBe(button);
     expect(fixture.innerHTML).toBe("<div>1<button>Inc</button></div>");
   });
 
@@ -554,14 +552,16 @@ describe("basics", () => {
 
   test("do not remove previously rendered dom if not necessary", async () => {
     class SomeComponent {
-      static template = xml`<div/>`;
+      title = signal<string | undefined>(undefined);
+      static template = xml`<div t-att-title="this.title()"/>`;
     }
     const widget = await mount(SomeComponent, fixture);
     expect(fixture.innerHTML).toBe(`<div></div>`);
     fixture.querySelector("div")!.appendChild(document.createElement("span"));
     expect(fixture.innerHTML).toBe(`<div><span></span></div>`);
-    await render(widget);
-    expect(fixture.innerHTML).toBe(`<div><span></span></div>`);
+    widget.title.set("ok");
+    await nextTick();
+    expect(fixture.innerHTML).toBe(`<div title="ok"><span></span></div>`);
   });
 
   test("do not remove previously rendered dom if not necessary, variation", async () => {
@@ -853,10 +853,10 @@ describe("basics", () => {
         <div>
           <Child t-key="this.childProps.key" t-props="this.childProps"/>
         </div>`;
-      childProps = {
+      childProps = proxy({
         key: 1,
         subKey: 1,
-      };
+      });
     }
     const parent = await mount(Parent, fixture);
     expect(fixture.textContent!.trim()).toBe("1__1");
@@ -865,7 +865,6 @@ describe("basics", () => {
     Object.assign(parent.childProps, {
       subKey: 2,
     });
-    render(parent);
     await nextTick();
     expect(fixture.textContent!.trim()).toBe("1__2");
 
@@ -874,7 +873,6 @@ describe("basics", () => {
       key: 2,
       subKey: 3,
     });
-    render(parent);
     await nextTick();
     expect(fixture.textContent!.trim()).toBe("2__3");
   });
@@ -888,8 +886,8 @@ describe("basics", () => {
     }
     class Parent {
       static components = { Child };
-      static template = xml`<Child t-if="this.ifVar" />`;
-      ifVar = true;
+      static template = xml`<Child t-if="this.ifVar()" />`;
+      ifVar = signal(true);
     }
 
     const parent = await mount(Parent, fixture);
@@ -901,8 +899,7 @@ describe("basics", () => {
       ]
     `);
 
-    parent.ifVar = false;
-    render(parent);
+    parent.ifVar.set(false);
     await nextTick();
     expect(children(parent).length).toStrictEqual(0);
     expect(steps.splice(0)).toMatchInlineSnapshot(`
@@ -922,8 +919,8 @@ describe("basics", () => {
     }
     class Parent {
       static components = { Child };
-      static template = xml`<Child t-key="this.keyVar" />`;
-      keyVar = 1;
+      static template = xml`<Child t-key="this.keyVar()" />`;
+      keyVar = signal(1);
     }
 
     const parent = await mount(Parent, fixture);
@@ -935,8 +932,7 @@ describe("basics", () => {
       ]
     `);
 
-    parent.keyVar = 2;
-    render(parent);
+    parent.keyVar.set(2);
     await nextTick();
     expect(children(parent).length).toStrictEqual(1);
     expect(steps.splice(0)).toMatchInlineSnapshot(`
@@ -963,9 +959,9 @@ describe("basics", () => {
     }
 
     class Parent {
-      static template = xml`<t t-component="this.myComp" displayGrandChild="this.displayGrandChild"/>`;
+      static template = xml`<t t-component="this.myComp" displayGrandChild="this.displayGrandChild()"/>`;
       myComp = Child;
-      displayGrandChild = true;
+      displayGrandChild = signal(true);
     }
 
     const parent = await mount(Parent, fixture);
@@ -977,8 +973,7 @@ describe("basics", () => {
       ]
     `);
 
-    parent.displayGrandChild = false;
-    render(parent);
+    parent.displayGrandChild.set(false);
     await nextTick();
     expect(fixture.innerHTML).toBe("");
 

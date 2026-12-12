@@ -350,7 +350,7 @@ exports[`list of components > switch component position 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    const c2 = list(() => (ctx['this'].clist), ctx, \`c\`, (ctx1) => (ctx1['c']), 15, (ctx1) => {
+    const c2 = list(() => (ctx['this'].clist()), ctx, \`c\`, (ctx1) => (ctx1['c']), 15, (ctx1) => {
     const c1 = component(this, ctx1, node, \`Child\`, () => ({key: ctx1['c']}));
     return c1;
   }, false);

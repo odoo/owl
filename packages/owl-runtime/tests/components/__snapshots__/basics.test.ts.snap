@@ -7,7 +7,7 @@ exports[`basics > GrandChild display is controlled by its GrandParent 1`] = `
   let { dynamicComponent } = helpers;
   
   return function template(ctx, node) {
-    const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].myComp), () => ({displayGrandChild: ctx['this'].displayGrandChild}));
+    const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].myComp), () => ({displayGrandChild: ctx['this'].displayGrandChild()}));
     return c1;
   }
 }"
@@ -143,6 +143,37 @@ exports[`basics > a component inside a component 2`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
+exports[`basics > a parent prop update preserves child state and DOM 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = component(this, ctx, node, \`Counter\`, () => ({label: ctx['this'].label()}));
+    return c1;
+  }
+}"
+`;
+
+exports[`basics > a parent prop update preserves child state and DOM 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
+  
+  let block1 = createBlock(\`<div><block-text-0/><button block-handler-1="click">Inc</button></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.set(1, [hdlr_fn1, ctx]);
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -394,7 +425,7 @@ exports[`basics > component children doesn't leak (if case) 1`] = `
   let { component, toggle } = helpers;
   
   return function template(ctx, node) {
-    const c2 = toggle(() => (ctx['this'].ifVar) ? 0 : -1, [() => {
+    const c2 = toggle(() => (ctx['this'].ifVar()) ? 0 : -1, [() => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   }]);
@@ -424,7 +455,7 @@ exports[`basics > component children doesn't leak (t-key case) 1`] = `
   let { keyed, component } = helpers;
   
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['this'].keyVar), () => {
+    const c2 = keyed(() => (ctx['this'].keyVar()), () => {
     const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     return c1;
   });
@@ -451,7 +482,7 @@ exports[`basics > component with dynamic content can be updated 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value))];
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
@@ -467,11 +498,15 @@ exports[`basics > do not remove previously rendered dom if not necessary 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
+  let { renderEffect } = helpers;
   
-  let block1 = createBlock(\`<div/>\`);
+  let block1 = createBlock(\`<div block-attribute-0="title"/>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
+    renderEffect(() => {
+      b1.set(0, ctx['this'].title());
+    });
     return b1;
   }
 }"
@@ -739,37 +774,6 @@ exports[`basics > reconciliation alg is not confused in some specific situation 
 }"
 `;
 
-exports[`basics > rerendering a widget with a sub widget 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { component } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = component(this, ctx, node, \`Counter\`, () => ({}));
-    return c1;
-  }
-}"
-`;
-
-exports[`basics > rerendering a widget with a sub widget 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.counter))];
-  
-  let block1 = createBlock(\`<div><block-text-0/><button block-handler-1="click">Inc</button></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.set(1, [hdlr_fn1, ctx]);
-    b1.bindText(ctx, texts1);
-    return b1;
-  }
-}"
-`;
-
 exports[`basics > same t-keys in two different places 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -815,7 +819,7 @@ exports[`basics > simple component with a dynamic text 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value))];
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
@@ -1269,7 +1273,7 @@ exports[`basics > updating a component with t-foreach as root 1`] = `
   let { out, list } = helpers;
   
   return function template(ctx, node) {
-    const c2 = list(() => (ctx['this'].items), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
+    const c2 = list(() => (ctx['this'].items()), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
     const c1 = out(() => (ctx1['item']));
     return c1;
   }, false);

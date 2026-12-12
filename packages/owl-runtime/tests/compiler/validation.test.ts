@@ -62,19 +62,8 @@ describe("basic validation", () => {
 
   test("compilation error", () => {
     const template = `<div t-att-class="a b">test</div>`;
-    expect(() => renderToString(template))
-      .toThrow(`Failed to compile anonymous template: Unexpected identifier 'ctx'
-
-generated code:
-function(app, bdom, helpers) {
-  let { text, createBlock, list, multi, html, toggler } = bdom;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class">test</div>\`);
-  
-  return function template(ctx, node, key = "") {
-    let attr1 = ctx['a']ctx['b'];
-    return block1([attr1]);
-  }
-}`);
+    expect(() => renderToString(template)).toThrow(
+      /Failed to compile anonymous template: .+\n\ngenerated code:[\s\S]*ctx\['a'\]ctx\['b'\]/
+    );
   });
 });

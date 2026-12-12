@@ -235,11 +235,24 @@ function enqueueEffect(effect: ComputationAtom) {
 // storage, including when a callback throws undefined.
 type Failure = { error: unknown };
 
-function runQueued(effect: ComputationAtom, failure?: Failure) {
+function runQueued(effect: ComputationAtom, failure?: Failure, loop = false) {
   try {
-    updateComputation(effect);
+    if (loop) {
+      const target = effect.errorTarget;
+      const name = target?.componentName;
+      const error = new OwlError("Detected a render loop" + (name ? " in " + name : ""));
+      if (!target) throw error;
+      target.reportError(error);
+    } else {
+      updateComputation(effect);
+    }
   } catch (error) {
     failure ??= { error };
+  }
+  if (loop) {
+    // Stay stale during error handling so the handler cannot restart the
+    // loop. Keep dependencies so a later input change can recover.
+    effect.flags &= ~ComputationFlags.STATE_MASK;
   }
   return failure;
 }
@@ -302,6 +315,10 @@ export function invalidateComputation(computation: ComputationAtom) {
 function runRenderEffects() {
   if (!renderObservers.length) return;
   let failure: Failure | undefined;
+  // Count only bindings that run again in this flush. Large lists and
+  // separate updates pay no per-binding storage cost.
+  const start = nextRunId;
+  let retries: Map<ComputationAtom, number> | undefined;
   // Depth includes the render phase. Preserve insertion order at equal depth.
   // A props effect often queues a leaf. Appending it to its bucket avoids
   // re-sorting the remaining props and every queued leaf after each update.
@@ -330,7 +347,14 @@ function runRenderEffects() {
         if (key < min) min = key;
       }
     }
-    failure = runQueued(item, failure);
+    let loop = false;
+    if (item.runId > start && item.flags & ComputationFlags.STATE_MASK) {
+      retries ??= new Map();
+      const count = (retries.get(item) ?? 0) + 1;
+      retries.set(item, count);
+      loop = count > 100;
+    }
+    failure = runQueued(item, failure, loop);
   }
   return failure;
 }

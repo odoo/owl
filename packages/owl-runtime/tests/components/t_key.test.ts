@@ -1,5 +1,5 @@
-import { mount, useProps, xml } from "../../src";
-import { elem, makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
+import { signal, mount, useProps, xml } from "../../src";
+import { elem, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
 
@@ -23,17 +23,16 @@ describe("t-key", () => {
 
     class Parent {
       static components = { Child };
-      static template = xml`<Child t-key="this.key" key="this.key" />`;
+      static template = xml`<Child t-key="this.key()" key="this.key()" />`;
 
-      key = 1;
+      key = signal(1);
     }
 
     const parent = await mount(Parent, fixture);
     expect(fixture.innerHTML).toBe("<div>1</div>");
 
     const oldChild = childInstance;
-    parent.key = 2;
-    render(parent);
+    parent.key.set(2);
     await nextTick();
     expect(fixture.innerHTML).toBe("<div>2</div>");
     expect(oldChild === childInstance).toBeFalsy();
@@ -50,11 +49,11 @@ describe("t-key", () => {
 
     class Parent {
       static components = { List };
-      static template = xml`<button>b</button><List t-key="this.key" items="this.items"/><span>end</span>`;
+      static template = xml`<button>b</button><List t-key="this.key()" items="this.items"/><span>end</span>`;
 
-      key = "a";
+      key = signal("a");
       get items() {
-        return this.key === "a" ? [] : [1, 2];
+        return this.key() === "a" ? [] : [1, 2];
       }
     }
 
@@ -62,20 +61,17 @@ describe("t-key", () => {
     expect(fixture.innerHTML).toBe("<button>b</button><span>end</span>");
 
     // key change while the outgoing component rendered an empty list
-    parent.key = "b";
-    render(parent);
+    parent.key.set("b");
     await nextTick();
     expect(fixture.innerHTML).toBe("<button>b</button>12<span>end</span>");
 
     // key change back: outgoing component has content, incoming one is empty
-    parent.key = "a";
-    render(parent);
+    parent.key.set("a");
     await nextTick();
     expect(fixture.innerHTML).toBe("<button>b</button><span>end</span>");
 
     // and once more from an empty one, to check the anchor bookkeeping survives
-    parent.key = "b";
-    render(parent);
+    parent.key.set("b");
     await nextTick();
     expect(fixture.innerHTML).toBe("<button>b</button>12<span>end</span>");
   });
@@ -92,24 +88,23 @@ describe("t-key", () => {
     }
 
     let keyCalls = 0;
-    let __key = 1;
+    const key = signal(1);
     class Parent {
       static components = { Child };
       static template = xml`<span><Child t-key="this.key" key="this.key" /></span>`;
 
       get key() {
         keyCalls++;
-        return __key;
+        return key();
       }
     }
 
-    const parent = await mount(Parent, fixture);
+    await mount(Parent, fixture);
     expect(fixture.innerHTML).toBe("<span><div>1</div></span>");
     expect(keyCalls).toBe(2); // one for t-key, the other for the props
 
     const oldChild = childInstance;
-    __key = 2;
-    render(parent);
+    key.set(2);
     await nextTick();
     expect(fixture.innerHTML).toBe("<span><div>2</div></span>");
     expect(oldChild === childInstance).toBeFalsy();
@@ -130,20 +125,19 @@ describe("t-key", () => {
     class Parent {
       static components = { Child };
       static template = xml`<span>
-        <Child t-key="this.key1" key="this.key1" />
-        <Child t-key="this.key2" key="this.key2" />
+        <Child t-key="this.key1()" key="this.key1()" />
+        <Child t-key="this.key2()" key="this.key2()" />
       </span>`;
 
-      key1 = 1;
-      key2 = 2;
+      key1 = signal(1);
+      key2 = signal(2);
     }
 
     const parent = await mount(Parent, fixture);
     expect(elem(parent).innerHTML).toBe("<div>1</div><div>2</div>");
 
-    parent.key1 = 2;
-    parent.key2 = 1;
-    render(parent);
+    parent.key1.set(2);
+    parent.key2.set(1);
     await nextTick();
     expect(elem(parent).innerHTML).toBe("<div>2</div><div>1</div>");
     expect(childInstances.length).toBe(4);
@@ -163,12 +157,12 @@ describe("t-key", () => {
     class Parent {
       static components = { Child };
       static template = xml`<span>
-        <t t-call="calledTemplate" key="this.key1" />
-        <t t-call="calledTemplate" key="this.key2" />
+        <t t-call="calledTemplate" key="this.key1()" />
+        <t t-call="calledTemplate" key="this.key2()" />
       </span>`;
 
-      key1 = 1;
-      key2 = 2;
+      key1 = signal(1);
+      key2 = signal(2);
     }
 
     const parent = await mount(Parent, fixture, {
@@ -181,9 +175,8 @@ describe("t-key", () => {
     });
     expect(elem(parent).innerHTML).toBe("<div>1</div><div>2</div>");
 
-    parent.key1 = 2;
-    parent.key2 = 1;
-    render(parent);
+    parent.key1.set(2);
+    parent.key2.set(1);
     await nextTick();
     expect(elem(parent).innerHTML).toBe("<div>2</div><div>1</div>");
     expect(childInstances.length).toBe(4);
@@ -203,11 +196,11 @@ describe("t-key", () => {
     class Parent {
       static components = { Child };
       static template = xml`<span>
-        <t t-call="calledTemplate" key1="this.key1" key2="this.key2" />
+        <t t-call="calledTemplate" key1="this.key1()" key2="this.key2()" />
       </span>`;
 
-      key1 = 1;
-      key2 = 2;
+      key1 = signal(1);
+      key2 = signal(2);
     }
 
     const parent = await mount(Parent, fixture, {
@@ -220,9 +213,8 @@ describe("t-key", () => {
     });
     expect(elem(parent).innerHTML).toBe("<div>1</div><div>2</div>");
 
-    parent.key1 = 2;
-    parent.key2 = 1;
-    render(parent);
+    parent.key1.set(2);
+    parent.key2.set(1);
     await nextTick();
     expect(elem(parent).innerHTML).toBe("<div>2</div><div>1</div>");
     expect(childInstances.length).toBe(4);
@@ -241,27 +233,25 @@ describe("t-key", () => {
     class Parent {
       static components = { Child };
       static template = xml`<span>
-        <t t-foreach="this.clist" t-as="c" t-key="c">
-          <Child key="c + this.key1" t-key="this.key1"/>
+        <t t-foreach="this.clist()" t-as="c" t-key="c">
+          <Child key="c + this.key1()" t-key="this.key1()"/>
         </t>
       </span>`;
 
-      key1 = "key1";
-      clist = [1, 2];
+      key1 = signal("key1");
+      clist = signal([1, 2]);
     }
 
     const parent = await mount(Parent, fixture);
     expect(elem(parent).innerHTML).toBe("<div>1key1</div><div>2key1</div>");
-    parent.clist = [2, 1];
-    render(parent);
+    parent.clist.set([2, 1]);
     await nextTick();
     expect(elem(parent).innerHTML).toBe("<div>2key1</div><div>1key1</div>");
     expect(childInstances.length).toBe(2);
     childInstances.length = 0;
 
-    parent.clist = [1, 2];
-    parent.key1 = "key2";
-    render(parent);
+    parent.clist.set([1, 2]);
+    parent.key1.set("key2");
     await nextTick();
     expect(elem(parent).innerHTML).toBe("<div>1key2</div><div>2key2</div>");
     expect(childInstances.length).toBe(2);

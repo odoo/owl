@@ -505,7 +505,7 @@ describe("Reactivity", () => {
   });
 
   //todo
-  test.skip("delete property from observed object 2", async () => {
+  test("a detached child no longer affects the parent keys", async () => {
     const spy = vi.fn();
     const obj = { a: { b: 1 } };
     const state = createProxy(obj.a);
@@ -521,7 +521,8 @@ describe("Reactivity", () => {
 
     state.new = 2;
     await waitScheduler();
-    expectSpy(spy, 3, [["new"]]);
+    expectSpy(spy, 2, [[]]);
+    expect(Object.keys(state)).toEqual(["b", "new"]);
   });
 
   test("set element in observed array", async () => {
@@ -1821,14 +1822,7 @@ describe("Reactivity: proxy", () => {
     expect(fixture.innerHTML).toBe("<div><span>123</span><span>123</span></div>");
     testContext.value = 321;
     await nextTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Child:willPatch",
-        "Child:patched",
-        "Child:willPatch",
-        "Child:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
     expect(fixture.innerHTML).toBe("<div><span>321</span><span>321</span></div>");
   });
 
@@ -1865,20 +1859,12 @@ describe("Reactivity: proxy", () => {
 
     expect(fixture.innerHTML).toBe("<div><span>123</span><span>123</span></div>");
     testContext.value = 321;
-    await nextMicroTick();
-    await nextMicroTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
     expect(fixture.innerHTML).toBe("<div><span>123</span><span>123</span></div>");
+    await nextMicroTick();
+    expect(fixture.innerHTML).toBe("<div><span>321</span><span>321</span></div>");
 
     await nextTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Child:willPatch",
-        "Child:patched",
-        "Child:willPatch",
-        "Child:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
     expect(fixture.innerHTML).toBe("<div><span>321</span><span>321</span></div>");
   });
 
@@ -1926,21 +1912,14 @@ describe("Reactivity: proxy", () => {
     `);
 
     testContext.value = 321;
-    await nextMicroTick();
-    await nextMicroTick();
     expect(fixture.innerHTML).toBe("<div><span>123</span><div><span>123</span></div></div>");
+    await nextMicroTick();
+    expect(fixture.innerHTML).toBe("<div><span>321</span><div><span>321</span></div></div>");
     expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 
     await nextTick();
     expect(fixture.innerHTML).toBe("<div><span>321</span><div><span>321</span></div></div>");
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Child:willPatch",
-        "Child:patched",
-        "Child:willPatch",
-        "Child:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
   });
 
   test("one components can subscribe twice to same context", async () => {
@@ -1948,12 +1927,13 @@ describe("Reactivity: proxy", () => {
     const steps: string[] = [];
 
     class Comp {
-      static template = xml`<div><t t-set="noop" t-value="this.notify()"/><t t-out="this.contextObj1.a"/><t t-out="this.contextObj2.b"/></div>`;
+      static template = xml`<div><t t-out="this.read()"/><t t-out="this.contextObj2.b"/></div>`;
       contextObj1 = proxy(testContext);
       contextObj2 = proxy(testContext);
 
-      notify() {
+      read() {
         steps.push("comp");
+        return this.contextObj1.a;
       }
     }
     await mount(Comp, fixture);
@@ -1970,32 +1950,34 @@ describe("Reactivity: proxy", () => {
     const steps: string[] = [];
 
     class Child {
-      static template = xml`<span><t t-set="noop" t-value="this.notify()"/><t t-out="this.contextObj.a"/></span>`;
+      static template = xml`<span><t t-out="this.read()"/></span>`;
       contextObj = proxy(testContext);
-      notify() {
+      read() {
         steps.push("child");
+        return this.contextObj.a;
       }
     }
     class Parent {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><div><Child /><t t-out="this.contextObj.b"/></div>`;
+      static template = xml`<div><Child /><t t-out="this.read()"/></div>`;
       static components = { Child };
       contextObj = proxy(testContext);
-      notify() {
+      read() {
         steps.push("parent");
+        return this.contextObj.b;
       }
     }
     const parent = await mount(Parent, fixture);
     expect(fixture.innerHTML).toBe("<div><span>123</span>321</div>");
-    expect(steps).toEqual(["parent", "child"]);
+    expect(steps).toEqual(["child", "parent"]);
 
     (parent as any).contextObj.a = 124;
     await nextTick();
     expect(fixture.innerHTML).toBe("<div><span>124</span>321</div>");
 
-    expect(steps).toEqual(["parent", "child", "child"]);
+    expect(steps).toEqual(["child", "parent", "child"]);
   });
 
-  test.skip("several nodes on different level use same context", async () => {
+  test("several nodes on different level use same context", async () => {
     const testContext = createProxy({ a: 123, b: 456 });
     const steps: Set<string> = new Set();
 
@@ -2009,57 +1991,54 @@ describe("Reactivity: proxy", () => {
      */
 
     class L3A {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="contextObj.a"/> <t t-out="contextObj.b"/></div>`;
+      static template = xml`<div><t t-out="this.read(this.contextObj.a)"/> <t t-out="this.read(this.contextObj.b)"/></div>`;
       contextObj = proxy(testContext);
-      notify() {
+      read(value: number) {
         steps.add("L3A");
+        return value;
       }
     }
 
     class L2B {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="contextObj.b"/></div>`;
+      static template = xml`<div><t t-out="this.read(this.contextObj.b)"/></div>`;
       contextObj = proxy(testContext);
-      notify() {
+      read(value: number) {
         steps.add("L2B");
+        return value;
       }
     }
 
     class L2A {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="contextObj.a"/><L3A /></div>`;
+      static template = xml`<div><t t-out="this.read(this.contextObj.a)"/><L3A /></div>`;
       static components = { L3A };
       contextObj = proxy(testContext);
-      notify() {
+      read(value: number) {
         steps.add("L2A");
+        return value;
       }
     }
 
     class L1A {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><div><L2A /><L2B /></div>`;
+      static template = xml`<div><L2A /><L2B /></div>`;
       static components = { L2A, L2B };
       contextObj = proxy(testContext);
-      notify() {
+      setup() {
         steps.add("L1A");
       }
     }
 
     await mount(L1A, fixture);
     expect(fixture.innerHTML).toBe("<div><div>123<div>123 456</div></div><div>456</div></div>");
-    expect([...steps]).toEqual(["L1A", "L2A", "L2B", "L3A"]);
+    expect(steps).toEqual(new Set(["L1A", "L2A", "L3A", "L2B"]));
     steps.clear();
 
     testContext.a = 321;
-    await nextMicroTick();
-    await nextMicroTick();
-    expect([...steps]).toEqual(["L2A"]);
     await nextTick();
     expect([...steps]).toEqual(["L2A", "L3A"]);
     expect(fixture.innerHTML).toBe("<div><div>321<div>321 456</div></div><div>456</div></div>");
     steps.clear();
 
     testContext.b = 654;
-    await nextMicroTick();
-    await nextMicroTick();
-    expect([...steps]).toEqual(["L2B", "L3A"]);
     await nextTick();
     expect([...steps]).toEqual(["L2B", "L3A"]);
     expect(fixture.innerHTML).toBe("<div><div>321<div>321 654</div></div><div>654</div></div>");
@@ -2067,20 +2046,14 @@ describe("Reactivity: proxy", () => {
 
     testContext.a = 777;
     testContext.b = 777;
-    await nextMicroTick();
-    await nextMicroTick();
-    expect([...steps]).toEqual(["L2A", "L2B"]);
     await nextTick();
     expect([...steps]).toEqual(["L2A", "L2B", "L3A"]);
     expect(fixture.innerHTML).toBe("<div><div>777<div>777 777</div></div><div>777</div></div>");
     steps.clear();
 
     testContext.c = 444;
-    await nextMicroTick();
-    await nextMicroTick();
-    expect([...steps]).toEqual(["L1A"]);
     await nextTick();
-    expect([...steps]).toEqual(["L1A", "L2A", "L2B", "L3A"]);
+    expect(steps.size).toBe(0);
   });
 
   test("destroyed component is inactive", async () => {
@@ -2114,21 +2087,14 @@ describe("Reactivity: proxy", () => {
 
     testContext.a = 321;
     await nextTick();
-    expect(steps.splice(0)).toMatchInlineSnapshot(`
-      [
-        "Child:willPatch",
-        "Child:patched",
-      ]
-    `);
+    expect(steps.splice(0)).toMatchInlineSnapshot(`[]`);
 
     parent.state.flag = false;
     await nextTick();
     expect(fixture.innerHTML).toBe("<div></div>");
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willPatch",
         "Child:willDestroy",
-        "Parent:patched",
       ]
     `);
 
@@ -2173,20 +2139,21 @@ describe("Reactivity: proxy", () => {
     const steps: Set<string> = new Set();
 
     class Quantity {
-      static template = xml`<t t-set="noop" t-value="this.notify()"/><div><t t-out="this.state.quantity"/></div>`;
+      static template = xml`<div><t t-out="this.read()"/></div>`;
       props = useProps();
       state = proxy(testContext[this.props.id]);
 
-      notify() {
+      read() {
         steps.add(`quantity${this.props.id}`);
+        return this.state.quantity;
       }
     }
 
     class ListOfQuantities {
       static template = xml`
           <div>
-            <t t-set="noop" t-value="this.notify()"/>
-            <t t-foreach="Object.keys(this.state)" t-as="id" t-key="id">
+
+            <t t-foreach="this.read()" t-as="id" t-key="id">
               <Quantity id="id"/>
             </t>
             Total: <t t-out="this.total"/>
@@ -2195,8 +2162,9 @@ describe("Reactivity: proxy", () => {
       static components = { Quantity };
       state = proxy(testContext);
 
-      notify() {
+      read() {
         steps.add("list");
+        return Object.keys(this.state);
       }
 
       get total() {

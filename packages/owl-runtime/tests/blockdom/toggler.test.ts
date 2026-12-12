@@ -1,114 +1,45 @@
-import { createBlock, mount, patch, text, toggler } from "../../src/blockdom";
-import { makeTestFixture } from "./helpers";
+import { signal } from "../../src";
+import { renderToContent, waitScheduler } from "../helpers";
 
-//------------------------------------------------------------------------------
-// Setup and helpers
-//------------------------------------------------------------------------------
-
-let fixture: HTMLElement;
-
-beforeEach(() => {
-  fixture = makeTestFixture();
-});
-
-afterEach(() => {
-  fixture.remove();
-});
-
-describe("togglers", () => {
-  test("can mount and update text nodes", async () => {
-    const tree = toggler("key", text("foo"));
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("foo");
-    const textnode = fixture.firstChild!;
-    expect(textnode.textContent).toBe("foo");
-    patch(tree, toggler("key", text("bar")));
-    expect(fixture.innerHTML).toBe("bar");
-    expect(fixture.firstChild).toBe(textnode);
-  });
-
-  test("can toggle between two text nodes (different key)", async () => {
-    const tree = toggler("key1", text("foo"));
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("foo");
-    const textnode = fixture.firstChild!;
-    expect(textnode.textContent).toBe("foo");
-    patch(tree, toggler("key2", text("bar")));
-    expect(fixture.innerHTML).toBe("bar");
-    expect(fixture.firstChild).not.toBe(textnode);
-
-    // we check here that the key was properly reset
-    const other = fixture.firstChild;
-    patch(tree, toggler("key1", text("foo")));
-    expect(fixture.innerHTML).toBe("foo");
-    expect(fixture.firstChild).not.toBe(other);
-  });
-
-  test("can toggle between text node and block", async () => {
-    const block = createBlock("<p>hey</p>");
-    const tree = toggler("key1", text("foo"));
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("foo");
-    const textnode = fixture.firstChild!;
-    patch(tree, toggler("key2", block()));
-    expect(fixture.innerHTML).toBe("<p>hey</p>");
-    expect(fixture.firstChild).not.toBe(textnode);
-  });
-
-  test("beforeRemove is called", () => {
-    const block = createBlock("<p>hey</p>");
-
-    function blockOverriden() {
-      const vn = block();
-      vn.beforeRemove = () => {
-        steps.push("beforeRemove");
-      };
-      return vn;
+test.each(["<t t-out='value()'/>", "<b t-out='value()'/>"])(
+  "t-key resets %s only on a new key",
+  async (body) => {
+    const key = signal(1),
+      value = signal("a");
+    const host = document.createElement("section");
+    const content = renderToContent(`<t t-key="key()">${body}</t>`, { key, value });
+    content.mount(host, null);
+    let first = host.firstChild;
+    value.set("b");
+    await waitScheduler();
+    expect(host.textContent).toBe("b");
+    expect(host.firstChild).toBe(first);
+    for (const id of [2, 1]) {
+      key.set(id);
+      await waitScheduler();
+      expect(host.firstChild).not.toBe(first);
+      expect(host.textContent).toBe("b");
+      first = host.firstChild;
     }
+  }
+);
 
-    const steps: string[] = [];
-    const tree = toggler("key1", blockOverriden());
-    mount(tree, fixture);
-    expect(fixture.innerHTML).toBe("<p>hey</p>");
-    patch(tree, toggler("key2", text("foo")));
-    expect(fixture.innerHTML).toBe("foo");
-
-    patch(tree, toggler("key3", blockOverriden()), true);
-    expect(fixture.innerHTML).toBe("<p>hey</p>");
-
-    patch(tree, toggler("key2", text("foo")), true);
-    expect(fixture.innerHTML).toBe("foo");
-
-    expect(steps).toEqual(["beforeRemove"]);
-  });
-
-  test("beforeRemove is called when within a block", () => {
-    const block = createBlock("<p><block-child-0/></p>");
-    const conditionalBlock = createBlock("<p>hey</p>");
-
-    const steps: string[] = [];
-
-    function blockOverriden() {
-      const vn = conditionalBlock();
-      vn.beforeRemove = function () {
-        steps.push("beforeRemove");
-      };
-      return vn;
-    }
-    const mainBlock = block([], [toggler("key1", blockOverriden())]);
-
-    mount(mainBlock, fixture);
-    expect(fixture.innerHTML).toBe("<p><p>hey</p></p>");
-
-    patch(mainBlock, block([], []));
-    expect(fixture.innerHTML).toBe("<p></p>");
-
-    patch(mainBlock, block([], [toggler("key1", blockOverriden())]), true);
-    expect(fixture.innerHTML).toBe("<p><p>hey</p></p>");
-
-    patch(mainBlock, block([], []), true);
-    expect(fixture.innerHTML).toBe("<p></p>");
-
-    expect(steps).toEqual(["beforeRemove"]);
-  });
+test("a conditional range switches between text, a block and an empty position", async () => {
+  const state = signal(0);
+  const host = document.createElement("section");
+  renderToContent('<t t-if="state() === 0">text</t><b t-elif="state() === 1">block</b><hr/>', {
+    state,
+  }).mount(host, null);
+  const last = host.lastChild;
+  for (const [k, html] of [
+    [0, "text"],
+    [1, "<b>block</b>"],
+    [2, ""],
+    [0, "text"],
+  ] as const) {
+    state.set(k);
+    await waitScheduler();
+    expect(host.innerHTML).toBe(html + "<hr>");
+    expect(host.lastChild).toBe(last);
+  }
 });

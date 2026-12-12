@@ -38,6 +38,22 @@ exports[`hooks > autofocus hook > simple input 1`] = `
 }"
 `;
 
+exports[`hooks > each effect cleans up its own previous execution before observing the update 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].value()))];
+  
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.bindText(ctx, texts1);
+    return b1;
+  }
+}"
+`;
+
 exports[`hooks > effect > dependencies prevent effects from rerunning when unchanged 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -132,22 +148,6 @@ exports[`hooks > immediateEffect > effect re-runs synchronously on change and is
 `;
 
 exports[`hooks > insertion follows registration order and cleanup runs in reverse 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].state.value))];
-  
-  let block1 = createBlock(\`<div>hey<block-text-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    b1.bindText(ctx, texts1);
-    return b1;
-  }
-}"
-`;
-
-exports[`hooks > two different call to willPatch/patched should work 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;

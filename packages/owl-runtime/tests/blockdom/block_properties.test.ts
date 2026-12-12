@@ -1,4 +1,4 @@
-import { mount, patch, createBlock } from "../../src/blockdom";
+import { mount, createBlock } from "../../src/blockdom";
 import { makeTestFixture } from "./helpers";
 
 //------------------------------------------------------------------------------
@@ -19,11 +19,9 @@ test("input with value property", () => {
   // render input with initial value
   const block = createBlock(`<input block-property-0="value"/>`);
 
-  const tree = block(["zucchini"]);
+  const tree = block();
+  tree.set(0, "zucchini");
   mount(tree, fixture);
-  // const bnode1 = renderToBdom(template, { v: "zucchini" });
-  // const fixture = makeTestFixture();
-  // mount(bnode1, fixture);
   const input = fixture.querySelector("input")!;
   expect(input.value).toBe("zucchini");
 
@@ -31,30 +29,29 @@ test("input with value property", () => {
   input.value = "tomato";
   expect(input.value).toBe("tomato");
 
-  // rerender with a different value, and patch actual dom, to check that
-  // input value was properly reset by owl
-  patch(tree, block(["potato"]));
+  tree.set(0, "potato");
   expect(input.value).toBe("potato");
 });
 
 test("input with value property, and falsy value given", () => {
   const block = createBlock(`<input block-property-0="value"/>`);
 
-  const tree = block([undefined]);
+  const tree = block();
+  tree.set(0, undefined);
   mount(tree, fixture);
   const input = fixture.querySelector("input")!;
   expect(input.value).toBe("");
 
-  patch(tree, block([null]));
+  tree.set(0, null);
   expect(input.value).toBe("");
 
-  patch(tree, block([0]));
+  tree.set(0, 0);
   expect(input.value).toBe("0");
 
-  patch(tree, block([""]));
+  tree.set(0, "");
   expect(input.value).toBe("");
 
-  patch(tree, block([false]));
+  tree.set(0, false);
   expect(input.value).toBe("");
 });
 
@@ -62,7 +59,8 @@ test("input type=checkbox with checked property", () => {
   // render input with initial value
   const block = createBlock(`<input type="checkbox" block-property-0="checked"/>`);
 
-  const tree = block([true]);
+  const tree = block();
+  tree.set(0, true);
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe(`<input type="checkbox">`);
   const input = fixture.querySelector("input")!;
@@ -75,7 +73,9 @@ test("select with value property and options in child block", () => {
   );
   const childBlock = createBlock(`<option value="b">b</option>`);
 
-  const tree = block(["b"], [childBlock()]);
+  const tree = block();
+  tree.insert(0, childBlock());
+  tree.set(0, "b");
   mount(tree, fixture);
   const select = fixture.querySelector("select")!;
   expect(select.value).toBe("b");

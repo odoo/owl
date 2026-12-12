@@ -1,60 +1,81 @@
-import { mount, patch } from "../../src/blockdom";
-import { makeTestFixture, renderToBdom, renderToString, snapshotEverything } from "../helpers";
+import { proxy, signal } from "../../src";
+import { mount } from "../../src/blockdom";
+import {
+  makeTestFixture,
+  renderToContent,
+  renderToString,
+  snapshotEverything,
+  waitScheduler,
+} from "../helpers";
 
 snapshotEverything();
-test("changing an attribute with t-att-", () => {
+test("changing an attribute with t-att-", async () => {
   // render input with initial value
   const template = `<div t-att-value="v"/>`;
-  const bnode1 = renderToBdom(template, { v: "zucchini" });
+  const state = proxy({ v: "zucchini" });
+  const content = renderToContent(template, state);
   const fixture = makeTestFixture();
-  mount(bnode1, fixture);
+  mount(content, fixture);
 
   expect(fixture.innerHTML).toBe('<div value="zucchini"></div>');
 
-  const bnode2 = renderToBdom(template, { v: "potato" });
-  patch(bnode1, bnode2);
+  state.v = "potato";
+  await waitScheduler();
   expect(fixture.innerHTML).toBe('<div value="potato"></div>');
 
-  const bnode3 = renderToBdom(template, { v: "" });
-  patch(bnode1, bnode3);
+  state.v = "";
+  await waitScheduler();
   // not sure about this. maybe we want to remove the attribute?
   expect(fixture.innerHTML).toBe('<div value=""></div>');
 });
 
 test("dynamic input value: falsy values", () => {
   // 0 doesn't fall back to empty string
-  expect(renderToBdom(`<input t-att-value="0"/>`)).toEqual({ data: [new String("0")] });
-  expect(renderToBdom(`<input t-att-value="false"/>`)).toEqual({ data: [new String("")] });
-  expect(renderToBdom(`<input t-att-value="undefined"/>`)).toEqual({ data: [new String("")] });
-  expect(renderToBdom(`<input t-att-value="''"/>`)).toEqual({ data: [new String("")] });
+  for (const [expression, expected] of [
+    ["0", "0"],
+    ["false", ""],
+    ["undefined", ""],
+    ["''", ""],
+  ]) {
+    const fixture = makeTestFixture();
+    mount(renderToContent(`<input t-att-value="${expression}"/>`), fixture);
+    expect(fixture.querySelector("input")!.value).toBe(expected);
+  }
 });
 
 test("updating property with falsy value", async () => {
   // render input with initial value
   const template = `<input t-att-value="v"></input>`;
-  const bnode1 = renderToBdom(template, { v: false });
+  const state = proxy<{ v: unknown }>({ v: false });
+  const content = renderToContent(template, state);
   const fixture = makeTestFixture();
-  mount(bnode1, fixture);
+  mount(content, fixture);
 
   const input = fixture.querySelector("input")!;
   expect(input.value).toBe("");
 
-  patch(bnode1, renderToBdom(template, { v: "owl" }));
+  state.v = "owl";
+  await waitScheduler();
   expect(input.value).toBe("owl");
 
-  patch(bnode1, renderToBdom(template, { v: false }));
+  state.v = false;
+  await waitScheduler();
   expect(input.value).toBe("");
 
-  patch(bnode1, renderToBdom(template, { v: "owl" }));
+  state.v = "owl";
+  await waitScheduler();
   expect(input.value).toBe("owl");
 
-  patch(bnode1, renderToBdom(template, { v: undefined }));
+  state.v = undefined;
+  await waitScheduler();
   expect(input.value).toBe("");
 
-  patch(bnode1, renderToBdom(template, { v: "owl" }));
+  state.v = "owl";
+  await waitScheduler();
   expect(input.value).toBe("owl");
 
-  patch(bnode1, renderToBdom(template, { v: null }));
+  state.v = null;
+  await waitScheduler();
   expect(input.value).toBe("");
 });
 
@@ -79,12 +100,13 @@ test("various boolean html attributes", () => {
       `);
 });
 
-test("input with t-att-value", () => {
+test("input with t-att-value", async () => {
   // render input with initial value
   const template = `<input  t-att-value="v"/>`;
-  const bnode1 = renderToBdom(template, { v: "zucchini" });
+  const state = proxy({ v: "zucchini" });
+  const content = renderToContent(template, state);
   const fixture = makeTestFixture();
-  mount(bnode1, fixture);
+  mount(content, fixture);
   const input = fixture.querySelector("input")!;
   expect(input.value).toBe("zucchini");
 
@@ -92,19 +114,22 @@ test("input with t-att-value", () => {
   input.value = "tomato";
   expect(input.value).toBe("tomato");
 
-  // rerender with a different value, and patch actual dom, to check that
-  // input value was properly reset by owl
-  const bnode2 = renderToBdom(template, { v: "potato" });
-  patch(bnode1, bnode2);
+  state.v = "potato";
+  await waitScheduler();
   expect(input.value).toBe("potato");
 });
 
-test("input with t-att-value (patching with same value", () => {
+test("input with t-att-value on explicit invalidation", async () => {
   // render input with initial value
   const template = `<input t-att-value="v"/>`;
-  const bnode1 = renderToBdom(template, { v: "zucchini" });
+  const v = signal("zucchini");
+  const content = renderToContent(template, {
+    get v() {
+      return v();
+    },
+  });
   const fixture = makeTestFixture();
-  mount(bnode1, fixture);
+  mount(content, fixture);
   const input = fixture.querySelector("input")!;
   expect(input.value).toBe("zucchini");
 
@@ -112,17 +137,23 @@ test("input with t-att-value (patching with same value", () => {
   input.value = "tomato";
   expect(input.value).toBe("tomato");
 
-  const bnode2 = renderToBdom(template, { v: "zucchini" });
-  patch(bnode1, bnode2);
+  // An explicit invalidation reapplies the controlled property.
+  signal.trigger(v);
+  await waitScheduler();
   expect(input.value).toBe("zucchini");
 });
 
-test("input, type checkbox, with t-att-checked (patching with same value", () => {
+test("input, type checkbox, with t-att-checked on explicit invalidation", async () => {
   // render input with initial value
   const template = `<input type="checkbox" t-att-checked="v"/>`;
-  const bnode1 = renderToBdom(template, { v: true });
+  const v = signal(true);
+  const content = renderToContent(template, {
+    get v() {
+      return v();
+    },
+  });
   const fixture = makeTestFixture();
-  mount(bnode1, fixture);
+  mount(content, fixture);
   const input = fixture.querySelector("input")!;
   expect(input.checked).toBe(true);
 
@@ -130,26 +161,28 @@ test("input, type checkbox, with t-att-checked (patching with same value", () =>
   input.checked = false;
   expect(input.checked).toBe(false);
 
-  const bnode2 = renderToBdom(template, { v: true });
-  patch(bnode1, bnode2);
+  // An explicit invalidation reapplies the controlled property.
+  signal.trigger(v);
+  await waitScheduler();
   expect(input.checked).toBe(true);
 });
 
 test("input of type checkbox with t-att-indeterminate", () => {
   const template = `<input type="checkbox" t-att-indeterminate="v"/>`;
-  const bnode1 = renderToBdom(template, { v: true });
+  const content = renderToContent(template, { v: true });
   const fixture = makeTestFixture();
-  mount(bnode1, fixture);
+  mount(content, fixture);
   const input = fixture.querySelector("input")!;
   expect(input.indeterminate).toBe(true);
 });
 
-test("textarea with t-att-value", () => {
+test("textarea with t-att-value", async () => {
   // render textarea with initial value
   const template = `<textarea t-att-value="v"/>`;
-  const bnode1 = renderToBdom(template, { v: "zucchini" });
+  const state = proxy({ v: "zucchini" });
+  const content = renderToContent(template, state);
   const fixture = makeTestFixture();
-  mount(bnode1, fixture);
+  mount(content, fixture);
   const elm = fixture.querySelector("textarea")!;
   expect(elm.value).toBe("zucchini");
 
@@ -159,21 +192,22 @@ test("textarea with t-att-value", () => {
 
   // rerender with a different value, and patch actual dom, to check that
   // textarea value was properly reset by owl
-  const bnode2 = renderToBdom(template, { v: "potato" });
-  patch(bnode1, bnode2);
+  state.v = "potato";
+  await waitScheduler();
   expect(elm.value).toBe("potato");
 });
 
-test("select with t-att-value", () => {
+test("select with t-att-value", async () => {
   const template = `
       <select t-att-value="value">
         <option value="potato">Potato</option>
         <option value="tomato">Tomato</option>
         <option value="onion">Onion</option>
       </select>`;
-  const bnode1 = renderToBdom(template, { value: "tomato" });
+  const state = proxy({ value: "tomato" });
+  const content = renderToContent(template, state);
   const fixture = makeTestFixture();
-  mount(bnode1, fixture);
+  mount(content, fixture);
   const elm = fixture.querySelector("select")!;
   expect(elm.value).toBe("tomato");
 
@@ -182,18 +216,18 @@ test("select with t-att-value", () => {
 
   // rerender with a different value, and patch actual dom, to check that
   // select value was properly reset by owl
-  const bnode2 = renderToBdom(template, { value: "onion" });
-  patch(bnode1, bnode2);
+  state.value = "onion";
+  await waitScheduler();
   expect(elm.value).toBe("onion");
 });
 
-test("readonly and readOnly are both interpreted as the readOnly property", () => {
+test("readonly and readOnly are both interpreted as the readOnly property", async () => {
   // render input with initial value
   const staticTemplates = [`<input readonly=""/>`, `<input readOnly=""/>`];
   for (let template of staticTemplates) {
     const fixture = makeTestFixture();
-    const bnode1 = renderToBdom(template);
-    mount(bnode1, fixture);
+    const content = renderToContent(template);
+    mount(content, fixture);
     const input = fixture.querySelector("input")!;
     expect(input.readOnly).toBe(true);
   }
@@ -201,13 +235,14 @@ test("readonly and readOnly are both interpreted as the readOnly property", () =
   const dynamicTemplates = [`<input t-att-readonly="val"/>`, `<input t-att-readOnly="val"/>`];
   for (let template of dynamicTemplates) {
     const fixture = makeTestFixture();
-    const bnode1 = renderToBdom(template, { val: true });
-    mount(bnode1, fixture);
+    const state = proxy({ val: true });
+    const content = renderToContent(template, state);
+    mount(content, fixture);
     const input = fixture.querySelector("input")!;
     expect(input.readOnly).toBe(true);
 
-    const bnode2 = renderToBdom(template, { val: false });
-    patch(bnode1, bnode2);
+    state.val = false;
+    await waitScheduler();
     expect(input.readOnly).toBe(false);
   }
 });

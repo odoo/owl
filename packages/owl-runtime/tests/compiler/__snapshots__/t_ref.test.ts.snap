@@ -10,7 +10,52 @@ exports[`t-ref > can get a ref on a node 1`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.ref(0, createRef(ctx['myspan'], node));
+    b1.ref(0, createRef(ctx['this'].myspan, node));
+    return b1;
+  }
+}"
+`;
+
+exports[`t-ref > conditional ref with static sibling false 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { createRef, toggle } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  let block2 = createBlock(\`<span block-ref="0"/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
+    const b2 = block2();
+    b2.ref(0, createRef(ctx['this'].name, node));
+    return b2;
+  }]);
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`t-ref > conditional ref with static sibling true 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { createRef, toggle } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/><p block-ref="0"/></div>\`);
+  let block2 = createBlock(\`<span block-ref="0"/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
+    const b2 = block2();
+    b2.ref(0, createRef(ctx['this'].name, node));
+    return b2;
+  }]);
+    b1.insert(0, c1);
+    b1.ref(0, createRef(ctx['this'].p, node));
     return b1;
   }
 }"
@@ -43,29 +88,7 @@ exports[`t-ref > ref in a t-call 2`] = `
   
   return function template(ctx, node) {
     const b1 = block1();
-    b1.ref(0, createRef(ctx['name'], node));
-    return b1;
-  }
-}"
-`;
-
-exports[`t-ref > ref in a t-if 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<span block-ref="0"/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['name'], node));
-    return b2;
-  }]);
-    b1.insert(0, c1);
+    b1.ref(0, createRef(ctx['this'].name, node));
     return b1;
   }
 }"
@@ -75,48 +98,19 @@ exports[`t-ref > refs in a loop 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { keyed, createRef, list } = helpers;
+  let { createRef, list } = helpers;
   const texts1 = [(b, ctx1) => b.set(1, (ctx1['item'].id))];
   
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<div block-ref="0"><block-text-1/></div>\`);
+  let block1 = createBlock(\`<div block-ref="0"><block-text-1/></div>\`);
   
   return function template(ctx, node) {
+    const c1 = list(() => (ctx['this'].items), ctx, \`item\`, (ctx1) => (ctx1['item'].id), 15, (ctx1) => {
     const b1 = block1();
-    const c2 = list(() => (ctx['items']), ctx, \`item\`, (ctx1) => (ctx1['item'].id), 15, (ctx1) => {
-    const c1 = keyed(() => (ctx1['item'].id), () => {
-      const b2 = block2();
-      b2.ref(0, createRef(ctx1['item'].ref, node));
-      b2.bindText(ctx1, texts1);
-      return b2;
-    });
-    return c1;
+    b1.ref(0, createRef(ctx1['item'].ref, node));
+    b1.bindText(ctx1, texts1);
+    return b1;
   }, false);
-    b1.insert(0, c2);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-ref > two refs, one in a t-if 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/><p block-ref="0"/></div>\`);
-  let block2 = createBlock(\`<span block-ref="0"/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
-    const b2 = block2();
-    b2.ref(0, createRef(ctx['refs'].name, node));
-    return b2;
-  }]);
-    b1.insert(0, c1);
-    b1.ref(0, createRef(ctx['refs'].p, node));
-    return b1;
+    return c1;
   }
 }"
 `;

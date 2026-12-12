@@ -8,6 +8,7 @@ export interface Owner {
   cleanups?: Cleanup | Cleanup[];
   // A rendered scope supplies the destination for failures after setup.
   errorTarget?: {
+    readonly componentName?: string;
     reportError(error: unknown): void;
     isDestroyed(): boolean;
   };

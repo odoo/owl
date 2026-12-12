@@ -1,5 +1,12 @@
-import { mount, patch } from "../../src/blockdom";
-import { makeTestFixture, renderToBdom, renderToString, snapshotEverything } from "../helpers";
+import { proxy } from "../../src";
+import { mount } from "../../src/blockdom";
+import {
+  makeTestFixture,
+  renderToContent,
+  renderToString,
+  snapshotEverything,
+  waitScheduler,
+} from "../helpers";
 
 snapshotEverything();
 // -----------------------------------------------------------------------------
@@ -327,59 +334,62 @@ describe("attributes", () => {
     ).toBe('<div class="a b d"></div>');
   });
 
-  test("changing a class with t-att-class", () => {
+  test("changing a class with t-att-class", async () => {
     // render input with initial value
     const template = `<div t-att-class="v"/>`;
-    const bnode1 = renderToBdom(template, { v: "zucchini" });
+    const state = proxy({ v: "zucchini" });
+    const content = renderToContent(template, state);
     const fixture = makeTestFixture();
-    mount(bnode1, fixture);
+    mount(content, fixture);
 
     expect(fixture.innerHTML).toBe('<div class="zucchini"></div>');
 
-    const bnode2 = renderToBdom(template, { v: "potato" });
-    patch(bnode1, bnode2);
+    state.v = "potato";
+    await waitScheduler();
     expect(fixture.innerHTML).toBe('<div class="potato"></div>');
 
-    const bnode3 = renderToBdom(template, { v: "" });
-    patch(bnode1, bnode3);
+    state.v = "";
+    await waitScheduler();
     // not sure about this. maybe we want to remove the attribute?
     expect(fixture.innerHTML).toBe('<div class=""></div>');
   });
 
-  test("changing a class with t-att-class (preexisting class", () => {
+  test("changing a class with t-att-class (preexisting class", async () => {
     // render input with initial value
     const template = `<div class="hoy" t-att-class="v"/>`;
-    const bnode1 = renderToBdom(template, { v: "zucchini" });
+    const state = proxy({ v: "zucchini" });
+    const content = renderToContent(template, state);
     const fixture = makeTestFixture();
-    mount(bnode1, fixture);
+    mount(content, fixture);
 
     expect(fixture.innerHTML).toBe('<div class="hoy zucchini"></div>');
 
-    const bnode2 = renderToBdom(template, { v: "potato" });
-    patch(bnode1, bnode2);
+    state.v = "potato";
+    await waitScheduler();
     expect(fixture.innerHTML).toBe('<div class="hoy potato"></div>');
 
-    const bnode3 = renderToBdom(template, { v: "" });
-    patch(bnode1, bnode3);
+    state.v = "";
+    await waitScheduler();
     // not sure about this. maybe we want to remove the attribute?
     expect(fixture.innerHTML).toBe('<div class="hoy"></div>');
   });
 
-  test("updating classes (with obj notation)", () => {
+  test("updating classes (with obj notation)", async () => {
     // render input with initial value
     const template = `<div class="hoy" t-att-class="{'a b': condition}"/>`;
-    const bnode1 = renderToBdom(template, { condition: true });
+    const state = proxy({ condition: true });
+    const content = renderToContent(template, state);
     const fixture = makeTestFixture();
-    mount(bnode1, fixture);
+    mount(content, fixture);
 
     expect(fixture.innerHTML).toBe('<div class="hoy a b"></div>');
 
-    const bnode2 = renderToBdom(template, { condition: false });
-    patch(bnode1, bnode2);
+    state.condition = false;
+    await waitScheduler();
     expect(fixture.innerHTML).toBe('<div class="hoy"></div>');
 
-    const bnode3 = renderToBdom(template, { condition: true });
-    patch(bnode1, bnode3);
+    state.condition = true;
+    await waitScheduler();
     // not sure about this. maybe we want to remove the attribute?
     expect(fixture.innerHTML).toBe('<div class="hoy a b"></div>');
   });

@@ -226,7 +226,7 @@ test.each(["ref", "nested", "immediate", "cleanup", "provider", "computed", "asy
             break;
           case "cleanup":
             effect(() => {
-              if (!trigger()) return fail;
+              return trigger() ? undefined : fail;
             });
             break;
           case "provider":

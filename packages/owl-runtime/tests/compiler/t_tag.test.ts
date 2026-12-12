@@ -1,5 +1,12 @@
-import { mount, patch } from "../../src/blockdom";
-import { makeTestFixture, renderToBdom, renderToString, snapshotEverything } from "../helpers";
+import { proxy } from "../../src";
+import { mount } from "../../src/blockdom";
+import {
+  makeTestFixture,
+  renderToContent,
+  renderToString,
+  snapshotEverything,
+  waitScheduler,
+} from "../helpers";
 
 snapshotEverything();
 
@@ -58,12 +65,14 @@ describe("qweb t-tag", () => {
     expect(renderToString(template, { brother: "foo" })).toBe(`<foo>bar</foo><foo>baz</foo>`);
   });
 
-  test("can update", () => {
+  test("can update", async () => {
     const template = `<t t-tag="tag"></t>`;
-    const bdom = renderToBdom(template, { tag: "yop" });
-    mount(bdom, fixture);
+    const state = proxy({ tag: "yop" });
+    const content = renderToContent(template, state);
+    mount(content, fixture);
     expect(fixture.innerHTML).toBe("<yop></yop>");
-    patch(bdom, renderToBdom(template, { tag: "gnap" }));
+    state.tag = "gnap";
+    await waitScheduler();
     expect(fixture.innerHTML).toBe("<gnap></gnap>");
   });
 });

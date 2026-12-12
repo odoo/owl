@@ -109,15 +109,13 @@ exports[`Reactivity: proxy > one components can subscribe twice to same context 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].contextObj1.a)), (b, ctx1) => b.set(1, (ctx1['this'].contextObj2.b))];
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read())), (b, ctx) => b.set(1, (ctx['this'].contextObj2.b))];
   
   let block1 = createBlock(\`<div><block-text-0/><block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
-    b1.bindText(ctx1, texts1);
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -127,17 +125,16 @@ exports[`Reactivity: proxy > parent and children subscribed to same context 1`] 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, component } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].contextObj.b))];
+  let { component } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
   
   let block1 = createBlock(\`<div><block-child-0/><block-text-0/></div>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
-    const c1 = component(this, ctx1, node, \`Child\`, () => ({}));
+    const c1 = component(this, ctx, node, \`Child\`, () => ({}));
     b1.insert(0, c1);
-    b1.bindText(ctx1, texts1);
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -147,15 +144,83 @@ exports[`Reactivity: proxy > parent and children subscribed to same context 2`] 
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].contextObj.a))];
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
   
   let block1 = createBlock(\`<span><block-text-0/></span>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
-    b1.bindText(ctx1, texts1);
+    b1.bindText(ctx, texts1);
+    return b1;
+  }
+}"
+`;
+
+exports[`Reactivity: proxy > several nodes on different level use same context 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/><block-child-1/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = component(this, ctx, node, \`L2A\`, () => ({}));
+    b1.insert(0, c1);
+    const c2 = component(this, ctx, node, \`L2B\`, () => ({}));
+    b1.insert(1, c2);
+    return b1;
+  }
+}"
+`;
+
+exports[`Reactivity: proxy > several nodes on different level use same context 2`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { component } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read(ctx['this'].contextObj.a)))];
+  
+  let block1 = createBlock(\`<div><block-text-0/><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.bindText(ctx, texts1);
+    const c1 = component(this, ctx, node, \`L3A\`, () => ({}));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`Reactivity: proxy > several nodes on different level use same context 3`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read(ctx['this'].contextObj.a))), (b, ctx) => b.set(1, (ctx['this'].read(ctx['this'].contextObj.b)))];
+  
+  let block1 = createBlock(\`<div><block-text-0/> <block-text-1/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.bindText(ctx, texts1);
+    return b1;
+  }
+}"
+`;
+
+exports[`Reactivity: proxy > several nodes on different level use same context 4`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read(ctx['this'].contextObj.b)))];
+  
+  let block1 = createBlock(\`<div><block-text-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -303,20 +368,19 @@ exports[`Reactivity: proxy > useless atoms should be deleted 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset, component, list } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].total)), (b, ctx1) => b.set(1, (Object.keys(ctx1['this'].state).length))];
+  let { component, list } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].total)), (b, ctx) => b.set(1, (Object.keys(ctx['this'].state).length))];
   
   let block1 = createBlock(\`<div><block-child-0/> Total: <block-text-0/> Count: <block-text-1/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
-    const c2 = list(() => (Object.keys(ctx1['this'].state)), ctx1, \`id\`, (ctx2) => (ctx2['id']), 15, (ctx2) => {
-    const c1 = component(this, ctx2, node, \`Quantity\`, () => ({id: ctx2['id']}));
+    const c2 = list(() => (ctx['this'].read()), ctx, \`id\`, (ctx1) => (ctx1['id']), 15, (ctx1) => {
+    const c1 = component(this, ctx1, node, \`Quantity\`, () => ({id: ctx1['id']}));
     return c1;
   }, false);
     b1.insert(0, c2);
-    b1.bindText(ctx1, texts1);
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"
@@ -326,15 +390,13 @@ exports[`Reactivity: proxy > useless atoms should be deleted 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
-  let { tset } = helpers;
-  const texts1 = [(b, ctx1) => b.set(0, (ctx1['this'].state.quantity))];
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
   
   let block1 = createBlock(\`<div><block-text-0/></div>\`);
   
   return function template(ctx, node) {
-    const ctx1 = tset(ctx, \`noop\`, () => (ctx['this'].notify()));
     const b1 = block1();
-    b1.bindText(ctx1, texts1);
+    b1.bindText(ctx, texts1);
     return b1;
   }
 }"

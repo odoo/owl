@@ -5,9 +5,8 @@ import {
   Loading,
   mount,
   onError,
-  onPatched,
+  effect,
   onCleanup,
-  onWillPatch,
   proxy,
   signal,
   types,
@@ -23,7 +22,6 @@ import {
   nextAppError,
   nextMicroTick,
   nextTick,
-  render,
   snapshotEverything,
   steps,
   useLogLifecycle,
@@ -47,13 +45,12 @@ describe("basics", () => {
     class Parent {
       static template = xml`<div><ErrorComponent flag="this.state.flag"/></div>`;
       static components = { ErrorComponent };
-      state = { flag: false };
+      state = proxy({ flag: false });
     }
     const parent = await mount(Parent, fixture);
     expect(fixture.innerHTML).toBe("<div><div>heyfalse</div></div>");
     parent.state.flag = true;
 
-    render(parent);
     const error = await nextAppError(nodeOf(parent).app);
     expect(error).toBeInstanceOf(TypeError);
     expect(fixture.innerHTML).toBe("");
@@ -137,20 +134,13 @@ describe("basics", () => {
     class GrandParent {
       static template = xml`<Parent flag="this.state.flag"/>`;
       static components = { Parent };
-      state = { flag: false };
+      state = proxy({ flag: false });
     }
     const gp = await mount(GrandParent, fixture);
     gp.state.flag = true;
 
-    // Can't use nextAppError here: it monkey-patches _handleError which
-    // breaks the throw-through cascade we're testing. Instead, let the sync
-    // re-render error reject the render promise directly.
-    let error: any;
-    try {
-      await render(gp);
-    } catch (e) {
-      error = e;
-    }
+    const error = await nextAppError(nodeOf(gp).app);
+    expect(error).toBeInstanceOf(TypeError);
     expect(error!.message).toMatch(/Cannot read propert/);
     // As the throw unwinds through Parent and GrandParent renders, their
     // handleError frames must not wrap the error that is already propagating.
@@ -165,24 +155,15 @@ describe("basics", () => {
     class Parent {
       static template = xml`<Child flag="this.state.flag"/>`;
       static components = { Child };
-      state = { flag: false };
+      state = proxy({ flag: false });
     }
 
     const parent = await mount(Parent, fixture);
     expect(getCurrentComputation()).toBeUndefined();
 
     parent.state.flag = true;
-    // The re-render of Child throws and, with no error boundary installed,
-    // handleError → app._handleError re-throws. Fiber.render() must still
-    // restore currentComputation; otherwise it stays pinned to Child's dead
-    // signalComputation and every subsequent atom read attaches to it.
-    let error: any;
-    try {
-      await render(parent);
-    } catch (e) {
-      error = e;
-    }
-    expect(error).toBeDefined();
+    const error = await nextAppError(nodeOf(parent).app);
+    expect(error).toBeInstanceOf(TypeError);
     expect(getCurrentComputation()).toBeUndefined();
   });
 
@@ -225,21 +206,10 @@ describe("basics", () => {
     } catch (e) {
       error = e as Error;
     }
-    const expectedErrorMessage = `Failed to compile anonymous template: Unexpected identifier 'ctx'
-
-generated code:
-function(app, bdom, helpers) {
-  let { text, createBlock, list, multi, html, toggler } = bdom;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class">test</div>\`);
-  
-  return function template(ctx, node, key = "") {
-    let attr1 = ctx['a']ctx['b'];
-    return block1([attr1]);
-  }
-}`;
+    const expectedErrorMessage =
+      /Failed to compile anonymous template: .+[\s\S]*generated code:[\s\S]*ctx\['a'\]ctx\['b'\]/;
     expect(error!).toBeDefined();
-    expect((error! as any).message).toBe(expectedErrorMessage);
+    expect((error! as any).message).toMatch(expectedErrorMessage);
   });
 
   test("display a nice error if a non-root component template fails to compile", async () => {
@@ -250,19 +220,8 @@ function(app, bdom, helpers) {
       static components = { Child };
       static template = xml`<Child/>`;
     }
-    const expectedErrorMessage = `Failed to compile anonymous template: Unexpected identifier 'ctx'
-
-generated code:
-function(app, bdom, helpers) {
-  let { text, createBlock, list, multi, html, toggler } = bdom;
-  
-  let block1 = createBlock(\`<div block-attribute-0="class">test</div>\`);
-  
-  return function template(ctx, node, key = "") {
-    let attr1 = ctx['a']ctx['b'];
-    return block1([attr1]);
-  }
-}`;
+    const expectedErrorMessage =
+      /Failed to compile anonymous template: .+[\s\S]*generated code:[\s\S]*ctx\['a'\]ctx\['b'\]/;
     let error: any;
     try {
       await mount(Parent, fixture);
@@ -270,7 +229,7 @@ function(app, bdom, helpers) {
       error = e as Error;
     }
     expect(error!).toBeDefined();
-    expect(error!.message).toBe(expectedErrorMessage);
+    expect(error!.message).toMatch(expectedErrorMessage);
   });
 
   test("simple catchError", async () => {
@@ -281,19 +240,18 @@ function(app, bdom, helpers) {
     class Parent {
       static template = xml`
         <div>
-          <t t-if="this.error">Error</t>
+          <t t-if="this.error()">Error</t>
           <t t-else="">
             <Boom />
           </t>
         </div>`;
       static components = { Boom };
 
-      error: any = false;
+      error = signal<Error | null>(null);
 
       setup() {
         onError((err) => {
-          this.error = err;
-          render(this);
+          this.error.set(err);
         });
       }
     }
@@ -302,7 +260,7 @@ function(app, bdom, helpers) {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("render from above on error -- handler is not a Root or MountFiber", async () => {
+  test("a nested handler delegates recovery to its parent", async () => {
     class Boom {
       static template = xml`<div t-out="a.b.c"/>`;
       props = useProps({ onError: types.function() });
@@ -316,18 +274,17 @@ function(app, bdom, helpers) {
     class Parent {
       static template = xml`
         <div>
-          <t t-if="this.error">Error</t>
+          <t t-if="this.error()">Error</t>
           <t t-else="">
             <Boom onError.bind="this.handleError"/>
           </t>
         </div>`;
       static components = { Boom };
 
-      error: any = false;
+      error = signal<Error | null>(null);
 
       handleError(err: Error) {
-        this.error = err;
-        render(this);
+        this.error.set(err);
       }
     }
 
@@ -417,49 +374,33 @@ describe("errors and promises", () => {
     await expect(mount(Root, fixture)).rejects.toThrow("Invalid.setup() must be synchronous");
   });
 
-  test("an error in willPatch call will reject the render promise", async () => {
-    class Root {
-      static template = xml`<div><t t-out="this.val"/></div>`;
-      val = 3;
-      setup() {
-        onWillPatch(() => {
-          throw new Error("boom");
-        });
-        onError((e) => (error = e));
+  test.each(["cleanup", "effect"])(
+    "a failure during %s reaches the instance handler",
+    async (phase) => {
+      const failure = new Error("boom");
+      const caught = vi.fn();
+      class Root {
+        static template = xml`<div t-out="this.val()"/>`;
+        val = signal(3);
+        setup() {
+          onError(caught);
+          effect(() => {
+            if (this.val() === 3) {
+              if (phase === "cleanup")
+                onCleanup(() => {
+                  throw failure;
+                });
+            } else if (phase === "effect") throw failure;
+          });
+        }
       }
+      const root = await mount(Root, fixture, { test: true });
+      root.val.set(4);
+      await nextTick();
+      expect(caught).toHaveBeenCalledExactlyOnceWith(failure);
+      expect(fixture.innerHTML).toBe("<div>4</div>");
     }
-
-    const root = await mount(Root, fixture, { test: true });
-    root.val = 4;
-    let error: Error;
-    render(root);
-    await nextTick();
-    expect(error!).toBeDefined();
-    expect(error!.message).toBe(`boom`);
-    expect(getConsoleOutput()).toEqual([]);
-  });
-
-  test("an error in patched call will reject the render promise", async () => {
-    class Root {
-      static template = xml`<div><t t-out="this.val"/></div>`;
-      val = 3;
-      setup() {
-        onPatched(() => {
-          throw new Error("boom");
-        });
-        onError((e) => (error = e));
-      }
-    }
-
-    const root = await mount(Root, fixture, { test: true });
-    root.val = 4;
-    let error: Error;
-    render(root);
-    await nextTick();
-    expect(error!).toBeDefined();
-    expect(error!.message).toBe(`boom`);
-    expect(getConsoleOutput()).toEqual([]);
-  });
+  );
 
   test("a rendering error in a sub component will reject the mount promise", async () => {
     // we do not catch error in willPatch anymore
@@ -483,10 +424,10 @@ describe("errors and promises", () => {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("a rendering error will reject the render promise", async () => {
+  test("a failing conditional update reaches onError", async () => {
     class Root {
-      static template = xml`<div><t t-if="this.flag" t-out="this.will.crash"/></div>`;
-      flag = false;
+      static template = xml`<div><t t-if="this.flag()" t-out="this.will.crash"/></div>`;
+      flag = signal(false);
       setup() {
         onError((cause) => (error = cause));
       }
@@ -494,9 +435,8 @@ describe("errors and promises", () => {
 
     const root = await mount(Root, fixture);
     expect(fixture.innerHTML).toBe("<div></div>");
-    root.flag = true;
+    root.flag.set(true);
     let error: Error;
-    render(root);
     await nextTick();
     expect(error!).toBeDefined();
     const regexp =
@@ -505,7 +445,7 @@ describe("errors and promises", () => {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("a rendering error will reject the render promise (with sub components)", async () => {
+  test("a rendering error after a subcomponent rejects mount", async () => {
     class Child {
       static template = xml`<span></span>`;
     }
@@ -527,41 +467,34 @@ describe("errors and promises", () => {
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("errors in mounted and in willUnmount", async () => {
+  test("a cleanup failure cannot mask the original insertion error", async () => {
+    const failure = new Error("insertion failed");
+    const cleanup = vi.fn(() => {
+      throw new Error("cleanup failed");
+    });
     class Example {
       static template = xml`<div/>`;
-      val: any;
       setup() {
         observeInsertion(() => {
-          throw new Error("Error in mounted");
-          this.val = { foo: "bar" };
+          throw failure;
         });
-
-        onCleanup(() => {
-          console.log(this.val.foo);
-        });
+        onCleanup(cleanup);
       }
     }
-    let error: any;
-    try {
-      await mount(Example, fixture, { test: true });
-    } catch (e) {
-      error = e;
-    }
-    expect(error!.message).toBe(`Error in mounted`);
-    expect(getConsoleOutput()).toEqual([]);
+    await expect(mount(Example, fixture, { test: true })).rejects.toBe(failure);
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(fixture.innerHTML).toBe("");
   });
 
   test("errors in rerender", async () => {
     class Example {
       static template = xml`<div t-out="this.state.a.b"/>`;
-      state: any = { a: { b: 1 } };
+      state: any = proxy({ a: { b: 1 } });
     }
     const root = await mount(Example, fixture);
     expect(fixture.innerHTML).toBe("<div>1</div>");
 
-    root.state = "boom";
-    render(root);
+    root.state.a = undefined;
     const error: any = await nextAppError(nodeOf(root).app)!;
     expect(error.message).toBe("Cannot read properties of undefined (reading 'b')");
     expect(fixture.innerHTML).toBe("");
@@ -993,6 +926,7 @@ describe("can catch errors", () => {
         "boom",
         "ErrorBoundary:mounted",
         "Root:mounted",
+        "ErrorComponent:willDestroy",
       ]
     `);
     expect(getConsoleOutput()).toEqual([]);
@@ -1031,6 +965,7 @@ describe("can catch errors", () => {
         "ErrorComponent:mounted",
         "boom",
         "Root:mounted",
+        "ErrorComponent:willDestroy",
       ]
     `);
     expect(getConsoleOutput()).toEqual([]);
@@ -1089,6 +1024,7 @@ describe("can catch errors", () => {
         "C:mounted",
         "B:mounted",
         "A:mounted",
+        "Boom:willDestroy",
       ]
     `);
     expect(getConsoleOutput()).toEqual([]);
@@ -1143,23 +1079,24 @@ describe("can catch errors", () => {
         "OK:setup",
         "ErrorBoundary:setup",
         "ErrorComponent:setup",
+        "OK:mounted",
         "ErrorComponent:mounted",
         "boom",
         "ErrorBoundary:mounted",
-        "OK:mounted",
         "Root:mounted",
+        "ErrorComponent:willDestroy",
       ]
     `);
     expect(getConsoleOutput()).toEqual([]);
   });
 
-  test("can catch an error in the willPatch call", async () => {
+  test("can catch an error in a prop effect", async () => {
     class ErrorComponent {
       static template = xml`<div><t t-out="this.props.message"/></div>`;
       props = useProps();
       setup() {
-        onWillPatch(() => {
-          throw new Error("NOOOOO");
+        effect(() => {
+          if (this.props.message === "def") throw new Error("NOOOOO");
         });
       }
     }
@@ -1217,19 +1154,18 @@ describe("can catch errors", () => {
     class Parent {
       static template = xml`
         <div>
-          <t t-if="this.error">Error</t>
+          <t t-if="this.error()">Error</t>
           <t t-else="">
             <Child />
           </t>
         </div>`;
       static components = { Child };
 
-      error: any = false;
+      error = signal<Error | null>(null);
 
       setup() {
         onError((error) => {
-          this.error = error;
-          render(this);
+          this.error.set(error);
         });
       }
     }
@@ -1432,13 +1368,12 @@ describe("can catch errors", () => {
         </t>
       `;
 
-      elements: any = {};
+      elements: any = proxy({});
 
       onError(id: any, error: Error) {
         steps.push(error.message);
         delete this.elements[id];
         this.elements[2] = Child;
-        render(this);
       }
     }
 
@@ -1446,7 +1381,6 @@ describe("can catch errors", () => {
     expect(fixture.innerHTML).toBe("");
 
     parent.elements[1] = ErrorComp;
-    render(parent);
     await nextTick();
     expect(fixture.innerHTML).toBe("<div>Child 2</div>");
     expect(steps).toEqual(["Error Component"]);
@@ -1495,11 +1429,7 @@ describe("can catch errors", () => {
     await nextTick();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willPatch",
         "Child:willDestroy",
-        "Parent:patched",
-        "Parent:willPatch",
-        "Parent:patched",
       ]
     `);
     expect(fixture.innerHTML).toBe("2");
@@ -1550,6 +1480,7 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
+        "Child:mounted",
       ]
     `);
     parent.state.hasChild = false;
@@ -1557,8 +1488,6 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:willDestroy",
-        "Parent:willPatch",
-        "Parent:patched",
       ]
     `);
     expect(fixture.innerHTML).toBe("2");
@@ -1598,15 +1527,14 @@ describe("can catch errors", () => {
     }
 
     class Root {
-      static template = xml`<t t-component="this.component"/>`;
+      static template = xml`<t t-component="this.component()"/>`;
 
-      component: any = Parent;
+      component = signal<any>(Parent);
       setup() {
         useLogLifecycle();
         onError(() => {
           logStep("error");
-          this.component = OtherChild;
-          render(this);
+          this.component.set(OtherChild);
         });
       }
     }
@@ -1620,11 +1548,16 @@ describe("can catch errors", () => {
         "Parent:setup",
         "Child:setup",
         "Boom:setup",
+        "Child:mounted",
         "Boom:mounted",
         "error",
-        "OtherChild:setup",
-        "OtherChild:mounted",
+        "Parent:mounted",
         "Root:mounted",
+        "OtherChild:setup",
+        "Child:willDestroy",
+        "Boom:willDestroy",
+        "Parent:willDestroy",
+        "OtherChild:mounted",
       ]
     `);
   });

@@ -1,5 +1,5 @@
 import { mount, proxy, useProps, xml } from "../../src";
-import { makeTestFixture, nextTick, render, snapshotEverything } from "../helpers";
+import { makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 let fixture: HTMLElement;
 
@@ -65,12 +65,11 @@ describe("basics", () => {
       static components = { Child, OtherChild };
       state = state;
     }
-    const state = { options: { flag: true } };
-    const parent = await mount(Parent, fixture);
+    const state = proxy({ options: { flag: true } });
+    await mount(Parent, fixture);
     expect(fixture.innerHTML).toBe("<span>CHILD 1</span>");
 
     state.options.flag = false;
-    render(parent);
     await nextTick();
     expect(fixture.innerHTML).toBe("<div>CHILD 2</div>");
   });

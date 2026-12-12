@@ -175,7 +175,7 @@ exports[`t-component > switching dynamic component 1`] = `
   let { dynamicComponent } = helpers;
   
   return function template(ctx, node) {
-    const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].Child), () => ({}));
+    const c1 = dynamicComponent(this, ctx, node, () => (ctx['this'].Child()), () => ({}));
     return c1;
   }
 }"
@@ -191,6 +191,19 @@ exports[`t-component > switching dynamic component 2`] = `
   return function template(ctx, node) {
     const b1 = block1();
     return b1;
+  }
+}"
+`;
+
+exports[`t-component > switching dynamic component 4`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { text } = helpers;
+  
+  return function template(ctx, node) {
+    const c1 = text(\`child b\`);
+    return c1;
   }
 }"
 `;

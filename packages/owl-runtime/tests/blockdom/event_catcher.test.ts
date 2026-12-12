@@ -1,4 +1,5 @@
-import { config, createBlock, createCatcher, mount } from "../../src/blockdom";
+import { catcher } from "../../src/rendering/content";
+import { config, createBlock, mount } from "../../src/blockdom";
 import { makeTestFixture } from "./helpers";
 import { mainEventHandler } from "../../src/event_handling";
 
@@ -18,12 +19,11 @@ afterEach(() => {
 });
 
 test("simple event catcher", async () => {
-  const catcher = createCatcher({ click: 0 });
   const block = createBlock("<div></div>");
   let n = 0;
   let ctx = {};
   let handler = [() => n++, ctx];
-  const tree = catcher(block(), [handler]);
+  const tree = catcher(block(), { click: handler });
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<div></div>");
@@ -35,13 +35,13 @@ test("simple event catcher", async () => {
 });
 
 test("do not catch events outside of itself", async () => {
-  const catcher = createCatcher({ click: 0 });
   const childBlock = createBlock("<div></div>");
   const parentBlock = createBlock("<button><block-child-0/></button>");
   let n = 0;
   let ctx = {};
   let handler = [() => n++, ctx];
-  const tree = parentBlock([], [catcher(childBlock(), [handler])]);
+  const tree = parentBlock();
+  tree.insert(0, catcher(childBlock(), { click: handler }));
 
   mount(tree, fixture);
   expect(fixture.innerHTML).toBe("<button><div></div></button>");

@@ -1,70 +1,51 @@
-import { createBlock, mount, patch, remove } from "../../src/blockdom";
-import { logStep } from "../helpers";
-import { makeTestFixture } from "./helpers";
+import { App, signal, xml } from "../../src";
+import { makeTestFixture, waitScheduler } from "../helpers";
 
-//------------------------------------------------------------------------------
-// Setup and helpers
-//------------------------------------------------------------------------------
-
-let fixture: HTMLElement;
-
-beforeEach(() => {
-  fixture = makeTestFixture();
+test("a ref publishes on insertion, survives updates and clears on removal", async () => {
+  const events: HTMLElement[] = [];
+  class Root {
+    static template = xml`<div><span t-ref="this.ref" t-out="this.label()"/></div>`;
+    label = signal("hey");
+    ref = {
+      add(el: HTMLElement) {
+        expect(el.isConnected).toBe(true);
+        events.push(el);
+      },
+      delete(el: HTMLElement) {
+        expect(el.isConnected).toBe(false);
+        events.push(el);
+      },
+    };
+  }
+  const host = makeTestFixture(),
+    app = new App();
+  const root = app.createRoot(Root);
+  await root.prepare();
+  expect(events).toEqual([]);
+  const instance = await root.mount(host);
+  const el = host.querySelector("span");
+  expect(events).toEqual([el]);
+  instance.label.set("updated");
+  await waitScheduler();
+  expect(events).toHaveLength(1);
+  expect(el!.textContent).toBe("updated");
+  app.destroy();
+  expect(events).toHaveLength(2);
+  expect(events[1]).toBe(el);
 });
 
-afterEach(() => {
-  fixture.remove();
-});
-
-test("simple callback ref", async () => {
-  const block = createBlock('<div><span block-ref="0">hey</span></div>');
-  let arg: any = undefined;
-  let n = 0;
-  const refFn = (_arg: any) => {
-    n++;
-    arg = _arg;
-  };
-
-  const tree = block([refFn]);
-
-  expect(arg).toBeUndefined();
-  expect(n).toBe(0);
-  mount(tree, fixture);
-  expect(fixture.innerHTML).toBe("<div><span>hey</span></div>");
-  expect(n).toBe(1);
-
-  expect(arg).toBeInstanceOf(HTMLSpanElement);
-  expect(arg!.innerHTML).toBe("hey");
-
-  patch(tree, block([refFn]));
-  expect(n).toBe(1);
-
-  remove(tree);
-  expect(fixture.innerHTML).toBe("");
-  expect(arg).toBeNull();
-  expect(n).toBe(2);
-});
-
-test("is in dom when callback is called", async () => {
-  expect.assertions(1);
-  const block = createBlock('<div><span block-ref="0">hey</span></div>');
-  const refFn = (span: any) => {
-    expect(document.body.contains(span)).toBeTruthy();
-  };
-
-  const tree = block([refFn]);
-
-  mount(tree, fixture);
-});
-
-test("callback ref in callback ref with same block", async () => {
-  const block = createBlock('<p block-ref="0"><block-text-1/><block-child-0/></p>');
-  let refFn = (el: HTMLParagraphElement) => logStep(el.outerHTML);
-
-  const child = block([refFn, "child"], []);
-  const parent = block([refFn, "parent"], [child]);
-  mount(parent, fixture);
-
-  expect(fixture.innerHTML).toBe("<p>parent<p>child</p></p>");
-  expect(["<p>child</p>", "<p>parent<p>child</p></p>"]).toBeLogged();
+test("nested instances of a block publish child refs before their parent", async () => {
+  const events: string[] = [];
+  class Item {
+    static template = xml`<p t-ref="this.ref"><t t-call-slot="default"/></p>`;
+    ref = { add: (el: HTMLElement) => events.push(el.outerHTML), delete: () => {} };
+  }
+  class Root {
+    static components = { Item };
+    static template = xml`<Item>parent<Item>child</Item></Item>`;
+  }
+  const app = new App();
+  await app.createRoot(Root).mount(makeTestFixture());
+  expect(events).toEqual(["<p>child</p>", "<p>parent<p>child</p></p>"]);
+  app.destroy();
 });

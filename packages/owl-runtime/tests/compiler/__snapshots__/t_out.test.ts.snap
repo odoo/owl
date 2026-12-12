@@ -55,6 +55,29 @@ exports[`t-out > a single output can alternate between a template body and marku
 }"
 `;
 
+exports[`t-out > a template body can insert a block inside an element 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { lazy, tset } = helpers;
+  const texts1 = [(b, ctx1) => b.set(0, (ctx1['body']))];
+  
+  let block1 = createBlock(\`<div>block</div>\`);
+  let block2 = createBlock(\`<span><block-text-0/></span>\`);
+  
+  return function template(ctx, node) {
+    const lazy1 = lazy(() => {
+    const b1 = block1();
+    return b1;
+  });
+    const ctx1 = tset(ctx, \`body\`, lazy1);
+    const b2 = block2();
+    b2.bindText(ctx1, texts1);
+    return b2;
+  }
+}"
+`;
+
 exports[`t-out > literal 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -318,109 +341,6 @@ exports[`t-out > t-out on a node with a dom node in body, as a default 1`] = `
     const b2 = block2();
     return b2;
   });
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-out > t-out switch escaped 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['var']));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-out > t-out switch escaped on markup 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['var']));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-out > t-out switch markup 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['var']));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-out > t-out switch markup on bdom 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { lazy, tset, out, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  let block2 = createBlock(\`<ol>set</ol>\`);
-  let block3 = createBlock(\`<span><block-child-0/></span>\`);
-  let block4 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const lazy1 = lazy(() => {
-    const b2 = block2();
-    return b2;
-  });
-    const ctx1 = tset(ctx, \`bdom\`, lazy1);
-    const c3 = toggle(() => (ctx1['hasBdom']) ? 0 : 1, [() => {
-    const b3 = block3();
-    const c1 = out(() => (ctx1['bdom']));
-    b3.insert(0, c1);
-    return b3;
-  }, () => {
-    const b4 = block4();
-    const c2 = out(() => (ctx1['var']));
-    b4.insert(0, c2);
-    return b4;
-  }]);
-    b1.insert(0, c3);
-    return b1;
-  }
-}"
-`;
-
-exports[`t-out > t-out switch markup on escaped 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<span><block-child-0/></span>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['var']));
     b1.insert(0, c1);
     return b1;
   }

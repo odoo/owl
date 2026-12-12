@@ -342,9 +342,10 @@ DOM range. Its owner determines what ends when the range is discarded.
 Batch ordinary updates in a microtask. Run structural work before affected
 descendants, and apply prop changes before dependent DOM writes. For
 `<t t-if="this.user()"><span t-out="this.user().name"/></t>`, clearing the
-user must dispose the span before it reads the missing user's name. Guard
-against self-triggered render loops. Test the order when an effect queues
-more work during a flush.
+user must dispose the span before it reads the missing user's name. If a
+single binding needs more than 100 retries in one render flush, Owl reports
+a render loop to its error boundary and drains the remaining work. A later
+input change can retry the binding. Separate flushes have independent limits.
 
 ### DOM effects
 

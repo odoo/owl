@@ -1,5 +1,27 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`app > a second update scheduled during a flush reaches the DOM 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { multi } = helpers;
+  const texts1 = [(b, ctx) => b.set(0, (ctx['this'].read()))];
+  const texts2 = [(b, ctx) => b.set(0, (ctx['this'].state.b))];
+  
+  let block1 = createBlock(\`<b><block-text-0/></b>\`);
+  let block2 = createBlock(\`<i><block-text-0/></i>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.bindText(ctx, texts1);
+    const b2 = block2();
+    b2.bindText(ctx, texts2);
+    const c1 = multi([b1, b2]);
+    return c1;
+  }
+}"
+`;
+
 exports[`app > can add functions to the bdom 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
@@ -12,35 +34,6 @@ exports[`app > can add functions to the bdom 1`] = `
   return function template(ctx, node) {
     const b1 = block1();
     b1.set(0, [hdlr_fn1, ctx]);
-    return b1;
-  }
-}"
-`;
-
-exports[`app > can call processTask twice in a row without crashing 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { text, component, multi } = helpers;
-  
-  return function template(ctx, node) {
-    const c1 = text(\`parent\`);
-    const c2 = component(this, ctx, node, \`Child\`, () => ({}));
-    const c3 = multi([c1, c2]);
-    return c3;
-  }
-}"
-`;
-
-exports[`app > can call processTask twice in a row without crashing 2`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
     return b1;
   }
 }"

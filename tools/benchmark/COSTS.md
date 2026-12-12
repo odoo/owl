@@ -1,16 +1,17 @@
 # What Owl 4 retains
 
 These measurements follow the [three-framework comparison](COMPARISON.md)
-on the same machine. The baseline here includes the removal of `STATUS`.
-All other changes described below were isolated experiments on local copies
-of the bundles. Only the baseline is suitable for general use.
+on the same machine. The baseline (`5dbe105e`) includes the removal of
+`STATUS`. The experiments below isolate individual costs. The final section
+reports measurements of the changes implemented in the runtime.
 
 ## 1. Tree shaking
 
 The [precompiled counter](compare.mjs) needs `createBlock` and uses no
 template helpers directly. Yet the full helper object survives tree shaking.
 Removing the spread in `TemplateSet.runtimeUtils` alone changed the minified
-size by just six bytes. `Loading` and `Portal` also access `helpers.callSlot`.
+size by just six bytes. In the baseline, `Loading` and `Portal` also access
+`helpers.callSlot`.
 
 The following changes are cumulative. The last two apply only to this
 counter. Each resulting application was mounted in jsdom and checked for a
@@ -24,9 +25,9 @@ working click from zero to one.
 | Also omit the helper spread for this template | 42,229 | 15,355 |
 | Also reference callSlot directly in the built-ins | 35,089 | 12,936 |
 
-The first two changes are the best starting point. Module-level XML constants
-preserve registration order while allowing unused classes and their props
-machinery to drop out. A pure annotation is safe only while constructing
+Module-level XML constants preserve registration order while allowing
+unused classes and their props machinery to drop out. A pure annotation
+is safe only while constructing
 the types object has no observable side effects. Keep tests for runtime
 validation and both built-ins in bundles that actually use them.
 
@@ -74,8 +75,8 @@ four factories independent named exports and retaining `signal.ref` and
 
 With an explicit `proxy` import the experimental trio grew back to 3,834
 bytes. The browser runtime also keeps a proxy reference for DevTools.
-Moving the four methods would break existing call sites, so first decide
-whether a standalone core bundle warrants this API change.
+Owl keeps the four methods. Collection signals track shallow mutations
+while preserving the identity of plain objects stored in the collection.
 
 As a separate size estimate, cutting the render queue and its loop guard
 from the trio saved 279 gzip bytes. Those builds cannot render correctly.
@@ -117,14 +118,39 @@ preserved DOM identity after replacing the records with equal IDs.
 
 | Storage for a child displaying one declared prop | Initial bytes/row | After replacement |
 | --- | ---: | ---: |
-| Current | 1,206 | 1,251 |
+| Baseline | 1,206 | 1,251 |
 | Hold the single child directly, promote to a Set for siblings | 1,129–1,130 | 1,175 |
 | Hold the single prop update callback directly, promote to an array | 1,114 | 1,159 |
 | Both | 1,038 | 1,083 |
 
 Together the prototypes saved about 820 KiB per 5,000 rows and added 88
-gzip bytes in a matched re-minification of the browser bundles. Start with
-the prop callback. It is local to prop registration and notification.
-Changing child storage also affects traversal, detachment, portal ownership
-and iteration during insertion. Test those paths and measure teardown
-before adopting it. Neither prototype has been through the full test suite.
+gzip bytes in a matched re-minification of the browser bundles.
+
+## 4. Verification on the implemented changes
+
+The runtime hoists the two XML registrations, builds the types namespace
+with a pure call and lets built-ins import slot functions directly. Compiled
+templates still receive the complete helper object. The renderer now stores
+a single child and a single prop callback directly.
+
+| Production build | Baseline | Tree shaking only | Both changes |
+| --- | ---: | ---: | ---: |
+| Precompiled counter, gzip bytes | 18,147 | 15,351 | 15,429 |
+| All runtime exports, gzip bytes | 19,732 | 19,728 | 19,844 |
+| Browser IIFE with compiler, gzip bytes | 30,109 | 30,110 | 30,235 |
+
+The [size script](compare.mjs) verified the counter click. A second minified
+application exercised typed props, loading, portal insertion and cleanup,
+and the error boundary fallback.
+
+The [heap benchmark](README.md#heap-measurements) ran in both build orders
+in Chrome 158. The 5,000 component rows used **5,073 KiB**, down from
+5,899–5,902 KiB. After clearing, the deltas were 68 KiB and 72–73 KiB
+respectively. Plain rows stayed within 3 KiB of baseline. The separate
+same-ID replacement probe measured 1,037–1,038 bytes per component row
+on first insertion and 1,083 after replacement.
+
+Four paired runs on battery power exercised creation, same-ID updates and
+clear with 2,000 component rows. Clear medians ranged from 0.6 to 1.3 ms
+after the changes and 0.7 to 1.5 ms before. The ranges overlap and power
+conditions varied, so these runs only check for a large regression.

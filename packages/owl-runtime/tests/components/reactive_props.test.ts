@@ -60,6 +60,34 @@ test("key membership and enumeration distinguish absent from explicit undefined"
   app.destroy();
 });
 
+test("a prop first read during notification follows later updates", async () => {
+  const values: string[] = [];
+  class Child {
+    static template = xml``;
+    props = useProps(["show", "label"]);
+    setup() {
+      immediateEffect(() => {
+        if (this.props.show) values.push(this.props.label);
+      });
+    }
+  }
+  class Parent {
+    static components = { Child };
+    static template = xml`<Child show="this.show()" label="this.label()"/>`;
+    show = signal(false);
+    label = signal("hidden");
+  }
+  const app = new App();
+  const parent = await app.createRoot(Parent).mount(fixture);
+  parent.show.set(true);
+  parent.label.set("first");
+  await nextTick();
+  parent.label.set("second");
+  await nextTick();
+  expect(values).toEqual(["first", "second"]);
+  app.destroy();
+});
+
 test("an immediate reader sees the entire new snapshot", async () => {
   const values: string[] = [];
   class Child {

@@ -1,9 +1,49 @@
-import { App, computed, effect, immediateEffect, Loading, Portal, signal, xml } from "../../src";
+import {
+  App,
+  computed,
+  effect,
+  immediateEffect,
+  Loading,
+  onCleanup,
+  Portal,
+  signal,
+  xml,
+} from "../../src";
+import { Branch, create, disposeTree, mountTree, onInsertion } from "../../src/rendering/content";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
 beforeEach(() => {
   fixture = makeTestFixture();
+});
+
+test("siblings attached during insertion mount and dispose in registration order", () => {
+  const steps: string[] = [];
+  const parent = new Branch(null);
+  const first = new Branch(parent);
+  create(first, () => onCleanup(() => steps.push("remove first")));
+  onInsertion(first, () => {
+    steps.push("first");
+    const second = new Branch(parent);
+    create(second, () => onCleanup(() => steps.push("remove second")));
+    onInsertion(second, () => steps.push("second"));
+  });
+  onInsertion(parent, () => steps.push("parent"));
+  mountTree(parent);
+  disposeTree(parent);
+  expect(steps).toEqual(["first", "second", "parent", "remove first", "remove second"]);
+});
+
+test("removing an only child releases the branch before the next insertion", () => {
+  const parent = new Branch(null);
+  const first = new Branch(parent);
+  expect(parent.children).toBe(first);
+  disposeTree(first);
+  expect(parent.children).toBeUndefined();
+  const next = new Branch(parent);
+  expect(parent.children).toBe(next);
+  disposeTree(parent);
+  expect(parent.children).toBeUndefined();
 });
 
 test("discarding prepared content never exposes its refs", async () => {

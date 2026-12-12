@@ -64,14 +64,17 @@ export type RenderOwner = ComponentNode | Branch;
 export function attach(parent: RenderOwner, child: RenderOwner) {
   child.depth = parent.depth + 1;
   child.boundary = parent.boundary;
-  (parent.children ??= new Set()).add(child);
+  const children = parent.children;
+  if (!children) parent.children = child;
+  else if (children instanceof Set) children.add(child);
+  else parent.children = new Set([children, child]);
 }
 
 export class Branch implements Owner {
   boundary?: LoadingRegion;
   depth = 0;
   // Plain rows need neither child registration nor insertion callbacks.
-  declare children?: Set<RenderOwner>;
+  declare children?: RenderOwner | Set<RenderOwner>;
   cleanups?: Owner["cleanups"];
   declare pending?: (() => void)[];
   get errorTarget() {
@@ -167,8 +170,13 @@ export function mountTree(owner: RenderOwner, reveal = false) {
   if (owner.boundary?.hidden || node?.isDestroyed() || (node?.mounted && !reveal)) {
     return;
   }
-  if (owner.children) {
-    for (const child of owner.children) mountTree(child, reveal);
+  const first = owner.children;
+  if (first && !(first instanceof Set)) mountTree(first, reveal);
+  // An insertion callback can attach siblings while the first child mounts.
+  if (owner.children instanceof Set) {
+    for (const child of owner.children) {
+      if (child !== first) mountTree(child, reveal);
+    }
   }
   if (owner.node?.isDestroyed()) return;
   if (node) node.mounted = true;
@@ -186,6 +194,15 @@ export function mountTree(owner: RenderOwner, reveal = false) {
   }
 }
 
+function disposeChild(child: RenderOwner, errors?: unknown[]) {
+  try {
+    disposeTree(child);
+  } catch (error) {
+    (errors ??= []).push(error);
+  }
+  return errors;
+}
+
 /** Release children first, even if an earlier sibling failed to clean up. */
 export function disposeTree(owner: RenderOwner) {
   if (owner instanceof Branch) owner.remote?.remove();
@@ -194,17 +211,15 @@ export function disposeTree(owner: RenderOwner) {
   let errors: unknown[] | undefined;
   if (children) {
     owner.children = undefined;
-    for (const child of children) {
-      try {
-        disposeTree(child);
-      } catch (error) {
-        (errors ??= []).push(error);
-      }
-    }
+    if (children instanceof Set) {
+      for (const child of children) errors = disposeChild(child, errors);
+    } else errors = disposeChild(children);
   }
   if (owner instanceof Branch) {
     const parent = owner.parent;
-    if (parent?.children) {
+    if (parent?.children === owner) {
+      parent.children = undefined;
+    } else if (parent?.children instanceof Set) {
       parent.children.delete(owner);
       if (!parent.children.size) parent.children = undefined;
     }

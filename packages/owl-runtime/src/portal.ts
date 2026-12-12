@@ -46,7 +46,10 @@ export class Portal {
       const ctx = { this: this, __owl__: node };
       const owner = new Branch(node);
       onCleanup(() => {
-        if (node.children?.has(owner)) disposeTree(owner);
+        const children = node.children;
+        if (children === owner || (children instanceof Set && children.has(owner))) {
+          disposeTree(owner);
+        }
       });
       create(owner, () => {
         const content = defaultSlot(ctx, node);

@@ -40,6 +40,13 @@ function propValue(props: Record<string, any>, key: string, fallback?: unknown) 
   return raw === undefined ? fallback : raw;
 }
 
+function onPropsUpdated(node: ComponentNode, update: () => void) {
+  const previous = node.propsUpdated;
+  if (!previous) node.propsUpdated = update;
+  else if (typeof previous === "function") node.propsUpdated = [previous, update];
+  else previous.push(update);
+}
+
 // Values come from the current snapshot, even during synchronous notification.
 // An untracked read (e.g. in setup) needs no subscription.
 function propGetter(node: ComponentNode, key: string, fallback?: unknown) {
@@ -49,9 +56,7 @@ function propGetter(node: ComponentNode, key: string, fallback?: unknown) {
     if (getCurrentComputation()) {
       if (!atom) {
         atom = createAtom(current);
-        (node.propsUpdated ??= []).push(() =>
-          writeAtom(atom, propValue(node.props, key, fallback))
-        );
+        onPropsUpdated(node, () => writeAtom(atom, propValue(node.props, key, fallback)));
       }
       readAtom(atom);
     }
@@ -90,7 +95,7 @@ export function useProps(type?: any): Props<{}> {
 function openProps(node: ComponentNode) {
   const reads: Record<string, Atom> = Object.create(null);
   let keys: Atom<string[]> | undefined;
-  (node.propsUpdated ??= []).push(() => {
+  onPropsUpdated(node, () => {
     for (const key in reads) {
       // A computed key can change arbitrarily often. Drop abandoned keys.
       if (!reads[key].observers) delete reads[key];

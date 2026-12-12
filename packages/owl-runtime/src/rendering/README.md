@@ -104,8 +104,9 @@ render effect, which updates one `class` attribute.
 
 A component owns its template directly. A `Branch` owns a replaceable range
 such as a keyed row, a conditional branch or a portal. They form one tree
-for insertion and disposal. Creating the first child allocates the
-parent's child set. A keyed move leaves the parent and child linked.
+for insertion and disposal. The parent stores its first child directly.
+A second child promotes the pair to an ordered set, which is released
+when the last child leaves. A keyed move keeps the parent and child linked.
 
 The renderer and user code share [core ownership](../../../owl-core/src/ownership.ts).
 A ref belongs to the owner active while building its DOM. A render effect
@@ -127,7 +128,7 @@ render effects.
 2. `disposeTree(owner)` detaches any remote portal content and visits children
    first, then releases the owner's resources in reverse registration order.
    This clears published refs and discards unpublished ones. Queued effects
-   skip their next run. A removed branch also leaves its parent's child set.
+   skip their next run. A removed branch also detaches from its parent.
 
 ## Render effects and their order
 
@@ -203,7 +204,8 @@ pending, the site holds an empty text node until that read succeeds. Later
 updates apply props to the same instance, including while its DOM is detached.
 Development mode validates incoming props before replacing the snapshot.
 Each `useProps` applies its own defaults. The first tracked read of a key
-allocates its dependency. Updates compare the values readers actually see.
+allocates its dependency. A component stores one update callback directly
+and allocates an array for the second. Updates compare the values readers actually see.
 An open `useProps()` also tracks missing keys and enumeration, so adding a
 key can update a binding that read it while absent.
 

@@ -176,8 +176,9 @@ export function useLogLifecycle(key?: string) {
 }
 
 function* childNodes(owner: RenderOwner): Generator<ComponentNode> {
-  if (owner.children) {
-    for (const child of owner.children) {
+  const children = owner.children;
+  if (children) {
+    for (const child of children instanceof Set ? children : [children]) {
       if (child instanceof Branch) yield* childNodes(child);
       else yield child;
     }

@@ -18,14 +18,14 @@ export class ComponentNode extends Scope {
   props: Record<string, any>;
   parent: ComponentNode | null;
   root: ComponentNode;
-  children?: Set<RenderOwner>;
+  children?: RenderOwner | Set<RenderOwner>;
   depth = 0;
   mounted = false;
   boundary?: LoadingRegion;
   template!: Function;
   content: Content | null = null;
   validateProps?: ((props: Record<string, any>) => void)[];
-  propsUpdated?: (() => void)[];
+  propsUpdated?: (() => void) | (() => void)[];
   pending?: (() => void)[];
 
   constructor(
@@ -79,7 +79,9 @@ export class ComponentNode extends Scope {
       for (const validate of this.validateProps) validate(props);
     }
     this.props = props;
-    if (this.propsUpdated) for (const update of this.propsUpdated) update();
+    const updates = this.propsUpdated;
+    if (typeof updates === "function") updates();
+    else if (updates) for (const update of updates) update();
   }
 
   destroy() {

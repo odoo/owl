@@ -225,7 +225,7 @@ export function isAbortError(e: unknown): boolean {
   return typeof e === "object" && e !== null && (e as { name?: string }).name === "AbortError";
 }
 
-function makeAbortError(): Error {
+export function makeAbortError(): Error {
   const err = new Error("The operation was aborted");
   err.name = "AbortError";
   return err;

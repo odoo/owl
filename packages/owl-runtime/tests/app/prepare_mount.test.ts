@@ -126,7 +126,7 @@ test("prepared roots reveal data independently", async () => {
   app.destroy();
 });
 
-test("mount() after destroy() is a no-op", async () => {
+test("mount() after destroy() rejects with AbortError without inserting", async () => {
   const steps: string[] = [];
 
   class Root {
@@ -148,13 +148,9 @@ test("mount() after destroy() is a no-op", async () => {
 
   // The target is perfectly valid here: nothing but the destroyed flag stops
   // the commit from resurrecting the finalized subtree.
-  let mounted = false;
-  root.mount(fixture).then(() => (mounted = true));
-  await nextTick();
+  await expect(root.mount(fixture)).rejects.toMatchObject({ name: "AbortError" });
   expect(steps).toEqual(["willDestroy"]);
   expect(fixture.innerHTML).toBe("");
-  // The mount was cancelled, not completed: its promise never settles.
-  expect(mounted).toBe(false);
   app.destroy();
 });
 
@@ -170,7 +166,7 @@ test("mount() after destroy() does not validate the target", async () => {
   // A teardown often detaches the target before the root is destroyed: that
   // must not turn into a mount-time crash.
   const detached = document.createElement("div");
-  expect(() => root.mount(detached)).not.toThrow();
+  await expect(root.mount(detached)).rejects.toMatchObject({ name: "AbortError" });
   app.destroy();
 });
 
@@ -245,4 +241,41 @@ test("destroy() is idempotent and keeps the component destroyed", async () => {
   expect(fixture.innerHTML).toBe("");
   expect(root.destroyed).toBe(true);
   app.destroy();
+});
+
+test.each(["root", "app"])(
+  "destroying the %s before insertion settles a pending mount",
+  async (owner) => {
+    const released = vi.fn();
+    class Root {
+      static template = xml`<span>ok</span>`;
+      setup() {
+        onCleanup(released);
+      }
+    }
+    const app = new App();
+    const root = app.createRoot(Root);
+    const mounting = root.mount(fixture);
+    expect(mounting).toBe(root.promise);
+    (owner === "root" ? root : app).destroy();
+    await expect(mounting).rejects.toMatchObject({ name: "AbortError" });
+    expect(fixture.innerHTML).toBe("");
+    expect(released).toHaveBeenCalledTimes(1);
+    app.destroy();
+  }
+);
+
+test("teardown on a failed render preserves the original failure", async () => {
+  const failure = new Error("render failed");
+  class Root {
+    static template = xml`<span t-out="this.fail()"/>`;
+    fail() {
+      throw failure;
+    }
+  }
+  const app = new App();
+  const root = app.createRoot(Root);
+  await expect(root.mount(fixture)).rejects.toBe(failure);
+  expect(root.destroyed).toBe(true);
+  expect(fixture.innerHTML).toBe("");
 });

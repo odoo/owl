@@ -437,7 +437,11 @@ props immediately. An older response cannot overwrite a newer one.
 `root.prepare()` builds a detached tree and starts the reads it encounters.
 `mount()` resolves after insertion, possibly with a fallback visible. Only
 the nearest `Loading` waits. Rejections go to normal error handling. There
-is no app-wide readiness promise or implicit wait for descendants.
+is no app-wide readiness promise or implicit wait for descendants. Destroying
+a root or its app before insertion rejects the mount promise with `AbortError`,
+including when the first mount is attempted after disposal. A prepared root
+can still be discarded without awaiting its mount. A failed render retains
+its original error through teardown.
 
 ## Async as a property of the graph
 
@@ -500,6 +504,11 @@ A computed reports a failure when read. Render bindings, effects and their
 cleanup report failures to the owning component. Nested effects and locally
 provided services inherit that destination. A rejected promise returned by
 an effect belongs to that run. A subsequent run or disposal ends its lifetime.
+An async effect can suspend before its first `await`. Owl releases any partial
+work immediately and retries on readiness, including for standalone effects.
+Register cleanup synchronously with `onCleanup`. After an `await`, neither
+tracking nor ownership is implicit. Disposal ignores late rejections but
+cannot stop arbitrary JavaScript from continuing after the await.
 
 Template events and `useListener` run outside tracking, once per dispatch.
 A thrown error or rejected promise returned by the handler follows the same

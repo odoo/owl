@@ -54,7 +54,6 @@ export function computed<TRead, TWrite = TRead>(
   const computation = createComputation(() => {
     const previous = state;
     let value: unknown;
-    computation.flags &= ~ComputationFlags.BLOCKED;
     try {
       const result = withOwner(null, getter);
       if (computation.flags & ComputationFlags.BLOCKED) {

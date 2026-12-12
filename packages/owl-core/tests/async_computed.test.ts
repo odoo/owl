@@ -258,3 +258,38 @@ test("two runs returning the same promise still publish only once", async () => 
   expect(log.mock.calls).toEqual([[42]]);
   stop();
 });
+
+test.each([effect, immediateEffect])(
+  "%s cleans up an async callback as soon as it suspends",
+  async (watch) => {
+    const request = deferred<number>();
+    const result = computed(() => request.promise);
+    const events: (string | number)[] = [];
+    const stop = watch(async () => {
+      onCleanup(() => events.push("released"));
+      events.push(result());
+    });
+    expect(events).toEqual(["released"]);
+    request.resolve(42);
+    await waitScheduler();
+    expect(events).toEqual(["released", 42]);
+    stop();
+    expect(events).toEqual(["released", 42, "released"]);
+  }
+);
+
+test("a stopped async effect ignores late failures and cancels its last pending read", async () => {
+  let abort!: AbortSignal;
+  const result = computed(() => {
+    abort = getAbortSignal();
+    return new Promise<number>(() => {});
+  });
+  const failure = deferred<void>();
+  const stop = effect(async () => result());
+  const stopOther = effect(async () => await failure.promise);
+  stop();
+  stopOther();
+  expect(abort.aborted).toBe(true);
+  failure.reject(new Error("obsolete"));
+  await waitScheduler();
+});

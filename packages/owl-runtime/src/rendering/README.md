@@ -228,7 +228,8 @@ Portals follow the same visibility decision. Siblings outside the boundary
 can update independently.
 
 A root can be prepared offscreen. Mount inserts its current content, including
-any fallback. The nearest `onError` handler receives errors during rendering,
+any fallback. Destroying an unmounted root rejects its mount promise with
+`AbortError`. A render failure takes priority over cancellation. The nearest `onError` handler receives errors during rendering,
 insertion, effects, events and disposal. See [error handling](../../../../OWL4_DESIGN.md#error-handling).
 A pending read with no loading boundary is an `OwlError`.
 See [the initialization examples](../../../../OWL4_DESIGN.md#synchronous-initialization).

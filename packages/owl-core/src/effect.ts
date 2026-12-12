@@ -60,19 +60,25 @@ class Effect<O extends Owner | undefined> implements ComputationAtom {
         if (this.flags & ComputationFlags.DISPOSED) return;
       }
       const result = withOwner(this, this.fn);
-      if (typeof result === "function" && !(this.flags & ComputationFlags.RENDER)) {
+      if (this.flags & ComputationFlags.RENDER) return;
+      if (typeof result === "function") {
         addCleanup(this, result as () => void);
-      } else if (this.errorTarget && isPromise(result)) {
-        const target = this.errorTarget;
-        // A later run or disposal ends this run's responsibility for the promise.
-        let active = true;
-        addCleanup(this, () => {
-          active = false;
-        });
+      } else if (isPromise(result)) {
+        const run = this.runId;
         Promise.resolve(result).catch((error) => {
-          if (active && error !== suspended) target.reportError(error);
+          // A retry or disposal ends this run's responsibility for the promise.
+          if (
+            error !== suspended &&
+            this.runId === run &&
+            !(this.flags & ComputationFlags.DISPOSED)
+          ) {
+            reportError(this, error);
+          }
         });
       }
+      // An async function wraps suspension in a rejected promise. Release
+      // partial work now, even if the request never settles.
+      if (this.flags & ComputationFlags.BLOCKED) runCleanups(this);
     } catch (error) {
       // A suspended run keeps its dependency edges for the retry.
       if (error === suspended) runCleanups(this);

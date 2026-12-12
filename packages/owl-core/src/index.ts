@@ -8,7 +8,7 @@ export { STATUS } from "./status";
 export { batched } from "./batched";
 
 // Scope / lifetime
-export { Scope, type ScopeApp, getScope, useScope, isAbortError } from "./scope";
+export { Scope, type ScopeApp, getScope, useScope, isAbortError, makeAbortError } from "./scope";
 
 export { type Owner, getOwner, withOwner, addCleanup, runCleanups, onCleanup } from "./ownership";
 

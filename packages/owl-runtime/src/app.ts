@@ -2,7 +2,7 @@ import { version } from "./version";
 import { ComponentConstructor } from "./component";
 import { ComponentNode } from "./component_node";
 import { GetProps } from "./props";
-import { provide, Providers, proxy, Scope, STATUS, toRaw } from "@odoo/owl-core";
+import { makeAbortError, provide, Providers, proxy, Scope, STATUS, toRaw } from "@odoo/owl-core";
 import { mountTree } from "./rendering/content";
 import { nodeErrorHandlers } from "./rendering/error_handling";
 import { TemplateSet, TemplateSetConfig } from "./template_set";
@@ -112,6 +112,7 @@ export class App extends TemplateSet {
     const subConfig = config as SubRootConfig<any>;
     let node: ComponentNode | null = null;
     let failed = false;
+    let mounted = false;
     try {
       node = new ComponentNode(Root, props, this, subConfig.scope ?? this.scope);
     } catch (e) {
@@ -123,7 +124,11 @@ export class App extends TemplateSet {
     if (node) {
       const handlers = nodeErrorHandlers.get(node) ?? [];
       if (subConfig.onError) handlers.unshift(subConfig.onError);
-      handlers.unshift((_, finalize) => reject(finalize()));
+      handlers.unshift((_, finalize) => {
+        // Finalization destroys the root. Preserve the original render error.
+        failed = true;
+        reject(finalize());
+      });
       nodeErrorHandlers.set(node, handlers);
     }
 
@@ -139,7 +144,7 @@ export class App extends TemplateSet {
           return promise;
         }
       }
-      return prepared;
+      return failed ? promise : prepared;
     };
 
     const mount = (target: MountTarget, options: MountOptions = {}): Promise<any> => {
@@ -162,6 +167,7 @@ export class App extends TemplateSet {
         n.content!.mount(target, ref);
         mountTree(n);
         nodeErrorHandlers.get(n)!.shift(); // Drop the temporary mount rejection handler.
+        mounted = true;
         resolve(n.instance as ComponentInstance<T>);
       };
       prepare().then(insert).catch(reject);
@@ -185,6 +191,11 @@ export class App extends TemplateSet {
         }
         destroyed = true;
         this.roots.delete(root);
+        if (!mounted && !failed) {
+          // A root can be prepared and discarded without anyone awaiting mount.
+          promise.catch(() => {});
+          reject(makeAbortError());
+        }
         node?.destroy();
       },
     };

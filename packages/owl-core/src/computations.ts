@@ -80,7 +80,7 @@ export enum ComputationFlags {
   // executed computation is notified.
   RUNNING = 64,
   DIRTY = 128,
-  // A getter read an unavailable dependency.
+  // A tracked read suspended, even if an async function turned the throw into a rejection.
   BLOCKED = 256,
 }
 
@@ -167,9 +167,7 @@ export function suspendReader(source: ComputationAtom): never {
     pendingDisposals.delete(source);
     throw new OwlError("Cannot read a pending computed outside a tracked computation");
   }
-  if (currentComputation.flags & ComputationFlags.DERIVED) {
-    currentComputation.flags |= ComputationFlags.BLOCKED;
-  }
+  currentComputation.flags |= ComputationFlags.BLOCKED;
   throw suspended;
 }
 
@@ -428,7 +426,7 @@ export function updateComputation(computation: ComputationAtom) {
     computation.value = computation.compute();
   } finally {
     // mark executed even after a throw, as onWriteAtom only notifies an executed computation
-    computation.flags &= ~ComputationFlags.STATE_MASK;
+    computation.flags &= ~(ComputationFlags.STATE_MASK | ComputationFlags.BLOCKED);
     if (isRender) {
       const isDirty = computation.flags & ComputationFlags.DIRTY;
       computation.flags &= ~(ComputationFlags.RUNNING | ComputationFlags.DIRTY);

@@ -119,29 +119,12 @@ export class App extends TemplateSet {
       reject(e);
     }
 
+    // During initial insertion an unhandled render error rejects the root.
     if (node) {
-      const n = node;
-      // setup may already have registered onError handlers
-      let handlers = nodeErrorHandlers.get(n);
-      if (!handlers) {
-        handlers = [];
-        nodeErrorHandlers.set(n, handlers);
-      }
-      if (subConfig.onError) {
-        handlers.unshift(subConfig.onError);
-      }
-      // until the root is mounted, an unhandled error rejects its promise
-      const rejectMount = (_: any, finalize: Function) => {
-        reject(finalize());
-      };
-      handlers.unshift(rejectMount);
-      (n.mounted ??= []).push(() => {
-        resolve(n.instance);
-        const index = handlers.indexOf(rejectMount);
-        if (index >= 0) {
-          handlers.splice(index, 1);
-        }
-      });
+      const handlers = nodeErrorHandlers.get(node) ?? [];
+      if (subConfig.onError) handlers.unshift(subConfig.onError);
+      handlers.unshift((_, finalize) => reject(finalize()));
+      nodeErrorHandlers.set(node, handlers);
     }
 
     let destroyed = false;
@@ -178,6 +161,8 @@ export class App extends TemplateSet {
         }
         n.content!.mount(target, ref);
         mountTree(n);
+        nodeErrorHandlers.get(n)!.shift(); // Drop the temporary mount rejection handler.
+        resolve(n.instance as ComponentInstance<T>);
       };
       prepare().then(insert).catch(reject);
       return promise;

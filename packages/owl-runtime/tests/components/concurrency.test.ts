@@ -1,14 +1,7 @@
-import { nodeOf } from "../helpers";
+import { ComponentConstructor, mount, onCleanup, proxy, useProps, xml } from "../../src";
 import {
-  ComponentConstructor,
-  mount,
-  onMounted,
-  onWillDestroy,
-  proxy,
-  useProps,
-  xml,
-} from "../../src";
-import {
+  observeInsertion,
+  nodeOf,
   makeDeferred,
   makeTestFixture,
   nextMicroTick,
@@ -123,7 +116,7 @@ test("mounted children can update a sibling", async () => {
     state = proxy({ val: 0 });
     setup() {
       useLogLifecycle();
-      onMounted(() => {
+      observeInsertion(() => {
         if (lastChild) {
           lastChild.state.val = 0;
         }
@@ -317,7 +310,7 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
     props = useProps();
     setup() {
       useLogLifecycle();
-      onWillDestroy(() => {
+      onCleanup(() => {
         c.state.val++;
       });
     }
@@ -360,19 +353,14 @@ test("destroying a child can invalidate a sibling in the same removed branch", a
 
   parent.state.flag = true;
   await def;
-  expect(steps.splice(0)).toEqual(["B:setup", "C:setup", "C:mounted", "B:mounted"]);
+  expect(steps.splice(0)).toEqual(["B:setup", "C:setup", "B:mounted", "C:mounted"]);
   parent.state.valueB = 2;
   await nextTick();
   expect(fixture.innerHTML).toBe(" A 22");
   expect(steps).toEqual([]);
   parent.state.flag = false;
   await nextTick();
-  expect(steps.splice(0)).toEqual([
-    "B:willUnmount",
-    "C:willUnmount",
-    "B:willDestroy",
-    "C:willDestroy",
-  ]);
+  expect(steps.splice(0)).toEqual(["B:willDestroy", "C:willDestroy"]);
   expect(fixture.innerHTML).toBe(" A ");
 });
 
@@ -421,7 +409,6 @@ test("delayed render does not go through when t-component value changed", async 
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
       "C:setup",
-      "B:willUnmount",
       "B:willDestroy",
       "C:mounted",
     ]
@@ -501,8 +488,6 @@ test("component destroyed just after render", async () => {
   nodeOf(a).app.destroy();
   expect(steps.splice(0)).toMatchInlineSnapshot(`
     [
-      "A:willUnmount",
-      "B:willUnmount",
       "B:willDestroy",
       "A:willDestroy",
     ]

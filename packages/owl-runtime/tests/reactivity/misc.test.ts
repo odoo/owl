@@ -1,4 +1,4 @@
-import { mount, signal, useEffect, xml } from "../../src";
+import { mount, signal, effect, xml } from "../../src";
 import { makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 let fixture: HTMLElement;
@@ -17,7 +17,7 @@ test("components and useEffect", async () => {
     current = signal("");
 
     setup() {
-      useEffect(() => {
+      effect(() => {
         this.current.set(s());
       });
     }

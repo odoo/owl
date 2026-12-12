@@ -1,12 +1,10 @@
 import { computed } from "./computed";
 import { untrack } from "./computations";
-import { effect, immediateEffect } from "./effect";
+import { effect } from "./effect";
 import { onCleanup } from "./ownership";
 import { ScopeApp, useScope } from "./scope";
 import { Signal } from "./signal";
 import { shallowEqual } from "./utils";
-
-export { effect as useEffect, immediateEffect as useImmediateEffect };
 
 type Cleanup = (() => void) | void;
 
@@ -19,7 +17,7 @@ type Args<T extends unknown[]> = { [K in keyof T]: T[K] };
 
 /**
  * Runs `callback` whenever the array returned by `dependencies` changes.
- * Contrary to `useEffect`, only the `dependencies` function is tracked:
+ * Contrary to `effect`, only the `dependencies` function is tracked:
  * reactive values read inside `callback` do not become dependencies, so the
  * callback cannot retrigger itself.
  *
@@ -28,7 +26,7 @@ type Args<T extends unknown[]> = { [K in keyof T]: T[K] };
  * `() => [count() > 10]`, `count` going from 2 to 3 does not run it.
  *
  * `dependencies` must return an array of values, which are spread as the
- * arguments of `callback`. As with `useEffect`, if `callback` returns a
+ * arguments of `callback`. As with `effect`, if `callback` returns a
  * function, that function is called as cleanup before the next run and when
  * the owning scope is destroyed.
  *
@@ -90,7 +88,7 @@ export function useOnChange<T extends unknown[]>(
  *
  * `target` can be either an `EventTarget` (the listener is attached
  * immediately) or a `Signal<EventTarget | null>` such as a `t-ref` (the
- * listener is attached through a `useEffect` and re-attaches when the signal's
+ * listener is attached through an `effect` and re-attaches when the signal's
  * value changes; nothing is attached while the signal is null).
  *
  * The handler is not bound: it is passed as-is to `addEventListener`, so inside
@@ -109,21 +107,18 @@ export function useListener(
   handler: EventListener,
   eventParams?: AddEventListenerOptions
 ): void {
+  function listen(el: EventTarget) {
+    const listener = makeListener(handler);
+    onCleanup(() => el.removeEventListener(eventName, listener, eventParams));
+    el.addEventListener(eventName, listener, eventParams);
+  }
   if (typeof target === "function") {
-    // this is a ref
     effect(() => {
       const el = target();
-      if (el) {
-        const listener = makeListener(handler);
-        el.addEventListener(eventName, listener, eventParams);
-        return () => el.removeEventListener(eventName, listener, eventParams);
-      }
-      return;
+      if (el) listen(el);
     });
   } else {
-    const listener = makeListener(handler);
-    onCleanup(() => target.removeEventListener(eventName, listener, eventParams));
-    target.addEventListener(eventName, listener, eventParams);
+    listen(target);
   }
 }
 

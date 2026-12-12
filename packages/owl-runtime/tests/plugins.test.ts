@@ -4,7 +4,7 @@ import {
   App,
   computed,
   effect,
-  onWillDestroy,
+  onCleanup,
   getAbortSignal,
   Loading,
   use,
@@ -61,7 +61,7 @@ describe("class providers", () => {
     class A {
       setup() {
         steps.push("setup A");
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("destroy A");
         });
       }
@@ -69,7 +69,7 @@ describe("class providers", () => {
     class B {
       setup() {
         steps.push("setup B");
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("destroy B");
         });
       }
@@ -144,14 +144,14 @@ describe("class providers", () => {
     class A {
       setup() {
         steps.push("A");
-        onWillDestroy(() => steps.push("-A"));
+        onCleanup(() => steps.push("-A"));
       }
     }
     class B {
       a = use(A);
       setup() {
         steps.push("B");
-        onWillDestroy(() => steps.push("-B"));
+        onCleanup(() => steps.push("-B"));
       }
     }
     const app = new App({ providers: [B, A] });
@@ -180,7 +180,7 @@ describe("class providers", () => {
     const cleanup = vi.fn();
     class Ready {
       setup() {
-        onWillDestroy(cleanup);
+        onCleanup(cleanup);
       }
     }
     class A {
@@ -290,7 +290,7 @@ describe("nested scopes", () => {
     class A {
       setup() {
         steps.push("setup A");
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("destroy A");
         });
       }
@@ -299,7 +299,7 @@ describe("nested scopes", () => {
     class B {
       setup() {
         steps.push("setup B");
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("destroy B");
         });
       }
@@ -327,7 +327,7 @@ describe("nested scopes", () => {
     class A {
       setup() {
         steps.push("setup A");
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("destroy A");
         });
       }
@@ -336,7 +336,7 @@ describe("nested scopes", () => {
     class B {
       setup() {
         steps.push("setup B");
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("destroy B");
         });
       }
@@ -362,7 +362,7 @@ describe("nested scopes", () => {
     class P {
       setup() {
         steps.push("setup P");
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("destroy P");
         });
       }
@@ -633,7 +633,7 @@ describe("provider initialization", () => {
     const later = vi.fn();
     class Invalid {
       setup() {
-        onWillDestroy(cleanup);
+        onCleanup(cleanup);
         return Promise.reject(new Error("late rejection"));
       }
     }
@@ -678,7 +678,7 @@ test("a failed provider is released and can be registered again", () => {
   let fail = true;
   class Retry {
     setup() {
-      onWillDestroy(cleanup);
+      onCleanup(cleanup);
       if (fail) throw new Error("failed setup");
     }
   }

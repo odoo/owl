@@ -209,7 +209,7 @@ Use `new App({ providers: [Selection] })` to share an instance across roots.
 Use `provide([Selection])` in a field initializer or `setup()` to limit its
 lifetime to the current scope. Either way, `use(Selection)` and
 `<Selection.badge/>` can share it. A nested `<Selection/>` creates a fresh
-instance. Only rendered instances have props and DOM lifecycle hooks.
+instance. Only rendered instances have props and a template owner.
 
 The same scope owns construction, effects and cleanup in all three cases.
 An app exposes its scope as `app.scope`. A separate root can inherit lookup
@@ -247,8 +247,43 @@ user must dispose the span before it reads the missing user's name. Guard
 against self-triggered render loops. Test the order when an effect queues
 more work during a flush.
 
-Reserve DOM attachment, focus and measurement for code that needs a live DOM.
-Explore a post-commit effect with cleanup before adding more lifecycle hooks.
+### DOM effects
+
+Use a ref for work that needs an inserted element. The first run of the
+effect sees `null`. When Owl inserts the element, publishing the ref schedules
+the effect through the ordinary microtask queue.
+
+```js
+class Editor {
+  static template = xml`<textarea t-ref="this.el"/>`;
+  el = signal.ref(HTMLTextAreaElement);
+
+  setup() {
+    effect(() => {
+      const el = this.el();
+      if (!el) return;
+      const editor = createEditor(el);
+      return () => editor.destroy();
+    });
+  }
+}
+```
+
+A keyed move keeps the same element. Replacing it cleans up the old editor
+before starting the next one. Removing the range detaches its DOM before
+cleanup, so capture the element in the closure. A prepared tree discarded
+before insertion never starts an editor. A ref records the element's lifetime.
+It can remain populated while `Loading` temporarily detaches the range.
+
+This replaces `onMounted` and `onWillUnmount`. There is no before-detach
+callback. Register instance cleanup with `onCleanup` in `setup()` in place
+of `onWillDestroy`. Use closures for access to `this`. Use `effect` and
+`immediateEffect` directly in place of their `use` aliases. The latter runs
+during writes and may see intermediate state.
+
+Two convenience helpers build on those primitives. `useListener` ignores
+the event that caused the listener to be installed. `useOnChange` compares
+tuples and isolates reads and writes made by the callback.
 
 ### Synchronous initialization
 
@@ -404,7 +439,7 @@ ends the corresponding lifetime. Key the editor by record ID if changing
 records should discard its local state.
 
 An existing child keeps its setup and mount lifetime. A new child waits for
-its first visible insertion before `onMounted`. Restore focus to a surviving
+its first visible insertion before publishing its refs. Restore focus to a surviving
 control when focus would otherwise stay on the document body. Portals follow
 their enclosing boundaries. Removing the boundary disposes both the retained
 body and any visible fallback.

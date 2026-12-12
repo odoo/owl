@@ -4,7 +4,7 @@ import {
   mount,
   onPatched,
   onWillPatch,
-  onWillUnmount,
+  onCleanup,
   proxy,
   shallowEqual,
   signal,
@@ -117,7 +117,7 @@ describe("reactivity in lifecycle", () => {
         onPatched(() => {
           steps.push("patched");
         });
-        onWillUnmount(() => {
+        onCleanup(() => {
           steps.push("willUnmount");
           this.state.n = 3;
         });
@@ -232,7 +232,6 @@ describe("reactivity in lifecycle", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:willPatch",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Parent:patched",
       ]

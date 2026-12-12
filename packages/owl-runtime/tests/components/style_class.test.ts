@@ -1,5 +1,11 @@
-import { mount, onMounted, proxy, useProps, xml } from "../../src";
-import { getConsoleOutput, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
+import { mount, proxy, useProps, xml } from "../../src";
+import {
+  observeInsertion,
+  getConsoleOutput,
+  makeTestFixture,
+  nextTick,
+  snapshotEverything,
+} from "../helpers";
 
 snapshotEverything();
 let fixture: HTMLElement;
@@ -293,7 +299,7 @@ describe("style and class handling", () => {
       static template = xml`<div t-att-class="{ c: this.state.c }" />`;
       state = proxy({ c: true });
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           fixture.querySelector("div")!.classList.add("user");
         });
       }

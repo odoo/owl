@@ -1,4 +1,4 @@
-import { mount, onMounted, proxy, useProps, useScope, xml } from "../../src";
+import { mount, proxy, useProps, useScope, xml } from "../../src";
 import { elem, logStep, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
@@ -17,9 +17,7 @@ describe("t-on", () => {
       static template = xml`<div t-on-click="this.onClick"/>`;
       scope = useScope();
       setup() {
-        onMounted(() => {
-          child = this;
-        });
+        child = this;
       }
       onClick() {
         steps.push("click");

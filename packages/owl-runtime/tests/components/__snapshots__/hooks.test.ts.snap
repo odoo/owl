@@ -1,6 +1,139 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`hooks > mounted callbacks should be called in reverse order from willUnmount callbacks 1`] = `
+exports[`hooks > autofocus hook > input in a t-if 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { createRef, toggle } = helpers;
+  
+  let block1 = createBlock(\`<div><input/><block-child-0/></div>\`);
+  let block2 = createBlock(\`<input block-ref="0"/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
+    const b2 = block2();
+    b2.ref(0, createRef(ctx['this'].input, node));
+    return b2;
+  }]);
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`hooks > autofocus hook > simple input 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { createRef } = helpers;
+  
+  let block1 = createBlock(\`<div><input/><input block-ref="0"/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    b1.ref(0, createRef(ctx['this'].input, node));
+    return b1;
+  }
+}"
+`;
+
+exports[`hooks > effect > dependencies prevent effects from rerunning when unchanged 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  
+  let block1 = createBlock(\`<div/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
+exports[`hooks > effect > effect can depend on stuff in dom 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { createRef, toggle } = helpers;
+  
+  let block1 = createBlock(\`<div block-ref="0"/>\`);
+  
+  return function template(ctx, node) {
+    const c1 = toggle(() => (ctx['this'].state.value) ? 0 : -1, [() => {
+    const b1 = block1();
+    b1.ref(0, createRef(ctx['this'].ref, node));
+    return b1;
+  }]);
+    return c1;
+  }
+}"
+`;
+
+exports[`hooks > effect > effect runs immediately and cleans up before each rerun and on disposal 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  
+  let block1 = createBlock(\`<div/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
+exports[`hooks > effect > effect that depends on a value is rerun if value changes 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].state.value));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`hooks > effect > properly behaves when the effect function throws 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  
+  let block1 = createBlock(\`<div/>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    return b1;
+  }
+}"
+`;
+
+exports[`hooks > immediateEffect > effect re-runs synchronously on change and is cleaned up on destroy 1`] = `
+"function anonymous(app, bdom, helpers
+) {
+  let { createBlock } = bdom;
+  let { out } = helpers;
+  
+  let block1 = createBlock(\`<div><block-child-0/></div>\`);
+  
+  return function template(ctx, node) {
+    const b1 = block1();
+    const c1 = out(() => (ctx['this'].state.value));
+    b1.insert(0, c1);
+    return b1;
+  }
+}"
+`;
+
+exports[`hooks > insertion follows registration order and cleanup runs in reverse 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -24,101 +157,6 @@ exports[`hooks > two different call to willPatch/patched should work 1`] = `
   let { out } = helpers;
   
   let block1 = createBlock(\`<div>hey<block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.value));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`hooks > useEffect hook > dependencies prevent effects from rerunning when unchanged 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`hooks > useEffect hook > effect can depend on stuff in dom 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { createRef, toggle } = helpers;
-  
-  let block1 = createBlock(\`<div block-ref="0"/>\`);
-  
-  return function template(ctx, node) {
-    const c1 = toggle(() => (ctx['this'].state.value) ? 0 : -1, [() => {
-    const b1 = block1();
-    b1.ref(0, createRef(ctx['this'].ref, node));
-    return b1;
-  }]);
-    return c1;
-  }
-}"
-`;
-
-exports[`hooks > useEffect hook > effect runs on mount, is reapplied on patch, and is cleaned up on unmount and before reapplying 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`hooks > useEffect hook > effect that depends on a value is rerun if value changes 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    const c1 = out(() => (ctx['this'].state.value));
-    b1.insert(0, c1);
-    return b1;
-  }
-}"
-`;
-
-exports[`hooks > useEffect hook > properly behaves when the effect function throws 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  
-  let block1 = createBlock(\`<div/>\`);
-  
-  return function template(ctx, node) {
-    const b1 = block1();
-    return b1;
-  }
-}"
-`;
-
-exports[`hooks > useImmediateEffect hook > effect re-runs synchronously on change and is cleaned up on destroy 1`] = `
-"function anonymous(app, bdom, helpers
-) {
-  let { createBlock } = bdom;
-  let { out } = helpers;
-  
-  let block1 = createBlock(\`<div><block-child-0/></div>\`);
   
   return function template(ctx, node) {
     const b1 = block1();

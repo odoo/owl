@@ -9,10 +9,7 @@ import {
   disposeTree,
   LoadingRegion,
   RenderOwner,
-  unmountTree,
 } from "./rendering/content";
-
-type LifecycleHook = Function;
 
 export class ComponentNode extends Scope {
   declare instance: object;
@@ -28,9 +25,8 @@ export class ComponentNode extends Scope {
   validateProps?: ((props: Record<string, any>) => void)[];
   // Fired right after `props` is applied to `node.props`, so reactive prop
   // notifications happen once the new values are observable.
-  propsUpdated?: LifecycleHook[];
-  willUnmount?: LifecycleHook[];
-  mounted?: LifecycleHook[];
+  propsUpdated?: (() => void)[];
+  pending?: (() => void)[];
 
   constructor(
     C: ComponentConstructor,
@@ -77,9 +73,7 @@ export class ComponentNode extends Scope {
     if (this.propsUpdated) for (const update of this.propsUpdated) update();
   }
 
-  /** Unmounts, removes and disposes this component. */
   destroy() {
-    unmountTree(this);
     this.content?.remove();
     disposeTree(this);
   }

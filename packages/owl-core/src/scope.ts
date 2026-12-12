@@ -199,7 +199,7 @@ export class Scope {
 
   finalize(reportError: (e: unknown) => void): void {
     if (this.finalizing || this.isDestroyed()) return;
-    // onWillDestroy still sees the previous status. Guard reentrant disposal.
+    // Cleanup still sees the previous status. Guard reentrant disposal.
     this.finalizing = true;
     this._controller?.abort();
     try {
@@ -210,20 +210,6 @@ export class Scope {
       this.providers = undefined;
       this.status = STATUS.DESTROYED;
     }
-  }
-
-  decorate(fn: Function, hookName: string): Function {
-    const instance = this.instance;
-    if (this.app.dev && instance) {
-      const name = `${instance.constructor.name}.${hookName}`;
-      const scope = this;
-      return {
-        [name](...args: any[]) {
-          return fn.call(instance, scope, ...args);
-        },
-      }[name];
-    }
-    return fn.bind(instance, this);
   }
 }
 

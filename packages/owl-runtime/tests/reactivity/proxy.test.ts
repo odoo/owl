@@ -1919,8 +1919,8 @@ describe("Reactivity: proxy", () => {
         "Parent:setup",
         "Child:setup",
         "Child:mounted",
-        "Parent:mounted",
         "Child:mounted",
+        "Parent:mounted",
         "GrandFather:mounted",
       ]
     `);
@@ -2127,7 +2127,6 @@ describe("Reactivity: proxy", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:willPatch",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Parent:patched",
       ]

@@ -1,4 +1,4 @@
-import { App, onMounted, onWillDestroy, proxy, signal, xml } from "../../src";
+import { App, immediateEffect, proxy, signal, xml } from "../../src";
 import { makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 let fixture: HTMLElement;
@@ -92,12 +92,12 @@ test("destroy a subroot while another component is mounted in main app", async (
     static template = xml`a<div t-ref="this.ref"></div>`;
     ref = signal<any>(null);
     setup() {
-      let root = app.createRoot(C);
-      onMounted(() => {
-        root.mount(this.ref());
-      });
-      onWillDestroy(() => {
-        root.destroy();
+      immediateEffect(() => {
+        const target = this.ref();
+        if (!target) return;
+        const root = app.createRoot(C);
+        root.mount(target);
+        return () => root.destroy();
       });
     }
   }
@@ -116,8 +116,6 @@ test("destroy a subroot while another component is mounted in main app", async (
 
   const app = new App();
   const comp = await app.createRoot(SomeComponent).mount(fixture);
-  // With the sync fast path, the sub-root's child C (no willStart) renders
-  // synchronously during onMounted, so it's already in the DOM.
   expect(fixture.innerHTML).toBe("a<div>c</div>");
   comp.state.flag = true;
   await nextTick();

@@ -4,10 +4,10 @@ export function getConsoleOutput(): string[] {
   return (globalThis as any).__owl_console_output.splice(0);
 }
 import { diff } from "@vitest/utils/diff";
-import { App, onMounted, onWillDestroy, onWillUnmount, xml, effect } from "../src";
-import type { ComponentNode } from "../src/component_node";
+import { App, onCleanup, xml, effect } from "../src";
+import { type ComponentNode, getComponentScope } from "../src/component_node";
 import { helpers } from "../src/rendering/template_helpers";
-import { Content, create, Branch, type RenderOwner } from "../src/rendering/content";
+import { Content, create, onInsertion, Branch, type RenderOwner } from "../src/rendering/content";
 import { TemplateSet, globalTemplates } from "../src/template_set";
 import { createBlock } from "../src/blockdom";
 import { compile } from "@odoo/owl-compiler";
@@ -148,6 +148,13 @@ export const steps: string[] = [];
 export function logStep(step: string) {
   steps.push(step);
 }
+// Instrument insertion in tests that check renderer ordering. Application
+// code observes the actual element with a ref and an effect.
+export function observeInsertion(fn: () => void) {
+  const node = getComponentScope();
+  onInsertion(node, fn);
+}
+
 export function useLogLifecycle(key?: string) {
   const scope = useScope();
   let name = scope.componentName;
@@ -157,17 +164,12 @@ export function useLogLifecycle(key?: string) {
   logStep(`${name}:setup`);
   expect(name + ": " + scope.status).toBe(name + ": 0");
 
-  onMounted(() => {
+  observeInsertion(() => {
     expect(name + ": " + scope.status).toBe(name + ": 1");
     logStep(`${name}:mounted`);
   });
 
-  onWillUnmount(() => {
-    expect(name + ": " + scope.status).toBe(name + ": 1");
-    logStep(`${name}:willUnmount`);
-  });
-
-  onWillDestroy(() => {
+  onCleanup(() => {
     expect(scope.status).not.toBe(2);
     logStep(`${name}:willDestroy`);
   });

@@ -1,13 +1,12 @@
 import {
   App,
   computed,
+  effect,
   ErrorBoundary,
   getAbortSignal,
   Loading,
   mount,
   onCleanup,
-  onMounted,
-  onWillUnmount,
   Portal,
   signal,
   useProps,
@@ -39,8 +38,10 @@ test.each([true, false])(
       setup() {
         form = this;
         steps.push("setup");
-        onMounted(() => steps.push(this.input()!.isConnected ? "mounted" : "detached"));
-        onWillUnmount(() => steps.push("unmount"));
+        effect(() => {
+          const input = this.input();
+          if (input) steps.push(input.isConnected ? "mounted" : "detached");
+        });
         onCleanup(() => steps.push("destroy"));
       }
     }
@@ -93,7 +94,7 @@ test.each([true, false])(
     expect(fetch.mock.calls).toEqual([[0], [1]]);
     expect(steps).toEqual(["setup", "mounted"]);
     app.destroy();
-    expect(steps).toEqual(["setup", "mounted", "unmount", "destroy"]);
+    expect(steps).toEqual(["setup", "mounted", "destroy"]);
     expect(form.input()).toBeNull();
   }
 );
@@ -263,12 +264,15 @@ test("a second prop change during the initial load keeps the child and ignores o
   const setup = vi.fn();
   const mounted = vi.fn();
   class Child {
-    static template = xml`<span t-out="this.data()"/>`;
+    static template = xml`<span t-ref="this.el" t-out="this.data()"/>`;
+    el = signal.ref();
     props = useProps(["id"]);
     data = computed(() => requests[this.props.id]);
     setup() {
       setup();
-      onMounted(mounted);
+      effect(() => {
+        if (this.el()) mounted();
+      });
     }
   }
   class Root {
@@ -361,7 +365,8 @@ test("reordering and removing pending rows preserves live readers and their DOM"
   const mounted: number[] = [];
   const destroyed: number[] = [];
   class Row {
-    static template = xml`<li t-out="this.data()"/>`;
+    static template = xml`<li t-ref="this.el" t-out="this.data()"/>`;
+    el = signal.ref();
     props = useProps(["id"]);
     data = computed(() => {
       const id = this.props.id;
@@ -370,7 +375,9 @@ test("reordering and removing pending rows preserves live readers and their DOM"
     });
     setup() {
       const id = this.props.id;
-      onMounted(() => mounted.push(id));
+      effect(() => {
+        if (this.el()) mounted.push(id);
+      });
       onCleanup(() => destroyed.push(id));
     }
   }

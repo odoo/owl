@@ -1,4 +1,4 @@
-import { App, computed, getAbortSignal, Loading, onMounted, onWillDestroy, xml } from "../../src";
+import { App, computed, effect, signal, getAbortSignal, Loading, onCleanup, xml } from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -13,10 +13,13 @@ test("prepare starts the first data read without inserting the tree", async () =
   const mounted = vi.fn();
   class Root {
     static components = { Loading };
-    static template = xml`<Loading><span t-out="this.data()"/></Loading>`;
+    static template = xml`<Loading><span t-ref="this.el" t-out="this.data()"/></Loading>`;
+    el = signal.ref();
     data = computed(load);
     setup() {
-      onMounted(mounted);
+      effect(() => {
+        if (this.el()) mounted(this.el());
+      });
     }
   }
   const app = new App();
@@ -71,7 +74,7 @@ test("destroy() without mount() cleans up the prepared tree", async () => {
   class Root {
     static template = xml`<span>ok</span>`;
     setup() {
-      onWillDestroy(() => {
+      onCleanup(() => {
         destroyed = true;
       });
     }
@@ -127,10 +130,13 @@ test("mount() after destroy() is a no-op", async () => {
   const steps: string[] = [];
 
   class Root {
-    static template = xml`<span>ok</span>`;
+    static template = xml`<span t-ref="this.el">ok</span>`;
+    el = signal.ref();
     setup() {
-      onMounted(() => steps.push("mounted"));
-      onWillDestroy(() => steps.push("willDestroy"));
+      effect(() => {
+        if (this.el()) steps.push("mounted");
+      });
+      onCleanup(() => steps.push("willDestroy"));
     }
   }
 
@@ -173,7 +179,8 @@ test("destroying a prepared tree aborts its pending read", async () => {
   let request!: AbortSignal;
   class Root {
     static components = { Loading };
-    static template = xml`<Loading><span t-out="this.data()"/></Loading>`;
+    static template = xml`<Loading><span t-ref="this.el" t-out="this.data()"/></Loading>`;
+    el = signal.ref();
     data = computed(() => {
       request = getAbortSignal();
       return rpc;
@@ -218,7 +225,7 @@ test("destroy() is idempotent and keeps the component destroyed", async () => {
   class Root {
     static template = xml`<span>ok</span>`;
     setup() {
-      onWillDestroy(() => steps.push("willDestroy"));
+      onCleanup(() => steps.push("willDestroy"));
     }
   }
 

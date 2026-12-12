@@ -1,5 +1,6 @@
-import { mount, onMounted, proxy, useProps, xml } from "../../src";
+import { mount, proxy, useProps, xml } from "../../src";
 import {
+  observeInsertion,
   getConsoleOutput,
   makeTestFixture,
   nextTick,
@@ -247,7 +248,7 @@ describe("list of components", () => {
       props = useProps();
       state = proxy({ val: "A" });
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           this.state.val = "B";
         });
       }

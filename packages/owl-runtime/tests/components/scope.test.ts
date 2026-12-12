@@ -1,15 +1,4 @@
-import {
-  App,
-  effect,
-  mount,
-  signal,
-  useListener,
-  onWillDestroy,
-  onMounted,
-  use,
-  useScope,
-  xml,
-} from "../../src";
+import { App, effect, mount, signal, useListener, onCleanup, use, useScope, xml } from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -144,7 +133,7 @@ describe("async cancellation via signal", () => {
       setup() {
         steps.push("setup");
         scope = useScope();
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("destroy");
         });
       }
@@ -203,7 +192,7 @@ describe("async cancellation via signal", () => {
 
       setup() {
         const scope = useScope();
-        onMounted(async () => {
+        void (async () => {
           try {
             steps.push("before-rpc1");
             await scope.run(() => rpc1);
@@ -215,7 +204,7 @@ describe("async cancellation via signal", () => {
           } finally {
             steps.push("finally");
           }
-        });
+        })();
       }
     }
 
@@ -244,7 +233,8 @@ describe("async cancellation via throwIfAborted", () => {
       static template = xml``;
 
       setup() {
-        onMounted(async ({ abortSignal }) => {
+        const { abortSignal } = useScope();
+        void (async () => {
           try {
             steps.push("start");
             await rpc1;
@@ -255,7 +245,7 @@ describe("async cancellation via throwIfAborted", () => {
           } finally {
             steps.push("finally");
           }
-        });
+        })();
       }
     }
 
@@ -275,7 +265,7 @@ describe("async cancellation via throwIfAborted", () => {
 });
 
 describe("nested app mount", () => {
-  test("mounting an inner app inside a hook works without saveContext", async () => {
+  test("mounting an inner app in an effect preserves the outer scope", async () => {
     const inner = document.createElement("div");
     fixture.appendChild(inner);
 
@@ -287,12 +277,11 @@ describe("nested app mount", () => {
       static template = xml`<div>outer</div>`;
 
       setup() {
-        let innerApp: App | null = null;
-        onMounted(async () => {
-          innerApp = new App();
-          await innerApp.createRoot(Inner).mount(inner);
+        effect(() => {
+          const innerApp = new App();
+          innerApp.createRoot(Inner).mount(inner);
+          return () => innerApp.destroy();
         });
-        onWillDestroy(() => innerApp?.destroy());
       }
     }
 

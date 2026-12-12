@@ -96,7 +96,7 @@ render effect, which updates one `class` attribute.
 
 A component owns its template directly. A `Branch` owns a replaceable range
 such as a keyed row, a conditional branch or a portal. They form one tree
-for mount, unmount and disposal. Creating the first child allocates the
+for insertion and disposal. Creating the first child allocates the
 parent's child set. A keyed move leaves the parent and child linked.
 
 The renderer and user code share [core ownership](../../../owl-core/src/ownership.ts).
@@ -106,15 +106,20 @@ resources, which expire before the next execution or on disposal. A list
 creates rows under its enclosing owner so that rerunning the list effect
 preserves the rows.
 
-Removal has three steps.
+Refs publish once on first visible insertion, children before parents and
+siblings in registration order. A prepared or hidden branch holds pending
+publications until it becomes visible. A ref stays populated during a
+temporary hide. If a structural update inserts a new branch under `Loading`,
+the boundary publishes its refs when it decides visibility. This lets a
+sibling suspend in the same update. Ordinary effects that read refs run after
+render effects.
 
-1. `unmountTree(owner)` runs the mounted components' unmount hooks, parents
-   first, while their DOM is still in place.
-2. `content.remove()` detaches the range. Handlers for a focused input can
+1. `content.remove()` detaches the range. Handlers for a focused input can
    still read its ref during removal.
-3. `disposeTree(owner)` visits children first, then releases the owner's
-   resources in reverse registration order. Queued effects skip their next
-   run. A removed branch also leaves its parent's child set.
+2. `disposeTree(owner)` detaches any remote portal content and visits children
+   first, then releases the owner's resources in reverse registration order.
+   This clears published refs and discards unpublished ones. Queued effects
+   skip their next run. A removed branch also leaves its parent's child set.
 
 ## Render effects and their order
 
@@ -183,8 +188,8 @@ its own defaults and updates its signals.
 
 Construction and `setup()` are synchronous. A slot uses the caller's context
 and the child as host. Components in the slot are children of that host.
-`onMounted` runs on first visible insertion, children before parents. Unmount
-and disposal happen when the content leaves the tree.
+Use an [effect on a ref](../../../../OWL4_DESIGN.md#dom-effects) to acquire
+a DOM resource and return its cleanup from that effect.
 
 ## Loading
 
@@ -202,7 +207,7 @@ Portals follow the same visibility decision. Siblings outside the boundary
 can update independently.
 
 A root can be prepared offscreen. Mount inserts its current content, including
-any fallback. Errors during setup, rendering and lifecycle hooks go to the
+any fallback. Errors during rendering, insertion and disposal go to the
 nearest `onError` handler. A pending read with no boundary is an `OwlError`.
 See [the initialization examples](../../../../OWL4_DESIGN.md#synchronous-initialization).
 

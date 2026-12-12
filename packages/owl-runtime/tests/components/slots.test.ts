@@ -1,5 +1,6 @@
-import { App, mount, onMounted, proxy, signal, useProps, xml } from "../../src";
+import { App, mount, proxy, signal, useProps, xml } from "../../src";
 import {
+  observeInsertion,
   children,
   getConsoleOutput,
   makeTestFixture,
@@ -1391,7 +1392,7 @@ describe("slots", () => {
       static template = xml`<span><t t-out="this.state.val"/><t t-call-slot="default"/></span>`;
       state = proxy({ val: "A" });
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           this.state.val = "B";
         });
       }
@@ -1421,7 +1422,7 @@ describe("slots", () => {
           </span>`;
       state = proxy({ val: "A" });
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           this.state.val = "B";
         });
       }

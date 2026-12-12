@@ -4,11 +4,9 @@ import {
   effect,
   Loading,
   mount,
-  onMounted,
   onPatched,
-  onWillDestroy,
+  onCleanup,
   onWillPatch,
-  onWillUnmount,
   proxy,
   STATUS,
   useProps,
@@ -16,6 +14,7 @@ import {
   xml,
 } from "../../src";
 import {
+  observeInsertion,
   elem,
   getConsoleOutput,
   logStep,
@@ -67,7 +66,7 @@ describe("lifecycle hooks", () => {
       static template = xml`<div/>`;
 
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           mounted = true;
         });
       }
@@ -82,7 +81,7 @@ describe("lifecycle hooks", () => {
     class Child {
       static template = xml`<div/>`;
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           expect(document.body.contains(elem(this))).toBe(true);
           steps.push("child:mounted");
         });
@@ -93,7 +92,7 @@ describe("lifecycle hooks", () => {
       static template = xml`<div><Child /></div>`;
       static components = { Child };
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           steps.push("parent:mounted");
         });
       }
@@ -109,22 +108,16 @@ describe("lifecycle hooks", () => {
     class Parent {
       static template = xml`<div></div>`;
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           steps.push("parent:mounted1");
         });
-        onMounted(() => {
+        observeInsertion(() => {
           steps.push("parent:mounted2");
         });
-        onWillUnmount(() => {
-          steps.push("parent:willunmount1");
-        });
-        onWillUnmount(() => {
-          steps.push("parent:willunmount2");
-        });
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("parent:willDestroy1");
         });
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("parent:willDestroy2");
         });
       }
@@ -135,12 +128,7 @@ describe("lifecycle hooks", () => {
     expect(steps).toEqual(["parent:mounted1", "parent:mounted2"]);
     steps.length = 0;
     app.destroy();
-    expect(steps).toEqual([
-      "parent:willunmount2",
-      "parent:willunmount1",
-      "parent:willDestroy2",
-      "parent:willDestroy1",
-    ]);
+    expect(steps).toEqual(["parent:willDestroy2", "parent:willDestroy1"]);
     Object.freeze(steps);
   });
 
@@ -150,13 +138,10 @@ describe("lifecycle hooks", () => {
     class ChildChild {
       static template = xml`<div/>`;
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           steps.push("childchild:mounted");
         });
-        onWillUnmount(() => {
-          steps.push("childchild:willUnmount");
-        });
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("childchild:willDestroy");
         });
       }
@@ -166,13 +151,10 @@ describe("lifecycle hooks", () => {
       static template = xml`<div><ChildChild /></div>`;
       static components = { ChildChild };
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           steps.push("child:mounted");
         });
-        onWillUnmount(() => {
-          steps.push("child:willUnmount");
-        });
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("child:willDestroy");
         });
       }
@@ -183,13 +165,10 @@ describe("lifecycle hooks", () => {
       static components = { Child };
       state = proxy({ flag: false });
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           steps.push("parent:mounted");
         });
-        onWillUnmount(() => {
-          steps.push("parent:willUnmount");
-        });
-        onWillDestroy(() => {
+        onCleanup(() => {
           steps.push("parent:willDestroy");
         });
       }
@@ -205,9 +184,7 @@ describe("lifecycle hooks", () => {
       "parent:mounted",
       "childchild:mounted",
       "child:mounted",
-      "parent:willUnmount",
-      "child:willUnmount",
-      "childchild:willUnmount",
+
       "childchild:willDestroy",
       "child:willDestroy",
       "parent:willDestroy",
@@ -294,7 +271,7 @@ describe("lifecycle hooks", () => {
 
       setup() {
         steps.push("child:setup");
-        onMounted(() => {
+        observeInsertion(() => {
           steps.push("child:mounted");
         });
       }
@@ -333,10 +310,10 @@ describe("lifecycle hooks", () => {
       static template = xml`<div/>`;
       setup() {
         steps.push("setup");
-        onMounted(() => {
+        observeInsertion(() => {
           steps.push("mounted");
         });
-        onWillUnmount(() => {
+        onCleanup(() => {
           steps.push("willunmount");
         });
       }
@@ -412,7 +389,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:willPatch",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Parent:patched",
       ]
@@ -449,8 +425,6 @@ describe("lifecycle hooks", () => {
     app.destroy();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willUnmount",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Parent:willDestroy",
       ]
@@ -536,8 +510,6 @@ describe("lifecycle hooks", () => {
     app.destroy();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willUnmount",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Parent:willDestroy",
       ]
@@ -593,9 +565,6 @@ describe("lifecycle hooks", () => {
     app.destroy();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willUnmount",
-        "Child:willUnmount",
-        "GrandChild:willUnmount",
         "GrandChild:willDestroy",
         "Child:willDestroy",
         "Parent:willDestroy",
@@ -642,7 +611,6 @@ describe("lifecycle hooks", () => {
     await nextTick();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willUnmount",
         "Parent:willDestroy",
       ]
     `);
@@ -697,7 +665,6 @@ describe("lifecycle hooks", () => {
     app.destroy();
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Parent:willUnmount",
         "GrandChild:willDestroy",
         "Child:willDestroy",
         "Parent:willDestroy",
@@ -737,7 +704,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:willPatch",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Parent:patched",
       ]
@@ -792,7 +758,7 @@ describe("lifecycle hooks", () => {
       static template = xml`<div/>`;
       setup() {
         created = true;
-        onMounted(() => {
+        observeInsertion(() => {
           mounted = true;
         });
       }
@@ -868,10 +834,10 @@ describe("lifecycle hooks", () => {
         "C:setup",
         "D:setup",
         "E:setup",
-        "E:mounted",
-        "D:mounted",
-        "C:mounted",
         "B:mounted",
+        "D:mounted",
+        "E:mounted",
+        "C:mounted",
         "A:mounted",
       ]
     `);
@@ -883,7 +849,6 @@ describe("lifecycle hooks", () => {
       [
         "F:setup",
         "C:willPatch",
-        "E:willUnmount",
         "E:willDestroy",
         "F:mounted",
         "C:patched",
@@ -923,7 +888,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:willPatch",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Parent:patched",
       ]
@@ -947,7 +911,7 @@ describe("lifecycle hooks", () => {
       patched: any;
       setup() {
         useLogLifecycle();
-        onMounted(() => {
+        observeInsertion(() => {
           this.patched = "Patched";
           render(this);
         });
@@ -1064,8 +1028,7 @@ describe("lifecycle hooks", () => {
     expect(fixture.innerHTML).toBe("<span>Patched</span>");
   });
 
-  test("lifecycle callbacks are bound to component", async () => {
-    expect.assertions(6);
+  test("insertion and cleanup closures capture the component", async () => {
     let instance: any;
 
     class Test {
@@ -1073,15 +1036,12 @@ describe("lifecycle hooks", () => {
       props = useProps();
       setup() {
         instance = this;
-        onMounted(this.logger("onMounted"));
-        onWillUnmount(this.logger("onWillUnmount"));
-        onWillDestroy(this.logger("onWillDestroy"));
+        observeInsertion(() => this.record("insert"));
+        onCleanup(() => this.record("cleanup"));
       }
-      logger(hookName: string) {
-        return function (this: Test) {
-          logStep(hookName);
-          expect(this === instance).toBe(true);
-        };
+      record(name: string) {
+        expect(this).toBe(instance);
+        logStep(name);
       }
     }
 
@@ -1097,9 +1057,8 @@ describe("lifecycle hooks", () => {
 
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "onMounted",
-        "onWillUnmount",
-        "onWillDestroy",
+        "insert",
+        "cleanup",
       ]
     `);
   });
@@ -1147,7 +1106,6 @@ describe("lifecycle hooks", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Parent:willUnmount",
         "Child:willDestroy",
         "Parent:willDestroy",
       ]

@@ -1,16 +1,14 @@
 import { onCleanup, Signal } from "@odoo/owl-core";
-import { getComponentScope } from "./component_node";
-import { useEffect } from "./hooks";
-import { onMounted, onWillDestroy } from "./lifecycle_hooks";
+import { type ComponentNode, getComponentScope } from "./component_node";
 import { useProps } from "./props";
 import {
   Branch,
   Content,
+  onInsertion,
   create,
   disposeTree,
   mountBranch,
   renderEffect,
-  unmountTree,
 } from "./rendering/content";
 import { helpers } from "./rendering/template_helpers";
 import { xml } from "./template_set";
@@ -34,60 +32,65 @@ export class Portal {
 
   setup() {
     const node = getComponentScope();
-    let current: { owner: Branch; content: Content } | null = null;
+    // A selector may point at a sibling in the same root. Wait until the
+    // root has been inserted before resolving it or mounting outside it.
+    onInsertion(node, () => node.run(() => this.render(node)));
+  }
 
-    const tearDown = () => {
-      if (current) {
-        const { owner, content } = current;
-        current = null;
-        unmountTree(owner);
-        content.remove();
-        disposeTree(owner);
-      }
-    };
-
-    // Resolve selector and ref targets after the portal mounts.
-    let isMounted = false;
-    const render = () => {
+  private render(node: ComponentNode) {
+    renderEffect(() => {
       const target = resolveTarget(this.props.target);
-      if (!target) {
-        return;
-      }
+      if (!target) return;
       const ctx = { this: this, __owl__: node };
       const owner = new Branch(node);
-      const content = create(owner, () => helpers.callSlot(ctx, node, "default", null, null, null));
-      current = { owner, content };
-      const boundary = owner.boundary;
-      if (boundary) {
-        create(owner, () => {
-          const anchor = target.appendChild(document.createTextNode(""));
-          onCleanup(() => anchor.remove());
-          renderEffect(() => {
-            if (boundary.isLoading()) content.remove();
-            else content.mount(target, anchor);
-          });
+      onCleanup(() => {
+        if (node.children?.has(owner)) disposeTree(owner);
+      });
+      create(owner, () => {
+        const content = helpers.callSlot(ctx, node, "default", null, null, null);
+        owner.remote = content;
+        const boundary = owner.boundary;
+        const anchor = boundary ? target.appendChild(document.createTextNode("")) : null;
+        if (anchor) onCleanup(() => anchor.remove());
+        renderEffect(() => {
+          if (boundary?.isLoading()) {
+            content.remove();
+            return;
+          }
+          const position = this.props.position;
+          if (position === undefined) content.mount(target, anchor);
+          else PortalGroup.place(target, content, position);
         });
-      } else {
-        content.mount(target, null);
-      }
+      });
       mountBranch(owner);
-    };
-
-    onMounted(() => {
-      isMounted = true;
-      render();
     });
+  }
+}
 
-    useEffect(() => {
-      // tracks the target
-      resolveTarget(this.props.target);
-      if (isMounted) {
-        tearDown();
-        render();
-      }
-    });
+// Only positioned portals need to find their next sibling. A change of
+// position moves the existing range without restarting its slot or refs.
+type Entry = { content: Content; position: number };
+export class PortalGroup {
+  static groups = new WeakMap<HTMLElement, PortalGroup>();
+  entries = new Set<Entry>();
 
-    onWillDestroy(tearDown);
+  static place(target: HTMLElement, content: Content, position: number) {
+    let group = this.groups.get(target);
+    if (!group) {
+      group = new PortalGroup();
+      this.groups.set(target, group);
+    }
+    const entries = group.entries;
+    let next: Entry | undefined;
+    for (const other of entries) {
+      if (other.position > position && (!next || other.position < next.position)) next = other;
+    }
+    const before = next?.content.firstNode() ?? null;
+    const last = content.lastNode();
+    if (last.parentNode !== target || last.nextSibling !== before) content.mount(target, before);
+    const entry = { content, position };
+    entries.add(entry);
+    onCleanup(() => entries.delete(entry));
   }
 }
 

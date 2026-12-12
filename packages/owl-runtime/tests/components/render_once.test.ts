@@ -6,9 +6,6 @@ import {
   Loading,
   computed,
   mount,
-  onMounted,
-  onWillDestroy,
-  onWillUnmount,
   proxy,
   signal,
   t,
@@ -84,11 +81,14 @@ describe("render once", () => {
   test("a prop change updates the child in place", async () => {
     const steps: string[] = [];
     class Child {
-      static template = xml`<span t-out="this.props.value"/>`;
+      static template = xml`<span t-ref="this.el" t-out="this.props.value"/>`;
+      el = signal.ref();
       props = useProps({ value: t.number() });
       setup() {
         steps.push("setup");
-        onMounted(() => steps.push("mounted"));
+        effect(() => {
+          if (this.el()) steps.push("mounted");
+        });
       }
     }
     class Parent {
@@ -136,13 +136,15 @@ describe("render once", () => {
     const steps: string[] = [];
     let id = 0;
     class Child {
-      static template = xml`<b>child</b>`;
+      static template = xml`<b t-ref="this.el">child</b>`;
+      el = signal.ref();
       id = ++id;
       setup() {
         steps.push(`setup ${this.id}`);
-        onMounted(() => steps.push(`mounted ${this.id}`));
-        onWillUnmount(() => steps.push(`willUnmount ${this.id}`));
-        onWillDestroy(() => steps.push(`willDestroy ${this.id}`));
+        effect(() => {
+          if (this.el()) steps.push(`mounted ${this.id}`);
+        });
+        onCleanup(() => steps.push(`willDestroy ${this.id}`));
       }
     }
     class Parent {
@@ -156,7 +158,7 @@ describe("render once", () => {
     parent.show.set(false);
     await nextTick();
     expect(fixture.innerHTML).toBe("<div></div>");
-    expect(steps.splice(0)).toEqual(["willUnmount 1", "willDestroy 1"]);
+    expect(steps.splice(0)).toEqual(["willDestroy 1"]);
 
     parent.show.set(true);
     await nextTick();
@@ -258,11 +260,14 @@ describe("synchronous setup", () => {
     const load = vi.fn(() => assets);
     const steps: string[] = [];
     class Editor {
-      static template = xml`<b t-out="this.props.name"/>`;
+      static template = xml`<b t-ref="this.el" t-out="this.props.name"/>`;
+      el = signal.ref();
       props = useProps(["library", "name"]);
       setup() {
         steps.push("setup " + this.props.library);
-        onMounted(() => steps.push("mounted " + fixture.textContent));
+        effect(() => {
+          if (this.el()) steps.push("mounted " + fixture.textContent);
+        });
       }
     }
     class Root {
@@ -293,7 +298,7 @@ describe("synchronous setup", () => {
     const cleanup = vi.fn();
     class Invalid {
       async setup() {
-        onWillDestroy(cleanup);
+        onCleanup(cleanup);
         await Promise.resolve();
         throw new Error("late rejection");
       }

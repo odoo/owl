@@ -1,21 +1,21 @@
-import { nodeOf } from "../helpers";
 import {
   App,
   mount,
-  onMounted,
   onPatched,
   onWillPatch,
-  onWillUnmount,
+  onCleanup,
   proxy,
   signal,
-  useEffect,
-  useImmediateEffect,
+  effect,
+  immediateEffect,
   useListener,
   useOnChange,
   useProps,
   xml,
 } from "../../src";
 import {
+  observeInsertion,
+  nodeOf,
   elem,
   getConsoleOutput,
   logStep,
@@ -60,14 +60,14 @@ describe("hooks", () => {
     expect(steps).toEqual(["hook:willPatch2", "hook:willPatch1", "hook:patched1", "hook:patched2"]);
   });
 
-  test("mounted callbacks should be called in reverse order from willUnmount callbacks", async () => {
+  test("insertion follows registration order and cleanup runs in reverse", async () => {
     const steps: string[] = [];
     function useMyHook(i: number) {
-      onMounted(() => {
+      observeInsertion(() => {
         steps.push("hook:mounted" + i);
       });
-      onWillUnmount(() => {
-        steps.push("hook:willUnmount" + i);
+      onCleanup(() => {
+        steps.push("hook:cleanup" + i);
       });
     }
     class Test {
@@ -81,31 +81,13 @@ describe("hooks", () => {
     const app = new App();
     await app.createRoot(Test).mount(fixture);
     app.destroy();
-    expect(steps).toEqual([
-      "hook:mounted1",
-      "hook:mounted2",
-      "hook:willUnmount2",
-      "hook:willUnmount1",
-    ]);
+    expect(steps).toEqual(["hook:mounted1", "hook:mounted2", "hook:cleanup2", "hook:cleanup1"]);
   });
 
   describe("autofocus hook", () => {
     function useAutofocus() {
       let ref = signal<HTMLElement | null>(null);
-      let isInDom = false;
-      function updateFocus() {
-        const el = ref();
-        if (!isInDom && el) {
-          isInDom = true;
-          el.focus();
-        } else if (isInDom && !el) {
-          isInDom = false;
-        }
-      }
-      // could be an effect
-      onPatched(updateFocus);
-      onMounted(updateFocus);
-
+      effect(() => ref()?.focus());
       return ref;
     }
 
@@ -370,8 +352,8 @@ describe("hooks", () => {
     expect(receiver).toBe(reference);
   });
 
-  describe("useEffect hook", () => {
-    test("effect runs on mount, is reapplied on patch, and is cleaned up on unmount and before reapplying", async () => {
+  describe("effect", () => {
+    test("effect runs immediately and cleans up before each rerun and on disposal", async () => {
       let cleanupRun = 0;
       let steps = [];
       class MyComponent {
@@ -379,7 +361,7 @@ describe("hooks", () => {
           value: 0,
         });
         setup() {
-          useEffect(() => {
+          effect(() => {
             steps.push(`value is ${this.state.value}`);
             return () =>
               steps.push(`cleaning up for value = ${this.state.value} (cleanup ${cleanupRun++})`);
@@ -422,8 +404,7 @@ describe("hooks", () => {
         });
         ref = signal<HTMLElement | null>(null);
         setup() {
-          // could be effect()
-          useEffect(() => {
+          effect(() => {
             const el = this.ref();
             logStep("effect started:" + (el ? "EL" : "NULL"));
             return () => logStep("cleaning up effect:" + (el ? "EL" : "NULL"));
@@ -447,17 +428,17 @@ describe("hooks", () => {
           b: 0,
         });
         setup() {
-          useEffect(() => {
+          effect(() => {
             let a = this.state.a;
             steps.push(`Effect a: ${a}`);
             return () => steps.push(`cleaning up for a: ${a}`);
           });
-          useEffect(() => {
+          effect(() => {
             let b = this.state.b;
             steps.push(`Effect b: ${b}`);
             return () => steps.push(`cleaning up for b: ${b}`);
           });
-          useEffect(() => {
+          effect(() => {
             let a = this.state.a;
             let b = this.state.b;
             steps.push(`Effect ab: {a: ${a}, b: ${b}}`);
@@ -526,7 +507,7 @@ describe("hooks", () => {
           value: 0,
         });
         setup() {
-          useEffect(() => {
+          effect(() => {
             let value = this.state.value;
             steps.push(`value is ${value}`);
             return () => steps.push(`cleaning up for ${value}`);
@@ -560,7 +541,7 @@ describe("hooks", () => {
       class MyComponent {
         static template = xml`<div/>`;
         setup() {
-          useEffect(() => {
+          effect(() => {
             throw new Error("Intentional error");
           });
         }
@@ -577,14 +558,14 @@ describe("hooks", () => {
     });
   });
 
-  describe("useImmediateEffect hook", () => {
+  describe("immediateEffect", () => {
     test("effect re-runs synchronously on change and is cleaned up on destroy", async () => {
       const steps: string[] = [];
       class MyComponent {
         static template = xml`<div t-out="this.state.value"/>`;
         state = proxy({ value: 0 });
         setup() {
-          useImmediateEffect(() => {
+          immediateEffect(() => {
             const value = this.state.value;
             steps.push(`value is ${value}`);
             return () => steps.push(`cleaning up for ${value}`);

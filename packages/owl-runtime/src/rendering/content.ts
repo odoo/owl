@@ -7,6 +7,7 @@ import {
   type Owner,
   runCleanups,
   withOwner,
+  invalidateComputation,
   isSuspension,
   OwlError,
   signal,
@@ -69,6 +70,9 @@ export class Branch implements Owner {
   depth = 0;
   children?: Set<RenderOwner>;
   cleanups?: Owner["cleanups"];
+  pending?: (() => void)[];
+  // A portal is outside the DOM range removed by its parent.
+  declare remote?: Content;
 
   constructor(
     readonly parent: RenderOwner | null,
@@ -76,6 +80,26 @@ export class Branch implements Owner {
   ) {
     if (parent) attach(parent, this);
   }
+}
+
+export function onInsertion(owner: RenderOwner, fn: () => void) {
+  (owner.pending ??= []).push(fn);
+}
+
+/** Publish a ref only on first visible insertion. A prepared tree can be
+ * discarded without ever exposing its DOM to an effect. */
+export function bindRef(
+  el: HTMLElement,
+  fn: (el: HTMLElement | null, old: HTMLElement | null) => void
+) {
+  const owner = getCurrentOwner();
+  const publish = () => {
+    addCleanup(owner, () => fn(null, el));
+    fn(el, null);
+  };
+  // Standalone compiled templates have no managed insertion phase.
+  if (owner.node) onInsertion(owner, publish);
+  else publish();
 }
 
 function getCurrentOwner(): RenderOwner {
@@ -113,6 +137,7 @@ export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF)
   effect.depth =
     kind === EffectKind.BOUNDARY ? 4 * KIND_DEPTH - owner.depth : owner.depth + kindDepth[kind];
   updateComputation(effect);
+  return effect;
 }
 
 function renderError(owner: RenderOwner, effect: ComputationAtom, error: unknown) {
@@ -130,10 +155,7 @@ function renderError(owner: RenderOwner, effect: ComputationAtom, error: unknown
 // DOM lifecycle
 // -----------------------------------------------------------------------------
 
-/**
- * Marks a rendered component tree as mounted, in reverse creation order (so
- * children before their parent, and the last sibling first).
- */
+/** Activate children first, preserving registration order for multi-element refs. */
 export function mountTree(owner: RenderOwner, reveal = false) {
   const node = owner instanceof Branch ? null : owner;
   if (
@@ -144,39 +166,30 @@ export function mountTree(owner: RenderOwner, reveal = false) {
     return;
   }
   if (owner.children) {
-    const children = [...owner.children];
-    for (let i = children.length - 1; i >= 0; i--) {
-      mountTree(children[i], reveal);
+    for (const child of owner.children) mountTree(child, reveal);
+  }
+  if (owner.node?.isDestroyed()) return;
+  if (node) node.status = STATUS.MOUNTED;
+  const pending = owner.pending;
+  if (pending) {
+    owner.pending = undefined;
+    for (const publish of pending) {
+      if (owner.node?.isDestroyed()) return;
+      try {
+        publish();
+      } catch (error) {
+        handleError({ node: owner.node, error });
+      }
     }
   }
-  if (node?.status !== STATUS.NEW) return;
-  node.status = STATUS.MOUNTED;
-  callHooks(node, node.mounted);
-}
-
-function callHooks(node: ComponentNode, hooks?: Function[]) {
-  if (!hooks) return;
-  for (const cb of hooks) {
-    try {
-      cb();
-    } catch (error) {
-      handleError({ node, error });
-    }
-  }
-}
-
-/** Run hooks before removing DOM, parents first. */
-export function unmountTree(owner: RenderOwner) {
-  if (!(owner instanceof Branch) && owner.status === STATUS.MOUNTED) {
-    callHooks(owner, owner.willUnmount);
-  }
-  if (owner.children) for (const child of owner.children) unmountTree(child);
 }
 
 /** Release children first, even if an earlier sibling failed to clean up. */
 export function disposeTree(owner: RenderOwner) {
+  if (owner instanceof Branch) owner.remote?.remove();
   const children = owner.children;
   owner.children = undefined;
+  owner.pending = undefined;
   let errors: unknown[] | undefined;
   if (children) {
     for (const child of children) {
@@ -202,9 +215,9 @@ export function disposeTree(owner: RenderOwner) {
 
 /** Mount newly inserted content. A detached host mounts its own children later. */
 export function mountBranch(owner: Branch) {
-  if (owner.node?.status === STATUS.MOUNTED) {
-    mountTree(owner);
-  }
+  if ((!owner.pending && !owner.children) || owner.node?.status !== STATUS.MOUNTED) return;
+  if (owner.boundary) owner.boundary.insert(owner);
+  else mountTree(owner);
 }
 
 // -----------------------------------------------------------------------------
@@ -349,9 +362,10 @@ export abstract class Region implements Content {
 
   /** Runs the render effect of the region (which sets its content). */
   init(fn: () => void, kind = EffectKind.STRUCTURAL) {
-    renderEffect(fn, kind);
+    const effect = renderEffect(fn, kind);
     // A suspended or failed first read still needs a position in the DOM.
     this.content ||= new TextContent("");
+    return effect;
   }
 
   mount(parent: Node, ref: Node | null) {
@@ -398,7 +412,6 @@ export abstract class Region implements Content {
     if (previous) {
       const first = previous.firstNode();
       const parent = first.parentNode;
-      if (previousOwner) unmountTree(previousOwner);
       if (parent) {
         content.mount(parent, first);
       }
@@ -419,18 +432,35 @@ export class LoadingRegion extends Region {
   private readers = 0;
   private loading = signal(false);
   private focused?: HTMLElement;
+  private visibility: ComputationAtom;
+  private insertions?: Branch[];
 
   constructor(build: () => Content, fallback: () => Content) {
     super();
     const owner = new Branch(this.owner);
     owner.boundary = this;
     const body = create(owner, build);
-    this.init(() => {
+    this.visibility = this.init(() => {
+      const insertions = this.insertions;
+      this.insertions = undefined;
       const loading = this.loading();
       if (loading !== this.key) {
         this.replace(loading, loading ? fallback : () => body, loading);
+      } else if (insertions && !loading) {
+        for (const branch of insertions) mountTree(branch);
       }
     }, EffectKind.BOUNDARY);
+  }
+
+  // A sibling may still suspend later in this flush. Publish new refs only
+  // once the boundary has decided what is visible. Reveal handles hidden rows.
+  insert(branch: Branch) {
+    if (this.key === true) return;
+    if (this.insertions) this.insertions.push(branch);
+    else {
+      this.insertions = [branch];
+      invalidateComputation(this.visibility);
+    }
   }
 
   get hidden(): boolean {
@@ -459,9 +489,10 @@ export class LoadingRegion extends Region {
       const active = this.content.firstNode().ownerDocument?.activeElement;
       if (active instanceof HTMLElement && contains(this.content, active)) this.focused = active;
     }
+    const revealing = this.key === true && !loading;
     super.show(loading, content, owner);
     // Children created while detached get their first mount on reveal.
-    if (!loading && this.owner.node?.status === STATUS.MOUNTED) {
+    if (revealing && this.owner.node?.status === STATUS.MOUNTED) {
       mountTree(this.owner.node, true);
       const el = this.focused;
       this.focused = undefined;
@@ -746,9 +777,6 @@ class List implements Content {
     }
     const parent = this.anchor.parentNode;
     if (removed) {
-      for (const row of removed) {
-        unmountTree(row.owner);
-      }
       if (n === 0 && parent && this.isAlone(parent)) {
         // the list is all its parent contains: clear it at once
         parent.textContent = "";

@@ -907,7 +907,6 @@ describe("basics", () => {
     expect(children(parent).length).toStrictEqual(0);
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "Child:willUnmount",
         "Child:willDestroy",
       ]
     `);
@@ -943,7 +942,6 @@ describe("basics", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Child:setup",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Child:mounted",
       ]
@@ -986,7 +984,6 @@ describe("basics", () => {
 
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
-        "GrandChild:willUnmount",
         "GrandChild:willDestroy",
       ]
     `);

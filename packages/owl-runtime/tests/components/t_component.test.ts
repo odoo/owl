@@ -88,7 +88,6 @@ describe("t-component", () => {
       [
         "ChildB:setup",
         "Parent:willPatch",
-        "ChildA:willUnmount",
         "ChildA:willDestroy",
         "ChildB:mounted",
         "Parent:patched",

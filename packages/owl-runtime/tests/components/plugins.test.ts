@@ -3,7 +3,7 @@ import {
   Scope,
   computed,
   mount,
-  onWillDestroy,
+  onCleanup,
   Loading,
   Provider,
   provide,
@@ -12,7 +12,7 @@ import {
   types as t,
   useApp,
   useConfig,
-  useEffect,
+  effect,
   use,
   xml,
 } from "../../src";
@@ -377,7 +377,7 @@ test("components, plugins, useEffect", async () => {
 
   class P {
     setup() {
-      useEffect(() => {
+      effect(() => {
         derived.set(value());
       });
       // this triggers the bug
@@ -417,7 +417,7 @@ test("components mounted by plugin", async () => {
       const app = useApp();
       const root = app.createRoot(R2);
       root.mount(fixture);
-      onWillDestroy(() => {
+      onCleanup(() => {
         root.destroy();
       });
     }

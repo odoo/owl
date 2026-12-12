@@ -276,7 +276,7 @@ exports[`lifecycle hooks > hooks are called in proper order in widget creation/d
 }"
 `;
 
-exports[`lifecycle hooks > lifecycle callbacks are bound to component 1`] = `
+exports[`lifecycle hooks > insertion and cleanup closures capture the component 1`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;
@@ -289,7 +289,7 @@ exports[`lifecycle hooks > lifecycle callbacks are bound to component 1`] = `
 }"
 `;
 
-exports[`lifecycle hooks > lifecycle callbacks are bound to component 2`] = `
+exports[`lifecycle hooks > insertion and cleanup closures capture the component 2`] = `
 "function anonymous(app, bdom, helpers
 ) {
   let { createBlock } = bdom;

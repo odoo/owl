@@ -90,17 +90,6 @@ export { Resource, type ResourceAddOptions } from "./resource";
 export type { Provider } from "./scope";
 export { provide, use, useConfig, type Providers } from "./providers";
 
-// Hooks
-export {
-  // not a hook, used by the runtime's `mainEventHandler`
-  setCurrentEvent,
-  useApp,
-  useEffect,
-  useImmediateEffect,
-  useListener,
-  useOnChange,
-} from "./hooks";
-
-export { onWillDestroy } from "./lifecycle_hooks";
+export { setCurrentEvent, useApp, useListener, useOnChange } from "./hooks";
 
 export { EventBus, htmlEscape, Markup, markup, shallowEqual } from "./utils";

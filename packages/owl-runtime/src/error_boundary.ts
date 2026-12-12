@@ -1,5 +1,5 @@
 import { signal } from "@odoo/owl-core";
-import { onError } from "./lifecycle_hooks";
+import { onError } from "./hooks";
 import { useProps } from "./props";
 import { xml } from "./template_set";
 import { types as t } from "./types";

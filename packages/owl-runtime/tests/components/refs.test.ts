@@ -1,10 +1,9 @@
 import {
   App,
   computed,
+  effect,
   mount,
-  onMounted,
-  onPatched,
-  onWillDestroy,
+  onCleanup,
   proxy,
   Resource,
   signal,
@@ -187,7 +186,10 @@ describe("refs", () => {
       root = signal<HTMLElement | null>(null);
 
       setup() {
-        onMounted(() => logStep(this.root()!.outerHTML));
+        effect(() => {
+          const el = this.root();
+          if (el) logStep(el.outerHTML);
+        });
       }
     }
     Test.components = { Test };
@@ -210,10 +212,7 @@ describe("refs", () => {
       state = proxy({ renderId: 1 });
 
       setup() {
-        onMounted(() => {
-          el = this.root();
-        });
-        onPatched(() => {
+        effect(() => {
           el = this.root();
         });
       }
@@ -464,7 +463,7 @@ describe("refs", () => {
         // Like Portal/Suspense: tear down a sub-root from this component's own
         // teardown — a removal that re-enters while the parent patch that hosts
         // our ref is still collecting. Only the outermost removal must sweep.
-        onWillDestroy(() => subApp.destroy());
+        onCleanup(() => subApp.destroy());
       }
     }
     class Root {

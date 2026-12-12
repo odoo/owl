@@ -1,4 +1,3 @@
-import { nodeOf } from "../helpers";
 import { getCurrentComputation, useScope } from "@odoo/owl-core";
 import {
   App,
@@ -6,17 +5,17 @@ import {
   Loading,
   mount,
   onError,
-  onMounted,
   onPatched,
-  onWillDestroy,
+  onCleanup,
   onWillPatch,
-  onWillUnmount,
   proxy,
   types,
   useProps,
   xml,
 } from "../../src";
 import {
+  observeInsertion,
+  nodeOf,
   getConsoleOutput,
   logStep,
   makeTestFixture,
@@ -366,7 +365,7 @@ describe("errors and promises", () => {
     class Root {
       static template = xml`<div>abc</div>`;
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           throw new Error("boom");
         });
       }
@@ -388,7 +387,7 @@ describe("errors and promises", () => {
     class Root {
       static template = xml`<div>abc</div>`;
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           throw new Error("boom");
         });
       }
@@ -532,12 +531,12 @@ describe("errors and promises", () => {
       static template = xml`<div/>`;
       val: any;
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           throw new Error("Error in mounted");
           this.val = { foo: "bar" };
         });
 
-        onWillUnmount(() => {
+        onCleanup(() => {
           console.log(this.val.foo);
         });
       }
@@ -609,7 +608,7 @@ describe("can catch errors", () => {
       static template = xml`<div>Error!!!</div>`;
       setup() {
         useLogLifecycle();
-        onMounted(() => {
+        observeInsertion(() => {
           throw new Error("error");
         });
       }
@@ -658,7 +657,6 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Main:willPatch",
-        "ErrorComponent:willUnmount",
         "ErrorComponent:willDestroy",
         "PerfectComponent:mounted",
         "Main:patched",
@@ -673,7 +671,7 @@ describe("can catch errors", () => {
       state = proxy({ value: 1 });
 
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           useScope();
         });
       }
@@ -694,7 +692,7 @@ describe("can catch errors", () => {
       state = proxy({ value: 1 });
 
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           throw err;
         });
       }
@@ -715,7 +713,7 @@ describe("can catch errors", () => {
       state = proxy({ value: 1 });
 
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           throw err;
         });
       }
@@ -735,7 +733,7 @@ describe("can catch errors", () => {
       state = proxy({ value: 1 });
 
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           throw "This is not an error";
         });
       }
@@ -755,7 +753,7 @@ describe("can catch errors", () => {
       state = proxy({ value: 1 });
 
       setup() {
-        onMounted(() => {
+        observeInsertion(() => {
           throw "This is not an error";
         });
       }
@@ -965,7 +963,7 @@ describe("can catch errors", () => {
       static template = xml`<div>Some text</div>`;
       setup() {
         useLogLifecycle();
-        onMounted(() => {
+        observeInsertion(() => {
           logStep("boom");
           throw new Error("NOOOOO");
         });
@@ -1014,7 +1012,7 @@ describe("can catch errors", () => {
       static template = xml`<div>Some text</div>`;
       setup() {
         useLogLifecycle();
-        onMounted(() => {
+        observeInsertion(() => {
           logStep("boom");
           throw new Error("NOOOOO");
         });
@@ -1052,7 +1050,7 @@ describe("can catch errors", () => {
       static template = xml`<div>Some text</div>`;
       setup() {
         useLogLifecycle();
-        onMounted(() => {
+        observeInsertion(() => {
           logStep("boom");
           throw new Error("NOOOOO");
         });
@@ -1110,7 +1108,7 @@ describe("can catch errors", () => {
       static template = xml`<div>Some text</div>`;
       setup() {
         useLogLifecycle();
-        onMounted(() => {
+        observeInsertion(() => {
           logStep("boom");
           throw new Error("NOOOOO");
         });
@@ -1467,7 +1465,7 @@ describe("can catch errors", () => {
     class Child {
       static template = xml`<div>abc</div>`;
       setup() {
-        onWillDestroy(() => {
+        onCleanup(() => {
           throw new Error("boom");
         });
         useLogLifecycle();
@@ -1507,7 +1505,6 @@ describe("can catch errors", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Parent:willPatch",
-        "Child:willUnmount",
         "Child:willDestroy",
         "Parent:patched",
         "Parent:willPatch",
@@ -1521,7 +1518,7 @@ describe("can catch errors", () => {
     class Child {
       static template = xml`<div>abc</div>`;
       setup() {
-        onWillDestroy(() => {
+        onCleanup(() => {
           throw new Error("boom");
         });
         useLogLifecycle();
@@ -1595,7 +1592,7 @@ describe("can catch errors", () => {
       static template = xml`boom`;
       setup() {
         useLogLifecycle();
-        onMounted(() => {
+        observeInsertion(() => {
           throw new Error("boom");
         });
       }
@@ -1660,7 +1657,7 @@ describe("can catch errors", () => {
       static template = xml`boom`;
       setup() {
         useLogLifecycle();
-        onMounted(() => {
+        observeInsertion(() => {
           throw new Error("boom");
         });
       }
@@ -1725,7 +1722,6 @@ describe("can catch errors", () => {
       [
         "Root:willPatch",
         "Child:willDestroy",
-        "Boom:willUnmount",
         "Boom:willDestroy",
         "Parent:willDestroy",
         "OtherChild:mounted",

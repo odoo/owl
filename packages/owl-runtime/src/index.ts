@@ -36,9 +36,8 @@ export {
   type ReactiveValue,
   type Signal,
 } from "@odoo/owl-core";
-export { useEffect, useImmediateEffect, useListener, useOnChange, useApp } from "./hooks";
+export { useListener, useOnChange, useApp, onError } from "./hooks";
 export { batched, EventBus, htmlEscape, shallowEqual, whenReady, markup } from "./utils";
-export { onMounted, onWillUnmount, onWillDestroy, onError } from "./lifecycle_hooks";
 export { applyDefaults, assertType, getDefault, validateType } from "@odoo/owl-core";
 // `t` is the documented short alias of `types`. Both must point to the
 // runtime namespace (which extends the core one with `component`), so do not

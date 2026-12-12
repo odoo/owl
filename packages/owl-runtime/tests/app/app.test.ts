@@ -1,7 +1,6 @@
 import { compile } from "@odoo/owl-compiler";
 import {
   App,
-  onMounted,
   onWillPatch,
   computed,
   Loading,
@@ -13,6 +12,7 @@ import {
 } from "../../src";
 import { useApp } from "../../src/hooks";
 import {
+  observeInsertion,
   elem,
   makeDeferred,
   makeTestFixture,
@@ -143,7 +143,7 @@ describe("app", () => {
     expect(request.aborted).toBe(true);
     def.resolve("late");
     await nextTick();
-    expect(steps.splice(0)).toEqual(["A:willUnmount", "B:willDestroy", "A:willDestroy"]);
+    expect(steps.splice(0)).toEqual(["B:willDestroy", "A:willDestroy"]);
     expect(fixture.innerHTML).toBe("");
   });
 
@@ -157,7 +157,7 @@ describe("app", () => {
     class B {
       static template = xml`<span>B</span>`;
       setup() {
-        onMounted(() => steps.push("B:mounted"));
+        observeInsertion(() => steps.push("B:mounted"));
       }
     }
 
@@ -192,7 +192,7 @@ describe("app", () => {
     class B {
       static template = xml`<span>B</span>`;
       setup() {
-        onMounted(() => steps.push("B:mounted"));
+        observeInsertion(() => steps.push("B:mounted"));
       }
     }
 

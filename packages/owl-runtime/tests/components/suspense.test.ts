@@ -1,4 +1,4 @@
-import { App, onError, onMounted, computed, getAbortSignal, Loading, xml } from "../../src";
+import { App, onError, computed, effect, signal, getAbortSignal, Loading, xml } from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
 
 let fixture: HTMLElement;
@@ -290,11 +290,12 @@ test("descendant onMounted sees final DOM (attached, not detached)", async () =>
   let isConnectedAtMount = false;
 
   class AsyncChild {
-    static template = xml`<span class="child" t-out="this.data()"/>`;
+    static template = xml`<span class="child" t-ref="this.el" t-out="this.data()"/>`;
+    el = signal.ref();
     data = computed(() => Promise.resolve("ready"));
     setup() {
-      onMounted(() => {
-        const el = fixture.querySelector(".child") as HTMLElement | null;
+      effect(() => {
+        const el = this.el();
         if (el) {
           parentAtMount = el.parentNode;
           isConnectedAtMount = el.isConnected;

@@ -1,6 +1,7 @@
 # List benchmark
 
-See [row contexts](ROW_CONTEXTS.md) for direct loop variable reads,
+See [component contexts](COMPONENT_CONTEXTS.md) for direct instance reads,
+[row contexts](ROW_CONTEXTS.md) for direct loop variable reads,
 [component rows](COMPONENT_ROWS.md) for compiler-directed ownership,
 [template initialization](TEMPLATES.md) for simple labels and
 [component construction](CONSTRUCTION.md) for the earlier props change.

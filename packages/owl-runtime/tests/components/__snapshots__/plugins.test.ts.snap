@@ -16,7 +16,8 @@ exports[`basic use (setup) 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.value));
     return c1;
   }
 }"
@@ -27,7 +28,8 @@ exports[`basic use 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.value));
     return c1;
   }
 }"
@@ -38,7 +40,8 @@ exports[`can be started with resource 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.value));
     return c1;
   }
 }"
@@ -49,9 +52,10 @@ exports[`components can give config to plugins 1`] = `
 ) {
   const { out, text, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.inputA));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.inputA));
     const c2 = text(\`-\`);
-    const c3 = out(() => (ctx['this'].b.inputB));
+    const c3 = out(() => (self.b.inputB));
     const c4 = multi([c1, c2, c3]);
     return c4;
   }
@@ -76,8 +80,9 @@ exports[`components can register resources 2`] = `
 ) {
   const { text, out, multi } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = text(\`2: \`);
-    const c2 = out(() => (ctx['this'].a.value()));
+    const c2 = out(() => (self.a.value()));
     const c3 = text(\` \`);
     const c4 = multi([c1, c2, c3]);
     return c4;
@@ -90,9 +95,10 @@ exports[`components can start plugins 1`] = `
 ) {
   const { out, text, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.value));
     const c2 = text(\` - \`);
-    const c3 = out(() => (ctx['this'].b.value));
+    const c3 = out(() => (self.b.value));
     const c4 = multi([c1, c2, c3]);
     return c4;
   }
@@ -104,7 +110,8 @@ exports[`components mounted by plugin 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].p.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.p.value));
     return c1;
   }
 }"
@@ -139,8 +146,9 @@ exports[`components start plugins at their level 2`] = `
 ) {
   const { text, out, component, multi } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = text(\`2: \`);
-    const c2 = out(() => (ctx['this'].a.value));
+    const c2 = out(() => (self.a.value));
     const c3 = text(\` | \`);
     const c4 = component(this, node, "Level3", {});
     const c5 = multi([c1, c2, c3, c4]);
@@ -154,10 +162,11 @@ exports[`components start plugins at their level 3`] = `
 ) {
   const { text, out, multi } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = text(\`3: \`);
-    const c2 = out(() => (ctx['this'].a.value));
+    const c2 = out(() => (self.a.value));
     const c3 = text(\` - \`);
-    const c4 = out(() => (ctx['this'].b.value));
+    const c4 = out(() => (self.b.value));
     const c5 = multi([c1, c2, c3, c4]);
     return c5;
   }
@@ -169,8 +178,9 @@ exports[`components, plugins, useEffect 1`] = `
 ) {
   const { out, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].value()));
-    const c2 = out(() => (ctx['this'].derived()));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.value()));
+    const c2 = out(() => (self.derived()));
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -193,7 +203,8 @@ exports[`optional plugin config work as expected (no config given) 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.inputA));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.inputA));
     return c1;
   }
 }"
@@ -204,7 +215,8 @@ exports[`optional plugin config work as expected (no value given) 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.inputA));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.inputA));
     return c1;
   }
 }"
@@ -215,7 +227,8 @@ exports[`optional plugin config work as expected (value given) 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.inputA));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.inputA));
     return c1;
   }
 }"
@@ -237,6 +250,7 @@ exports[`provided plugin data can suspend a child while setup stays synchronous 
 ) {
   const { text, component, markRaw } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c3 = component(this, node, "Loading", {slots: markRaw({["fallback"]: {__render: (ctx1, node) => {
     const c1 = text(\`wait\`);
     return c1;
@@ -253,11 +267,12 @@ exports[`provided plugin data can suspend a child while setup stays synchronous 
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].feature.text());
+  const binding1 = (self) => (self.feature.text());
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -279,7 +294,8 @@ exports[`shadow plugin 1`] = `
 ) {
   const { out, text, component, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.value));
     const c2 = text(\` | \`);
     const c3 = component(this, node, "Level2", {});
     const c4 = multi([c1, c2, c3]);
@@ -304,7 +320,8 @@ exports[`shadow plugin 3`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].a.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.a.value));
     return c1;
   }
 }"

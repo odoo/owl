@@ -6,8 +6,9 @@ exports[`t-component > can switch between dynamic components without the need fo
   const { insert, dynamicComponent, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = dynamicComponent(node, () => (ctx['this'].constructor.components[ctx['this'].state.child]), () => ({}));
+    const c1 = dynamicComponent(node, () => (self.constructor.components[self.state.child]), () => ({}));
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -43,8 +44,9 @@ exports[`t-component > can use dynamic components (the class) if given (with dif
 ) {
   const { keyed, dynamicComponent } = helpers;
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['this'].state.child), () => {
-    const c1 = dynamicComponent(node, () => (ctx['this'].myComponent), () => ({}));
+    const self = ctx === null ? this : ctx.this;
+    const c2 = keyed(() => (self.state.child), () => {
+    const c1 = dynamicComponent(node, () => (self.myComponent), () => ({}));
     return c1;
   });
     return c2;
@@ -81,8 +83,9 @@ exports[`t-component > can use dynamic components (the class) if given 1`] = `
 ) {
   const { keyed, dynamicComponent } = helpers;
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['this'].state.child), () => {
-    const c1 = dynamicComponent(node, () => (ctx['this'].myComponent), () => ({}));
+    const self = ctx === null ? this : ctx.this;
+    const c2 = keyed(() => (self.state.child), () => {
+    const c1 = dynamicComponent(node, () => (self.myComponent), () => ({}));
     return c1;
   });
     return c2;
@@ -120,8 +123,9 @@ exports[`t-component > modifying a sub widget 1`] = `
   const { insert, dynamicComponent, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = dynamicComponent(node, () => (ctx['this'].Counter), () => ({}));
+    const c1 = dynamicComponent(node, () => (self.Counter), () => ({}));
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -132,16 +136,17 @@ exports[`t-component > modifying a sub widget 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { createElementHandler, cloneTemplate, output, bind } = helpers;
-  const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
+  const hdlr_fn1 = (self)=>self.state.counter++;
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",null,["",["button",null,["Inc"]]]]);
-  const binding1 = output((ctx) => (ctx['this'].state.counter));
+  const binding1 = output((self) => (self.state.counter));
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling;
-    event1.setup.call(el1_1, [hdlr_fn1, ctx]);
-    bind(el1_0, ctx, binding1);
+    event1.setup.call(el1_1, [hdlr_fn1, self, node]);
+    bind(el1_0, self, binding1);
     return el1;
   }
 }"
@@ -152,7 +157,8 @@ exports[`t-component > switching dynamic component 1`] = `
 ) {
   const { dynamicComponent } = helpers;
   return function template(ctx, node) {
-    const c1 = dynamicComponent(node, () => (ctx['this'].Child()), () => ({}));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = dynamicComponent(node, () => (self.Child()), () => ({}));
     return c1;
   }
 }"
@@ -186,7 +192,8 @@ exports[`t-component > t-component works in simple case 1`] = `
 ) {
   const { dynamicComponent } = helpers;
   return function template(ctx, node) {
-    const c1 = dynamicComponent(node, () => (ctx['this'].Child), () => ({}));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = dynamicComponent(node, () => (self.Child), () => ({}));
     return c1;
   }
 }"

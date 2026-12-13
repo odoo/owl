@@ -1,8 +1,5 @@
 import { invokeEvent, OwlError, setCurrentEvent } from "@odoo/owl-core";
 
-// A slot retains the caller's expressions but belongs to its insertion site.
-export const eventHost = Symbol("event host");
-
 export const mainEventHandler = (data: any, ev: Event, currentTarget?: EventTarget | null) => {
   if (typeof data === "function") {
     data(ev);
@@ -10,7 +7,7 @@ export const mainEventHandler = (data: any, ev: Event, currentTarget?: EventTarg
   }
   // lets `useListener` skip an event older than the listener
   setCurrentEvent(ev);
-  // The compiler stores modifiers before the handler and its context.
+  // The compiler stores modifiers before the handler, input and host.
   let stopped = false;
   let i = 0;
   while (typeof data[i] === "string") {
@@ -31,7 +28,7 @@ export const mainEventHandler = (data: any, ev: Event, currentTarget?: EventTarg
   if (Object.hasOwn(data, i)) {
     const handler = data[i];
     const ctx = data[i + 1];
-    const node = ctx?.[eventHost] ?? ctx?.__owl__;
+    const node = data[i + 2];
     if (!node || node.mounted) {
       invokeEvent(node, () => {
         if (typeof handler !== "function") {

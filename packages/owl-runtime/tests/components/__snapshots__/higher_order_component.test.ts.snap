@@ -5,6 +5,7 @@ exports[`basics > basic use 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {p: 1});
     return c1;
   }
@@ -16,11 +17,12 @@ exports[`basics > basic use 2`] = `
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["span",null,["child",""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.p));
+  const binding1 = output((self) => (self.props.p));
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    bind(el1_0, ctx, binding1);
+    bind(el1_0, self, binding1);
     return el1;
   }
 }"
@@ -31,11 +33,12 @@ exports[`basics > can select a sub widget  1`] = `
 ) {
   const { component, toggle, multi } = helpers;
   return function template(ctx, node) {
-    const c2 = toggle(() => (ctx['this'].state.options.flag) ? 0 : -1, [() => {
+    const self = ctx === null ? this : ctx.this;
+    const c2 = toggle(() => (self.state.options.flag) ? 0 : -1, [() => {
     const c1 = component(this, node, "Child", {});
     return c1;
   }]);
-    const c4 = toggle(() => (!ctx['this'].state.options.flag) ? 0 : -1, [() => {
+    const c4 = toggle(() => (!self.state.options.flag) ? 0 : -1, [() => {
     const c3 = component(this, node, "OtherChild", {});
     return c3;
   }]);
@@ -74,11 +77,12 @@ exports[`basics > can select a sub widget, part 2 1`] = `
 ) {
   const { component, toggle, multi } = helpers;
   return function template(ctx, node) {
-    const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
+    const self = ctx === null ? this : ctx.this;
+    const c2 = toggle(() => (self.state.flag) ? 0 : -1, [() => {
     const c1 = component(this, node, "Child", {});
     return c1;
   }]);
-    const c4 = toggle(() => (!ctx['this'].state.flag) ? 0 : -1, [() => {
+    const c4 = toggle(() => (!self.state.flag) ? 0 : -1, [() => {
     const c3 = component(this, node, "OtherChild", {});
     return c3;
   }]);
@@ -117,6 +121,7 @@ exports[`basics > sub widget is interactive 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {p: 1});
     return c1;
   }
@@ -127,16 +132,17 @@ exports[`basics > sub widget is interactive 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { callHandler, createElementHandler, cloneTemplate, output, bind } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
+  const hdlr_fn1 = (self, ev) => callHandler(self.inc, self, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["span",null,[["button",null,["click"]],"child",""]]);
-  const binding1 = output((ctx) => (ctx['this'].state.val));
+  const binding1 = output((self) => (self.state.val));
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling.nextSibling;
-    event1.setup.call(el1_0, [hdlr_fn1, ctx]);
-    bind(el1_1, ctx, binding1);
+    event1.setup.call(el1_0, [hdlr_fn1, self, node]);
+    bind(el1_1, self, binding1);
     return el1;
   }
 }"

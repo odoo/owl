@@ -639,12 +639,11 @@ function parseTForEach(node: Element, ctx: ParsingContext): AST | null {
     return null;
   }
 
-  const hasNoTCall = !html.includes("t-call");
   let noFlags = 0;
-  if (hasNoTCall && !html.includes(`${elem}_first`)) noFlags |= ForEachNoFlag.First;
-  if (hasNoTCall && !html.includes(`${elem}_last`)) noFlags |= ForEachNoFlag.Last;
-  if (hasNoTCall && !html.includes(`${elem}_index`)) noFlags |= ForEachNoFlag.Index;
-  if (hasNoTCall && !html.includes(`${elem}_value`)) noFlags |= ForEachNoFlag.Value;
+  if (!html.includes(`${elem}_first`)) noFlags |= ForEachNoFlag.First;
+  if (!html.includes(`${elem}_last`)) noFlags |= ForEachNoFlag.Last;
+  if (!html.includes(`${elem}_index`)) noFlags |= ForEachNoFlag.Index;
+  if (!html.includes(`${elem}_value`)) noFlags |= ForEachNoFlag.Value;
 
   return {
     type: ASTType.TForEach,

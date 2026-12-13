@@ -6,6 +6,7 @@ exports[`memory > t-foreach does not leak stuff in global scope 1`] = `
   const { insert, readAtom, out, list, elementFactory } = helpers;
   const clone1 = elementFactory("p");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c2 = list(() => ([3,2,1]), null, null, (ctx1, index, value, last) => (index), 15, (ctx1) => {
     const c1 = out(() => (readAtom(ctx1)));

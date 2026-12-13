@@ -10,7 +10,7 @@ TemplateSet.prototype._compileTemplate = function (
   refs?: Record<string, Template>
 ) {
   const { dev, translateFn, translatableAttributes, customDirectives } = this;
-  return compile(template, {
+  const render = compile(template, {
     name,
     dev,
     translateFn,
@@ -18,6 +18,7 @@ TemplateSet.prototype._compileTemplate = function (
     customDirectives,
     hasReferences: !!refs,
   })(helpers, refs);
+  return Object.assign(render, { isTemplate: true });
 };
 
 (TemplateSet.prototype as any)._parseXML = parseXML;

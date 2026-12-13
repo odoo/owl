@@ -5,6 +5,7 @@ exports[`props validation > additional props are allowed (array) 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {message: 'm', otherProp: 'o'});
     return c1;
   }
@@ -28,6 +29,7 @@ exports[`props validation > additional props are allowed (object) 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {message: 'm', otherProp: 'o'});
     return c1;
   }
@@ -51,7 +53,8 @@ exports[`props validation > can use custom class as type 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {customObj: ctx['this'].customObj});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {customObj: self.customObj});
     return c1;
   }
 }"
@@ -62,7 +65,8 @@ exports[`props validation > can use custom class as type 2`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.customObj.val));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.props.customObj.val));
     return c1;
   }
 }"
@@ -73,7 +77,8 @@ exports[`props validation > can use custom class as type: validation failure 1`]
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {customObj: ctx['this'].customObj});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {customObj: self.customObj});
     return c1;
   }
 }"
@@ -85,8 +90,9 @@ exports[`props validation > can validate a prop with multiple types 1`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -111,8 +117,9 @@ exports[`props validation > can validate a prop with multiple types 3`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -137,8 +144,9 @@ exports[`props validation > can validate a prop with multiple types 5`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -151,8 +159,9 @@ exports[`props validation > can validate an array with given primitive type 1`] 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -177,8 +186,9 @@ exports[`props validation > can validate an array with given primitive type 3`] 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -203,8 +213,9 @@ exports[`props validation > can validate an array with given primitive type 5`] 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -217,8 +228,9 @@ exports[`props validation > can validate an array with given primitive type 6`] 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -231,8 +243,9 @@ exports[`props validation > can validate an array with multiple sub element type
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -257,8 +270,9 @@ exports[`props validation > can validate an array with multiple sub element type
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -283,8 +297,9 @@ exports[`props validation > can validate an array with multiple sub element type
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -309,8 +324,9 @@ exports[`props validation > can validate an array with multiple sub element type
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -323,8 +339,9 @@ exports[`props validation > can validate an object with simple shape 1`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -349,8 +366,9 @@ exports[`props validation > can validate an object with simple shape 3`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -375,8 +393,9 @@ exports[`props validation > can validate an object with simple shape 5`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -389,8 +408,9 @@ exports[`props validation > can validate an object with simple shape 6`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -403,8 +423,9 @@ exports[`props validation > can validate an optional props 1`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -429,8 +450,9 @@ exports[`props validation > can validate an optional props 3`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -455,8 +477,9 @@ exports[`props validation > can validate an optional props 5`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -491,8 +514,9 @@ exports[`props validation > can validate recursively complicated prop def 1`] = 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -517,8 +541,9 @@ exports[`props validation > can validate recursively complicated prop def 3`] = 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -543,8 +568,9 @@ exports[`props validation > can validate recursively complicated prop def 5`] = 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -556,6 +582,7 @@ exports[`props validation > can validate through slots 1`] = `
 ) {
   const { component, markRaw } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c2 = component(this, node, "Wrapper", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const c1 = component(this, node, "Child", {});
     return c1;
@@ -604,9 +631,10 @@ exports[`props validation > default values are applied before validating props o
   const { insert, keyed, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c2 = keyed(() => (ctx['this'].state.p), () => {
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].state.p});
+    const c2 = keyed(() => (self.state.p), () => {
+    const c1 = component(this, node, "SubComp", {p: self.state.p});
     return c1;
   });
     insert(c2, el1, el1.firstChild);
@@ -619,11 +647,12 @@ exports[`props validation > default values are applied before validating props o
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.p);
+  const binding1 = (self) => (self.props.p);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -674,6 +703,7 @@ exports[`props validation > props are validated in dev mode (code snapshot) 1`] 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c1 = component(this, node, "Child", {message: 1});
     insert(c1, el1, el1.firstChild);
@@ -686,11 +716,12 @@ exports[`props validation > props are validated in dev mode (code snapshot) 2`] 
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.message);
+  const binding1 = (self) => (self.props.message);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -702,9 +733,10 @@ exports[`props validation > props are validated on keyed replacement 1`] = `
   const { insert, keyed, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c2 = keyed(() => (ctx['this'].state.p), () => {
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].state.p});
+    const c2 = keyed(() => (self.state.p), () => {
+    const c1 = component(this, node, "SubComp", {p: self.state.p});
     return c1;
   });
     insert(c2, el1, el1.firstChild);
@@ -717,11 +749,12 @@ exports[`props validation > props are validated on keyed replacement 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.p);
+  const binding1 = (self) => (self.props.p);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -789,11 +822,12 @@ exports[`props validation > useProps selects declared keys from a larger input 1
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.message);
+  const binding1 = (self) => (self.props.message);
   const clone1 = elementFactory("b");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -803,11 +837,12 @@ exports[`props validation > useProps selects declared keys from a larger input 2
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.message);
+  const binding1 = (self) => (self.props.message);
   const clone1 = elementFactory("b");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -819,8 +854,9 @@ exports[`props validation > validate simple types 1`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -833,8 +869,9 @@ exports[`props validation > validate simple types 2`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -859,8 +896,9 @@ exports[`props validation > validate simple types 4`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -873,8 +911,9 @@ exports[`props validation > validate simple types 5`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -887,8 +926,9 @@ exports[`props validation > validate simple types 6`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -913,8 +953,9 @@ exports[`props validation > validate simple types 8`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -927,8 +968,9 @@ exports[`props validation > validate simple types 9`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -941,8 +983,9 @@ exports[`props validation > validate simple types 10`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -967,8 +1010,9 @@ exports[`props validation > validate simple types 12`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -981,8 +1025,9 @@ exports[`props validation > validate simple types 13`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -995,8 +1040,9 @@ exports[`props validation > validate simple types 14`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -1021,8 +1067,9 @@ exports[`props validation > validate simple types 16`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -1035,8 +1082,9 @@ exports[`props validation > validate simple types 17`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -1049,8 +1097,9 @@ exports[`props validation > validate simple types 18`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -1075,8 +1124,9 @@ exports[`props validation > validate simple types 20`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -1089,8 +1139,9 @@ exports[`props validation > validate simple types 21`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -1103,8 +1154,9 @@ exports[`props validation > validate simple types 22`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -1129,8 +1181,9 @@ exports[`props validation > validate simple types 24`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].p});
+    const c1 = component(this, node, "SubComp", {p: self.p});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -1181,11 +1234,12 @@ exports[`schema defaults > a key with a schema default may be omitted 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.p);
+  const binding1 = (self) => (self.props.p);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -1212,11 +1266,12 @@ exports[`schema defaults > a plain default value is shared between component ins
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.p.length);
+  const binding1 = (self) => (self.props.p.length);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -1240,11 +1295,12 @@ exports[`schema defaults > default values can be declared in the schema 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.p);
+  const binding1 = (self) => (self.props.p);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -1271,11 +1327,12 @@ exports[`schema defaults > factory defaults are resolved once per component inst
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.p.length);
+  const binding1 = (self) => (self.props.p.length);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -1301,14 +1358,15 @@ exports[`schema defaults > falsy default values are applied 2`] = `
   const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c2 = toggle(() => (ctx['this'].props.p) ? 0 : -1, [() => {
+    const c2 = toggle(() => (self.props.p) ? 0 : -1, [() => {
     const c1 = text(\`hey\`);
     return c1;
   }]);
     insert(c2, el1, el1.firstChild);
-    const c4 = toggle(() => (!ctx['this'].props.q) ? 0 : -1, [() => {
+    const c4 = toggle(() => (!self.props.q) ? 0 : -1, [() => {
     const c3 = text(\`hey\`);
     return c3;
   }]);
@@ -1323,8 +1381,9 @@ exports[`schema defaults > only a new instance runs a default factory again 1`] 
 ) {
   const { keyed, component } = helpers;
   return function template(ctx, node) {
-    const c2 = keyed(() => (ctx['this'].state.key), () => {
-    const c1 = component(this, node, "SubComp", {p: ctx['this'].state.p});
+    const self = ctx === null ? this : ctx.this;
+    const c2 = keyed(() => (self.state.key), () => {
+    const c1 = component(this, node, "SubComp", {p: self.state.p});
     return c1;
   });
     return c2;
@@ -1336,11 +1395,12 @@ exports[`schema defaults > only a new instance runs a default factory again 2`] 
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.p);
+  const binding1 = (self) => (self.props.p);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -1351,12 +1411,13 @@ exports[`schema defaults > schema defaults work next to optional props 1`] = `
 ) {
   const { cloneTemplate, output, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",null,["","|",""]]);
-  const binding1 = [output((ctx) => (ctx['this'].props.p)), output((ctx) => (ctx['this'].props.q))];
+  const binding1 = [output((self) => (self.props.p)), output((self) => (self.props.q))];
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling.nextSibling;
-    bindGroup([el1_0, el1_1], ctx, binding1);
+    bindGroup([el1_0, el1_1], self, binding1);
     return el1;
   }
 }"
@@ -1367,6 +1428,7 @@ exports[`schema.toShape() > a composed (t.and) schema drives props via toShape()
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Notification", {message: 'hello', title: 'DEBUG'});
     return c1;
   }
@@ -1391,6 +1453,7 @@ exports[`schema.toShape() > a schema's props reports genuinely missing required 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c1 = component(this, node, "SubComp", {a: 'x'});
     insert(c1, el1, el1.firstChild);
@@ -1405,6 +1468,7 @@ exports[`schema.toShape() > a schema's props still rejects invalid values 1`] = 
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c1 = component(this, node, "SubComp", {count: 'not a number'});
     insert(c1, el1, el1.firstChild);
@@ -1419,6 +1483,7 @@ exports[`schema.toShape() > an object schema drives props via toShape() 1`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c1 = component(this, node, "SubComp", {title: 'hello'});
     insert(c1, el1, el1.firstChild);
@@ -1431,11 +1496,12 @@ exports[`schema.toShape() > an object schema drives props via toShape() 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.title);
+  const binding1 = (self) => (self.props.title);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -1446,6 +1512,7 @@ exports[`schema.toShape() > applyDefaults completes nested defaults from the sam
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Notification", {message: 'hi', buttons: [{name:'ok'}]});
     return c1;
   }

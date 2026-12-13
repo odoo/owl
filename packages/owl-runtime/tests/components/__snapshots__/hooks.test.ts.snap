@@ -7,11 +7,12 @@ exports[`hooks > autofocus hook > input in a t-if 1`] = `
   const clone2 = elementFactory("input");
   const clone1 = cloneTemplate(["div",null,[["input"],""]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
+    const c1 = toggle(() => (self.state.flag) ? 0 : -1, [() => {
     const el2 = clone2();
-    bindRef(el2, createRef(ctx['this'].input));
+    bindRef(el2, createRef(self.input));
     return el2;
   }]);
     insert(c1, el1, el1_0);
@@ -26,9 +27,10 @@ exports[`hooks > autofocus hook > simple input 1`] = `
   const { createRef, bindRef, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["input"],["input"]]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    bindRef(el1_0, createRef(ctx['this'].input));
+    bindRef(el1_0, createRef(self.input));
     return el1;
   }
 }"
@@ -38,11 +40,12 @@ exports[`hooks > each effect cleans up its own previous execution before observi
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].value());
+  const binding1 = (self) => (self.value());
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -66,9 +69,10 @@ exports[`hooks > effect > effect can depend on stuff in dom 1`] = `
   const { createRef, bindRef, elementFactory, toggle } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
-    const c1 = toggle(() => (ctx['this'].state.value) ? 0 : -1, [() => {
+    const self = ctx === null ? this : ctx.this;
+    const c1 = toggle(() => (self.state.value) ? 0 : -1, [() => {
     const el1 = clone1();
-    bindRef(el1, createRef(ctx['this'].ref));
+    bindRef(el1, createRef(self.ref));
     return el1;
   }]);
     return c1;
@@ -92,11 +96,12 @@ exports[`hooks > effect > effect that depends on a value is rerun if value chang
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].state.value);
+  const binding1 = (self) => (self.state.value);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -106,11 +111,12 @@ exports[`hooks > immediateEffect > effect re-runs synchronously on change and is
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].state.value);
+  const binding1 = (self) => (self.state.value);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -121,11 +127,12 @@ exports[`hooks > insertion follows registration order and cleanup runs in revers
 ) {
   const { cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["hey",""]]);
-  const binding1 = output((ctx) => (ctx['this'].state.value));
+  const binding1 = output((self) => (self.state.value));
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    bind(el1_0, ctx, binding1);
+    bind(el1_0, self, binding1);
     return el1;
   }
 }"
@@ -136,7 +143,8 @@ exports[`hooks > useListener 1`] = `
 ) {
   const { component, toggle } = helpers;
   return function template(ctx, node) {
-    const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
+    const self = ctx === null ? this : ctx.this;
+    const c2 = toggle(() => (self.state.flag) ? 0 : -1, [() => {
     const c1 = component(this, node, "MyComponent", {});
     return c1;
   }]);
@@ -149,11 +157,12 @@ exports[`hooks > useListener 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.value);
+  const binding1 = (self) => (self.props.value);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -163,13 +172,14 @@ exports[`hooks > useListener ignores the event that created its component 1`] = 
 "function anonymous(helpers,refs
 ) {
   const { createElementHandler, cloneTemplate, component, toggle, multi } = helpers;
-  const hdlr_fn1 = (ctx)=>ctx['this'].show.set(true);
+  const hdlr_fn1 = (self)=>self.show.set(true);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["open"]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    event1.setup.call(el1, [hdlr_fn1, ctx]);
-    const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
+    event1.setup.call(el1, [hdlr_fn1, self, node]);
+    const c2 = toggle(() => (self.show()) ? 0 : -1, [() => {
     const c1 = component(this, node, "Child", {});
     return c1;
   }]);
@@ -196,7 +206,8 @@ exports[`hooks > useListener ignores the event that created its component, from 
 ) {
   const { component, toggle } = helpers;
   return function template(ctx, node) {
-    const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
+    const self = ctx === null ? this : ctx.this;
+    const c2 = toggle(() => (self.show()) ? 0 : -1, [() => {
     const c1 = component(this, node, "Child", {});
     return c1;
   }]);
@@ -233,13 +244,14 @@ exports[`hooks > useListener still receives an event dispatched while it is bein
 "function anonymous(helpers,refs
 ) {
   const { createElementHandler, cloneTemplate, component, toggle, multi } = helpers;
-  const hdlr_fn1 = (ctx)=>ctx['this'].show.set(true);
+  const hdlr_fn1 = (self)=>self.show.set(true);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["open"]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    event1.setup.call(el1, [hdlr_fn1, ctx]);
-    const c2 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
+    event1.setup.call(el1, [hdlr_fn1, self, node]);
+    const c2 = toggle(() => (self.show()) ? 0 : -1, [() => {
     const c1 = component(this, node, "MyComponent", {});
     return c1;
   }]);
@@ -265,12 +277,13 @@ exports[`hooks > useListener work with references 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { createRef, bindRef, bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].value());
+  const binding1 = (self) => (self.value());
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindRef(el1, createRef(ctx['this'].span));
-    bindContent(el1, ctx, binding1);
+    bindRef(el1, createRef(self.span));
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"

@@ -1,6 +1,5 @@
 import type { Template } from "@odoo/owl-compiler";
 import { atomSymbol, computed, withOwner, markRaw, OwlError } from "@odoo/owl-core";
-import { eventHost } from "../event_handling";
 import { ComponentNode, ComponentRow } from "../component_node";
 import {
   Branch,
@@ -32,7 +31,7 @@ const zero = Symbol("zero");
 
 /** t-out="0": the body of the t-call that called the current template */
 function callZero(ctx: any): Content {
-  const fn = ctx[zero];
+  const fn = ctx?.[zero];
   return fn ? fn() : text("");
 }
 
@@ -52,21 +51,20 @@ function lazy(fn: () => Content): LazyValue {
   return new LazyValue(fn);
 }
 
-// The compiler passes a fresh object. Its own arguments shadow inherited
-// t-set getters without invoking them.
-function callCtx(base: any, args: any, zeroFn: (() => Content) | null) {
-  if (zeroFn) args[zero] = zeroFn;
-  return Object.setPrototypeOf(args, base);
-}
-
+// A call starts a fresh lexical scope. Only the receiver and rendering
+// metadata cross the boundary. Its lazy body closes over the caller.
 function callTemplate(
   name: string,
   owner: any,
-  ctx: any,
+  caller: any,
+  args: any,
   node: ComponentNode,
   refs?: Record<string, Template>
 ): Content {
-  return node.app.getTemplate(refs?.[name] ?? name).call(owner, ctx, node);
+  if (!("this" in args)) args.this = caller === null ? owner : caller.this;
+  args.__owl__ = caller?.__owl__ ?? node;
+  if (caller?.[viewSlots]) args[viewSlots] = caller[viewSlots];
+  return node.app.getTemplate(refs?.[name] ?? name).call(owner, args, node);
 }
 
 const viewSlots = Symbol("view slots");
@@ -82,11 +80,10 @@ function callSlot(
   scope: Record<string, any> | null,
   defaultContent: (() => Content) | null
 ): Content {
-  const slots = ctx[viewSlots] ?? ctx.__owl__.props.slots;
+  const slots = ctx?.[viewSlots] ?? (ctx?.__owl__ ?? node).props.slots;
   const slot = slots?.[name];
   if (slot?.__render) {
     const slotCtx = Object.create(slot.__ctx || {});
-    slotCtx[eventHost] = node;
     if (slot.__scope) {
       Object.defineProperty(slotCtx, slot.__scope, { value: scope ?? {}, enumerable: true });
     }
@@ -229,14 +226,14 @@ function toNumber(val: string): number | string {
   return isNaN(n) ? val : n;
 }
 
-function callHandler(fn: any, ctx: any, ev: Event) {
+function callHandler(fn: any, receiver: any, ev: Event) {
   if (typeof fn !== "function") {
     throw new OwlError(
       `Invalid handler expression: the \`t-on\` expression should evaluate to a function, but got '${typeof fn}'. ` +
         `Did you mean to use an arrow function? (e.g. \`t-on-click="() => expr"\`)`
     );
   }
-  return fn.call(ctx["this"], ev);
+  return fn.call(receiver, ev);
 }
 
 function modelExpr(value: any) {
@@ -258,7 +255,7 @@ export {
   catcher,
   callZero,
   callTemplate,
-  callCtx,
+  zero,
   callSlot,
   component,
   componentRows,

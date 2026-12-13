@@ -5,7 +5,8 @@ exports[`components and useEffect 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].current()));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.current()));
     return c1;
   }
 }"

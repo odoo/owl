@@ -218,7 +218,10 @@ export class CodeGenerator {
   // generation state
   lines: string[] = [];
   indent = 0;
-  ctxVar = "ctx";
+  ctxVar = "self";
+  usesSelf = false;
+  needsLocals = false;
+
   state: State = {
     translate: true,
     translationCtx: "",
@@ -263,6 +266,10 @@ export class CodeGenerator {
       defs.push(`const ${id} = ${expr};`);
     }
     mainCode.push(`${module ? "" : "return "}function ${this.fnName}(ctx, node) {`);
+    if (this.usesSelf) mainCode.push("  const self = ctx === null ? this : ctx.this;");
+    if (this.needsLocals) {
+      mainCode.push("  if (ctx === null) ctx = { this: this, __owl__: node };");
+    }
     if (localDefs.length || this.lines.some((line) => line.includes("__globals__"))) {
       mainCode.push("  const __globals__ = node.app.globalValues;", ...localDefs);
     }
@@ -297,12 +304,41 @@ export class CodeGenerator {
     return id;
   }
 
+  // Slot and call helpers also accept the absence of a component context.
+  context() {
+    return this.ctxVar === "self" ? "ctx" : this.ctxVar;
+  }
+
+  // At the root, a reader can take the receiver itself. Once a lookup
+  // needs locals, use the normal context for the rest of this scope.
+  locals() {
+    if (this.ctxVar === "self") {
+      this.needsLocals = true;
+      this.ctxVar = "ctx";
+    }
+    return this.ctxVar;
+  }
+
+  expression(build: () => string) {
+    if (this.ctxVar === "self") {
+      const result = withCtxName((name) => {
+        if (name !== "this") this.locals();
+        return "self";
+      }, build);
+      if (this.ctxVar === "self") {
+        this.usesSelf = true;
+        return result;
+      }
+    }
+    return withCtxName(this.ctxVar, build);
+  }
+
   expr(expr: string): string {
-    return this.state.readers?.get(expr) ?? withCtxName(this.ctxVar, () => compileExpr(expr));
+    return this.state.readers?.get(expr) ?? this.expression(() => compileExpr(expr));
   }
 
   interp(str: string): string {
-    return withCtxName(this.ctxVar, () => interpolate(str));
+    return this.expression(() => interpolate(str));
   }
 
   withState<T>(state: Partial<State>, fn: () => T): T {
@@ -513,10 +549,12 @@ export class CodeGenerator {
       modifiersCode = `${modifiers.join(",")}, `;
     }
 
-    // hoisted handlers receive the context as their `ctx` parameter
-    const compiled = withCtxName("ctx", () => compileExpr(handler));
+    // The host belongs to the insertion site, independently of the
+    // receiver or lexical context captured by the handler.
+    const compiled = this.expr(handler);
+    const input = this.ctxVar;
     if (!compiled.trim()) {
-      return `[${modifiersCode}, ${this.ctxVar}]`;
+      return `[${modifiersCode}, ${input}, node]`;
     }
 
     let hoistedExpr: string;
@@ -526,18 +564,19 @@ export class CodeGenerator {
     if (arrowMatch) {
       const inner = arrowMatch[1].slice(1, -1).trim();
       const rest = compiled.slice(arrowMatch[0].length);
-      hoistedExpr = inner ? `(ctx,${inner})=>${rest}` : `(ctx)=>${rest}`;
+      hoistedExpr = inner ? `(${input},${inner})=>${rest}` : `(${input})=>${rest}`;
     } else if (bareArrowMatch) {
       const rest = compiled.slice(bareArrowMatch[0].length);
-      hoistedExpr = `(ctx,${bareArrowMatch[1]})=>${rest}`;
+      hoistedExpr = `(${input},${bareArrowMatch[1]})=>${rest}`;
     } else {
       this.helpers.add("callHandler");
-      hoistedExpr = `(ctx, ev) => callHandler(${compiled}, ctx, ev)`;
+      const receiver = input === "self" ? input : input + ".this";
+      hoistedExpr = `(${input}, ev) => callHandler(${compiled}, ${receiver}, ev)`;
     }
 
     const id = generateId("hdlr_fn");
     this.staticDefs.push({ id, expr: hoistedExpr, reader: true });
-    return `[${modifiersCode}${id}, ${this.ctxVar}]`;
+    return `[${modifiersCode}${id}, ${input}, node]`;
   }
 
   /**
@@ -627,6 +666,7 @@ export class CodeGenerator {
     // t-model
     let tModelSelectedExpr: State["tModelSelectedExpr"] = null;
     if (ast.model) {
+      if (ast.model.specialInitTargetAttr) this.locals();
       const {
         hasDynamicChildren,
         expr,
@@ -674,7 +714,7 @@ export class CodeGenerator {
       valueCode = shouldTrim ? `${valueCode}.trim()` : valueCode;
       valueCode = shouldNumberize ? `toNumber(${valueCode})` : valueCode;
 
-      listen(eventType, `[(_ctx, ev) => { ${writeExpr(valueCode)}; }, ${this.ctxVar}]`);
+      listen(eventType, `[(_ctx, ev) => { ${writeExpr(valueCode)}; }, ${this.ctxVar}, node]`);
     }
 
     for (const ev in ast.on) listen(ev, this.generateHandlerCode(ev, ast.on[ev]));
@@ -711,8 +751,8 @@ export class CodeGenerator {
         break;
       case ASTType.TOut:
         if (!child.body && child.expr !== "0") {
-          const ctx = this.ctxVar;
           const expr = this.expr(child.expr);
+          const ctx = this.ctxVar;
           if (sole) {
             // No sibling needs an anchor. The first read can fill the element.
             this.helpers.add("bindContent");
@@ -778,7 +818,7 @@ export class CodeGenerator {
   genTOut(ast: ASTTOut): string {
     if (ast.expr === "0") {
       this.helpers.add("callZero");
-      return this.define("c", `callZero(${this.ctxVar})`);
+      return this.define("c", `callZero(${this.context()})`);
     }
     this.helpers.add("out");
     const value = this.expr(ast.expr);
@@ -832,7 +872,7 @@ export class CodeGenerator {
       this.helpers.add("componentRows");
       rowFn = `componentRows(this, node, ${JSON.stringify(body.name)}, ${rowFn})`;
     }
-    const scope = fastRow ? "null, null" : `${this.ctxVar}, \`${ast.elem}\``;
+    const scope = fastRow ? "null, null" : `${this.locals()}, \`${ast.elem}\``;
     this.helpers.add("list");
     return this.define(
       "c",
@@ -875,7 +915,7 @@ export class CodeGenerator {
     this.helpers.add("tset");
     this.ctxVar = this.define(
       "ctx",
-      `tset(${this.ctxVar}, ${toStringExpression(ast.name)}, ${value})`
+      `tset(${this.locals()}, ${toStringExpression(ast.name)}, ${value})`
     );
   }
 
@@ -923,18 +963,13 @@ export class CodeGenerator {
 
   genTCall(ast: ASTTCall): string {
     const args = this.arguments(ast.attrs, ast.attrsTranslationCtx);
-    let zeroFn = "null";
+    if (ast.context) args.push(`this: ${this.expr(ast.context)}`);
     if (ast.body) {
       const body = ast.body;
-      zeroFn = this.genFunction("", () => this.genContent(body));
+      this.helpers.add("zero");
+      args.push(`[zero]: ${this.genFunction("", () => this.genContent(body))}`);
     }
-    const base = ast.context ? "null" : this.ctxVar;
-    if (ast.context) args.push(`this: ${this.expr(ast.context)}`);
-    let subCtx = base;
-    if (args.length || zeroFn !== "null") {
-      this.helpers.add("callCtx");
-      subCtx = `callCtx(${base}, {${args.join(", ")}}, ${zeroFn})`;
-    }
+    const subCtx = `{__proto__: null${args.length ? ", " + args.join(", ") : ""}}`;
     this.helpers.add("callTemplate");
     const refs = this.hasReferences ? ", refs" : "";
     if (ast.name.match(INTERP_REGEXP)) {
@@ -942,12 +977,12 @@ export class CodeGenerator {
       const name = this.interp(ast.name);
       return this.define(
         "c",
-        `keyed(() => ${name}, (name) => callTemplate(name, this, ${subCtx}, node${refs}))`
+        `keyed(() => ${name}, (name) => callTemplate(name, this, ${this.context()}, ${subCtx}, node${refs}))`
       );
     }
     return this.define(
       "c",
-      `callTemplate(${JSON.stringify(ast.name)}, this, ${subCtx}, node${refs})`
+      `callTemplate(${JSON.stringify(ast.name)}, this, ${this.context()}, ${subCtx}, node${refs})`
     );
   }
 
@@ -975,7 +1010,7 @@ export class CodeGenerator {
             const result = this.genContent(content);
             return slot.on ? this.genCatcher(result, slot.on) : result;
           });
-          params.push(`__render: ${fn}`, `__ctx: ${this.ctxVar}`);
+          params.push(`__render: ${fn}`, `__ctx: ${this.locals()}`);
         }
         if (slot.scope) {
           params.push(`__scope: "${slot.scope}"`);
@@ -1033,12 +1068,12 @@ export class CodeGenerator {
       const name = this.interp(ast.name);
       result = this.define(
         "c",
-        `keyed(() => ${name}, (name) => callSlot(${this.ctxVar}, node, name, ${scope}, ${defaultContent}))`
+        `keyed(() => ${name}, (name) => callSlot(${this.context()}, node, name, ${scope}, ${defaultContent}))`
       );
     } else {
       result = this.define(
         "c",
-        `callSlot(${this.ctxVar}, node, '${ast.name}', ${scope}, ${defaultContent})`
+        `callSlot(${this.context()}, node, '${ast.name}', ${scope}, ${defaultContent})`
       );
     }
     return ast.on ? this.genCatcher(result, ast.on) : result;

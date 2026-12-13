@@ -243,7 +243,7 @@ describe("t-set", () => {
       <div>
         <t t-set="iter" t-value="'source'"/>
         <p><t t-out="iter"/></p>
-        <t t-call="sub"/>
+        <t t-call="sub" iter="iter"/>
         <p><t t-out="iter"/></p>
       </div>
     `;
@@ -262,7 +262,7 @@ describe("t-set", () => {
       <div>
         <t t-set="iter" t-value="'source'"/>
         <p><t t-out="iter"/></p>
-        <t t-call="sub">
+        <t t-call="sub" iter="iter">
           <t t-set="iter" t-value="'inCall'"/>
         </t>
         <p><t t-out="iter"/></p>

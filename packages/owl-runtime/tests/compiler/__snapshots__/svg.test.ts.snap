@@ -56,10 +56,11 @@ exports[`properly support svg > svg creates new block if it is within html -- 2 
   const clone2 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],[["polygon",["fill","#000000","points","0 0 4 4 8 0","transform","translate(5 7)"]],""],"http://www.w3.org/2000/svg"]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el2 = clone2();
     const el2_0 = el2.firstChild.nextSibling;
-    const c1 = toggle(() => (ctx['this'].hasPath) ? 0 : -1, [() => {
+    const c1 = toggle(() => (self.hasPath) ? 0 : -1, [() => {
     const el3 = clone3();
     return el3;
   }]);
@@ -92,7 +93,7 @@ exports[`properly support svg > svg namespace added to sub templates if root tag
   const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callTemplate("path", this, ctx, node);
+    const c1 = callTemplate("path", this, ctx, {__proto__: null}, node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -118,6 +119,7 @@ exports[`properly support svg > svg namespace added to sub-blocks 1`] = `
   const clone2 = cloneTemplate(["path",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c1 = toggle(() => (ctx['path']) ? 0 : -1, [() => {
     const el2 = clone2();

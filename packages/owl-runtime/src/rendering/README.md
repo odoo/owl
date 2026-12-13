@@ -242,18 +242,31 @@ See [the initialization examples](../../../../OWL4_DESIGN.md#synchronous-initial
 
 ## Compiled templates
 
-The closures of a compiled template (rows, branches, slots, render effects)
-are created once and run later. So the rendering context is never reassigned:
+Compiled component templates start with a null context and the instance as
+their JavaScript receiver. A binding that only uses `this` takes the instance
+directly. The compiler emits a locals object when a template needs bare names
+or a context to extend, for example in a `t-set`. Named views and calls bring
+their own arguments. Handwritten template functions still receive the usual
+context object and component node.
+
+An event handler takes its input and host separately. In a slot, the input
+comes from the caller and the host is the component rendering the slot.
+The host controls whether the event can run and where errors go.
+
+Generated closures keep their original bindings.
 
 - each `t-set` extends the context. The compiler passes literal text, an
   empty value or a lazy body directly. It wraps every `t-value` expression
   in a function that closes over the preceding context, even when the
   expression returns a callback.
   The runtime exposes this expression as a computed getter.
-- `t-call`, named views and slots capture argument values once per invocation.
-  Own arguments shadow inherited getters. Explicit attributes override
-  spread keys. Dynamic calls and slots are keyed by name. A function passed
-  as an argument runs only when the receiving template calls it.
+- `t-call` gets a fresh argument object with a null prototype. It shares
+  the receiver by default and keeps access to the appropriate slots. Only
+  the lazy body captures the caller's locals. Nested calls must explicitly
+  forward arguments and bodies.
+- Named views, calls and slots capture argument values once per invocation.
+  Dynamic calls and slots are keyed by name. A function passed as an
+  argument runs only when the receiving template calls it.
 - a `t-model` expression is evaluated where it is used (it may designate
   another signal later).
 

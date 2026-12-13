@@ -7,6 +7,7 @@ exports[`debugging > t-debug 1`] = `
   const clone2 = cloneTemplate(["span",null,["hey"]]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     debugger;
     const el1 = clone1();
     const c1 = toggle(() => (true) ? 0 : -1, [() => {
@@ -40,7 +41,7 @@ exports[`debugging > t-debug on sub template 2`] = `
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callTemplate("sub", this, ctx, node);
+    const c1 = callTemplate("sub", this, ctx, {__proto__: null}, node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -54,6 +55,8 @@ exports[`debugging > t-debug: interaction with t-set 1`] = `
   const binding1 = (ctx2) => (ctx2['foo']+ctx2['bar']);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     debugger;
     const ctx1 = tset(ctx, \`foo\`, () => (42));
     const c1 = text("");
@@ -74,6 +77,8 @@ exports[`debugging > t-log 1`] = `
   const { tset, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const ctx1 = tset(ctx, \`foo\`, () => (42));
     console.log(ctx1['foo']+3);
@@ -89,6 +94,7 @@ exports[`debugging > t-log: interaction with t-set 1`] = `
   const binding1 = (ctx2) => (ctx2['foo']+ctx2['bar']);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     console.log(ctx['foo']);
     const ctx1 = tset(ctx, \`foo\`, () => (42));
     const c1 = text("");

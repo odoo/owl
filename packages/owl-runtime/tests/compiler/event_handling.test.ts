@@ -148,7 +148,7 @@ describe("t-on", () => {
     expect.assertions(3);
     const context = new TemplateSet();
     const sub = `<button t-on-click="add">Click</button>`;
-    const main = `<t t-call="sub"/>`;
+    const main = `<t t-call="sub" add="add"/>`;
     context.addTemplate("sub", sub);
     context.addTemplate("main", main);
 
@@ -254,7 +254,7 @@ describe("t-on", () => {
     expect.assertions(3);
     const app = new TemplateSet();
     const sub = `<p t-on-click="update">lucas</p>`;
-    const main = `<div><t t-call="sub"/></div>`;
+    const main = `<div><t t-call="sub" update="update"/></div>`;
     app.addTemplate("sub", sub);
     app.addTemplate("main", main);
 
@@ -278,7 +278,7 @@ describe("t-on", () => {
     expect.assertions(4);
     const app = new TemplateSet();
     const sub = `<p t-on-click="() => this.update(value)">lucas</p>`;
-    const main = `<div><t t-call="sub"/></div>`;
+    const main = `<div><t t-call="sub" value="value"/></div>`;
     app.addTemplate("sub", sub);
     app.addTemplate("main", main);
 

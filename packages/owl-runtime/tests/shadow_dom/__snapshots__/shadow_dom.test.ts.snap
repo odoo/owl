@@ -4,12 +4,13 @@ exports[`shadow_dom > can bind event handler 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { callHandler, createElementHandler, cloneTemplate } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].add, ctx, ev);
+  const hdlr_fn1 = (self, ev) => callHandler(self.add, self, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["Click"]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    event1.setup.call(el1, [hdlr_fn1, self, node]);
     return el1;
   }
 }"
@@ -69,8 +70,9 @@ exports[`shadow_dom > ref 1`] = `
   const { createRef, bindRef, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindRef(el1, createRef(ctx['this'].div));
+    bindRef(el1, createRef(self.div));
     return el1;
   }
 }"

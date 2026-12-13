@@ -970,8 +970,10 @@ class Catcher implements ContentRange {
     this.handlers = handlers;
     for (const event in handlers) {
       const data = handlers[event];
-      // data = [...modifiers, fn, ctx]
-      const idx = data.length - 2;
+      // data = [...modifiers, fn, input, host]
+      let idx = 0;
+      while (typeof data[idx] === "string") idx++;
+      if (!Object.hasOwn(data, idx)) continue;
       const fn = data[idx];
       data[idx] = (ctx: any, ev: Event) => {
         if (contains(child, ev.target as Node)) return fn(ctx, ev);

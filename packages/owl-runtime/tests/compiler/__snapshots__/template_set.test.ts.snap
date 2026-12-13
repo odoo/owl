@@ -7,6 +7,7 @@ exports[`loading templates > addTemplates does not modify its xml document in pl
   const binding1 = (ctx) => (ctx['value']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -45,7 +46,7 @@ exports[`loading templates > can load a few templates from a xml string 1`] = `
   const clone1 = elementFactory("ul");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callTemplate("items", this, ctx, node);
+    const c1 = callTemplate("items", this, ctx, {__proto__: null}, node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -74,7 +75,7 @@ exports[`loading templates > can load a few templates from an XMLDocument 1`] = 
   const clone1 = elementFactory("ul");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callTemplate("items", this, ctx, node);
+    const c1 = callTemplate("items", this, ctx, {__proto__: null}, node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }

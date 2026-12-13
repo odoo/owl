@@ -22,7 +22,7 @@ export class ComponentNode extends Scope {
   depth = 0;
   mounted = false;
   boundary?: LoadingRegion;
-  template!: Function;
+  template!: Function & { isTemplate?: boolean };
   content: Content | null = null;
   declare pending?: (() => void)[];
 
@@ -73,7 +73,9 @@ export class ComponentNode extends Scope {
   }
 
   renderContent(): Content {
-    const ctx = { this: this.instance, __owl__: this };
+    // Compiled templates request locals only when needed. Handwritten
+    // templates still receive their usual context and node.
+    const ctx = this.template.isTemplate ? null : { this: this.instance, __owl__: this };
     const content = create(this, () => this.template.call(this.instance, ctx, this));
     this.content = content;
     return content;

@@ -289,6 +289,27 @@ For example, `<t t-call-slot="default" label="() => row.label"/>` lets a
 caller with `t-slot-scope="item"` read `item.label()`. The slot body keeps
 its caller's lexical context. A slot scope can shadow an outer name.
 
+### Template calls
+
+A called template starts with its own arguments. A caller's `t-set` names,
+loop variables and arguments stay local. Pass each value the callee needs.
+The receiver `this` stays the same unless the caller supplies
+`t-call-context`. The lazy body rendered by `t-out="0"` runs in its original
+scope. A nested call gets a body only if the caller supplies one.
+
+```xml
+<t t-foreach="this.items()" t-as="item" t-key="item.id">
+  <t t-call="label" text="() => item.label"/>
+</t>
+
+<t t-name="label">
+  <span t-out="text()"/>
+</t>
+```
+
+The reader follows a replacement record with the same key. To capture
+the initial label instead, pass `text="item.label"` and read `text`.
+
 ### Providing an instance without rendering it
 
 Use `new App({ providers: [Selection] })` to share an instance across roots.
@@ -353,8 +374,8 @@ they use from `@odoo/owl-runtime/internal`. The two entries share a runtime.
 The module exports a `templates` map for named lookup and individual functions
 for identifier names other than `templates`. Import individual functions
 when the bundler should discard other views. Recompile existing templates
-when upgrading the runtime. In particular, the compiler now selects native
-or synthetic element handlers at build time.
+when upgrading the runtime. The generated calling convention for component
+templates, events and `t-call` has changed.
 
 Importing a runtime utility alone leaves the app registry untouched. Owl
 publishes the DevTools hook when the first app is constructed. Individual

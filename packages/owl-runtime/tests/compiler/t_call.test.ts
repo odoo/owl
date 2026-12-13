@@ -23,9 +23,9 @@ describe("t-call (template calling)", () => {
     expect(context.renderToString("caller")).toBe("<span>ok</span>");
   });
 
-  test("t-out inside t-call, with t-set outside", () => {
+  test("t-call can receive an explicit t-set value", () => {
     const context = new TestContext();
-    const main = `<div><t t-set="v">Hi</t><t t-call="sub"/></div>`;
+    const main = `<div><t t-set="v">Hi</t><t t-call="sub" v="v"/></div>`;
     context.addTemplate("main", main);
     context.addTemplate("sub", `<span t-out="v"/>`);
 
@@ -92,14 +92,14 @@ describe("t-call (template calling)", () => {
     expect(context.renderToString("main")).toBe("<span>ok</span>");
   });
 
-  test("inherit context", () => {
+  test("only explicit parameters cross a call boundary", () => {
     const context = new TestContext();
     const sub = '<t t-out="foo"/><t t-out="bar"/>';
     const main = `<div><t t-set="foo" t-value="1"/><t t-set="bar" t-value="2"/><t t-call="sub" bar="bar"/></div>`;
     context.addTemplate("sub", sub);
     context.addTemplate("main", main);
 
-    expect(context.renderToString("main")).toBe("<div>12</div>");
+    expect(context.renderToString("main")).toBe("<div>2</div>");
   });
 
   test("scoped parameters", () => {

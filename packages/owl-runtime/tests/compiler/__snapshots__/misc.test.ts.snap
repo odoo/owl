@@ -18,6 +18,7 @@ exports[`misc > complex template 1`] = `
   const clone1 = cloneTemplate(["div",null,[["div",null,[["div",["class","batch_header"],[["a",["title","View Batch"],["","",["i",["class","arrow fa fa-window-maximize"]]]]]],"",["div",["class","batch_slots"],["",""]],["div",["class","batch_commits"]]]]]]);
   const binding4 = [attribute((ctx) => (\`batch_tile \${ctx['options'].more?'more':'nomore'}\`), setClass, updateClass), attribute((ctx) => (\`card bg-\${ctx['klass']}-light\`), setClass, updateClass), attribute((ctx) => (\`/runbot/batch/\${ctx['batch'].id}\`), createAttrUpdater("href")), attribute((ctx) => (\`badge badge-\${ctx['batch'].has_warning?'warning':'light'}\`), setClass, updateClass)];
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.firstChild;
@@ -90,29 +91,31 @@ exports[`misc > complex template 1`] = `
 exports[`misc > global 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, bindContent, elementFactory, callCtx, callTemplate, tset, multi, list, cloneTemplate } = helpers;
+  const { insert, bindContent, elementFactory, zero, callTemplate, tset, multi, list, cloneTemplate } = helpers;
   const binding1 = (ctx1) => (ctx1['value']);
   const clone2 = elementFactory("span");
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c7 = list(() => ([4,5,6]), ctx, \`value\`, (ctx1) => (ctx1['value']), 0, (ctx1) => {
+    const c7 = list(() => ([4,5,6]), ctx, \`value\`, (ctx1) => (ctx1['value']), 15, (ctx1) => {
     const el2 = clone2();
     bindContent(el2, ctx1, binding1);
-    const c5 = callTemplate("_callee-asc", this, callCtx(ctx1, {}, () => {
-      const c1 = callTemplate("_callee-uses-foo", this, callCtx(ctx1, {foo: 'aaa'}, null), node);
-      const c2 = callTemplate("_callee-uses-foo", this, ctx1, node);
+    const c5 = callTemplate("_callee-asc", this, ctx1, {__proto__: null, [zero]: () => {
+      const c1 = callTemplate("_callee-uses-foo", this, ctx1, {__proto__: null, foo: 'aaa'}, node);
+      const c2 = callTemplate("_callee-uses-foo", this, ctx1, {__proto__: null}, node);
       const ctx2 = tset(ctx1, \`foo\`, () => ('bbb'));
-      const c3 = callTemplate("_callee-uses-foo", this, ctx2, node);
+      const c3 = callTemplate("_callee-uses-foo", this, ctx2, {__proto__: null, foo: ctx2['foo']}, node);
       const c4 = multi([c1, c2, c3]);
       return c4;
-    }), node);
+    }}, node);
     const c6 = multi([el2, c5]);
     return c6;
   }, false);
     insert(c7, el1, el1.firstChild);
-    const c8 = callTemplate("_callee-asc-toto", this, ctx, node);
+    const c8 = callTemplate("_callee-asc-toto", this, ctx, {__proto__: null}, node);
     insert(c8, el1, el1_0);
     return el1;
   }
@@ -124,12 +127,13 @@ exports[`misc > global 2`] = `
 ) {
   const { createAttrUpdater, insert, callZero, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("año");
-  const binding1 = attribute((ctx) => ('agüero'), createAttrUpdater("falló"));
+  const binding1 = attribute((self) => ('agüero'), createAttrUpdater("falló"));
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c1 = callZero(ctx);
     insert(c1, el1, el1.firstChild);
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -141,6 +145,7 @@ exports[`misc > global 3`] = `
   const { insert, out, text, elementFactory } = helpers;
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c2 = out(() => (ctx['foo']), () => {
     const c1 = text(\`foo default\`);
@@ -158,6 +163,7 @@ exports[`misc > global 4`] = `
   const { insert, out, text, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c2 = out(() => (ctx['toto']), () => {
     const c1 = text(\`toto default\`);
@@ -174,7 +180,7 @@ exports[`misc > other complex template 1`] = `
 ) {
   const { createAttrUpdater, output, bind, insert, callHandler, createElementHandler, cloneTemplate, list, attribute, multi, toggle, bindGroup, makePropSetter, bindContent, elementFactory, createRef, bindRef, callTemplate, component } = helpers;
   const binding1 = output((ctx) => (ctx['project'].name));
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['selectProject'](ctx['project']), ctx, ev);
+  const hdlr_fn1 = (ctx1, ev) => callHandler(ctx1['selectProject'](ctx1['project']), ctx1.this, ev);
   const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["li",["class","nav-item"],[["a",["class","nav-link","href","#"],[""]]]]);
   const binding2 = output((ctx1) => (ctx1['project'].name));
@@ -189,32 +195,32 @@ exports[`misc > other complex template 1`] = `
   const clone8 = cloneTemplate(["li",["class","nav-item dropdown"],[["a",["href","#","class","nav-link dropdown-toggle","data-toggle","dropdown"],[["b",null,[["span",null,[""]]]]]],["div",["class","dropdown-menu js_usermenu","role","menu"],[["a",["class","dropdown-item","id","o_logout","role","menuitem"],["Logout"]],["a",["class","dropdown-item","role","menuitem"],["Web"]]]]]]);
   const binding6 = output((ctx) => (ctx['user'].name.length>25?ctx['user'].namesubstring(0,23)+'...':ctx['user'].name));
   const binding7 = [attribute((ctx) => (\`/web/session/logout?redirect=/\`), createAttrUpdater("href")), attribute((ctx) => (\`/web\`), createAttrUpdater("href"))];
-  const hdlr_fn2 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
+  const hdlr_fn2 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx.this, ev);
   const event2 = createElementHandler("click");
-  const hdlr_fn3 = (ctx, ev) => callHandler(ctx['toggleMore'], ctx, ev);
+  const hdlr_fn3 = (ctx, ev) => callHandler(ctx['toggleMore'], ctx.this, ev);
   const event3 = createElementHandler("click");
   const binding8 = (ctx2) => (ctx2['category'].name);
   const clone10 = elementFactory("option");
   const binding9 = [attribute((ctx2) => (ctx2['category'].id), createAttrUpdater("value")), attribute((ctx2) => (new Boolean(ctx2['category'].id==ctx2['options'].active_category_id)), makePropSetter("selected"))];
   const clone9 = cloneTemplate(["select",["class","custom-select","name","category","id","category"]]);
-  const hdlr_fn4 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
+  const hdlr_fn4 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx.this, ev);
   const event4 = createElementHandler("keyup");
-  const hdlr_fn5 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
+  const hdlr_fn5 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx.this, ev);
   const event5 = createElementHandler("change");
-  const hdlr_fn6 = (ctx, ev) => callHandler(ctx['clearSearch'], ctx, ev);
+  const hdlr_fn6 = (ctx, ev) => callHandler(ctx['clearSearch'], ctx.this, ev);
   const event6 = createElementHandler("click");
-  const hdlr_fn7 = (ctx, ev) => callHandler(ctx['updateTriggerDisplay'], ctx, ev);
+  const hdlr_fn7 = (ctx3, ev) => callHandler(ctx3['updateTriggerDisplay'], ctx3.this, ev);
   const event7 = createElementHandler("change");
   const clone11 = cloneTemplate(["div",["class","form-check"],[["input",["class","form-check-input","type","checkbox"]],["label",["class","form-check-label"],[""]]]]);
   const binding10 = output((ctx3) => (ctx3['trigger'].name));
   const binding11 = [attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("name")), attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("id")), attribute((ctx3) => (new Boolean(ctx3['options'].trigger_display[ctx3['trigger'].id])), makePropSetter("checked")), attribute((ctx3) => (ctx3['trigger'].id), createAttrUpdater("data-trigger_id")), attribute((ctx3) => (\`trigger_\${ctx3['trigger'].id}\`), createAttrUpdater("for"))];
-  const hdlr_fn8 = (ctx, ev) => callHandler(ctx['triggerAll'], ctx, ev);
+  const hdlr_fn8 = (ctx, ev) => callHandler(ctx['triggerAll'], ctx.this, ev);
   const event8 = createElementHandler("click");
-  const hdlr_fn9 = (ctx, ev) => callHandler(ctx['triggerNone'], ctx, ev);
+  const hdlr_fn9 = (ctx, ev) => callHandler(ctx['triggerNone'], ctx.this, ev);
   const event9 = createElementHandler("click");
-  const hdlr_fn10 = (ctx, ev) => callHandler(ctx['triggerDefault'], ctx, ev);
+  const hdlr_fn10 = (ctx, ev) => callHandler(ctx['triggerDefault'], ctx.this, ev);
   const event10 = createElementHandler("click");
-  const hdlr_fn11 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx, ev);
+  const hdlr_fn11 = (ctx, ev) => callHandler(ctx['toggleSettingsMenu'], ctx.this, ev);
   const event11 = createElementHandler("click");
   const clone12 = cloneTemplate(["div",null,[["button",["class","btn btn-sm btn-default"],["All"]],["button",["class","btn btn-sm btn-default"],["None"]],["button",["class","btn btn-sm btn-info"],["Default"]],["button",["class","btn btn-sm btn-default"],["Close"]]]]);
   const clone13 = cloneTemplate(["div",["class","alert alert-warning","role","alert"],[""," "]]);
@@ -224,6 +230,7 @@ exports[`misc > other complex template 1`] = `
   const clone1 = cloneTemplate(["div",null,[["header",null,[["nav",["class","navbar navbar-expand-md navbar-light bg-light"],[["a",null,[["b",["style","color:#777;"],[""]]]],["button",["type","button","class","navbar-toggler","data-toggle","collapse","data-target","#top_menu_collapse"],[["span",["class","navbar-toggler-icon"]]]],["div",["class","collapse navbar-collapse","id","top_menu_collapse","aria-expanded","false"],[["ul",["class","nav navbar-nav ml-auto text-right","id","top_menu"],["",["li",["class","nav-item divider"]],""]],["div",null,[["div",["class","input-group input-group-sm"],[["div",["class","input-group-prepend input-group-sm"],[["button",["class","btn btn-default fa fa-cog","title","Settings"]],["button",["class","btn btn-default"],[" More "]],""]],["input",["class","form-control","type","text","placeholder","Search","aria-label","Search","name","search"]],["div",["class","input-group-append"],[["button",["class","btn btn-default fa fa-eraser"]]]]]]]]]]]]]],["div",["class","container-fluid"],[["div",["class","row"],[["div",["class","form-group col-md-6"],[["h5",null,["Triggers"]],""]]]]]],["div",["class","container-fluid frontend"],[["div",["class","row"],[["div",["class","col-md-12"]],["div",["class","col-md-12"],["",""]]]]]]]]);
   const binding13 = [attribute((ctx) => (\`/runbot/\${ctx['project'].slug}\`), createAttrUpdater("href")), attribute((ctx) => (new String((ctx['search'].value) === 0 ? 0 : ((ctx['search'].value) || ""))), makePropSetter("value"))];
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.firstChild;
@@ -256,7 +263,7 @@ exports[`misc > other complex template 1`] = `
     const el2 = clone2();
     const el2_0 = el2.firstChild;
     const el2_1 = el2_0.firstChild;
-    event1.setup.call(el2_0, [hdlr_fn1, ctx1]);
+    event1.setup.call(el2_0, [hdlr_fn1, ctx1, node]);
     bind(el2_1, ctx1, binding2);
     return el2;
   }, false);
@@ -300,8 +307,8 @@ exports[`misc > other complex template 1`] = `
     return c6;
   }]);
     insert(c7, el1_6, el1_7);
-    event2.setup.call(el1_11, [hdlr_fn2, ctx]);
-    event3.setup.call(el1_12, [hdlr_fn3, ctx]);
+    event2.setup.call(el1_11, [hdlr_fn2, ctx, node]);
+    event3.setup.call(el1_12, [hdlr_fn3, ctx, node]);
     const c9 = toggle(() => (ctx['categories']&&ctx['categories'].length>1) ? 0 : -1, [() => {
     const el9 = clone9();
     const c8 = list(() => (ctx['categories']), ctx, \`category\`, (ctx2) => (ctx2['category'].id), 15, (ctx2) => {
@@ -314,10 +321,10 @@ exports[`misc > other complex template 1`] = `
     return el9;
   }]);
     insert(c9, el1_10, el1_13);
-    event4.setup.call(el1_14, [hdlr_fn4, ctx]);
-    event5.setup.call(el1_14, [hdlr_fn5, ctx]);
+    event4.setup.call(el1_14, [hdlr_fn4, ctx, node]);
+    event5.setup.call(el1_14, [hdlr_fn5, ctx, node]);
     bindRef(el1_14, createRef(ctx['search_input']));
-    event6.setup.call(el1_16, [hdlr_fn6, ctx]);
+    event6.setup.call(el1_16, [hdlr_fn6, ctx, node]);
     bindRef(el1_17, createRef(ctx['settings_menu']));
     const c13 = toggle(() => (ctx['triggers']) ? 0 : -1, [() => {
     const c11 = list(() => (ctx['triggers']), ctx, \`trigger\`, (ctx3) => (ctx3['trigger'].id), 15, (ctx3) => {
@@ -326,7 +333,7 @@ exports[`misc > other complex template 1`] = `
         const el11_0 = el11.firstChild;
         const el11_1 = el11_0.nextSibling;
         const el11_2 = el11_1.firstChild;
-        event7.setup.call(el11_0, [hdlr_fn7, ctx3]);
+        event7.setup.call(el11_0, [hdlr_fn7, ctx3, node]);
         bind(el11_2, ctx3, binding10);
         bindGroup([el11_0, el11_0, el11_0, el11_0, el11_1], ctx3, binding11);
         return el11;
@@ -338,16 +345,16 @@ exports[`misc > other complex template 1`] = `
     const el12_1 = el12_0.nextSibling;
     const el12_2 = el12_1.nextSibling;
     const el12_3 = el12_2.nextSibling;
-    event8.setup.call(el12_0, [hdlr_fn8, ctx]);
-    event9.setup.call(el12_1, [hdlr_fn9, ctx]);
-    event10.setup.call(el12_2, [hdlr_fn10, ctx]);
-    event11.setup.call(el12_3, [hdlr_fn11, ctx]);
+    event8.setup.call(el12_0, [hdlr_fn8, ctx, node]);
+    event9.setup.call(el12_1, [hdlr_fn9, ctx, node]);
+    event10.setup.call(el12_2, [hdlr_fn10, ctx, node]);
+    event11.setup.call(el12_3, [hdlr_fn11, ctx, node]);
     const c12 = multi([c11, el12]);
     return c12;
   }]);
     insert(c13, el1_19, el1_20);
     const c15 = toggle(() => (ctx['load_infos']) ? 0 : -1, [() => {
-    const c14 = callTemplate("LOAD_INFOS_TEMPLATE", this, ctx, node);
+    const c14 = callTemplate("LOAD_INFOS_TEMPLATE", this, ctx, {__proto__: null}, node);
     return c14;
   }]);
     insert(c15, el1_23, el1_23.firstChild);

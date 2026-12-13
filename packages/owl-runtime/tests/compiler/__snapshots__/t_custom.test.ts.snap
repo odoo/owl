@@ -4,12 +4,13 @@ exports[`t-custom > can use t-custom directive on a node 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { callHandler, createElementHandler, cloneTemplate } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].click, ctx, ev);
+  const hdlr_fn1 = (self, ev) => callHandler(self.click, self, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    event1.setup.call(el1, [hdlr_fn1, self, node]);
     return el1;
   }
 }"
@@ -19,12 +20,13 @@ exports[`t-custom > can use t-custom directive with modifiers on a node 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { callHandler, createElementHandler, cloneTemplate } = helpers;
-  const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].click, ctx, ev);
+  const hdlr_fn1 = (self, ev) => callHandler(self.click, self, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    event1.setup.call(el1, [hdlr_fn1, self, node]);
     return el1;
   }
 }"

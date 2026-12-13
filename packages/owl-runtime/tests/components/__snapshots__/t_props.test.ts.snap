@@ -6,8 +6,9 @@ exports[`t-props > basic use 1`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "Child", {...(ctx['this'].some.obj)});
+    const c1 = component(this, node, "Child", {...(self.some.obj)});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -18,11 +19,12 @@ exports[`t-props > basic use 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.a+ctx['this'].props.b);
+  const binding1 = (self) => (self.props.a+self.props.b);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -33,7 +35,8 @@ exports[`t-props > child receives a readonly view of t-props 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {...(ctx['this'].childProps)});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {...(self.childProps)});
     return c1;
   }
 }"
@@ -57,9 +60,10 @@ exports[`t-props > t-props and other props 1`] = `
   const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div"]]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild;
-    const c1 = component(this, node, "Comp", {...(ctx['this'].state1), a: ctx['this'].a});
+    const c1 = component(this, node, "Comp", {...(self.state1), a: self.a});
     insert(c1, el1_0, el1_0.firstChild);
     return el1;
   }
@@ -71,12 +75,13 @@ exports[`t-props > t-props and other props 2`] = `
 ) {
   const { cloneTemplate, output, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
-  const binding1 = [output((ctx) => (ctx['this'].props.a)), output((ctx) => (ctx['this'].props.b))];
+  const binding1 = [output((self) => (self.props.a)), output((self) => (self.props.b))];
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling;
-    bindGroup([el1_0, el1_1], ctx, binding1);
+    bindGroup([el1_0, el1_1], self, binding1);
     return el1;
   }
 }"
@@ -88,9 +93,10 @@ exports[`t-props > t-props captures a shallow snapshot 1`] = `
   const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div"]]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild;
-    const c1 = component(this, node, "Comp", {...(ctx['this'].state)});
+    const c1 = component(this, node, "Comp", {...(self.state)});
     insert(c1, el1_0, el1_0.firstChild);
     return el1;
   }
@@ -101,11 +107,12 @@ exports[`t-props > t-props captures a shallow snapshot 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.a);
+  const binding1 = (self) => (self.props.a);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -117,8 +124,9 @@ exports[`t-props > t-props with props 1`] = `
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "Child", {...(ctx['this'].childProps), a: 1, b: 2});
+    const c1 = component(this, node, "Child", {...(self.childProps), a: 1, b: 2});
     insert(c1, el1, el1.firstChild);
     return el1;
   }

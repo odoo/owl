@@ -5,6 +5,8 @@ exports[`components in t-out > simple list 1`] = `
 ) {
   const { lazy, component, tset, out, list } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c3 = list(() => ([1,2]), ctx, \`n\`, (ctx1) => (ctx1['n']), 15, (ctx1) => {
     const lazy1 = lazy(() => {
       const c1 = component(this, node, "Child", {});

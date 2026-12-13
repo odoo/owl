@@ -207,7 +207,7 @@ describe("t-foreach", () => {
         <div>
           <t t-foreach="numbers" t-as="a" t-key="a">
             <t t-foreach="letters" t-as="b" t-key="b">
-              <t t-call="sub" />
+              <t t-call="sub" a="a" b="b" />
             </t>
             <span t-out="c"/>
           </t>
@@ -236,7 +236,7 @@ describe("t-foreach", () => {
         <div>
           <t t-foreach="numbers" t-as="a" t-key="a">
             <t t-foreach="letters" t-as="b"  t-key="b">
-              <t t-call="sub" c="'x' + '_' + a + '_'+ b" />
+              <t t-call="sub" a="a" b="b" c="'x' + '_' + a + '_'+ b" />
             </t>
             <span t-out="c"/>
           </t>

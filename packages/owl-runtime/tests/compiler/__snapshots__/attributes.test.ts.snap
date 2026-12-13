@@ -7,6 +7,7 @@ exports[`attributes > changing a class with t-att-class (preexisting class 1`] =
   const clone1 = cloneTemplate(["div",["class","hoy"]]);
   const binding1 = attribute((ctx) => (ctx['v']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -21,6 +22,7 @@ exports[`attributes > changing a class with t-att-class 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['v']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -35,6 +37,7 @@ exports[`attributes > class and t-att-class should combine together 1`] = `
   const clone1 = cloneTemplate(["div",["class","hello"]]);
   const binding1 = attribute((ctx) => (ctx['value']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -49,6 +52,7 @@ exports[`attributes > class and t-attf-class with ternary operation 1`] = `
   const clone1 = cloneTemplate(["div",["class","hello"]]);
   const binding1 = attribute((ctx) => ((ctx['value']?'world':'')), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -63,6 +67,7 @@ exports[`attributes > dynamic attribute evaluating to 0 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['value']), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -77,6 +82,7 @@ exports[`attributes > dynamic attribute falsy variable  1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['value']), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -91,6 +97,7 @@ exports[`attributes > dynamic attribute with a dash 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['id']), createAttrUpdater("data-action-id"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -103,10 +110,11 @@ exports[`attributes > dynamic attributes 1`] = `
 ) {
   const { createAttrUpdater, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => ('bar'), createAttrUpdater("foo"));
+  const binding1 = attribute((self) => ('bar'), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -117,10 +125,11 @@ exports[`attributes > dynamic attributes with backticks 1`] = `
 ) {
   const { createAttrUpdater, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (\`bar\`), createAttrUpdater("foo"));
+  const binding1 = attribute((self) => (\`bar\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -133,6 +142,7 @@ exports[`attributes > dynamic class attribute 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -147,6 +157,7 @@ exports[`attributes > dynamic class attribute evaluating to 0 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['value']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -161,6 +172,7 @@ exports[`attributes > dynamic class attribute that starts and ends with a space 
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -175,6 +187,7 @@ exports[`attributes > dynamic class attribute which is only a space 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -189,6 +202,7 @@ exports[`attributes > dynamic class attribute with multiple consecutive spaces 1
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -203,6 +217,7 @@ exports[`attributes > dynamic empty class attribute 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -217,6 +232,7 @@ exports[`attributes > dynamic formatted attributes with a dash 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (\`Some text \${ctx['id']}\`), createAttrUpdater("aria-label"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -231,6 +247,7 @@ exports[`attributes > dynamic null class attribute 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -245,6 +262,7 @@ exports[`attributes > dynamic null generic attribute 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), createAttrUpdater("thing"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -259,6 +277,7 @@ exports[`attributes > dynamic undefined class attribute 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -273,6 +292,7 @@ exports[`attributes > dynamic undefined generic attribute 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['c']), createAttrUpdater("thing"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -287,6 +307,7 @@ exports[`attributes > fixed variable 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['value']), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -301,6 +322,7 @@ exports[`attributes > format expression 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => ((ctx['value']+37)), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -313,10 +335,11 @@ exports[`attributes > format literal 1`] = `
 ) {
   const { createAttrUpdater, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (\`bar\`), createAttrUpdater("foo"));
+  const binding1 = attribute((self) => (\`bar\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -329,6 +352,7 @@ exports[`attributes > format multiple 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (\`a \${ctx['value1']} is \${ctx['value2']} of \${ctx['value3']} ]\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -343,6 +367,7 @@ exports[`attributes > format value 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (\`b\${ctx['value']}r\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -357,6 +382,8 @@ exports[`attributes > from object variables set previously 1`] = `
   const clone1 = cloneTemplate(["div",null,[["span"]]]);
   const binding1 = attribute((ctx1) => (ctx1['o'].a), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`o\`, () => ({a:'b'}));
@@ -373,6 +400,8 @@ exports[`attributes > from variables set previously (no external node) 1`] = `
   const clone1 = elementFactory("span");
   const binding1 = attribute((ctx1) => (ctx1['abc']), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const ctx1 = tset(ctx, \`abc\`, () => ('def'));
     const el1 = clone1();
     bind(el1, ctx1, binding1);
@@ -388,6 +417,8 @@ exports[`attributes > from variables set previously 1`] = `
   const clone1 = cloneTemplate(["div",null,[["span"]]]);
   const binding1 = attribute((ctx1) => (ctx1['abc']), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const ctx1 = tset(ctx, \`abc\`, () => ('def'));
@@ -404,6 +435,7 @@ exports[`attributes > object 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['value']), attrsSetter, attrsUpdater);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -478,6 +510,7 @@ exports[`attributes > string interpolation, alternate syntax 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (\`b\${ctx['value']}r\`), createAttrUpdater("foo"));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -492,6 +525,7 @@ exports[`attributes > t-att-class and class should combine together 1`] = `
   const clone1 = cloneTemplate(["div",["class","hello"]]);
   const binding1 = attribute((ctx) => (ctx['value']), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -506,6 +540,7 @@ exports[`attributes > t-att-class with multiple classes 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => ({'a b c':ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -520,6 +555,7 @@ exports[`attributes > t-att-class with multiple classes 2`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => ({['a b c']:ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -534,6 +570,7 @@ exports[`attributes > t-att-class with multiple classes 3`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => ({'a  b  c':ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -548,6 +585,7 @@ exports[`attributes > t-att-class with multiple classes, some of which are dupli
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => ({'a b c':ctx['value'],'a b d':!ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -562,6 +600,7 @@ exports[`attributes > t-att-class with object 1`] = `
   const clone1 = cloneTemplate(["div",["class","static"]]);
   const binding1 = attribute((ctx) => ({a:ctx['b'],c:ctx['d'],e:ctx['f']}), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -576,6 +615,7 @@ exports[`attributes > t-att-class with object 2`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => ({' a ':ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -590,6 +630,7 @@ exports[`attributes > t-att-class with object 3`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => ({' ':ctx['value']}), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -602,10 +643,11 @@ exports[`attributes > t-attf-class 1`] = `
 ) {
   const { setClass, updateClass, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (\`hello\`), setClass, updateClass);
+  const binding1 = attribute((self) => (\`hello\`), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -616,10 +658,11 @@ exports[`attributes > t-attf-class should combine with class 1`] = `
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",["class","hello"]]);
-  const binding1 = attribute((ctx) => (\`world\`), setClass, updateClass);
+  const binding1 = attribute((self) => (\`world\`), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -632,6 +675,7 @@ exports[`attributes > t-attf-class with multiple classes 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (\`hello \${ctx['word']}\`), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -646,6 +690,7 @@ exports[`attributes > t-attf-class with multiple classes separated by multiple s
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (\`hello  \${ctx['word']}\`), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -658,10 +703,11 @@ exports[`attributes > tuple literal 1`] = `
 ) {
   const { attrsSetter, attrsUpdater, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (['foo','bar']), attrsSetter, attrsUpdater);
+  const binding1 = attribute((self) => (['foo','bar']), attrsSetter, attrsUpdater);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -674,6 +720,7 @@ exports[`attributes > tuple variable 1`] = `
   const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['value']), attrsSetter, attrsUpdater);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -698,10 +745,11 @@ exports[`attributes > two dynamic attributes 1`] = `
 ) {
   const { createAttrUpdater, elementFactory, attribute, bindGroup } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = [attribute((ctx) => ('bar'), createAttrUpdater("foo")), attribute((ctx) => ('foo'), createAttrUpdater("bar"))];
+  const binding1 = [attribute((self) => ('bar'), createAttrUpdater("foo")), attribute((self) => ('foo'), createAttrUpdater("bar"))];
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindGroup([el1, el1], ctx, binding1);
+    bindGroup([el1, el1], self, binding1);
     return el1;
   }
 }"
@@ -714,6 +762,7 @@ exports[`attributes > updating classes (with obj notation) 1`] = `
   const clone1 = cloneTemplate(["div",["class","hoy"]]);
   const binding1 = attribute((ctx) => ({'a b':ctx['condition']}), setClass, updateClass);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bind(el1, ctx, binding1);
     return el1;
@@ -726,10 +775,11 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 1`] 
 ) {
   const { attrsSetter, attrsUpdater, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
-  const binding1 = attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater);
+  const binding1 = attribute((self) => ({class:'a'}), attrsSetter, attrsUpdater);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -740,10 +790,11 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 2`] 
 ) {
   const { attrsSetter, attrsUpdater, setClass, updateClass, cloneTemplate, attribute, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
-  const binding1 = [attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((ctx) => ({'b':true}), setClass, updateClass)];
+  const binding1 = [attribute((self) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((self) => ({'b':true}), setClass, updateClass)];
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindGroup([el1, el1], ctx, binding1);
+    bindGroup([el1, el1], self, binding1);
     return el1;
   }
 }"
@@ -754,10 +805,11 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 3`] 
 ) {
   const { attrsSetter, attrsUpdater, setClass, updateClass, cloneTemplate, attribute, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
-  const binding1 = [attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((ctx) => ({'b':true}), setClass, updateClass)];
+  const binding1 = [attribute((self) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((self) => ({'b':true}), setClass, updateClass)];
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindGroup([el1, el1], ctx, binding1);
+    bindGroup([el1, el1], self, binding1);
     return el1;
   }
 }"
@@ -768,10 +820,11 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 4`] 
 ) {
   const { attrsSetter, attrsUpdater, setClass, updateClass, cloneTemplate, attribute, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
-  const binding1 = [attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((ctx) => ({'b':true}), setClass, updateClass)];
+  const binding1 = [attribute((self) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((self) => ({'b':true}), setClass, updateClass)];
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindGroup([el1, el1], ctx, binding1);
+    bindGroup([el1, el1], self, binding1);
     return el1;
   }
 }"
@@ -782,10 +835,11 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 5`] 
 ) {
   const { setClass, updateClass, attrsSetter, attrsUpdater, cloneTemplate, attribute, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
-  const binding1 = [attribute((ctx) => ({'b':true}), setClass, updateClass), attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater)];
+  const binding1 = [attribute((self) => ({'b':true}), setClass, updateClass), attribute((self) => ({class:'a'}), attrsSetter, attrsUpdater)];
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindGroup([el1, el1], ctx, binding1);
+    bindGroup([el1, el1], self, binding1);
     return el1;
   }
 }"
@@ -796,10 +850,11 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 6`] 
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
-  const binding1 = attribute((ctx) => ({'b':true}), setClass, updateClass);
+  const binding1 = attribute((self) => ({'b':true}), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -810,10 +865,11 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 7`] 
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",["class","c"],["content"]]);
-  const binding1 = attribute((ctx) => (('b')), setClass, updateClass);
+  const binding1 = attribute((self) => (('b')), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -824,10 +880,11 @@ exports[`attributes > various combinations of class, t-att-class, and t-att 8`] 
 ) {
   const { attrsSetter, attrsUpdater, setClass, updateClass, cloneTemplate, attribute, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",null,["content"]]);
-  const binding1 = [attribute((ctx) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((ctx) => ({'b':true}), setClass, updateClass)];
+  const binding1 = [attribute((self) => ({class:'a'}), attrsSetter, attrsUpdater), attribute((self) => ({'b':true}), setClass, updateClass)];
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindGroup([el1, el1], ctx, binding1);
+    bindGroup([el1, el1], self, binding1);
     return el1;
   }
 }"
@@ -840,6 +897,7 @@ exports[`attributes > various escapes 1`] = `
   const clone1 = cloneTemplate(["div",["foo","<foo"]]);
   const binding1 = [attribute((ctx) => (ctx['bar']), createAttrUpdater("bar")), attribute((ctx) => (\`<\${ctx['baz']}>\`), createAttrUpdater("baz")), attribute((ctx) => (ctx['qux']), attrsSetter, attrsUpdater)];
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindGroup([el1, el1, el1], ctx, binding1);
     return el1;

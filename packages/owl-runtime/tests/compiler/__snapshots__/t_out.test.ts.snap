@@ -7,6 +7,7 @@ exports[`t-esc is deprecated > should warn 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -21,6 +22,7 @@ exports[`t-esc is deprecated > t-out is actually called in t-esc's place 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -36,6 +38,7 @@ exports[`t-out > a single output can alternate between a template body and marku
   const clone1 = cloneTemplate(["div",null,[["span",null,[""]]]]);
   const binding1 = output((ctx1) => (ctx1['show']()?ctx1['body']:ctx1['html']));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.firstChild;
@@ -58,6 +61,7 @@ exports[`t-out > a template body can insert a block inside an element 1`] = `
   const binding1 = (ctx1) => (ctx1['body']);
   const clone2 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const lazy1 = lazy(() => {
     const el1 = clone1();
     return el1;
@@ -74,11 +78,12 @@ exports[`t-out > literal 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => ('ok');
+  const binding1 = (self) => ('ok');
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -89,6 +94,7 @@ exports[`t-out > literal, no outside html element 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = out(() => ('ok'));
     return c1;
   }
@@ -98,15 +104,15 @@ exports[`t-out > literal, no outside html element 1`] = `
 exports[`t-out > multiple calls to t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, cloneTemplate, callCtx, callTemplate, elementFactory } = helpers;
+  const { insert, zero, cloneTemplate, callTemplate, elementFactory } = helpers;
   const clone2 = cloneTemplate(["span",null,["coucou"]]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callTemplate("sub", this, callCtx(ctx, {}, () => {
+    const c1 = callTemplate("sub", this, ctx, {__proto__: null, [zero]: () => {
     const el2 = clone2();
     return el2;
-  }), node);
+  }}, node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -137,6 +143,7 @@ exports[`t-out > not escaping 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -148,11 +155,12 @@ exports[`t-out > number literal 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (1);
+  const binding1 = (self) => (1);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -165,6 +173,7 @@ exports[`t-out > switch between escaped text and markup without replacing siblin
   const clone1 = cloneTemplate(["span",null,["before","",["i",null,["after"]]]]);
   const binding1 = output((ctx) => (ctx['value']()));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     bind(el1_0, ctx, binding1);
@@ -176,15 +185,15 @@ exports[`t-out > switch between escaped text and markup without replacing siblin
 exports[`t-out > t-out 0 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, cloneTemplate, callCtx, callTemplate, elementFactory } = helpers;
+  const { insert, zero, cloneTemplate, callTemplate, elementFactory } = helpers;
   const clone2 = cloneTemplate(["div",null,["zero"]]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callTemplate("_basic-callee", this, callCtx(ctx, {}, () => {
+    const c1 = callTemplate("_basic-callee", this, ctx, {__proto__: null, [zero]: () => {
     const el2 = clone2();
     return el2;
-  }), node);
+  }}, node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -212,6 +221,7 @@ exports[`t-out > t-out and another sibling node 1`] = `
   const clone1 = cloneTemplate(["span",null,[["span",null,["hello"]],""]]);
   const binding1 = output((ctx) => (ctx['var']));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     bind(el1_0, ctx, binding1);
@@ -228,6 +238,7 @@ exports[`t-out > t-out bdom 1`] = `
   const clone1 = cloneTemplate(["div",null,[["span",null,[""]]]]);
   const binding1 = output((ctx1) => (ctx1['var']));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.firstChild;
@@ -249,6 +260,7 @@ exports[`t-out > t-out escaped 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -263,6 +275,7 @@ exports[`t-out > t-out markedup 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -276,6 +289,7 @@ exports[`t-out > t-out on a node with a body, as a default 1`] = `
   const { insert, out, text, elementFactory } = helpers;
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c2 = out(() => (ctx['var']), () => {
     const c1 = text(\`nope\`);
@@ -294,6 +308,7 @@ exports[`t-out > t-out on a node with a dom node in body, as a default 1`] = `
   const clone2 = cloneTemplate(["div",null,["nope"]]);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c1 = out(() => (ctx['var']), () => {
     const el2 = clone2();
@@ -310,6 +325,7 @@ exports[`t-out > t-out with a <t/> in body 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (ctx['var']));
     return c1;
   }
@@ -323,6 +339,7 @@ exports[`t-out > t-out with arbitrary object 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -337,6 +354,7 @@ exports[`t-out > t-out with arbitrary object 2 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -351,6 +369,7 @@ exports[`t-out > t-out with comment 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -363,6 +382,7 @@ exports[`t-out > t-out with just a t-set t-value in body 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (ctx['var']));
     return c1;
   }
@@ -374,6 +394,7 @@ exports[`t-out > t-out with the 0 number 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (ctx['var']));
     return c1;
   }
@@ -387,6 +408,7 @@ exports[`t-out > t-out with the 0 number, in a p 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("p");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -399,6 +421,7 @@ exports[`t-out > top level t-out with null 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (ctx['var']));
     return c1;
   }
@@ -410,6 +433,7 @@ exports[`t-out > top level t-out with undefined 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (ctx['var']));
     return c1;
   }
@@ -423,6 +447,7 @@ exports[`t-out > variable 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -437,6 +462,7 @@ exports[`t-out > with a String class 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -451,6 +477,7 @@ exports[`t-out > with an extended String class 1`] = `
   const binding1 = (ctx) => (ctx['var']);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;

@@ -27,7 +27,7 @@ describe("misc", () => {
               </t>
               <t t-call="_callee-uses-foo"/>
               <t t-set="foo" t-value="'bbb'"/>
-              <t t-call="_callee-uses-foo"/>
+              <t t-call="_callee-uses-foo" foo="foo"/>
             </t>
           </t>
           <t t-call="_callee-asc-toto"/>

@@ -960,7 +960,7 @@ describe("qweb parser", () => {
     });
   });
 
-  test("t-foreach expression with a t-call inside", async () => {
+  test("a t-call does not implicitly consume all loop variables", () => {
     expect(
       parse(`<t t-foreach="list" t-as="item" t-key="item_index"><t t-call="blap"/></t>`)
     ).toEqual({
@@ -976,7 +976,7 @@ describe("qweb parser", () => {
         body: null,
         context: null,
       },
-      noFlags: 0,
+      noFlags: ForEachNoFlag.First | ForEachNoFlag.Last | ForEachNoFlag.Value,
     });
   });
 

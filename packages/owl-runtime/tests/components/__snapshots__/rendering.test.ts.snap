@@ -5,7 +5,8 @@ exports[`children, default props and renderings 1`] = `
 ) {
   const { out, component, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].state.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.state.value));
     const c2 = component(this, node, "Child", {});
     const c3 = multi([c1, c2]);
     return c3;
@@ -18,8 +19,9 @@ exports[`children, default props and renderings 2`] = `
 ) {
   const { text, out, multi } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = text(\`child\`);
-    const c2 = out(() => (ctx['this'].props.value));
+    const c2 = out(() => (self.props.value));
     const c3 = multi([c1, c2]);
     return c3;
   }
@@ -30,15 +32,16 @@ exports[`render loop detection > a boundary can handle a loop and the binding ca
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory, multi } = helpers;
-  const binding1 = (ctx) => (ctx['this'].read());
+  const binding1 = (self) => (self.read());
   const clone1 = elementFactory("b");
-  const binding2 = (ctx) => (ctx['this'].label());
+  const binding2 = (self) => (self.label());
   const clone2 = elementFactory("i");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     const el2 = clone2();
-    bindContent(el2, ctx, binding2);
+    bindContent(el2, self, binding2);
     const c1 = multi([el1, el2]);
     return c1;
   }
@@ -50,7 +53,8 @@ exports[`render loop detection > a child can change its own input during setup w
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {value: ctx['this'].value, inc: ctx['this'].inc});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {value: self.value, inc: self.inc});
     return c1;
   }
 }"
@@ -61,7 +65,8 @@ exports[`render loop detection > a child can change its own input during setup w
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.value()));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.props.value()));
     return c1;
   }
 }"
@@ -72,7 +77,8 @@ exports[`render loop detection > an unbounded binding fails mount with a clear c
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].read()));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.read()));
     return c1;
   }
 }"
@@ -83,7 +89,8 @@ exports[`render loop detection > many separate flushes work without an animation
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].n()));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.n()));
     return c1;
   }
 }"
@@ -94,7 +101,8 @@ exports[`rendering semantics > a spread captures the keys present at constructio
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {...(ctx['this'].state)});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {...(self.state)});
     return c1;
   }
 }"
@@ -105,7 +113,8 @@ exports[`rendering semantics > a spread captures the keys present at constructio
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (Object.keys(ctx['this'].props).length));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (Object.keys(self.props).length));
     return c1;
   }
 }"
@@ -116,7 +125,8 @@ exports[`rendering semantics > can render a parent without rendering child 1`] =
 ) {
   const { out, component, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].state.value));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.state.value));
     const c2 = component(this, node, "Child", {});
     const c3 = multi([c1, c2]);
     return c3;
@@ -140,7 +150,8 @@ exports[`rendering semantics > explicit invalidation refreshes a nonreactive sou
 ) {
   const { out, component, multi } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].label()));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.label()));
     const c2 = component(this, node, "Child", {});
     const c3 = multi([c1, c2]);
     return c3;
@@ -152,11 +163,12 @@ exports[`rendering semantics > explicit invalidation refreshes a nonreactive sou
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].source());
+  const binding1 = (self) => (self.source());
   const clone1 = elementFactory("b");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -167,7 +179,8 @@ exports[`rendering semantics > props preserve a passed proxy (nested prop) 1`] =
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {a: ctx['this'].state});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {a: self.state});
     return c1;
   }
 }"
@@ -178,7 +191,8 @@ exports[`rendering semantics > props preserve a passed proxy (nested prop) 2`] =
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.a.b.c));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.props.a.b.c));
     return c1;
   }
 }"
@@ -189,7 +203,8 @@ exports[`rendering semantics > props preserve a passed proxy 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {a: ctx['this'].state});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {a: self.state});
     return c1;
   }
 }"
@@ -200,7 +215,8 @@ exports[`rendering semantics > props preserve a passed proxy 2`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
-    const c1 = out(() => (ctx['this'].props.a.b));
+    const self = ctx === null ? this : ctx.this;
+    const c1 = out(() => (self.props.a.b));
     return c1;
   }
 }"

@@ -31,6 +31,32 @@ test("a sole output fills the block root while nested outputs keep their clone p
   expect(nested).not.toContain("bindContent");
 });
 
+test("a component binding can take its instance directly without exposing its fields as locals", async () => {
+  const code = compileModule({
+    Label: '<li t-out="this.label()"/>',
+  });
+  expect(code).toContain("(self) => (self.label())");
+  expect(code).toContain("bindContent(el1, self, binding1)");
+  expect(code).not.toContain("__owl__");
+  const action = compileModule({ Button: '<button t-on-click="this.save"/>' });
+  expect(action).toContain("[hdlr_fn1, self, node]");
+  expect(action).not.toContain("__owl__");
+  class Root {
+    static template = xml`<p><i t-out="this.label()"/><i t-out="label"/>
+      <i t-out="this.label() + (suffix || '!')"/></p>`;
+    label = signal("a");
+    suffix = "private";
+  }
+  const app = new App();
+  const fixture = makeTestFixture();
+  const root = await app.createRoot(Root).mount(fixture);
+  expect(fixture.innerHTML).toBe("<p><i>a</i><i></i><i>a!</i></p>");
+  root.label.set("b");
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<p><i>b</i><i></i><i>b!</i></p>");
+  app.destroy();
+});
+
 test("self-contained rows read atoms and other rows retain the template context", () => {
   const compileRow = (body: string, key = "r.id") =>
     compileModule({ List: `<t t-foreach="this.items" t-as="r" t-key="${key}">${body}</t>` });

@@ -4,15 +4,16 @@ exports[`app > a second update scheduled during a flush reaches the DOM 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory, multi } = helpers;
-  const binding1 = (ctx) => (ctx['this'].read());
+  const binding1 = (self) => (self.read());
   const clone1 = elementFactory("b");
-  const binding2 = (ctx) => (ctx['this'].state.b);
+  const binding2 = (self) => (self.state.b);
   const clone2 = elementFactory("i");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     const el2 = clone2();
-    bindContent(el2, ctx, binding2);
+    bindContent(el2, self, binding2);
     const c1 = multi([el1, el2]);
     return c1;
   }
@@ -26,10 +27,11 @@ exports[`app > can add functions to the bdom 1`] = `
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const __globals__ = node.app.globalValues;
-  const hdlr_fn1 = (ctx)=>__globals__.plop('click');
+  const hdlr_fn1 = (self)=>__globals__.plop('click');
     const el1 = clone1();
-    event1.setup.call(el1, [hdlr_fn1, ctx]);
+    event1.setup.call(el1, [hdlr_fn1, self, node]);
     return el1;
   }
 }"
@@ -39,11 +41,12 @@ exports[`app > can configure an app with props 1`] = `
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.value);
+  const binding1 = (self) => (self.props.value);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -90,6 +93,7 @@ exports[`app > destroy aborts a pending child and drops its queued updates 1`] =
 ) {
   const { text, component, toggle, markRaw, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = text(\`A\`);
     const c4 = component(this, node, "Loading", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const c3 = toggle(() => (ctx1['this'].state.value) ? 0 : -1, [() => {
@@ -108,11 +112,12 @@ exports[`app > destroy aborts a pending child and drops its queued updates 2`] =
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].value());
+  const binding1 = (self) => (self.value());
   const clone1 = elementFactory("b");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"

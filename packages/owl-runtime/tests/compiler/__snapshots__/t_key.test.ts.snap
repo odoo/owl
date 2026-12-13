@@ -7,6 +7,7 @@ exports[`t-key > can use t-key directive on a node 1`] = `
   const binding1 = (ctx) => (ctx['beer'].name);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['beer'].id), () => {
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
@@ -24,6 +25,7 @@ exports[`t-key > can use t-key directive on a node 2 1`] = `
   const binding1 = (ctx) => (ctx['beer'].name);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['beer'].id), () => {
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
@@ -41,6 +43,7 @@ exports[`t-key > can use t-key directive on a node as a function 1`] = `
   const binding1 = (ctx) => (ctx['beer'].name);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['getKey'](ctx['beer'])), () => {
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
@@ -59,6 +62,7 @@ exports[`t-key > t-key directive in a list 1`] = `
   const clone2 = elementFactory("li");
   const clone1 = elementFactory("ul");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c1 = list(() => (ctx['beers']), null, null, (ctx1, index, value, last) => (ctx1.id), 15, (ctx1) => {
     const el2 = clone2();
@@ -79,6 +83,7 @@ exports[`t-key > t-key on sub dom node pushes a child block in its parent 1`] = 
   const clone3 = cloneTemplate(["div",null,[["h1"]]]);
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const c1 = toggle(() => (ctx['hasSpan']) ? 0 : -1, [() => {
@@ -102,6 +107,7 @@ exports[`t-key > t-key on sub dom node pushes a child block in its parent 2`] = 
   const { keyed, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["h1"]]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['key']), () => {
     const el1 = clone1();
     return el1;
@@ -118,6 +124,7 @@ exports[`t-key > t-key: interaction with t-out 1`] = `
   const binding1 = (ctx) => (ctx['text']);
   const clone1 = elementFactory("p");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['key']), () => {
     const el1 = clone1();
     bindContent(el1, ctx, binding1);

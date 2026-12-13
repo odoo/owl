@@ -5,6 +5,7 @@ exports[`style and class handling > can set class on multi root component 1`] = 
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {class: 'fromparent'});
     return c1;
   }
@@ -17,11 +18,12 @@ exports[`style and class handling > can set class on multi root component 2`] = 
   const { cloneTemplate, setClass, updateClass, attribute, bind, multi } = helpers;
   const clone1 = cloneTemplate(["div",null,["a"]]);
   const clone2 = cloneTemplate(["span",null,["b"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el2 = clone2();
-    bind(el2, ctx, binding1);
+    bind(el2, self, binding1);
     const c1 = multi([el1, el2]);
     return c1;
   }
@@ -33,6 +35,7 @@ exports[`style and class handling > can set class on sub component, as prop 1`] 
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {class: 'some-class'});
     return c1;
   }
@@ -44,10 +47,11 @@ exports[`style and class handling > can set class on sub component, as prop 2`] 
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["child"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -58,6 +62,7 @@ exports[`style and class handling > can set class on sub sub component 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {class: 'fromparent'});
     return c1;
   }
@@ -69,7 +74,8 @@ exports[`style and class handling > can set class on sub sub component 2`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "ChildChild", {class: (ctx['this'].props.class||'')+' fromchild'});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "ChildChild", {class: (self.props.class||'')+' fromchild'});
     return c1;
   }
 }"
@@ -80,10 +86,11 @@ exports[`style and class handling > can set class on sub sub component 3`] = `
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["childchild"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -94,6 +101,7 @@ exports[`style and class handling > can set more than one class on sub component
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {class: 'a  b'});
     return c1;
   }
@@ -105,10 +113,11 @@ exports[`style and class handling > can set more than one class on sub component
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["child"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -131,10 +140,11 @@ exports[`style and class handling > class on components do not interfere with us
 ) {
   const { setClass, updateClass, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => ({c:ctx['this'].state.c}), setClass, updateClass);
+  const binding1 = attribute((self) => ({c:self.state.c}), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -145,7 +155,8 @@ exports[`style and class handling > class on sub component, which is switched to
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {class: 'someclass', child: ()=>ctx['this'].state.child});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {class: 'someclass', child: ()=>self.state.child});
     return c1;
   }
 }"
@@ -156,11 +167,12 @@ exports[`style and class handling > class on sub component, which is switched to
 ) {
   const { component, toggle } = helpers;
   return function template(ctx, node) {
-    const c3 = toggle(() => (ctx['this'].props.child()==='a') ? 0 : 1, [() => {
-    const c1 = component(this, node, "ChildA", {class: ctx['this'].props.class});
+    const self = ctx === null ? this : ctx.this;
+    const c3 = toggle(() => (self.props.child()==='a') ? 0 : 1, [() => {
+    const c1 = component(this, node, "ChildA", {class: self.props.class});
     return c1;
   }, () => {
-    const c2 = component(this, node, "ChildB", {class: ctx['this'].props.class});
+    const c2 = component(this, node, "ChildB", {class: self.props.class});
     return c2;
   }]);
     return c3;
@@ -173,10 +185,11 @@ exports[`style and class handling > class on sub component, which is switched to
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["a"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -187,10 +200,11 @@ exports[`style and class handling > class on sub component, which is switched to
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["span",null,["b"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -202,6 +216,7 @@ exports[`style and class handling > class with extra whitespaces (variation) 1`]
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("p");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c1 = component(this, node, "Child", {class: 'a  b c   d'});
     insert(c1, el1, el1.firstChild);
@@ -215,10 +230,11 @@ exports[`style and class handling > class with extra whitespaces (variation) 2`]
 ) {
   const { setClass, updateClass, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -229,6 +245,7 @@ exports[`style and class handling > class with extra whitespaces 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {class: 'a  b c   d'});
     return c1;
   }
@@ -240,10 +257,11 @@ exports[`style and class handling > class with extra whitespaces 2`] = `
 ) {
   const { setClass, updateClass, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -254,6 +272,7 @@ exports[`style and class handling > component class and parent class combine tog
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {class: 'from parent'});
     return c1;
   }
@@ -265,10 +284,11 @@ exports[`style and class handling > component class and parent class combine tog
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",["class","child"],["child"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -279,6 +299,7 @@ exports[`style and class handling > component static style and dynamic t-att-sty
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {style: 'font-weight: bold;'});
     return c1;
   }
@@ -290,10 +311,11 @@ exports[`style and class handling > component static style and dynamic t-att-sty
 ) {
   const { setStyle, updateStyle, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",["style","color: red;"],["child"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.style), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.props.style), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -304,7 +326,8 @@ exports[`style and class handling > dynamic t-att-style is properly added and up
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {style: ()=>ctx['this'].state.style});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {style: ()=>self.state.style});
     return c1;
   }
 }"
@@ -315,10 +338,11 @@ exports[`style and class handling > dynamic t-att-style is properly added and up
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => ({'font-size':'20px',...ctx['this'].props.style()}), setStyle, updateStyle);
+  const binding1 = attribute((self) => ({'font-size':'20px',...self.props.style()}), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -330,6 +354,7 @@ exports[`style and class handling > empty class attribute is not added on widget
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c1 = component(this, node, "Child", {class: undefined});
     insert(c1, el1, el1.firstChild);
@@ -343,10 +368,11 @@ exports[`style and class handling > empty class attribute is not added on widget
 ) {
   const { setClass, updateClass, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("span");
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -357,6 +383,7 @@ exports[`style and class handling > error in subcomponent with class 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {class: 'a'});
     return c1;
   }
@@ -367,13 +394,14 @@ exports[`style and class handling > error in subcomponent with class 2`] = `
 "function anonymous(helpers,refs
 ) {
   const { setClass, updateClass, bindContent, elementFactory, attribute, bind } = helpers;
-  const binding1 = (ctx) => (ctx['this'].will.crash);
+  const binding1 = (self) => (self.will.crash);
   const clone1 = elementFactory("div");
-  const binding2 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding2 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
-    bind(el1, ctx, binding2);
+    bindContent(el1, self, binding1);
+    bind(el1, self, binding2);
     return el1;
   }
 }"
@@ -384,10 +412,11 @@ exports[`style and class handling > longhand override is preserved when a preced
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].getStyle()), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.getStyle()), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -398,6 +427,7 @@ exports[`style and class handling > no class is set is child ignores it 1`] = `
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {class: 'hey'});
     return c1;
   }
@@ -432,10 +462,11 @@ exports[`style and class handling > no class is set is parent does not give it a
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["child"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].props.class), setClass, updateClass);
+  const binding1 = attribute((self) => (self.props.class), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -446,7 +477,8 @@ exports[`style and class handling > static style and dynamic t-att-style with ob
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {style: ()=>({fontSize:ctx['this'].state.size})});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {style: ()=>({fontSize:self.state.size})});
     return c1;
   }
 }"
@@ -457,10 +489,11 @@ exports[`style and class handling > static style and dynamic t-att-style with ob
 ) {
   const { setStyle, updateStyle, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["div",["style","color: red;"],["child"]]);
-  const binding1 = attribute((ctx) => ({fontWeight:'bold',...ctx['this'].props.style()}), setStyle, updateStyle);
+  const binding1 = attribute((self) => ({fontWeight:'bold',...self.props.style()}), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -471,6 +504,7 @@ exports[`style and class handling > style is properly added on widget root el 1`
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = component(this, node, "Child", {style: 'font-weight: bold;'});
     return c1;
   }
@@ -482,10 +516,11 @@ exports[`style and class handling > style is properly added on widget root el 2`
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].props.style), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.props.style), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -497,8 +532,9 @@ exports[`style and class handling > t-att-class is properly added/removed on wid
   const { insert, component, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = component(this, node, "Child", {class: ()=>({b:ctx['this'].state.b})});
+    const c1 = component(this, node, "Child", {class: ()=>({b:self.state.b})});
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -510,10 +546,11 @@ exports[`style and class handling > t-att-class is properly added/removed on wid
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["span",["class","c"]]);
-  const binding1 = attribute((ctx) => ({d:ctx['this'].state.d,...ctx['this'].props.class()}), setClass, updateClass);
+  const binding1 = attribute((self) => ({d:self.state.d,...self.props.class()}), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -524,7 +561,8 @@ exports[`style and class handling > t-att-class is properly added/removed on wid
 ) {
   const { component } = helpers;
   return function template(ctx, node) {
-    const c1 = component(this, node, "Child", {class: ()=>({a:true,b:ctx['this'].state.b})});
+    const self = ctx === null ? this : ctx.this;
+    const c1 = component(this, node, "Child", {class: ()=>({a:true,b:self.state.b})});
     return c1;
   }
 }"
@@ -535,10 +573,11 @@ exports[`style and class handling > t-att-class is properly added/removed on wid
 ) {
   const { setClass, updateClass, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["span",["class","c"]]);
-  const binding1 = attribute((ctx) => ({d:ctx['this'].state.d,...ctx['this'].props.class()}), setClass, updateClass);
+  const binding1 = attribute((self) => ({d:self.state.d,...self.props.class()}), setClass, updateClass);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -549,10 +588,11 @@ exports[`style and class handling > t-att-style is cleared when interpolated pro
 ) {
   const { setStyle, updateStyle, cloneTemplate, attribute, bind } = helpers;
   const clone1 = cloneTemplate(["span",null,["text"]]);
-  const binding1 = attribute((ctx) => (ctx['this'].getStyle()), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.getStyle()), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -563,10 +603,11 @@ exports[`style and class handling > t-att-style is cleared when value becomes un
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].state.style), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.state.style), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -577,10 +618,11 @@ exports[`style and class handling > t-att-style object value with !important app
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].state.style), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.state.style), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -591,10 +633,11 @@ exports[`style and class handling > t-att-style string value with !important app
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].state.style), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.state.style), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -605,10 +648,11 @@ exports[`style and class handling > t-att-style string with a data URI containin
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].state.style), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.state.style), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -619,10 +663,11 @@ exports[`style and class handling > t-att-style with object value 1`] = `
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].state.style), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.state.style), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"
@@ -633,10 +678,11 @@ exports[`style and class handling > t-att-style with string value 1`] = `
 ) {
   const { setStyle, updateStyle, elementFactory, attribute, bind } = helpers;
   const clone1 = elementFactory("div");
-  const binding1 = attribute((ctx) => (ctx['this'].state.style), setStyle, updateStyle);
+  const binding1 = attribute((self) => (self.state.style), setStyle, updateStyle);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bind(el1, ctx, binding1);
+    bind(el1, self, binding1);
     return el1;
   }
 }"

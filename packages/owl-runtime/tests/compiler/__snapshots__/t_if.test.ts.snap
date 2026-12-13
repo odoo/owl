@@ -6,6 +6,7 @@ exports[`t-if > a t-if next to a div 1`] = `
   const { cloneTemplate, text, toggle, multi } = helpers;
   const clone1 = cloneTemplate(["div",null,["foo"]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c2 = toggle(() => (ctx['cond']) ? 0 : -1, [() => {
     const c1 = text(\`1\`);
@@ -24,6 +25,7 @@ exports[`t-if > a t-if with two inner nodes 1`] = `
   const clone1 = cloneTemplate(["span",null,["yip"]]);
   const clone2 = cloneTemplate(["div",null,["yip"]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const el1 = clone1();
     const el2 = clone2();
@@ -40,6 +42,7 @@ exports[`t-if > boolean value condition elif (no outside node) 1`] = `
 ) {
   const { text, toggle } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c5 = toggle(() => (ctx['color']=='black') ? 0 : (ctx['color']=='yellow') ? 1 : (ctx['color']=='red') ? 2 : 3, [() => {
     const c1 = text(\`black pearl\`);
     return c1;
@@ -64,6 +67,7 @@ exports[`t-if > boolean value condition elif 1`] = `
   const { insert, text, toggle, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c5 = toggle(() => (ctx['color']=='black') ? 0 : (ctx['color']=='yellow') ? 1 : (ctx['color']=='red') ? 2 : 3, [() => {
     const c1 = text(\`black pearl\`);
@@ -90,6 +94,7 @@ exports[`t-if > boolean value condition else 1`] = `
   const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["span",null,["begin"]],"",["span",null,["end"]]]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
@@ -111,6 +116,7 @@ exports[`t-if > boolean value condition false else 1`] = `
   const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["span",null,["begin"]],"",["span",null,["end"]]]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
@@ -132,6 +138,7 @@ exports[`t-if > boolean value condition missing 1`] = `
   const { insert, text, toggle, elementFactory } = helpers;
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const c1 = text(\`fail\`);
@@ -149,6 +156,7 @@ exports[`t-if > can use some boolean operators in expressions 1`] = `
   const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["","","","","","","",""]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const el1_1 = el1_0.nextSibling;
@@ -210,6 +218,7 @@ exports[`t-if > div containing a t-if with two inner nodes 1`] = `
   const clone3 = cloneTemplate(["div",null,["yip"]]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const el2 = clone2();
@@ -232,6 +241,7 @@ exports[`t-if > dynamic content after t-if with two children nodes 1`] = `
   const clone1 = cloneTemplate(["div",null,["",""]]);
   const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
@@ -252,6 +262,7 @@ exports[`t-if > just a t-if 1`] = `
 ) {
   const { text, toggle } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const c1 = text(\`ok\`);
     return c1;
@@ -266,6 +277,7 @@ exports[`t-if > simple t-if/t-else 1`] = `
 ) {
   const { text, toggle } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
     const c1 = text(\`1\`);
     return c1;
@@ -284,6 +296,7 @@ exports[`t-if > simple t-if/t-else in a div 1`] = `
   const { insert, text, toggle, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
     const c1 = text(\`1\`);
@@ -305,6 +318,7 @@ exports[`t-if > t-if and t-else with two nodes 1`] = `
   const clone1 = cloneTemplate(["span",null,["a"]]);
   const clone2 = cloneTemplate(["span",null,["b"]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c3 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
     const c1 = text(\`1\`);
     return c1;
@@ -325,6 +339,7 @@ exports[`t-if > t-if in a div 1`] = `
   const { insert, text, toggle, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const c1 = text(\`ok\`);
@@ -343,6 +358,7 @@ exports[`t-if > t-if in a t-if 1`] = `
   const clone2 = cloneTemplate(["span",null,["1",""]]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const c3 = toggle(() => (ctx['cond1']) ? 0 : -1, [() => {
     const el2 = clone2();
@@ -365,6 +381,7 @@ exports[`t-if > t-if with empty content 1`] = `
 ) {
   const { text, toggle, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = text(\`hello\`);
     const c3 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
     const c2 = text(\`\`);
@@ -381,6 +398,7 @@ exports[`t-if > t-if/t-else with more content 1`] = `
 ) {
   const { text, toggle } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c4 = toggle(() => (ctx['condition']) ? 0 : 1, [() => {
     const c2 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {
       const c1 = text(\`asf\`);
@@ -402,6 +420,7 @@ exports[`t-if > t-out with t-elif 1`] = `
   const { insert, text, out, toggle, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c3 = toggle(() => (false) ? 0 : 1, [() => {
     const c1 = text(\`abc\`);
@@ -422,6 +441,7 @@ exports[`t-if > t-out with t-if 1`] = `
   const { insert, out, toggle, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c2 = toggle(() => (true) ? 0 : -1, [() => {
     const c1 = out(() => ('x'));
@@ -439,6 +459,8 @@ exports[`t-if > t-set, then t-if 1`] = `
   const { tset, insert, out, toggle, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const ctx1 = tset(ctx, \`title\`, () => ('test'));
     const c2 = toggle(() => (ctx1['title']) ? 0 : -1, [() => {
@@ -458,6 +480,8 @@ exports[`t-if > t-set, then t-if, part 2 1`] = `
   const clone2 = cloneTemplate(["span",null,["COUCOU"]]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const ctx1 = tset(ctx, \`y\`, () => (true));
     const ctx2 = tset(ctx1, \`x\`, () => (ctx1['y']));
@@ -479,6 +503,8 @@ exports[`t-if > t-set, then t-if, part 3 1`] = `
   const clone3 = cloneTemplate(["span",null,["BBB"]]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const ctx1 = tset(ctx, \`y\`, () => (false));
     const ctx2 = tset(ctx1, \`x\`, () => (ctx1['y']));
@@ -500,6 +526,7 @@ exports[`t-if > two consecutive t-if 1`] = `
 ) {
   const { text, toggle, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c2 = toggle(() => (ctx['cond1']) ? 0 : -1, [() => {
     const c1 = text(\`1\`);
     return c1;
@@ -520,6 +547,7 @@ exports[`t-if > two consecutive t-if in a div 1`] = `
   const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const c2 = toggle(() => (ctx['cond1']) ? 0 : -1, [() => {
@@ -547,6 +575,7 @@ exports[`t-if > two t-ifs next to each other 1`] = `
   const clone4 = cloneTemplate(["p",null,["2"]]);
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const c1 = toggle(() => (ctx['condition']) ? 0 : -1, [() => {

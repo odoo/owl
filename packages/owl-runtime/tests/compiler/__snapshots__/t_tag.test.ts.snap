@@ -6,6 +6,7 @@ exports[`qweb t-tag > can fallback if falsy tag 1`] = `
   const { keyed, dynamicTemplate } = helpers;
   const clone1 = dynamicTemplate(["fallback"]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const el1 = clone1(tag);
     return el1;
@@ -21,6 +22,7 @@ exports[`qweb t-tag > can update 1`] = `
   const { keyed, dynamicTemplate } = helpers;
   const clone1 = dynamicTemplate(["t"]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const el1 = clone1(tag);
     return el1;
@@ -36,6 +38,7 @@ exports[`qweb t-tag > simple usecases 1`] = `
   const { keyed, dynamicTemplate } = helpers;
   const clone1 = dynamicTemplate(["t"]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = keyed(() => ('div'), (tag) => {
     const el1 = clone1(tag);
     return el1;
@@ -51,6 +54,7 @@ exports[`qweb t-tag > simple usecases 2`] = `
   const { keyed, dynamicTemplate } = helpers;
   const clone1 = dynamicTemplate(["t",null,["text"]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const el1 = clone1(tag);
     return el1;
@@ -66,6 +70,7 @@ exports[`qweb t-tag > with multiple attributes 1`] = `
   const { keyed, dynamicTemplate } = helpers;
   const clone1 = dynamicTemplate(["t",["class","blueberry","taste","raspberry"],["gooseberry"]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const el1 = clone1(tag);
     return el1;
@@ -81,6 +86,7 @@ exports[`qweb t-tag > with multiple child nodes 1`] = `
   const { keyed, dynamicTemplate } = helpers;
   const clone1 = dynamicTemplate(["t",null,[" pear ",["span",null,["apple"]]," strawberry "]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['tag']), (tag) => {
     const el1 = clone1(tag);
     return el1;
@@ -97,6 +103,7 @@ exports[`qweb t-tag > with multiple t-tag in same template 1`] = `
   const clone2 = dynamicTemplate(["t",null,["baz"]]);
   const clone1 = dynamicTemplate(["t"]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c2 = keyed(() => (ctx['outer']), (tag) => {
     const el1 = clone1(tag);
     const c1 = keyed(() => (ctx['inner']), (tag) => {
@@ -118,6 +125,7 @@ exports[`qweb t-tag > with multiple t-tag in same template, part 2 1`] = `
   const clone1 = dynamicTemplate(["t",null,["bar"]]);
   const clone2 = dynamicTemplate(["t",null,["baz"]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = keyed(() => (ctx['brother']), (tag) => {
     const el1 = clone1(tag);
     return el1;

@@ -40,6 +40,32 @@ test("template events run only while the host is mounted", async () => {
   expect(click).toHaveBeenCalledTimes(1);
 });
 
+test("a call inside a slot binds the caller's method and reports to the slot host", async () => {
+  const failure = new Error("failed");
+  class Parent {
+    static components = { ErrorBoundary };
+    static template = xml`
+      <ErrorBoundary error="this.error">
+        <t t-set-slot="fallback">caught</t>
+        <t t-call="action"/>
+      </ErrorBoundary>`;
+    error = signal<Error | null>(null);
+    attempts = 0;
+    save() {
+      this.attempts++;
+      throw failure;
+    }
+  }
+  const app = new App({ templates: { action: '<button t-on-click="this.save"/>' } });
+  const parent = await app.createRoot(Parent).mount(fixture);
+  fixture.querySelector("button")!.click();
+  await nextTick();
+  expect(parent.attempts).toBe(1);
+  expect(parent.error()).toBe(failure);
+  expect(fixture.textContent).toBe("caught");
+  app.destroy();
+});
+
 test.each([
   ['t-on-click="this.save"', false],
   ['t-on-click="this.save"', true],

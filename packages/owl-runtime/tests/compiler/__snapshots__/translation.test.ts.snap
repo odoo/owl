@@ -5,6 +5,7 @@ exports[`translation context > body of t-sets are translated in context 1`] = `
 ) {
   const { tset, text, out, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const ctx1 = tset(ctx, \`label\`, \`traduit\`);
     const c1 = text("");
     const c2 = out(() => (ctx1['label']));
@@ -46,11 +47,12 @@ exports[`translation context > props with modifier .translate are translated in 
 "function anonymous(helpers,refs
 ) {
   const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['this'].props.text);
+  const binding1 = (self) => (self.props.text);
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    bindContent(el1, ctx, binding1);
+    bindContent(el1, self, binding1);
     return el1;
   }
 }"
@@ -61,6 +63,7 @@ exports[`translation context > slot attrs and text contents are translated in co
 ) {
   const { text, markRaw, component } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c2 = component(this, node, "ChildComponent", {slots: markRaw({["a"]: {__render: (ctx1, node) => {
     const c1 = text(\`jeu\`);
     return c1;
@@ -90,6 +93,7 @@ exports[`translation context > t-translation-context with several children 1`] =
   const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div"],["div"],""]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling.nextSibling;
     const c2 = toggle(() => (true) ? 0 : -1, [() => {
@@ -134,6 +138,7 @@ exports[`translation support > body of t-sets are translated 1`] = `
 ) {
   const { tset, out } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const ctx1 = tset(ctx, \`label\`, \`translated\`);
     const c1 = out(() => (ctx1['label']));
     return c1;
@@ -146,6 +151,7 @@ exports[`translation support > body of t-sets inside translation=off are not tra
 ) {
   const { tset, text, out, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const ctx1 = tset(ctx, \`label\`, \`untranslated\`);
     const c1 = text("");
     const c2 = out(() => (ctx1['label']));
@@ -160,6 +166,7 @@ exports[`translation support > body of t-sets inside translation=off are not tra
 ) {
   const { tset, text, out, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const ctx1 = tset(ctx, \`label\`, \`untranslated\`);
     const c1 = text("");
     const c2 = out(() => (ctx1['label']));
@@ -175,6 +182,7 @@ exports[`translation support > body of t-sets with html content are translated 1
   const { lazy, cloneTemplate, tset, out } = helpers;
   const clone1 = cloneTemplate(["div",null,["translated"]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const lazy1 = lazy(() => {
     const el1 = clone1();
     return el1;
@@ -192,6 +200,7 @@ exports[`translation support > body of t-sets with text and html content are tra
   const { lazy, text, cloneTemplate, multi, tset, out } = helpers;
   const clone1 = cloneTemplate(["div",null,["translated"]]);
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const lazy1 = lazy(() => {
     const c1 = text(\` translated \`);
     const el1 = clone1();
@@ -258,6 +267,8 @@ exports[`translation support > t-set and falsy t-value: t-body are translated 1`
 ) {
   const { withDefault, tset, out } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const ctx1 = tset(ctx, \`label\`, () => (withDefault(false, \`translated\`)));
     const c1 = out(() => (ctx1['label']));
     return c1;
@@ -271,6 +282,7 @@ exports[`translation support > t-translation with several children 1`] = `
   const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div"],["div"],""]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling.nextSibling;
     const c2 = toggle(() => (true) ? 0 : -1, [() => {

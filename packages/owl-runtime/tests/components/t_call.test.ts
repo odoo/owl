@@ -10,6 +10,47 @@ beforeEach(() => {
 });
 
 describe("t-call", () => {
+  test("a dynamic call isolates locals while its lazy body and explicit readers keep them", async () => {
+    class Root {
+      static template = xml`<t t-set="title" t-value="'caller'"/>
+        <t t-foreach="this.rows()" t-as="r" t-key="r.id">
+          <t t-call="{{this.target}}" read="() => r.label">
+            <b t-out="title + r.label"/>
+          </t>
+        </t>`;
+      target = "sub";
+      rows = signal([{ id: 1, label: "A" }]);
+    }
+    const root = await mount(Root, fixture, {
+      templates: {
+        sub: `<i t-out="title"/><i t-out="r"/><i t-out="r_index"/>
+          <i t-out="read()"/><t t-call="nested"/><t t-out="0"/>`,
+        nested: `<i t-out="read"/><t t-out="0"/>`,
+      },
+    });
+    expect(fixture.innerHTML).toBe("<i></i><i></i><i></i><i>A</i><i></i><b>callerA</b>");
+    root.rows.set([{ id: 1, label: "B" }]);
+    await nextTick();
+    expect(fixture.textContent).toBe("BcallerB");
+  });
+
+  test("a call inside a named view keeps the receiver and its slot but isolates view arguments", async () => {
+    class Model {
+      static badge = xml`<t t-call="sub" visible="label"/>`;
+      name = "view";
+    }
+    class Root {
+      static components = { Model };
+      static template = xml`<Model><Model.badge label="'ok'">slot</Model.badge></Model>`;
+    }
+    await mount(Root, fixture, {
+      templates: {
+        sub: `<i t-out="this.name"/><i t-out="label"/><i t-out="visible"/><t t-call-slot="default"/>`,
+      },
+    });
+    expect(fixture.innerHTML).toBe("<i>view</i><i></i><i>ok</i>slot");
+  });
+
   test("dynamic t-call", async () => {
     class Root {
       static template = xml`
@@ -139,7 +180,7 @@ describe("t-call", () => {
       static template = xml`
         <div>
           <t t-foreach="['a', 'b', 'c']" t-as="val" t-key="val">
-            <t t-call="${sub}"/>
+            <t t-call="${sub}" val="val"/>
           </t>
         </div>`;
     }

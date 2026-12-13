@@ -91,6 +91,7 @@ exports[`simple templates, mostly static > dom node with t-out 1`] = `
   const binding1 = (ctx) => (ctx['text']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -105,6 +106,7 @@ exports[`simple templates, mostly static > dom node with t-out 2`] = `
   const binding1 = (ctx) => (ctx['text']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -117,6 +119,7 @@ exports[`simple templates, mostly static > dynamic text value 1`] = `
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (ctx['text']));
     return c1;
   }
@@ -162,6 +165,7 @@ exports[`simple templates, mostly static > inline template string in t-out 1`] =
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const c1 = out(() => (\`text\`));
     return c1;
   }
@@ -173,6 +177,8 @@ exports[`simple templates, mostly static > inline template string with content i
 ) {
   const { tset, out } = helpers;
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const ctx1 = tset(ctx, \`v\`, () => (1));
     const c1 = out(() => (\`text\${ctx1['v']}\`));
     return c1;
@@ -185,6 +191,7 @@ exports[`simple templates, mostly static > inline template string with variable 
 ) {
   const { out } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (\`text \${ctx['v']}\`));
     return c1;
   }
@@ -233,6 +240,7 @@ exports[`simple templates, mostly static > static text and dynamic text (no t ta
 ) {
   const { text, out, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = text(\`hello \`);
     const c2 = out(() => (ctx['text']));
     const c3 = multi([c1, c2]);
@@ -246,6 +254,7 @@ exports[`simple templates, mostly static > static text and dynamic text 1`] = `
 ) {
   const { text, out, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = text(\`hello \`);
     const c2 = out(() => (ctx['text']));
     const c3 = multi([c1, c2]);
@@ -261,6 +270,7 @@ exports[`simple templates, mostly static > t-out in dom node 1`] = `
   const binding1 = (ctx) => (ctx['text']);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     bindContent(el1, ctx, binding1);
     return el1;
@@ -275,6 +285,7 @@ exports[`simple templates, mostly static > t-out in dom node, variations 1`] = `
   const clone1 = cloneTemplate(["div",null,["hello ",""]]);
   const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     bind(el1_0, ctx, binding1);
@@ -290,6 +301,7 @@ exports[`simple templates, mostly static > t-out in dom node, variations 2`] = `
   const clone1 = cloneTemplate(["div",null,["hello ",""," world"]]);
   const binding1 = output((ctx) => (ctx['text']));
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     bind(el1_0, ctx, binding1);
@@ -305,6 +317,7 @@ exports[`simple templates, mostly static > template with multiple t tag with mul
   const clone1 = cloneTemplate(["div",null,["","","Loading",""]]);
   const binding1 = [output((ctx) => (ctx['a'])), output((ctx) => (ctx['b'])), output((ctx) => (ctx['c']))];
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling;
@@ -321,6 +334,7 @@ exports[`simple templates, mostly static > template with t tag with multiple con
   const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["Loading",""]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const c2 = toggle(() => (false) ? 0 : -1, [() => {
@@ -371,6 +385,7 @@ exports[`simple templates, mostly static > two t-outs next to each other 1`] = `
 ) {
   const { out, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (ctx['text1']));
     const c2 = out(() => (ctx['text2']));
     const c3 = multi([c1, c2]);
@@ -384,6 +399,7 @@ exports[`simple templates, mostly static > two t-outs next to each other 2`] = `
 ) {
   const { out, multi } = helpers;
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const c1 = out(() => (ctx['text1']));
     const c2 = out(() => (ctx['text2']));
     const c3 = multi([c1, c2]);
@@ -399,6 +415,7 @@ exports[`simple templates, mostly static > two t-outs next to each other, in a d
   const clone1 = cloneTemplate(["div",null,["",""]]);
   const binding1 = [output((ctx) => (ctx['text1'])), output((ctx) => (ctx['text2']))];
   return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     const el1_1 = el1_0.nextSibling;

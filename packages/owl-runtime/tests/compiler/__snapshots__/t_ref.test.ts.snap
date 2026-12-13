@@ -6,9 +6,10 @@ exports[`t-ref > can get a ref on a node 1`] = `
   const { createRef, bindRef, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["span"]]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild;
-    bindRef(el1_0, createRef(ctx['this'].myspan));
+    bindRef(el1_0, createRef(self.myspan));
     return el1;
   }
 }"
@@ -21,10 +22,11 @@ exports[`t-ref > conditional ref with static sibling false 1`] = `
   const clone2 = elementFactory("span");
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
+    const c1 = toggle(() => (self.show()) ? 0 : -1, [() => {
     const el2 = clone2();
-    bindRef(el2, createRef(ctx['this'].name));
+    bindRef(el2, createRef(self.name));
     return el2;
   }]);
     insert(c1, el1, el1.firstChild);
@@ -40,15 +42,16 @@ exports[`t-ref > conditional ref with static sibling true 1`] = `
   const clone2 = elementFactory("span");
   const clone1 = cloneTemplate(["div",null,["",["p"]]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    const c1 = toggle(() => (ctx['this'].show()) ? 0 : -1, [() => {
+    const c1 = toggle(() => (self.show()) ? 0 : -1, [() => {
     const el2 = clone2();
-    bindRef(el2, createRef(ctx['this'].name));
+    bindRef(el2, createRef(self.name));
     return el2;
   }]);
     insert(c1, el1, el1.firstChild);
-    bindRef(el1_0, createRef(ctx['this'].p));
+    bindRef(el1_0, createRef(self.p));
     return el1;
   }
 }"
@@ -61,7 +64,7 @@ exports[`t-ref > ref in a t-call 1`] = `
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = callTemplate("sub", this, ctx, node);
+    const c1 = callTemplate("sub", this, ctx, {__proto__: null}, node);
     insert(c1, el1, el1.firstChild);
     return el1;
   }
@@ -74,9 +77,10 @@ exports[`t-ref > ref in a t-call 2`] = `
   const { createRef, bindRef, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["1",["span"],"2"]]);
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
-    bindRef(el1_0, createRef(ctx['this'].name));
+    bindRef(el1_0, createRef(self.name));
     return el1;
   }
 }"
@@ -89,7 +93,9 @@ exports[`t-ref > refs in a loop 1`] = `
   const binding1 = (ctx1) => (ctx1['item'].id);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
-    const c1 = list(() => (ctx['this'].items), ctx, \`item\`, (ctx1) => (ctx1['item'].id), 15, (ctx1) => {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const c1 = list(() => (self.items), ctx, \`item\`, (ctx1) => (ctx1['item'].id), 15, (ctx1) => {
     const el1 = clone1();
     bindRef(el1, createRef(ctx1['item'].ref));
     bindContent(el1, ctx1, binding1);

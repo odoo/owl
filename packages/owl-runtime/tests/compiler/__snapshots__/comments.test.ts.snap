@@ -31,6 +31,7 @@ exports[`comments > properly handle comments between t-if/t-else 1`] = `
   const clone3 = cloneTemplate(["span",null,["owl"]]);
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
     const c1 = toggle(() => (true) ? 0 : 1, [() => {
     const el2 = clone2();

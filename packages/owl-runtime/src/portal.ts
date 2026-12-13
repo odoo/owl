@@ -45,7 +45,6 @@ export class Portal {
     renderEffect(() => {
       const target = resolveTarget(this.props.target);
       if (!target) return;
-      const ctx = { this: this, __owl__: node };
       const owner = new Branch(node);
       onCleanup(() => {
         const children = node.children;
@@ -54,7 +53,7 @@ export class Portal {
         }
       });
       create(owner, () => {
-        const content = defaultSlot(ctx, node);
+        const content = defaultSlot(null, node);
         owner.remote = content;
         const boundary = owner.boundary;
         const anchor = boundary ? target.appendChild(document.createTextNode("")) : null;

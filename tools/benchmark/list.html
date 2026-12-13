@@ -84,21 +84,27 @@
         const comp = await mountTable();
         const tbody = () => document.querySelector("tbody");
         const rows = comp.rows;
-        const firstId = () => tbody().children[0].firstElementChild.textContent;
+        // A batched store can expose the old value until it commits. Check the
+        // DOM against the intended IDs rather than reading the store back.
+        let replacementId, swappedId;
         const ops = [
           [
             "create 1000 rows",
-            () => rows.push(...buildData(1000)),
+            (rows) => rows.push(...buildData(1000)),
             () => tbody().children.length === 1000,
           ],
           [
             "replace all rows",
-            () => rows.splice(0, rows.length, ...buildData(1000)),
-            () => firstId() === String(rows[0].id),
+            (rows) => {
+              const next = buildData(1000);
+              replacementId = String(next[0].id);
+              rows.splice(0, rows.length, ...next);
+            },
+            () => tbody().children[0].firstElementChild.textContent === replacementId,
           ],
           [
             "update every 10th row",
-            () => {
+            (rows) => {
               for (let i = 0; i < rows.length; i += 10) {
                 rows[i].label += " !!!";
               }
@@ -112,23 +118,25 @@
           ],
           [
             "swap rows",
-            () => {
+            (rows) => {
               const a = rows[1];
-              rows[1] = rows[998];
+              const b = rows[998];
+              swappedId = String(b.id);
+              rows[1] = b;
               rows[998] = a;
             },
-            () => tbody().children[1].firstElementChild.textContent === String(rows[1].id),
+            () => tbody().children[1].firstElementChild.textContent === swappedId,
           ],
-          ["remove row", () => rows.splice(500, 1), () => tbody().children.length === 999],
-          ["clear rows", () => rows.splice(0), () => tbody().children.length === 0],
+          ["remove row", (rows) => rows.splice(500, 1), () => tbody().children.length === 999],
+          ["clear rows", (rows) => rows.splice(0), () => tbody().children.length === 0],
         ];
         const times = {};
         for (let run = 0; run < warmup + runs; run++) {
           let second, penultimate;
           for (const [name, op, done] of ops) {
             const t0 = performance.now();
-            if (solid) solid.batch(op);
-            else op();
+            if (solid && name !== "select row") comp.mutate(op);
+            else op(rows);
             await waitFor(done);
             const t1 = performance.now();
             if (name === "select row") {
@@ -610,8 +618,12 @@
 
       async function mountList(kind) {
         if (kind === "table") {
-          const { rows, destroy } = await mountTable();
-          return { setRows: (data) => rows.splice(0, rows.length, ...data), destroy };
+          const { rows, mutate, destroy } = await mountTable();
+          const setRows = (data) => {
+            if (mutate) mutate((draft) => draft.splice(0, draft.length, ...data));
+            else rows.splice(0, rows.length, ...data);
+          };
+          return { setRows, destroy };
         }
         if (solid) return solid.list(target, kind);
         const templates = {

@@ -4,12 +4,14 @@ import preset from "babel-preset-solid";
 import { build } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import { JSDOM } from "jsdom";
 import { pathToFileURL } from "node:url";
 
-const [owl3, owl4, output] = process.argv.slice(2);
-if (!output) throw Error("usage: node compare.mjs owl3-dir owl4-dir solid.js");
+const [owl3, owl4, output, solid2Dir, output2] = process.argv.slice(2);
+if (!output || !!solid2Dir !== !!output2)
+  throw Error("usage: node compare.mjs owl3-dir owl4-dir solid.js [solid2-dir solid2.js]");
 const common = {
   bundle: true,
   minify: true,
@@ -24,20 +26,35 @@ function jsx(source) {
     configFile: false,
   }).code;
 }
-const code = jsx(readFileSync(new URL("./solid.jsx", import.meta.url), "utf8"));
-const stdin = (contents) => ({ contents, resolveDir: import.meta.dirname });
-const solid = await build({
-  ...common,
-  stdin: stdin(code),
-  format: "iife",
-  globalName: "solidBench",
-});
-writeFileSync(output, solid.outputFiles[0].contents);
+const source = readFileSync(new URL("./solid.jsx", import.meta.url), "utf8");
+const stdin = (contents, resolveDir = import.meta.dirname) => ({ contents, resolveDir });
+async function adapter(file, code, dir) {
+  const result = await build({
+    ...common,
+    stdin: stdin(code, dir),
+    format: "iife",
+    globalName: "solidBench",
+  });
+  writeFileSync(file, result.outputFiles[0].contents);
+}
+await adapter(
+  output,
+  jsx(`
+  import { render } from "solid-js/web";
+  import { batch } from "solid-js";
+  import { createMutable } from "solid-js/store";
+  function tableStore() {
+    const rows = createMutable([]);
+    return [rows, op => batch(() => op(rows))];
+  }
+  ${source}
+`)
+);
 
 function size(label, contents) {
   console.log(label, contents.length, gzipSync(contents, { level: 9 }).length);
 }
-async function measure(label, source, alias, templates) {
+async function measure(label, source, alias, templates, dir) {
   const plugins = templates
     ? [
         {
@@ -52,7 +69,13 @@ async function measure(label, source, alias, templates) {
         },
       ]
     : [];
-  const result = await build({ ...common, stdin: stdin(source), alias, plugins, format: "esm" });
+  const result = await build({
+    ...common,
+    stdin: stdin(source, dir),
+    alias,
+    plugins,
+    format: "esm",
+  });
   const bundle = result.outputFiles[0];
   if (label.endsWith("-counter")) {
     const { window } = new JSDOM("", { pretendToBeVisual: true, runScripts: "outside-only" });
@@ -160,15 +183,42 @@ await measure(
   'export * from "solid-js"; export * from "solid-js/web"; export * from "solid-js/store"'
 );
 await measure("solid-primitives", 'export {createSignal,createMemo,createEffect} from "solid-js"');
-await measure(
-  "solid-counter",
-  jsx(`
+const counter = `
   import { createSignal } from "solid-js";
-  import { render } from "solid-js/web";
   function Counter() {
     const [n, set] = createSignal(0);
     return <button onClick={() => set(n() + 1)}>{n()}</button>;
   }
   render(() => <Counter/>, document.body);
-`)
-);
+`;
+await measure("solid-counter", jsx('import { render } from "solid-js/web";' + counter));
+
+// Resolve both the compiler and the browser imports inside the separate
+// Solid 2 installation so the two versions never share a signals runtime.
+if (solid2Dir) {
+  const dir = path.resolve(solid2Dir);
+  const { transform } = createRequire(path.join(dir, "package.json"))("@solidjs/compiler");
+  const jsx2 = (code) =>
+    transform('import { render } from "@solidjs/web";' + code, {
+      filename: "bench.jsx",
+      generate: "dom",
+      hydratable: false,
+      dev: false,
+    }).code;
+  await adapter(
+    output2,
+    jsx2(`
+    import { createStore } from "solid-js";
+    function tableStore() {
+      const [rows, setRows] = createStore([]);
+      return [rows, op => setRows(draft => { op(draft); })];
+    }
+    ${source}
+  `),
+    dir
+  );
+  const measure2 = (label, code) => measure("solid2-" + label, code, undefined, undefined, dir);
+  await measure2("runtime", 'export * from "solid-js"; export * from "@solidjs/web";');
+  await measure2("primitives", 'export {createSignal,createMemo,createEffect} from "solid-js"');
+  await measure2("counter", jsx2(counter));
+}

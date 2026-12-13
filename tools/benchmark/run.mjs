@@ -122,11 +122,20 @@ try {
         method: "PUT",
       })
     ).json();
-    results[label] = await evaluate(
-      target.webSocketDebuggerUrl,
-      `new Promise((r) => document.readyState === "complete" ? r() : addEventListener("load", r))
-        .then(() => ${benchmark})`
-    );
+    // Chrome can expose the initial about:blank document as already loaded.
+    // Wait for the actual harness before invoking any benchmark.
+    for (let attempt = 0; ; attempt++) {
+      if (
+        await evaluate(
+          target.webSocketDebuggerUrl,
+          'document.readyState === "complete" && typeof runBenchmark === "function"'
+        )
+      )
+        break;
+      if (attempt === 99) throw new Error("Benchmark page failed to load for " + label);
+      await sleep(50);
+    }
+    results[label] = await evaluate(target.webSocketDebuggerUrl, benchmark);
     await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`);
   }
   const labels = builds.map((b) => b.label);

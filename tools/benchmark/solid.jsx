@@ -1,12 +1,11 @@
 // Built with the production DOM transform by compare.mjs.
-import { batch, createSignal, createMemo, For } from "solid-js";
-import { render } from "solid-js/web";
-import { createMutable } from "solid-js/store";
+import { createSignal, createMemo, For } from "solid-js";
+// compare.mjs supplies the version-specific render and table store imports.
 
-export { batch, createSignal };
+export { createSignal };
 
 export function table(target) {
-  const rows = createMutable([]);
+  const [rows, mutate] = tableStore();
   const [selected, select] = createSignal(0);
   const destroy = render(
     () => (
@@ -27,7 +26,7 @@ export function table(target) {
     ),
     target
   );
-  return { rows, select, destroy };
+  return { rows, mutate, select, destroy };
 }
 
 function Item(props) {

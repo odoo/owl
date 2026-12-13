@@ -1,7 +1,8 @@
 # List benchmark
 
-See [lazy component nodes](LAZY_NODES.md) for the latest comparison with
-Owl 3 and SolidJS, [shared render ownership](SHARED_OWNERS.md) for the previous prototype,
+See [rendering optimizations](MICRO_OPTIMIZATIONS.md) for the comparison with
+Owl 3 and both Solid versions, [lazy component nodes](LAZY_NODES.md) for the
+baseline, [shared render ownership](SHARED_OWNERS.md) for the previous prototype,
 [scope detection](SCOPE_DETECTION.md) for the exploratory measurements,
 [component scopes](COMPONENT_SCOPE.md) for retained state,
 [component contexts](COMPONENT_CONTEXTS.md) for direct instance reads,
@@ -41,6 +42,38 @@ node tools/benchmark/run.mjs \
 `run.mjs` needs Node 22 (it drives Chrome through the DevTools protocol with
 `fetch` and `WebSocket`, without dependencies). Set `CHROME` to use another
 browser binary than `google-chrome`.
+
+## Comparing both Solid versions
+
+Build Owl 3 and Owl 4 in separate checkouts. Run the following in the Owl 4
+checkout using Node 22.12 or newer. Keep the two Solid dependency trees
+separate. The optional fourth and fifth arguments to [compare.mjs](compare.mjs)
+enable Solid 2. With three arguments the script only needs Solid 1.
+
+```sh
+owl3=/path/to/owl3
+out=$(mktemp -d)
+npm install --prefix tools/benchmark --no-save --package-lock=false \
+  solid-js@1.9.12 babel-preset-solid@1.9.12 @babel/core@7.29.0 \
+  babel-plugin-jsx-dom-expressions@0.40.6 esbuild@0.27.7 jsdom@25.0.1
+npm install --prefix "$out/v2" --no-save --package-lock=false \
+  solid-js@2.0.5 @solidjs/web@2.0.5 @solidjs/signals@2.0.5 @solidjs/compiler@2.0.4
+node tools/benchmark/compare.mjs "$owl3" . "$out/solid1.js" "$out/v2" "$out/solid2.js"
+for flag in '' --construction=components --heap; do
+  node tools/benchmark/run.mjs $flag \
+    Owl3="$owl3/packages/owl/dist/owl.iife.min.js" \
+    Owl4=packages/owl/dist/owl.iife.min.js \
+    Solid1="$out/solid1.js" Solid2="$out/solid2.js"
+done
+```
+
+The two Solid builds compile [the same JSX](solid.jsx) for client-side DOM
+rendering. Solid 1 uses the Babel preset and a batched mutable store. Solid 2
+uses its native compiler and mutates the table inside a `createStore` setter.
+The table checks replacement and swap IDs against the intended rows even
+when store reads still see the previous state. Form edits and child updates
+wait for the DOM between writes. Heap measurements include the row data
+and exclude native DOM allocations.
 
 ## What is measured
 

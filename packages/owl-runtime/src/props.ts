@@ -37,7 +37,9 @@ export function useProps<Shape extends {}>(
 export function useProps(type?: any): Props<{}> {
   const node = getComponentScope();
   const props = node.props;
-  const result = Object.create(null);
+  // Starting from a literal lets V8 share the shape of frozen snapshots.
+  // Drop the prototype before copying so even "__proto__" is an ordinary key.
+  const result = Object.setPrototypeOf({}, null);
   if (!type) return Object.freeze(Object.assign(result, props));
 
   const names = Array.isArray(type);

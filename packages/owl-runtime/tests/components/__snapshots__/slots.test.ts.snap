@@ -25,7 +25,7 @@ exports[`slots > .translate slot props are translated 2`] = `
 exports[`slots > a child in a slot follows its reader 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, output, bind, insert, component, markRaw } = helpers;
+  const { callHandler, createElementHandler, output, bind, insert, component, markRaw, cloneTemplate } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   const event1 = createElementHandler("click");
   const binding1 = output((ctx) => (ctx['this'].state.val));
@@ -50,8 +50,8 @@ exports[`slots > a child in a slot follows its reader 1`] = `
 exports[`slots > a child in a slot follows its reader 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -79,8 +79,8 @@ exports[`slots > a child in a slot follows its reader 3`] = `
 exports[`slots > can define a default content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Dialog", {});
@@ -93,8 +93,8 @@ exports[`slots > can define a default content 1`] = `
 exports[`slots > can define a default content 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, text, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = callSlot(ctx, node, 'default', null, () => {
@@ -110,10 +110,10 @@ exports[`slots > can define a default content 2`] = `
 exports[`slots > can define and call slots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, markRaw, component } = helpers;
+  const { insert, cloneTemplate, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["span",null,["header"]]);
   const clone3 = cloneTemplate(["span",null,["footer"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Dialog", {slots: markRaw({["header"]: {__render: (ctx1, node) => {
@@ -132,7 +132,7 @@ exports[`slots > can define and call slots 1`] = `
 exports[`slots > can define and call slots 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div"],["div"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -177,10 +177,10 @@ exports[`slots > can define and call slots with bound params 2`] = `
 exports[`slots > can define and call slots with params 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, markRaw, component } = helpers;
+  const { insert, cloneTemplate, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["span",null,["header"]]);
   const clone3 = cloneTemplate(["span",null,["footer"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Dialog", {slots: markRaw({["header"]: {__render: (ctx1, node) => {
@@ -199,7 +199,7 @@ exports[`slots > can define and call slots with params 1`] = `
 exports[`slots > can define and call slots with params 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, insert, callSlot } = helpers;
+  const { output, bind, insert, callSlot, cloneTemplate } = helpers;
   const binding1 = output((ctx) => (ctx['this'].props.slots['header'].param));
   const binding2 = output((ctx) => (ctx['this'].props.slots['footer'].param));
   const clone1 = cloneTemplate(["div",null,["",["div"],"",["div"]]]);
@@ -223,8 +223,8 @@ exports[`slots > can define and call slots with params 2`] = `
 exports[`slots > can render node with t-ref and Component in same slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createRef, bindRef, component, multi, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { createRef, bindRef, elementFactory, component, multi, markRaw } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const c3 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const el1 = clone1();
@@ -383,9 +383,9 @@ exports[`slots > content is the default slot (variation) 2`] = `
 exports[`slots > content is the default slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, markRaw, component } = helpers;
+  const { insert, cloneTemplate, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["span",null,["sts rocks"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Dialog", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -401,8 +401,8 @@ exports[`slots > content is the default slot 1`] = `
 exports[`slots > content is the default slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -415,8 +415,8 @@ exports[`slots > content is the default slot 2`] = `
 exports[`slots > default content is not rendered if named slot is provided 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["header"]: {__render: (ctx1, node) => {
@@ -432,8 +432,8 @@ exports[`slots > default content is not rendered if named slot is provided 1`] =
 exports[`slots > default content is not rendered if named slot is provided 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, text, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = callSlot(ctx, node, 'header', null, () => {
@@ -449,8 +449,8 @@ exports[`slots > default content is not rendered if named slot is provided 2`] =
 exports[`slots > default content is not rendered if slot is provided 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -466,8 +466,8 @@ exports[`slots > default content is not rendered if slot is provided 1`] = `
 exports[`slots > default content is not rendered if slot is provided 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, text, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = callSlot(ctx, node, 'default', null, () => {
@@ -483,8 +483,8 @@ exports[`slots > default content is not rendered if slot is provided 2`] = `
 exports[`slots > default slot next to named slot, with default content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["footer"]: {__render: (ctx1, node) => {
@@ -500,7 +500,7 @@ exports[`slots > default slot next to named slot, with default content 1`] = `
 exports[`slots > default slot next to named slot, with default content 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const { insert, text, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",["class","Dialog"],[["div",["class","content"]],["div",["class","footer"]]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -569,8 +569,8 @@ exports[`slots > default slot with slot scope: shorthand syntax 1`] = `
 exports[`slots > default slot with slot scope: shorthand syntax 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', {bool: ()=>ctx['this'].state.bool}, null);
@@ -608,8 +608,8 @@ exports[`slots > default slot work with text nodes (variation) 2`] = `
 exports[`slots > default slot work with text nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -625,8 +625,8 @@ exports[`slots > default slot work with text nodes 1`] = `
 exports[`slots > default slot work with text nodes 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -655,8 +655,8 @@ exports[`slots > dynamic slot in multiple locations 1`] = `
 exports[`slots > dynamic slot in multiple locations 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot, keyed, toggle, multi } = helpers;
-  const clone1 = cloneTemplate(["p"]);
+  const { insert, callSlot, keyed, elementFactory, toggle, multi } = helpers;
+  const clone1 = elementFactory("p");
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].props.location()===1) ? 0 : -1, [() => {
     const el1 = clone1();
@@ -689,11 +689,11 @@ exports[`slots > dynamic slot in multiple locations 3`] = `
 exports[`slots > dynamic t-call-slot call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, multi, markRaw, component } = helpers;
+  const { insert, cloneTemplate, multi, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["p",null,["slot1"]]);
   const clone3 = cloneTemplate(["span",null,["content"]]);
   const clone4 = cloneTemplate(["h1",null,["slot2"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Toggler", {slots: markRaw({["slot1"]: {__render: (ctx1, node) => {
@@ -714,10 +714,10 @@ exports[`slots > dynamic t-call-slot call 1`] = `
 exports[`slots > dynamic t-call-slot call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, insert, callSlot, keyed } = helpers;
+  const { callHandler, createElementHandler, insert, callSlot, keyed, elementFactory } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].toggle, ctx, ev);
   const event1 = createElementHandler("click");
-  const clone1 = cloneTemplate(["button"]);
+  const clone1 = elementFactory("button");
   return function template(ctx, node) {
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
@@ -731,11 +731,11 @@ exports[`slots > dynamic t-call-slot call 2`] = `
 exports[`slots > dynamic t-call-slot call with default 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, multi, markRaw, component } = helpers;
+  const { insert, cloneTemplate, multi, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["p",null,["slot1"]]);
   const clone3 = cloneTemplate(["span",null,["content"]]);
   const clone4 = cloneTemplate(["h1",null,["slot2"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Toggler", {slots: markRaw({["slot1"]: {__render: (ctx1, node) => {
@@ -756,10 +756,10 @@ exports[`slots > dynamic t-call-slot call with default 1`] = `
 exports[`slots > dynamic t-call-slot call with default 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, insert, text, callSlot, keyed } = helpers;
+  const { callHandler, createElementHandler, insert, text, callSlot, keyed, elementFactory } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].toggle, ctx, ev);
   const event1 = createElementHandler("click");
-  const clone1 = cloneTemplate(["button"]);
+  const clone1 = elementFactory("button");
   return function template(ctx, node) {
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
@@ -803,8 +803,8 @@ exports[`slots > fun: two calls to the same slot 2`] = `
 exports[`slots > missing slots are ignored 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Dialog", {});
@@ -817,7 +817,7 @@ exports[`slots > missing slots are ignored 1`] = `
 exports[`slots > missing slots are ignored 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",null,["",["span",null,["some content"]],""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -845,7 +845,7 @@ exports[`slots > mix of slots, t-call, t-call with body, and giving own props ch
 exports[`slots > mix of slots, t-call, t-call with body, and giving own props child 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, component, multi } = helpers;
+  const { callHandler, createElementHandler, cloneTemplate, component, multi } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["inc"]]);
@@ -932,10 +932,10 @@ exports[`slots > mix of slots, t-call, t-call with body, and giving own props ch
 exports[`slots > multiple roots are allowed in a default slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, multi, markRaw, component } = helpers;
+  const { insert, cloneTemplate, multi, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["span",null,["sts"]]);
   const clone3 = cloneTemplate(["span",null,["rocks"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -953,8 +953,8 @@ exports[`slots > multiple roots are allowed in a default slot 1`] = `
 exports[`slots > multiple roots are allowed in a default slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -967,10 +967,10 @@ exports[`slots > multiple roots are allowed in a default slot 2`] = `
 exports[`slots > multiple roots are allowed in a named slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, multi, markRaw, component } = helpers;
+  const { insert, cloneTemplate, multi, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["span",null,["sts"]]);
   const clone3 = cloneTemplate(["span",null,["rocks"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["content"]: {__render: (ctx1, node) => {
@@ -988,8 +988,8 @@ exports[`slots > multiple roots are allowed in a named slot 1`] = `
 exports[`slots > multiple roots are allowed in a named slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'content', null, null);
@@ -1019,7 +1019,7 @@ exports[`slots > multiple slots containing components 1`] = `
 exports[`slots > multiple slots containing components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1036,13 +1036,12 @@ exports[`slots > multiple slots containing components 2`] = `
 exports[`slots > multiple slots containing components 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.val));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.val);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1081,12 +1080,12 @@ exports[`slots > named slot inside named slot in t-component 2`] = `
 exports[`slots > named slot inside slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, markRaw, component } = helpers;
+  const { insert, cloneTemplate, output, bind, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["p",null,["A",""]]);
   const binding1 = output((ctx1) => (ctx1['this'].value));
   const clone3 = cloneTemplate(["p",null,["B",""]]);
   const binding2 = output((ctx3) => (ctx3['this'].value));
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Child", {slots: markRaw({["brol"]: {__render: (ctx1, node) => {
@@ -1112,7 +1111,7 @@ exports[`slots > named slot inside slot 1`] = `
 exports[`slots > named slot inside slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1129,12 +1128,12 @@ exports[`slots > named slot inside slot 2`] = `
 exports[`slots > named slot inside slot, part 3 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, markRaw, component } = helpers;
+  const { insert, cloneTemplate, output, bind, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["p",null,["A",""]]);
   const binding1 = output((ctx1) => (ctx1['this'].value));
   const clone3 = cloneTemplate(["p",null,["B",""]]);
   const binding2 = output((ctx3) => (ctx3['this'].value));
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Child", {slots: markRaw({["brol"]: {__render: (ctx1, node) => {
@@ -1160,7 +1159,7 @@ exports[`slots > named slot inside slot, part 3 1`] = `
 exports[`slots > named slot inside slot, part 3 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1177,8 +1176,8 @@ exports[`slots > named slot inside slot, part 3 2`] = `
 exports[`slots > named slots can define a default content 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Dialog", {});
@@ -1191,8 +1190,8 @@ exports[`slots > named slots can define a default content 1`] = `
 exports[`slots > named slots can define a default content 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, text, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = callSlot(ctx, node, 'header', null, () => {
@@ -1208,12 +1207,12 @@ exports[`slots > named slots can define a default content 2`] = `
 exports[`slots > named slots inside slot, again 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, markRaw, component } = helpers;
+  const { insert, cloneTemplate, output, bind, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["p",null,["A",""]]);
   const binding1 = output((ctx1) => (ctx1['this'].value));
   const clone3 = cloneTemplate(["p",null,["B",""]]);
   const binding2 = output((ctx3) => (ctx3['this'].value));
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Child", {slots: markRaw({["brol1"]: {__render: (ctx1, node) => {
@@ -1239,7 +1238,7 @@ exports[`slots > named slots inside slot, again 1`] = `
 exports[`slots > named slots inside slot, again 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot } = helpers;
+  const { insert, text, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["child",null,["","",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1265,7 +1264,7 @@ exports[`slots > named slots inside slot, again 2`] = `
 exports[`slots > nested slots in same template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
+  const { insert, component, markRaw, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",["id","parent"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1285,7 +1284,7 @@ exports[`slots > nested slots in same template 1`] = `
 exports[`slots > nested slots in same template 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",["id","c1"],[["div"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1300,7 +1299,7 @@ exports[`slots > nested slots in same template 2`] = `
 exports[`slots > nested slots in same template 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",["id","c2"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1354,8 +1353,8 @@ exports[`slots > nested slots: evaluation context and parented relationship 2`] 
 exports[`slots > nested slots: evaluation context and parented relationship 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -1368,13 +1367,12 @@ exports[`slots > nested slots: evaluation context and parented relationship 3`] 
 exports[`slots > nested slots: evaluation context and parented relationship 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.val));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.val);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1394,8 +1392,8 @@ exports[`slots > no named slot content => just no children 1`] = `
 exports[`slots > no named slot content => just no children 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'header', null, null);
@@ -1422,8 +1420,8 @@ exports[`slots > simple default slot 1`] = `
 exports[`slots > simple default slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -1456,8 +1454,8 @@ exports[`slots > simple default slot with params 1`] = `
 exports[`slots > simple default slot with params 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', {bool: ctx['this'].state.bool}, null);
@@ -1540,8 +1538,8 @@ exports[`slots > simple dynamic slot with slot scope 1`] = `
 exports[`slots > simple dynamic slot with slot scope 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot, keyed } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, keyed, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = keyed(() => ('slotName'), (name) => callSlot(ctx, node, name, {bool: ()=>ctx['this'].state.bool}, null));
@@ -1565,8 +1563,8 @@ exports[`slots > simple named and empty slot -- 2 1`] = `
 exports[`slots > simple named and empty slot -- 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, text, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = callSlot(ctx, node, 'myEmptySlot', null, () => {
@@ -1596,7 +1594,7 @@ exports[`slots > simple named and empty slot 1`] = `
 exports[`slots > simple named and empty slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1633,8 +1631,8 @@ exports[`slots > simple slot with slot scope 1`] = `
 exports[`slots > simple slot with slot scope 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'slotName', {bool: ()=>ctx['this'].state.bool}, null);
@@ -1647,8 +1645,8 @@ exports[`slots > simple slot with slot scope 2`] = `
 exports[`slots > slot and t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callTemplate, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callTemplate, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -1664,8 +1662,8 @@ exports[`slots > slot and t-call 1`] = `
 exports[`slots > slot and t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -1690,8 +1688,8 @@ exports[`slots > slot and t-call 3`] = `
 exports[`slots > slot and t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -1707,8 +1705,8 @@ exports[`slots > slot and t-out 1`] = `
 exports[`slots > slot and t-out 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -1748,13 +1746,12 @@ exports[`slots > slot content has different key from other content -- dynamic sl
 exports[`slots > slot content has different key from other content -- dynamic slot 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.parent));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.parent);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1790,13 +1787,12 @@ exports[`slots > slot content has different key from other content -- static slo
 exports[`slots > slot content has different key from other content -- static slot 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.parent));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.parent);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1805,7 +1801,7 @@ exports[`slots > slot content has different key from other content -- static slo
 exports[`slots > slot content is bound to caller (variation) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, cloneTemplate, createElementHandler, markRaw, component } = helpers;
+  const { tset, createElementHandler, cloneTemplate, markRaw, component } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].inc();
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["some text"]]);
@@ -1824,8 +1820,8 @@ exports[`slots > slot content is bound to caller (variation) 1`] = `
 exports[`slots > slot content is bound to caller (variation) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -1838,7 +1834,7 @@ exports[`slots > slot content is bound to caller (variation) 2`] = `
 exports[`slots > slot content is bound to caller 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, markRaw, component } = helpers;
+  const { callHandler, createElementHandler, cloneTemplate, markRaw, component } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["some text"]]);
@@ -1856,8 +1852,8 @@ exports[`slots > slot content is bound to caller 1`] = `
 exports[`slots > slot content is bound to caller 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -1886,8 +1882,8 @@ exports[`slots > slot in multiple locations 1`] = `
 exports[`slots > slot in multiple locations 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot, toggle, multi } = helpers;
-  const clone1 = cloneTemplate(["p"]);
+  const { insert, callSlot, elementFactory, toggle, multi } = helpers;
+  const clone1 = elementFactory("p");
   return function template(ctx, node) {
     const c2 = toggle(() => (ctx['this'].props.location()===1) ? 0 : -1, [() => {
     const el1 = clone1();
@@ -1936,7 +1932,7 @@ exports[`slots > slot in t-foreach locations 1`] = `
 exports[`slots > slot in t-foreach locations 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, insert, callSlot, list } = helpers;
+  const { output, bind, insert, callSlot, cloneTemplate, list } = helpers;
   const binding1 = output((ctx1) => (ctx1['elem']));
   const clone1 = cloneTemplate(["p",null,["",""]]);
   return function template(ctx, node) {
@@ -1969,8 +1965,8 @@ exports[`slots > slot in t-foreach locations 3`] = `
 exports[`slots > slot preserves properly parented relationship 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -2008,8 +2004,8 @@ exports[`slots > slot preserves properly parented relationship 3`] = `
 exports[`slots > slot preserves properly parented relationship, even through t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callTemplate, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callTemplate, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -2058,22 +2054,20 @@ exports[`slots > slot preserves properly parented relationship, even through t-c
 exports[`slots > slot scope shadows an outer t-set and forwards a reader 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, cloneTemplate, output, bind, markRaw, component, multi } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx2) => (ctx2['item'].label()));
-  const clone2 = cloneTemplate(["b",null,[""]]);
-  const binding2 = output((ctx1) => (ctx1['item']));
+  const { tset, bindContent, elementFactory, markRaw, component, multi } = helpers;
+  const binding1 = (ctx2) => (ctx2['item'].label());
+  const clone1 = elementFactory("span");
+  const binding2 = (ctx1) => (ctx1['item']);
+  const clone2 = elementFactory("b");
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`item\`, () => ('outside'));
     const c1 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx2, node) => {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx2, binding1);
+    bindContent(el1, ctx2, binding1);
     return el1;
   }, __ctx: ctx1, __scope: "item"}})});
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx1, binding2);
+    bindContent(el2, ctx1, binding2);
     const c2 = multi([c1, el2]);
     return c2;
   }
@@ -2124,19 +2118,17 @@ exports[`slots > slot t-props captures values and explicit attributes take prior
 exports[`slots > slot with slot scope and t-props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, multi, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["p",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['info'].a));
-  const clone2 = cloneTemplate(["p",null,[""]]);
-  const binding2 = output((ctx1) => (ctx1['info'].b));
+  const { bindContent, elementFactory, multi, markRaw, component } = helpers;
+  const binding1 = (ctx1) => (ctx1['info'].a);
+  const clone1 = elementFactory("p");
+  const binding2 = (ctx1) => (ctx1['info'].b);
+  const clone2 = elementFactory("p");
   return function template(ctx, node) {
     const c2 = component(this, node, "Child", {slots: markRaw({["slotName"]: {__render: (ctx1, node) => {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx1, binding1);
+    bindContent(el1, ctx1, binding1);
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx1, binding2);
+    bindContent(el2, ctx1, binding2);
     const c1 = multi([el1, el2]);
     return c1;
   }, __ctx: ctx, __scope: "info"}})});
@@ -2173,7 +2165,7 @@ exports[`slots > slots and wrapper components 1`] = `
 exports[`slots > slots and wrapper components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["a",["href","abc"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2198,18 +2190,17 @@ exports[`slots > slots are properly bound to correct component 1`] = `
 exports[`slots > slots are properly bound to correct component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, cloneTemplate, createElementHandler, output, bind, callSlot } = helpers;
+  const { tset, createElementHandler, bindContent, elementFactory, callSlot } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].increment();
   const event1 = createElementHandler("click");
-  const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['this'].state.value));
+  const binding1 = (ctx1) => (ctx1['this'].state.value);
+  const clone1 = elementFactory("button");
   return function template(ctx, node) {
     const c1 = callSlot(ctx, node, 'default', null, () => {
     const ctx1 = tset(ctx, \`var\`, () => (1));
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
     event1.setup.call(el1, [hdlr_fn1, ctx1]);
-    bind(el1_0, ctx1, binding1);
+    bindContent(el1, ctx1, binding1);
     return el1;
   });
     return c1;
@@ -2220,7 +2211,7 @@ exports[`slots > slots are properly bound to correct component 2`] = `
 exports[`slots > slots are rendered with proper context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, insert, callHandler, createElementHandler, markRaw, component } = helpers;
+  const { output, bind, insert, callHandler, createElementHandler, cloneTemplate, markRaw, component } = helpers;
   const binding1 = output((ctx) => (ctx['this'].state.val));
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].doSomething, ctx, ev);
   const event1 = createElementHandler("click");
@@ -2246,8 +2237,8 @@ exports[`slots > slots are rendered with proper context 1`] = `
 exports[`slots > slots are rendered with proper context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'footer', null, null);
@@ -2260,8 +2251,8 @@ exports[`slots > slots are rendered with proper context 2`] = `
 exports[`slots > slots are rendered with proper context, part 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, out, multi, markRaw, component, list } = helpers;
-  const clone2 = cloneTemplate(["li"]);
+  const { insert, text, out, multi, markRaw, component, elementFactory, list, cloneTemplate } = helpers;
+  const clone2 = elementFactory("li");
   const clone1 = cloneTemplate(["div",null,[["u"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2286,8 +2277,8 @@ exports[`slots > slots are rendered with proper context, part 2 1`] = `
 exports[`slots > slots are rendered with proper context, part 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createAttrUpdater, insert, callSlot, attribute, bind } = helpers;
-  const clone1 = cloneTemplate(["a"]);
+  const { createAttrUpdater, insert, callSlot, elementFactory, attribute, bind } = helpers;
+  const clone1 = elementFactory("a");
   const binding1 = attribute((ctx) => (ctx['this'].props.to), createAttrUpdater("href"));
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2302,8 +2293,8 @@ exports[`slots > slots are rendered with proper context, part 2 2`] = `
 exports[`slots > slots are rendered with proper context, part 3 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, tset, out, markRaw, component, list } = helpers;
-  const clone2 = cloneTemplate(["li"]);
+  const { insert, tset, out, markRaw, component, elementFactory, list, cloneTemplate } = helpers;
+  const clone2 = elementFactory("li");
   const clone1 = cloneTemplate(["div",null,[["u"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2327,8 +2318,8 @@ exports[`slots > slots are rendered with proper context, part 3 1`] = `
 exports[`slots > slots are rendered with proper context, part 3 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createAttrUpdater, insert, callSlot, attribute, bind } = helpers;
-  const clone1 = cloneTemplate(["a"]);
+  const { createAttrUpdater, insert, callSlot, elementFactory, attribute, bind } = helpers;
+  const clone1 = elementFactory("a");
   const binding1 = attribute((ctx) => (ctx['this'].props.to), createAttrUpdater("href"));
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2343,8 +2334,8 @@ exports[`slots > slots are rendered with proper context, part 3 2`] = `
 exports[`slots > slots are rendered with proper context, part 4 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, insert, out, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { tset, insert, out, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const ctx1 = tset(ctx, \`userdescr\`, () => ('User '+ctx['this'].state.user.name));
@@ -2361,8 +2352,8 @@ exports[`slots > slots are rendered with proper context, part 4 1`] = `
 exports[`slots > slots are rendered with proper context, part 4 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createAttrUpdater, insert, callSlot, attribute, bind } = helpers;
-  const clone1 = cloneTemplate(["a"]);
+  const { createAttrUpdater, insert, callSlot, elementFactory, attribute, bind } = helpers;
+  const clone1 = elementFactory("a");
   const binding1 = attribute((ctx) => (ctx['this'].props.to), createAttrUpdater("href"));
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2377,10 +2368,10 @@ exports[`slots > slots are rendered with proper context, part 4 2`] = `
 exports[`slots > slots in slots, with vars 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, insert, output, bind, markRaw, component } = helpers;
+  const { tset, insert, cloneTemplate, output, bind, markRaw, component, elementFactory } = helpers;
   const clone2 = cloneTemplate(["p",null,["hey",""]]);
   const binding1 = output((ctx2) => (ctx2['test']));
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const ctx1 = tset(ctx, \`test\`, () => (ctx['this'].state.name));
@@ -2399,8 +2390,8 @@ exports[`slots > slots in slots, with vars 1`] = `
 exports[`slots > slots in slots, with vars 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callSlot, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "B", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -2416,8 +2407,8 @@ exports[`slots > slots in slots, with vars 2`] = `
 exports[`slots > slots in slots, with vars 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -2430,18 +2421,15 @@ exports[`slots > slots in slots, with vars 3`] = `
 exports[`slots > slots in t-foreach and re-rendering 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, markRaw, component, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, markRaw, componentRows, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c3 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, (ctx1) => {
-    const c2 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx2, node) => {
+    const c2 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, componentRows(this, node, "Child", (ctx1) => ({slots: markRaw({["default"]: {__render: (ctx2, node) => {
       const c1 = out(() => (ctx2['n_index']));
       return c1;
-    }, __ctx: ctx1}})});
-    return c2;
-  }, false);
-    insert(c3, el1, el1.firstChild);
+    }, __ctx: ctx1}})})), false);
+    insert(c2, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -2450,7 +2438,7 @@ exports[`slots > slots in t-foreach and re-rendering 1`] = `
 exports[`slots > slots in t-foreach and re-rendering 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, insert, callSlot } = helpers;
+  const { output, bind, insert, callSlot, cloneTemplate } = helpers;
   const binding1 = output((ctx) => (ctx['this'].state.val));
   const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
@@ -2468,34 +2456,29 @@ exports[`slots > slots in t-foreach and re-rendering 2`] = `
 exports[`slots > slots in t-foreach in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, markRaw, component, list, multi } = helpers;
-  const clone2 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['node1'].value));
-  const clone4 = cloneTemplate(["li",null,[""]]);
-  const binding2 = output((ctx3) => (ctx3['node1'].value));
-  const clone3 = cloneTemplate(["ul"]);
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, bindContent, elementFactory, markRaw, componentRows, list, multi } = helpers;
+  const binding1 = (ctx1) => (ctx1['node1'].value);
+  const clone2 = elementFactory("div");
+  const binding2 = (ctx3) => (ctx3['node1'].value);
+  const clone4 = elementFactory("li");
+  const clone3 = elementFactory("ul");
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c4 = list(() => (ctx['this'].tree), ctx, \`node1\`, (ctx1) => (ctx1['node1'].key), 15, (ctx1) => {
+    const c3 = list(() => (ctx['this'].tree), ctx, \`node1\`, (ctx1) => (ctx1['node1'].key), 15, (ctx1) => {
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx1, binding1);
+    bindContent(el2, ctx1, binding1);
     const el3 = clone3();
-    const c2 = list(() => (ctx1['node1'].nodes), ctx1, \`node2\`, (ctx2) => (ctx2['node2'].key), 15, (ctx2) => {
-      const c1 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx3, node) => {
+    const c1 = list(() => (ctx1['node1'].nodes), ctx1, \`node2\`, (ctx2) => (ctx2['node2'].key), 15, componentRows(this, node, "Child", (ctx2) => ({slots: markRaw({["default"]: {__render: (ctx3, node) => {
         const el4 = clone4();
-        const el4_0 = el4.firstChild;
-        bind(el4_0, ctx3, binding2);
+        bindContent(el4, ctx3, binding2);
         return el4;
-      }, __ctx: ctx2}})});
-      return c1;
-    }, false);
-    insert(c2, el3, el3.firstChild);
-    const c3 = multi([el2, el3]);
-    return c3;
+      }, __ctx: ctx2}})})), false);
+    insert(c1, el3, el3.firstChild);
+    const c2 = multi([el2, el3]);
+    return c2;
   }, false);
-    insert(c4, el1, el1.firstChild);
+    insert(c3, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -2504,8 +2487,8 @@ exports[`slots > slots in t-foreach in t-foreach 1`] = `
 exports[`slots > slots in t-foreach in t-foreach 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -2518,8 +2501,8 @@ exports[`slots > slots in t-foreach in t-foreach 2`] = `
 exports[`slots > slots in t-foreach with t-set and re-rendering 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, tset, out, markRaw, component, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, tset, out, markRaw, component, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, (ctx1) => {
@@ -2539,7 +2522,7 @@ exports[`slots > slots in t-foreach with t-set and re-rendering 1`] = `
 exports[`slots > slots in t-foreach with t-set and re-rendering 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, insert, callSlot } = helpers;
+  const { output, bind, insert, callSlot, cloneTemplate } = helpers;
   const binding1 = output((ctx) => (ctx['this'].state.val));
   const clone1 = cloneTemplate(["span",null,["",""]]);
   return function template(ctx, node) {
@@ -2557,8 +2540,8 @@ exports[`slots > slots in t-foreach with t-set and re-rendering 2`] = `
 exports[`slots > t-debug on a t-set-slot (defining a slot) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["content"]: {__render: (ctx1, node) => {
@@ -2575,8 +2558,8 @@ exports[`slots > t-debug on a t-set-slot (defining a slot) 1`] = `
 exports[`slots > t-debug on a t-set-slot (defining a slot) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'content', null, null);
@@ -2589,8 +2572,8 @@ exports[`slots > t-debug on a t-set-slot (defining a slot) 2`] = `
 exports[`slots > t-set t-value in a slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, tset, out, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, tset, out, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Dialog", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -2607,8 +2590,8 @@ exports[`slots > t-set t-value in a slot 1`] = `
 exports[`slots > t-set t-value in a slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -2671,8 +2654,8 @@ exports[`slots > t-slot in recursive templates 1`] = `
 exports[`slots > t-slot in recursive templates 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
-  const clone1 = cloneTemplate(["wrapper"]);
+  const { insert, callSlot, elementFactory } = helpers;
+  const clone1 = elementFactory("wrapper");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = callSlot(ctx, node, 'default', null, null);
@@ -2685,7 +2668,7 @@ exports[`slots > t-slot in recursive templates 2`] = `
 exports[`slots > t-slot nested within another slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
+  const { insert, component, markRaw, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",["id","c1"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2702,7 +2685,7 @@ exports[`slots > t-slot nested within another slot 1`] = `
 exports[`slots > t-slot nested within another slot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot, markRaw, component } = helpers;
+  const { insert, callSlot, markRaw, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",["id","c2"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2722,7 +2705,7 @@ exports[`slots > t-slot nested within another slot 2`] = `
 exports[`slots > t-slot nested within another slot 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",["id","modal"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2736,7 +2719,7 @@ exports[`slots > t-slot nested within another slot 3`] = `
 exports[`slots > t-slot nested within another slot 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",["id","portal"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2777,10 +2760,10 @@ exports[`slots > t-slot scope context 1`] = `
 exports[`slots > t-slot scope context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, insert, callSlot, markRaw, component } = helpers;
+  const { callHandler, createElementHandler, insert, callSlot, elementFactory, markRaw, component } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onClick, ctx, ev);
   const event1 = createElementHandler("click");
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const c2 = component(this, node, "Wrapper", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
     const el1 = clone1();
@@ -2808,8 +2791,8 @@ exports[`slots > t-slot scope context 3`] = `
 exports[`slots > t-slot within dynamic t-call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callTemplate, keyed, markRaw, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, callTemplate, keyed, markRaw, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "Slotted", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -2825,7 +2808,7 @@ exports[`slots > t-slot within dynamic t-call 1`] = `
 exports[`slots > t-slot within dynamic t-call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callSlot } = helpers;
+  const { insert, callSlot, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",["class","slotted"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2839,7 +2822,7 @@ exports[`slots > t-slot within dynamic t-call 2`] = `
 exports[`slots > t-slot within dynamic t-call 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
+  const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",["class","slot"]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -2865,8 +2848,8 @@ exports[`slots > t-slot within dynamic t-call 4`] = `
 exports[`slots > template can just return a slot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "SlotComponent", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -2893,13 +2876,12 @@ exports[`slots > template can just return a slot 2`] = `
 exports[`slots > template can just return a slot 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value());
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"

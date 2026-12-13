@@ -28,8 +28,8 @@ exports[`basics > GrandChild display is controlled by its GrandParent 2`] = `
 exports[`basics > GrandChild display is controlled by its GrandParent 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -79,8 +79,8 @@ exports[`basics > a class component inside a class component, no external dom 2`
 exports[`basics > a component cannot be mounted in a detached node (even if node is detached later) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -91,8 +91,8 @@ exports[`basics > a component cannot be mounted in a detached node (even if node
 exports[`basics > a component inside a component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Child", {});
@@ -128,7 +128,7 @@ exports[`basics > a parent prop update preserves child state and DOM 1`] = `
 exports[`basics > a parent prop update preserves child state and DOM 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createElementHandler, output, bind } = helpers;
+  const { createElementHandler, cloneTemplate, output, bind } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",null,["",["button",null,["Inc"]]]]);
@@ -147,7 +147,7 @@ exports[`basics > a parent prop update preserves child state and DOM 2`] = `
 exports[`basics > can be clicked on and updated 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createElementHandler, output, bind } = helpers;
+  const { createElementHandler, cloneTemplate, output, bind } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",null,["",["button",null,["Inc"]]]]);
@@ -166,8 +166,8 @@ exports[`basics > can be clicked on and updated 1`] = `
 exports[`basics > can handle empty props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Child", {val: undefined});
@@ -180,13 +180,12 @@ exports[`basics > can handle empty props 1`] = `
 exports[`basics > can handle empty props 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.val));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.val);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -206,13 +205,12 @@ exports[`basics > can inject values in tagged templates 1`] = `
 exports[`basics > can inject values in tagged templates 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].state.n));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].state.n);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -255,9 +253,9 @@ exports[`basics > can mount a simple component 1`] = `
 exports[`basics > can mount a simple component with multiple roots 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, multi } = helpers;
-  const clone1 = cloneTemplate(["span"]);
-  const clone2 = cloneTemplate(["div"]);
+  const { elementFactory, multi } = helpers;
+  const clone1 = elementFactory("span");
+  const clone2 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const el2 = clone2();
@@ -270,13 +268,12 @@ exports[`basics > can mount a simple component with multiple roots 1`] = `
 exports[`basics > can mount a simple component with props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -333,13 +330,12 @@ exports[`basics > class parent, class child component with props 1`] = `
 exports[`basics > class parent, class child component with props 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -362,8 +358,8 @@ exports[`basics > component children doesn't leak (if case) 1`] = `
 exports[`basics > component children doesn't leak (if case) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -388,8 +384,8 @@ exports[`basics > component children doesn't leak (t-key case) 1`] = `
 exports[`basics > component children doesn't leak (t-key case) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -400,13 +396,12 @@ exports[`basics > component children doesn't leak (t-key case) 2`] = `
 exports[`basics > component with dynamic content can be updated 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].value());
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -415,8 +410,8 @@ exports[`basics > component with dynamic content can be updated 1`] = `
 exports[`basics > do not remove previously rendered dom if not necessary 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createAttrUpdater, attribute, bind } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { createAttrUpdater, elementFactory, attribute, bind } = helpers;
+  const clone1 = elementFactory("div");
   const binding1 = attribute((ctx) => (ctx['this'].title()), createAttrUpdater("title"));
   return function template(ctx, node) {
     const el1 = clone1();
@@ -497,9 +492,9 @@ exports[`basics > higher order components parent and child 4`] = `
 exports[`basics > list of two sub components inside other nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
+  const { insert, component, cloneTemplate, list, elementFactory } = helpers;
   const clone2 = cloneTemplate(["div",null,["",""]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = list(() => (ctx['this'].state.blips), ctx, \`blip\`, (ctx1) => (ctx1['blip'].id), 15, (ctx1) => {
@@ -627,7 +622,7 @@ exports[`basics > provide extends the explicit scope of a root 2`] = `
 exports[`basics > reconciliation alg is not confused in some specific situation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, keyed } = helpers;
+  const { insert, component, keyed, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -659,7 +654,7 @@ exports[`basics > reconciliation alg is not confused in some specific situation 
 exports[`basics > same t-keys in two different places 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, keyed, component } = helpers;
+  const { insert, keyed, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div"],["div"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -683,13 +678,12 @@ exports[`basics > same t-keys in two different places 1`] = `
 exports[`basics > same t-keys in two different places 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.blip));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.blip);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -698,13 +692,12 @@ exports[`basics > same t-keys in two different places 2`] = `
 exports[`basics > simple component with a dynamic text 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].value());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -713,13 +706,12 @@ exports[`basics > simple component with a dynamic text 1`] = `
 exports[`basics > simple component, proxy 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].state.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].state.value);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -740,7 +732,7 @@ exports[`basics > simple scope stays live during setup and after insertion 1`] =
 exports[`basics > sub components between t-ifs 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, toggle, component } = helpers;
+  const { insert, cloneTemplate, toggle, component } = helpers;
   const clone2 = cloneTemplate(["h1",null,["hey"]]);
   const clone3 = cloneTemplate(["h2",null,["noo"]]);
   const clone4 = cloneTemplate(["span",null,["test"]]);
@@ -784,9 +776,9 @@ exports[`basics > sub components between t-ifs 2`] = `
 exports[`basics > t-elif works with t-component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle } = helpers;
+  const { insert, cloneTemplate, component, toggle, elementFactory } = helpers;
   const clone2 = cloneTemplate(["div",null,["somediv"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : (!ctx['this'].state.flag) ? 1 : -1, [() => {
@@ -817,9 +809,9 @@ exports[`basics > t-elif works with t-component 2`] = `
 exports[`basics > t-else with empty string works with t-component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle } = helpers;
+  const { insert, cloneTemplate, component, toggle, elementFactory } = helpers;
   const clone2 = cloneTemplate(["div",null,["somediv"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
@@ -850,9 +842,9 @@ exports[`basics > t-else with empty string works with t-component 2`] = `
 exports[`basics > t-else works with t-component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle } = helpers;
+  const { insert, cloneTemplate, component, toggle, elementFactory } = helpers;
   const clone2 = cloneTemplate(["div",null,["somediv"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : 1, [() => {
@@ -883,8 +875,8 @@ exports[`basics > t-else works with t-component 2`] = `
 exports[`basics > t-if works with t-component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
@@ -912,7 +904,7 @@ exports[`basics > t-if works with t-component 2`] = `
 exports[`basics > t-key on a component with t-if, and a sibling component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, keyed, component, toggle } = helpers;
+  const { insert, keyed, component, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -947,7 +939,7 @@ exports[`basics > t-key on a component with t-if, and a sibling component 2`] = 
 exports[`basics > text after a conditional component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle, output, bind } = helpers;
+  const { insert, component, toggle, cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["",["span",null,[""]]]]);
   const binding1 = output((ctx) => (ctx['this'].state.text));
   return function template(ctx, node) {
@@ -1039,8 +1031,8 @@ exports[`basics > two child components 2`] = `
 exports[`basics > update a reader on a component without its own element 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, keyed, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, keyed, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = keyed(() => (ctx['this'].childProps.key), () => {
@@ -1111,7 +1103,7 @@ exports[`basics > updating widget immediately 1`] = `
 exports[`basics > updating widget immediately 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, toggle } = helpers;
+  const { insert, text, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["span",null,["abc",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1129,7 +1121,7 @@ exports[`basics > updating widget immediately 2`] = `
 exports[`basics > widget after a t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, list, component } = helpers;
+  const { insert, text, list, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1149,8 +1141,8 @@ exports[`basics > widget after a t-foreach 1`] = `
 exports[`basics > widget after a t-foreach 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -1235,7 +1227,7 @@ exports[`mount targets > mount function: can mount a component (with default pos
 exports[`support svg components > add proper namespace to svg 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
+  const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["svg",["xmlns","http://www.w3.org/2000/svg"],null,"http://www.w3.org/2000/svg"]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1261,8 +1253,8 @@ exports[`support svg components > add proper namespace to svg 2`] = `
 exports[`t-out in components > can render list of t-out  1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = list(() => (ctx['this'].state.items), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
@@ -1302,13 +1294,12 @@ exports[`t-out in components > t-out and updating falsy values,  1`] = `
 exports[`t-out in components > update properly on state changes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].state.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].state.value);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"

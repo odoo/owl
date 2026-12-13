@@ -19,7 +19,7 @@ import {
   untrack,
   updateComputation,
 } from "@odoo/owl-core";
-import type { ComponentNode } from "../component_node";
+import type { ComponentNode, ComponentRow } from "../component_node";
 import { createEventHandler } from "../blockdom/events";
 import { toText } from "../blockdom/text";
 import { Markup } from "../utils";
@@ -91,6 +91,15 @@ export function attach(parent: RenderOwner, child: RenderOwner) {
   if (!children) parent.children = child;
   else if (children instanceof Set) children.add(child);
   else parent.children = new Set([children, child]);
+}
+
+function detach(parent: RenderOwner | null, owner: RenderOwner) {
+  if (parent?.children === owner) {
+    parent.children = undefined;
+  } else if (parent?.children instanceof Set) {
+    parent.children.delete(owner);
+    if (!parent.children.size) parent.children = undefined;
+  }
 }
 
 export class Branch implements Owner {
@@ -227,7 +236,7 @@ function disposeChild(child: RenderOwner, errors?: unknown[]) {
 }
 
 /** Release children first, even if an earlier sibling failed to clean up. */
-export function disposeTree(owner: RenderOwner) {
+export function disposeTree(owner: RenderOwner, parent?: RenderOwner) {
   if (owner instanceof Branch && owner.remote) remove(owner.remote);
   const children = owner.children;
   if (owner.pending) owner.pending = undefined;
@@ -239,19 +248,14 @@ export function disposeTree(owner: RenderOwner) {
     } else errors = disposeChild(children);
   }
   if (owner instanceof Branch) {
-    const parent = owner.parent;
-    if (parent?.children === owner) {
-      parent.children = undefined;
-    } else if (parent?.children instanceof Set) {
-      parent.children.delete(owner);
-      if (!parent.children.size) parent.children = undefined;
-    }
+    detach(owner.parent, owner);
     try {
       runCleanups(owner);
     } catch (error) {
       handleError({ node: owner.node, error });
     }
   } else {
+    if (parent) detach(parent, owner);
     try {
       owner.finalize((error) => handleError({ node: owner, error }));
     } finally {
@@ -262,8 +266,8 @@ export function disposeTree(owner: RenderOwner) {
 }
 
 /** Mount newly inserted content. A detached host mounts its own children later. */
-export function mountBranch(owner: Branch) {
-  if ((!owner.pending && !owner.children) || !owner.node?.mounted) return;
+export function mountBranch(owner: RenderOwner, host = owner.node) {
+  if (!host?.mounted || (!owner.pending && !owner.children && owner instanceof Branch)) return;
   if (owner.boundary) owner.boundary.insert(owner);
   else mountTree(owner);
 }
@@ -457,7 +461,7 @@ export class LoadingRegion extends Region {
   private loading = signal(false);
   private focused?: HTMLElement;
   private visibility: ComputationAtom;
-  private insertions?: Branch[];
+  private insertions?: RenderOwner[];
 
   constructor(build: () => Content, fallback: () => Content) {
     super();
@@ -478,7 +482,7 @@ export class LoadingRegion extends Region {
 
   // A sibling may still suspend later in this flush. Publish new refs only
   // once the boundary has decided what is visible. Reveal handles hidden rows.
-  insert(branch: Branch) {
+  insert(branch: RenderOwner) {
     if (this.key === true) return;
     if (this.insertions) this.insertions.push(branch);
     else {
@@ -651,37 +655,33 @@ function prepareList(collection: unknown): [unknown[], unknown[]] | undefined {
   return keys.length ? [keys, values] : undefined;
 }
 
-// Every row owns its bindings and is itself the atom for the loop variable.
-// Additional loop variables only need storage when the template reads them.
-class Row extends Branch implements Atom {
+// A row's owner doubles as the atom for its loop variable. Extra loop locals
+// only need storage when the compiler sees a read.
+class BranchRow extends Branch implements Atom {
   content!: Content;
   observers?: Atom["observers"];
-  declare entry?: Atom;
-  declare index?: Atom<number>;
-  declare last?: Atom<boolean>;
   isNew = false;
+  key: any;
+  value: any;
+}
 
-  constructor(
-    parent: RenderOwner,
-    flags: number,
-    readonly key: any,
-    public value: any,
-    entry: any,
-    index: number,
-    n: number
-  ) {
-    super(parent);
-    if (!(flags & NO_VALUE)) this.entry = createAtom(entry);
-    if (!(flags & NO_INDEX) || !(flags & NO_FIRST)) this.index = createAtom(index);
-    if (!(flags & NO_LAST)) this.last = createAtom(index === n - 1);
-  }
+type Row = (BranchRow | ComponentRow) & {
+  entry?: Atom;
+  index?: Atom<number>;
+  last?: Atom<boolean>;
+};
 
-  update(item: any, entry: any, index: number, n: number) {
-    writeAtom(this, item);
-    if (this.entry) writeAtom(this.entry, entry);
-    if (this.index) writeAtom(this.index, index);
-    if (this.last) writeAtom(this.last, index === n - 1);
-  }
+export interface ComponentRows {
+  create(owner: RenderOwner): ComponentRow;
+  render(row: ComponentRow, ctx: any): Content;
+}
+type RowRenderer = ((ctx: any) => Content) | ComponentRows;
+
+function updateRow(row: Row, item: any, entry: any, index: number, n: number) {
+  writeAtom(row, item);
+  if (row.entry) writeAtom(row.entry, entry);
+  if (row.index) writeAtom(row.index, index);
+  if (row.last) writeAtom(row.last, index === n - 1);
 }
 
 // same flags as ForEachNoFlag in the compiler
@@ -703,7 +703,7 @@ class List implements ContentRange {
   ctx: any;
   rowKey?: symbol;
   noFlags: number;
-  rowFn: (ctx: any) => Content;
+  rowFn: RowRenderer;
   rows = EMPTY_ROWS;
 
   constructor(
@@ -712,7 +712,7 @@ class List implements ContentRange {
     elem: string,
     keyFn: (ctx: any) => any,
     noFlags: number,
-    rowFn: (ctx: any) => Content,
+    rowFn: RowRenderer,
     dev: boolean
   ) {
     this.owner = getCurrentOwner();
@@ -778,10 +778,22 @@ class List implements ContentRange {
   }
 
   createRow(key: any, item: any, value: any, index: number, n: number): Row {
-    const row = new Row(this.owner, this.noFlags, key, item, value, index, n);
+    const build = this.rowFn;
+    const row: Row =
+      typeof build === "function" ? new BranchRow(this.owner) : build.create(this.owner);
+    row.key = key;
+    row.value = item;
+    const flags = this.noFlags;
+    if (!(flags & NO_VALUE)) row.entry = createAtom(value);
+    if (!(flags & NO_INDEX) || !(flags & NO_FIRST)) row.index = createAtom(index);
+    if (!(flags & NO_LAST)) row.last = createAtom(index === n - 1);
     const ctx = Object.create(this.ctx);
     ctx[this.rowKey!] = row;
-    row.content = create(row, () => this.rowFn(ctx));
+    // The entire reconciliation already runs untracked.
+    row.content =
+      typeof build === "function"
+        ? withOwner(row, build, ctx)
+        : build.render(row as ComponentRow, ctx);
     return row;
   }
 
@@ -793,7 +805,7 @@ class List implements ContentRange {
     } else {
       for (const row of this.rows) remove(row.content);
     }
-    for (const row of this.rows) disposeTree(row);
+    for (const row of this.rows) disposeTree(row, this.owner);
     this.rows = EMPTY_ROWS;
   }
 
@@ -803,7 +815,7 @@ class List implements ContentRange {
     let start = 0;
     while (start < n && start < previous.length && rowKeys[start] === previous[start].key) start++;
     if (start === n && n === previous.length) {
-      for (let i = 0; i < n; i++) previous[i].update(keys[i], values[i], i, n);
+      for (let i = 0; i < n; i++) updateRow(previous[i], keys[i], values[i], i, n);
       return;
     }
     const rows = new Array<Row>(n);
@@ -816,7 +828,7 @@ class List implements ContentRange {
       this.rows = rows;
       if (parent) {
         for (const row of rows) insert(row.content, parent, this.anchor);
-        for (const row of rows) mountBranch(row);
+        for (const row of rows) mountBranch(row, this.owner.node);
       }
       return;
     }
@@ -849,11 +861,11 @@ class List implements ContentRange {
       }
     }
     for (let i = 0; i < n; i++) {
-      if (!rows[i].isNew) rows[i].update(keys[i], values[i], i, n);
+      if (!rows[i].isNew) updateRow(rows[i], keys[i], values[i], i, n);
     }
     if (unmatched) {
       for (const row of unmatched.values()) remove(row.content);
-      for (const row of unmatched.values()) disposeTree(row);
+      for (const row of unmatched.values()) disposeTree(row, this.owner);
     }
     this.rows = rows;
 
@@ -874,7 +886,7 @@ class List implements ContentRange {
       if (row.isNew) {
         row.isNew = false;
         if (parent) {
-          mountBranch(row);
+          mountBranch(row, this.owner.node);
         }
       }
     }
@@ -914,7 +926,7 @@ export function list(
   elem: string,
   keyFn: (ctx: any) => any,
   noFlags: number,
-  rowFn: (ctx: any) => Content,
+  rowFn: RowRenderer,
   dev: boolean
 ): Content {
   return new List(collectionFn, ctx, elem, keyFn, noFlags, rowFn, dev);

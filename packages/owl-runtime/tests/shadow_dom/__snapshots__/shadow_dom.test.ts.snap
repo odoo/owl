@@ -3,7 +3,7 @@
 exports[`shadow_dom > can bind event handler 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler } = helpers;
+  const { callHandler, createElementHandler, cloneTemplate } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].add, ctx, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["Click"]]);
@@ -66,7 +66,7 @@ exports[`shadow_dom > can mount app inside an element in a shadow root inside an
 exports[`shadow_dom > ref 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createRef, bindRef } = helpers;
+  const { createRef, bindRef, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
     const el1 = clone1();

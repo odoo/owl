@@ -1,7 +1,10 @@
 # List benchmark
 
-See [construction, list updates and tree shaking](OPTIMIZATIONS.md) for the
-latest Owl 3, Owl 4 and SolidJS results. The
+See [component rows](COMPONENT_ROWS.md) for compiler-directed ownership,
+[template initialization](TEMPLATES.md) for simple labels and
+[component construction](CONSTRUCTION.md) for the earlier props change.
+The [list updates and tree shaking](OPTIMIZATIONS.md) report compares the
+runtime imports. The
 [construction-only arguments comparison](ARGUMENTS.md) measures the earlier
 change to explicit readers.
 The [earlier comparison](COMPARISON.md) covers the original Owl 4 prototype.
@@ -50,14 +53,50 @@ One swaps two distant records ten times, and the other removes and restores a
 middle record five times. Each change waits for the DOM. The harness verifies
 the order and identity of retained elements outside the measured interval.
 
+## Component construction
+
+The component and inline cases produce identical lists of labels. One creates a
+child per row and passes the label through props. The other binds the label
+directly in the loop. Both check every label outside the timer. Rebuild the
+[Solid adapter](COMPARISON.md#reproduce) to include the inline case.
+
+The regular suite measures 1,000 rows. To isolate creation and teardown,
+run both orders with 3,000 rows, 15 warmups and 45 timed iterations each.
+
+```sh
+node tools/benchmark/run.mjs --construction=components before=/tmp/before.js after=packages/owl/dist/owl.iife.min.js
+node tools/benchmark/run.mjs --construction=inline after=packages/owl/dist/owl.iife.min.js before=/tmp/before.js
+```
+
+For Owl 4, `--construction=nodes` times 10,000 component nodes without
+attaching a parent or rendering a template. It uses Owl's internal constructor
+and checks each instance before destroying it outside the timer. The cases
+cover no props, selected keys, all props, a schema and a setup method that
+reads a prop. The runner discards 15 warmups and reports the median of 25
+iterations.
+
+```sh
+node tools/benchmark/run.mjs --construction=nodes before=/tmp/before.js after=packages/owl/dist/owl.iife.min.js
+```
+
+Use `--construction=templates` with Owl 4 to time the first render after
+construction. The first three cases keep a context, then add an effect and
+a signal read. The DOM cases measure template execution and insertion
+separately. Each uses 4,000 prepared nodes, 10 warmups and 21 samples.
+Validation, signal updates and destruction happen outside the timer.
+
+```sh
+node tools/benchmark/run.mjs --construction=templates before=/tmp/before.js after=packages/owl/dist/owl.iife.min.js
+```
+
 ## Heap measurements
 
-Use `--heap` with Owl 3 or Owl 4 builds to measure four keyed lists. The first uses one
+Use `--heap` with Owl 3 or Owl 4 builds to measure five keyed lists. The first uses one
 component and one prop per row. The second uses plain DOM with two text
 bindings per row, one for the id and one for the label. The third gives
 each row an empty nested loop over a shared array. The fourth uses the
 interactive table from the timing benchmark and repeats the fill and clear
-cycle five times. The benchmark also
+cycle five times. The fifth uses the inline label control. The benchmark also
 measures 10,000 unobserved numeric signals and three graphs with 10,000
 subscriptions each. The graph measurements start with the signals already
 allocated and include the immediate effects and their disposers.

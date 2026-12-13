@@ -3,8 +3,8 @@
 exports[`list of components > components in a node in a t-foreach  1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
-  const clone2 = cloneTemplate(["li"]);
+  const { insert, component, elementFactory, list, cloneTemplate } = helpers;
+  const clone2 = elementFactory("li");
   const clone1 = cloneTemplate(["div",null,[["ul"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -24,13 +24,12 @@ exports[`list of components > components in a node in a t-foreach  1`] = `
 exports[`list of components > components in a node in a t-foreach  2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.item));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.item);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -39,13 +38,10 @@ exports[`list of components > components in a node in a t-foreach  2`] = `
 exports[`list of components > crash on duplicate key in dev mode 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, list } = helpers;
+  const { componentRows, list } = helpers;
   return function template(ctx, node) {
-    const c2 = list(() => ([1,2]), ctx, \`item\`, (ctx1) => ('child'), 15, (ctx1) => {
-    const c1 = component(this, node, "Child", {});
+    const c1 = list(() => ([1,2]), ctx, \`item\`, (ctx1) => ('child'), 15, componentRows(this, node, "Child", (ctx1) => ({})), true);
     return c1;
-  }, true);
-    return c2;
   }
 }"
 `;
@@ -53,13 +49,10 @@ exports[`list of components > crash on duplicate key in dev mode 1`] = `
 exports[`list of components > crash when using object as keys that serialize to the same string 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, list } = helpers;
+  const { componentRows, list } = helpers;
   return function template(ctx, node) {
-    const c2 = list(() => ([{},{}]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
-    const c1 = component(this, node, "Child", {});
+    const c1 = list(() => ([{},{}]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, componentRows(this, node, "Child", (ctx1) => ({})), true);
     return c1;
-  }, true);
-    return c2;
   }
 }"
 `;
@@ -67,9 +60,9 @@ exports[`list of components > crash when using object as keys that serialize to 
 exports[`list of components > list of sub components inside other nodes 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
-  const clone2 = cloneTemplate(["div"]);
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory, list } = helpers;
+  const clone2 = elementFactory("div");
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = list(() => (ctx['this'].state.blips), ctx, \`blip\`, (ctx1) => (ctx1['blip'].id), 15, (ctx1) => {
@@ -137,18 +130,15 @@ exports[`list of components > order is correct when slots are not of same type 2
 exports[`list of components > reconciliation alg works for t-foreach in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, componentRows, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c3 = list(() => (ctx['this'].state.s), ctx, \`section\`, (ctx1) => (ctx1['section_index']), 11, (ctx1) => {
-    const c2 = list(() => (ctx1['section'].blips), ctx1, \`blip\`, (ctx2) => (ctx2['blip_index']), 11, (ctx2) => {
-      const c1 = component(this, node, "Child", {blip: ctx2['blip']});
-      return c1;
-    }, false);
-    return c2;
+    const c2 = list(() => (ctx['this'].state.s), ctx, \`section\`, (ctx1) => (ctx1['section_index']), 11, (ctx1) => {
+    const c1 = list(() => (ctx1['section'].blips), ctx1, \`blip\`, (ctx2) => (ctx2['blip_index']), 11, componentRows(this, node, "Child", (ctx2) => ({blip: ctx2['blip']})), false);
+    return c1;
   }, false);
-    insert(c3, el1, el1.firstChild);
+    insert(c2, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -157,13 +147,12 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 exports[`list of components > reconciliation alg works for t-foreach in t-foreach 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.blip));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.blip);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -172,10 +161,10 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 exports[`list of components > reconciliation alg works for t-foreach in t-foreach, 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
-  const clone3 = cloneTemplate(["p"]);
-  const clone2 = cloneTemplate(["p"]);
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory, list } = helpers;
+  const clone3 = elementFactory("p");
+  const clone2 = elementFactory("p");
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = list(() => (ctx['this'].state.rows), ctx, \`row\`, (ctx1) => (ctx1['row']), 15, (ctx1) => {
@@ -198,13 +187,12 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 exports[`list of components > reconciliation alg works for t-foreach in t-foreach, 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.row+'_'+ctx['this'].props.col));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.row+'_'+ctx['this'].props.col);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -213,13 +201,10 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 exports[`list of components > simple list 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, list } = helpers;
+  const { componentRows, list } = helpers;
   return function template(ctx, node) {
-    const c2 = list(() => (ctx['this'].state.elems), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, (ctx1) => {
-    const c1 = component(this, node, "Child", {value: ctx1['elem'].value});
+    const c1 = list(() => (ctx['this'].state.elems), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, componentRows(this, node, "Child", (ctx1) => ({value: ctx1['elem'].value})), false);
     return c1;
-  }, false);
-    return c2;
   }
 }"
 `;
@@ -227,13 +212,12 @@ exports[`list of components > simple list 1`] = `
 exports[`list of components > simple list 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -242,15 +226,12 @@ exports[`list of components > simple list 2`] = `
 exports[`list of components > sub components rendered in a loop 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, componentRows, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c2 = list(() => (ctx['this'].state.numbers), ctx, \`number\`, (ctx1) => (ctx1['number']), 15, (ctx1) => {
-    const c1 = component(this, node, "Child", {n: ctx1['number']});
-    return c1;
-  }, false);
-    insert(c2, el1, el1.firstChild);
+    const c1 = list(() => (ctx['this'].state.numbers), ctx, \`number\`, (ctx1) => (ctx1['number']), 15, componentRows(this, node, "Child", (ctx1) => ({n: ctx1['number']})), false);
+    insert(c1, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -259,13 +240,12 @@ exports[`list of components > sub components rendered in a loop 1`] = `
 exports[`list of components > sub components rendered in a loop 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["p",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.n));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.n);
+  const clone1 = elementFactory("p");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -274,15 +254,12 @@ exports[`list of components > sub components rendered in a loop 2`] = `
 exports[`list of components > sub components with some state rendered in a loop 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, componentRows, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c2 = list(() => (ctx['this'].state.numbers), ctx, \`number\`, (ctx1) => (ctx1['number']), 15, (ctx1) => {
-    const c1 = component(this, node, "Child", {});
-    return c1;
-  }, false);
-    insert(c2, el1, el1.firstChild);
+    const c1 = list(() => (ctx['this'].state.numbers), ctx, \`number\`, (ctx1) => (ctx1['number']), 15, componentRows(this, node, "Child", (ctx1) => ({})), false);
+    insert(c1, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -291,13 +268,12 @@ exports[`list of components > sub components with some state rendered in a loop 
 exports[`list of components > sub components with some state rendered in a loop 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["p",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].state.n));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].state.n);
+  const clone1 = elementFactory("p");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -306,15 +282,12 @@ exports[`list of components > sub components with some state rendered in a loop 
 exports[`list of components > switch component position 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, componentRows, list, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c2 = list(() => (ctx['this'].clist()), ctx, \`c\`, (ctx1) => (ctx1['c']), 15, (ctx1) => {
-    const c1 = component(this, node, "Child", {key: ctx1['c']});
-    return c1;
-  }, false);
-    insert(c2, el1, el1.firstChild);
+    const c1 = list(() => (ctx['this'].clist()), ctx, \`c\`, (ctx1) => (ctx1['c']), 15, componentRows(this, node, "Child", (ctx1) => ({key: ctx1['c']})), false);
+    insert(c1, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -323,13 +296,12 @@ exports[`list of components > switch component position 1`] = `
 exports[`list of components > switch component position 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.key));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.key);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -338,15 +310,12 @@ exports[`list of components > switch component position 2`] = `
 exports[`list of components > t-foreach with t-component, and update 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, componentRows, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c2 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, (ctx1) => {
-    const c1 = component(this, node, "Child", {val: ctx1['n_index']});
-    return c1;
-  }, false);
-    insert(c2, el1, el1.firstChild);
+    const c1 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, componentRows(this, node, "Child", (ctx1) => ({val: ctx1['n_index']})), false);
+    insert(c1, el1, el1.firstChild);
     return el1;
   }
 }"

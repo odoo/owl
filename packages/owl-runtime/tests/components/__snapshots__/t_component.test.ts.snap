@@ -3,8 +3,8 @@
 exports[`t-component > can switch between dynamic components without the need for a t-key 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, dynamicComponent } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, dynamicComponent, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = dynamicComponent(node, () => (ctx['this'].constructor.components[ctx['this'].state.child]), () => ({}));
@@ -117,8 +117,8 @@ exports[`t-component > can use dynamic components (the class) if given 3`] = `
 exports[`t-component > modifying a sub widget 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, dynamicComponent } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, dynamicComponent, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = dynamicComponent(node, () => (ctx['this'].Counter), () => ({}));
@@ -131,7 +131,7 @@ exports[`t-component > modifying a sub widget 1`] = `
 exports[`t-component > modifying a sub widget 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createElementHandler, output, bind } = helpers;
+  const { createElementHandler, cloneTemplate, output, bind } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].state.counter++;
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",null,["",["button",null,["Inc"]]]]);

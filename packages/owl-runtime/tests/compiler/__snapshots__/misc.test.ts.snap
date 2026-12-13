@@ -3,7 +3,7 @@
 exports[`misc > complex template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, setClass, updateClass, createAttrUpdater, output, bind, insert, toggle, component, list, bindGroup, attribute } = helpers;
+  const { setClass, updateClass, createAttrUpdater, output, bind, insert, cloneTemplate, toggle, componentRows, list, bindGroup, attribute } = helpers;
   const binding1 = output((ctx) => (ctx['batch'].formated_age));
   const clone2 = cloneTemplate(["i",["class","fa fa-exclamation-triangle"]]);
   const clone3 = cloneTemplate(["span",null,[["i",["class","fa fa-cog fa-spin fa-fw"]]," preparing"]]);
@@ -39,17 +39,14 @@ exports[`misc > complex template 1`] = `
     return el3;
   }]);
     insert(c2, el1_0, el1_5);
-    const c4 = list(() => (ctx['batch'].slot_ids.filter(_slot=>_slot.build_id.id&&!_slot.trigger_id.manual&&(ctx['options'].trigger_display[_slot.trigger_id.id]))), ctx, \`slot\`, (ctx1) => (ctx1['slot'].id), 15, (ctx1) => {
-    const c3 = component(this, node, "SlotButton", {class: ctx1['slot_container'], slot: ctx1['slot']});
-    return c3;
-  }, false);
-    insert(c4, el1_6, el1_6.firstChild);
-    const c5 = list(() => ([1,2,3,4]), ctx, \`x\`, (ctx2) => (ctx2['x']), 15, (ctx2) => {
+    const c3 = list(() => (ctx['batch'].slot_ids.filter(_slot=>_slot.build_id.id&&!_slot.trigger_id.manual&&(ctx['options'].trigger_display[_slot.trigger_id.id]))), ctx, \`slot\`, (ctx1) => (ctx1['slot'].id), 15, componentRows(this, node, "SlotButton", (ctx1) => ({class: ctx1['slot_container'], slot: ctx1['slot']})), false);
+    insert(c3, el1_6, el1_6.firstChild);
+    const c4 = list(() => ([1,2,3,4]), ctx, \`x\`, (ctx2) => (ctx2['x']), 15, (ctx2) => {
     const el4 = clone4();
     return el4;
   }, false);
-    insert(c5, el1_6, el1_7);
-    const c10 = list(() => (ctx['commit_links']), ctx, \`commit_link\`, (ctx3) => (ctx3['commit_link'].id), 15, (ctx3) => {
+    insert(c4, el1_6, el1_7);
+    const c9 = list(() => (ctx['commit_links']), ctx, \`commit_link\`, (ctx3) => (ctx3['commit_link'].id), 15, (ctx3) => {
     const el5 = clone5();
     const el5_0 = el5.firstChild;
     const el5_1 = el5_0.firstChild.nextSibling;
@@ -59,31 +56,31 @@ exports[`misc > complex template 1`] = `
     const el5_5 = el5_0.nextSibling;
     const el5_6 = el5_5.nextSibling;
     const el5_7 = el5_6.firstChild;
-    const c6 = toggle(() => (ctx3['commit_link'].match_type=='new') ? 0 : -1, [() => {
+    const c5 = toggle(() => (ctx3['commit_link'].match_type=='new') ? 0 : -1, [() => {
       const el6 = clone6();
       return el6;
     }]);
-    insert(c6, el5_0, el5_0.firstChild);
-    const c7 = toggle(() => (ctx3['commit_link'].match_type=='head') ? 0 : -1, [() => {
+    insert(c5, el5_0, el5_0.firstChild);
+    const c6 = toggle(() => (ctx3['commit_link'].match_type=='head') ? 0 : -1, [() => {
       const el7 = clone7();
       return el7;
     }]);
-    insert(c7, el5_0, el5_1);
-    const c8 = toggle(() => (ctx3['commit_link'].match_type=='base_match') ? 0 : -1, [() => {
+    insert(c6, el5_0, el5_1);
+    const c7 = toggle(() => (ctx3['commit_link'].match_type=='base_match') ? 0 : -1, [() => {
       const el8 = clone8();
       return el8;
     }]);
-    insert(c8, el5_0, el5_2);
-    const c9 = toggle(() => (ctx3['commit_link'].match_type=='base_head') ? 0 : -1, [() => {
+    insert(c7, el5_0, el5_2);
+    const c8 = toggle(() => (ctx3['commit_link'].match_type=='base_head') ? 0 : -1, [() => {
       const el9 = clone9();
       return el9;
     }]);
-    insert(c9, el5_0, el5_3);
+    insert(c8, el5_0, el5_3);
     bindGroup([el5_4, el5_7], ctx3, binding2);
     bindGroup([el5_0, el5_0, el5_5], ctx3, binding3);
     return el5;
   }, false);
-    insert(c10, el1_8, el1_8.firstChild);
+    insert(c9, el1_8, el1_8.firstChild);
     bindGroup([el1, el1_0, el1_2, el1_2], ctx, binding4);
     return el1;
   }
@@ -93,17 +90,16 @@ exports[`misc > complex template 1`] = `
 exports[`misc > global 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, callCtx, callTemplate, tset, multi, list } = helpers;
-  const clone2 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['value']));
+  const { insert, bindContent, elementFactory, callCtx, callTemplate, tset, multi, list, cloneTemplate } = helpers;
+  const binding1 = (ctx1) => (ctx1['value']);
+  const clone2 = elementFactory("span");
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling;
     const c7 = list(() => ([4,5,6]), ctx, \`value\`, (ctx1) => (ctx1['value']), 0, (ctx1) => {
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx1, binding1);
+    bindContent(el2, ctx1, binding1);
     const c5 = callTemplate("_callee-asc", this, callCtx(ctx1, {}, () => {
       const c1 = callTemplate("_callee-uses-foo", this, callCtx(ctx1, {foo: 'aaa'}, null), node);
       const c2 = callTemplate("_callee-uses-foo", this, ctx1, node);
@@ -126,8 +122,8 @@ exports[`misc > global 1`] = `
 exports[`misc > global 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createAttrUpdater, insert, callZero, attribute, bind } = helpers;
-  const clone1 = cloneTemplate(["año"]);
+  const { createAttrUpdater, insert, callZero, elementFactory, attribute, bind } = helpers;
+  const clone1 = elementFactory("año");
   const binding1 = attribute((ctx) => ('agüero'), createAttrUpdater("falló"));
   return function template(ctx, node) {
     const el1 = clone1();
@@ -142,8 +138,8 @@ exports[`misc > global 2`] = `
 exports[`misc > global 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, text } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { insert, out, text, elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = out(() => (ctx['foo']), () => {
@@ -159,8 +155,8 @@ exports[`misc > global 3`] = `
 exports[`misc > global 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, text } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, text, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = out(() => (ctx['toto']), () => {
@@ -176,7 +172,7 @@ exports[`misc > global 4`] = `
 exports[`misc > other complex template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createAttrUpdater, output, bind, insert, callHandler, createElementHandler, list, attribute, multi, toggle, bindGroup, makePropSetter, createRef, bindRef, callTemplate, component } = helpers;
+  const { createAttrUpdater, output, bind, insert, callHandler, createElementHandler, cloneTemplate, list, attribute, multi, toggle, bindGroup, makePropSetter, bindContent, elementFactory, createRef, bindRef, callTemplate, component } = helpers;
   const binding1 = output((ctx) => (ctx['project'].name));
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['selectProject'](ctx['project']), ctx, ev);
   const event1 = createElementHandler("click");
@@ -197,8 +193,8 @@ exports[`misc > other complex template 1`] = `
   const event2 = createElementHandler("click");
   const hdlr_fn3 = (ctx, ev) => callHandler(ctx['toggleMore'], ctx, ev);
   const event3 = createElementHandler("click");
-  const clone10 = cloneTemplate(["option",null,[""]]);
-  const binding8 = output((ctx2) => (ctx2['category'].name));
+  const binding8 = (ctx2) => (ctx2['category'].name);
+  const clone10 = elementFactory("option");
   const binding9 = [attribute((ctx2) => (ctx2['category'].id), createAttrUpdater("value")), attribute((ctx2) => (new Boolean(ctx2['category'].id==ctx2['options'].active_category_id)), makePropSetter("selected"))];
   const clone9 = cloneTemplate(["select",["class","custom-select","name","category","id","category"]]);
   const hdlr_fn4 = (ctx, ev) => callHandler(ctx['updateFilter'], ctx, ev);
@@ -310,8 +306,7 @@ exports[`misc > other complex template 1`] = `
     const el9 = clone9();
     const c8 = list(() => (ctx['categories']), ctx, \`category\`, (ctx2) => (ctx2['category'].id), 15, (ctx2) => {
       const el10 = clone10();
-      const el10_0 = el10.firstChild;
-      bind(el10_0, ctx2, binding8);
+      bindContent(el10, ctx2, binding8);
       bindGroup([el10, el10], ctx2, binding9);
       return el10;
     }, false);

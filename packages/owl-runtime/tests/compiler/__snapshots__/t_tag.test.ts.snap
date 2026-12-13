@@ -93,7 +93,7 @@ exports[`qweb t-tag > with multiple child nodes 1`] = `
 exports[`qweb t-tag > with multiple t-tag in same template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { keyed, dynamicTemplate, insert } = helpers;
+  const { keyed, insert, dynamicTemplate } = helpers;
   const clone2 = dynamicTemplate(["t",null,["baz"]]);
   const clone1 = dynamicTemplate(["t"]);
   return function template(ctx, node) {

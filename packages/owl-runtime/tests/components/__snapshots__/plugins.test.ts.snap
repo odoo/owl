@@ -252,13 +252,12 @@ exports[`provided plugin data can suspend a child while setup stays synchronous 
 exports[`provided plugin data can suspend a child while setup stays synchronous 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].feature.text()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].feature.text());
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"

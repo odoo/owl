@@ -126,7 +126,7 @@ exports[`basics > sub widget is interactive 1`] = `
 exports[`basics > sub widget is interactive 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, output, bind } = helpers;
+  const { callHandler, createElementHandler, cloneTemplate, output, bind } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["span",null,[["button",null,["click"]],"child",""]]);
@@ -145,8 +145,8 @@ exports[`basics > sub widget is interactive 2`] = `
 exports[`basics > top level sub widget with a parent 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "ComponentB", {});

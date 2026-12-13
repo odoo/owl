@@ -16,6 +16,26 @@ beforeEach(() => {
   fixture = makeTestFixture();
 });
 
+test("frozen prop snapshots treat prototype names as ordinary keys", async () => {
+  class Child {
+    static template = xml``;
+    all = useProps();
+    selected = useProps(["__proto__", "constructor"]);
+  }
+  const input = { ["__proto__"]: { value: 1 }, constructor: "label" };
+  const app = new App();
+  const child = await app.createRoot(Child, { props: input }).mount(fixture);
+  for (const props of [child.all, child.selected]) {
+    expect(Object.getPrototypeOf(props)).toBeNull();
+    expect(Object.isFrozen(props)).toBe(true);
+    expect(props.__proto__).toBe(input.__proto__);
+    expect(props.constructor).toBe("label");
+    expect("toString" in props).toBe(false);
+  }
+  expect(Object.isFrozen(input)).toBe(false);
+  app.destroy();
+});
+
 test("a missing prop stays absent when the parent replaces its spread", async () => {
   const values: unknown[] = [];
   class Child {

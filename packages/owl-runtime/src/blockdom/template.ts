@@ -23,11 +23,21 @@ function build(
   return el as HTMLElement;
 }
 
-// Delay even the prototype until the first use of a view.
+function templateDocument() {
+  return document.createElement("template").content.ownerDocument;
+}
+
+// A bare tag has no attributes or descendants to copy. Both factories
+// wait for the first render before accessing the document.
+export function elementFactory(tag: string) {
+  let doc: Document;
+  return () => (doc ??= templateDocument()).createElement(tag);
+}
+
 export function cloneTemplate(spec: ElementSpec) {
   let prototype: HTMLElement;
   return () => {
-    prototype ??= build(document.createElement("template").content.ownerDocument, spec);
+    prototype ??= build(templateDocument(), spec);
     return Node.prototype.cloneNode.call(prototype, true) as HTMLElement;
   };
 }

@@ -1,6 +1,7 @@
 import {
   App,
   effect,
+  getScope,
   onCleanup,
   onError,
   Loading,
@@ -10,6 +11,7 @@ import {
   signal,
   t,
   useProps,
+  useScope,
   xml,
 } from "../../src";
 import { makeDeferred, makeTestFixture, nextTick } from "../helpers";
@@ -359,6 +361,92 @@ test("a row owns resources created when its template is built, independently of 
   expect(events).toEqual(["create 1", "create 2", "release 1"]);
   app.destroy();
   expect(events).toEqual(["create 1", "create 2", "release 1", "release 2"]);
+});
+
+test("component rows attach directly and own their props, slots and loop locals", async () => {
+  const events: string[] = [];
+  class Item {
+    static template = xml`<button t-on-click="this.click" t-ref="this.el">
+      <t t-out="this.props.info()"/><t t-call-slot="default"/>
+    </button>`;
+    props = useProps();
+    el = signal.ref();
+    setup() {
+      const id = this.props.id;
+      events.push("start " + this.props.info());
+      onCleanup(() => events.push("stop " + id));
+    }
+    click() {
+      events.push("click " + this.props.id);
+    }
+  }
+  class Parent {
+    static components = { Item };
+    static template = xml`<Item t-foreach="this.items()" t-as="k" t-key="k"
+      id="this.capture(k)" info="() => k + k_index + k_value"><t t-out="k_first ? 'F' : k_last ? 'L' : '-'"/></Item>`;
+    items = signal<Record<string, number>>({});
+    capture(key: string) {
+      expect(getScope()).toBeNull();
+      onCleanup(() => events.push("release " + key));
+      return key;
+    }
+  }
+  const app = new App();
+  const root = app.createRoot(Parent);
+  const parent = await root.mount(fixture);
+  parent.items.set({ a: 1 });
+  await nextTick();
+  const child = root.node!.children;
+  expect(child).toMatchObject({ instance: expect.any(Item), mounted: true });
+  const first = fixture.querySelector("button")!;
+  expect(first.textContent?.trim()).toBe("a01F");
+  parent.items.set({ b: 2, a: 3 });
+  await nextTick();
+  expect(fixture.lastElementChild).toBe(first);
+  expect(first.textContent?.trim()).toBe("a13L");
+  first.click();
+  parent.items.set({ b: 4 });
+  await nextTick();
+  first.click();
+  expect(fixture.textContent?.trim()).toBe("b04F");
+  expect(events).toEqual(["start a01", "start b02", "click a", "stop a", "release a"]);
+  parent.items.set({});
+  await nextTick();
+  expect(root.node!.children).toBeUndefined();
+  expect(events.slice(-2)).toEqual(["stop b", "release b"]);
+  app.destroy();
+  expect(events).toHaveLength(7);
+});
+
+test("a component row reports setup failure to its parent and releases the failed scope", async () => {
+  const events: string[] = [];
+  class Item {
+    static template = xml`<i t-out="this.id"/>`;
+    id = useProps(["id"]).id;
+    setup() {
+      const scope = useScope();
+      scope.onDestroy(() => events.push("stop " + this.id));
+      if (this.id === 2) throw new Error("failed");
+    }
+  }
+  class Parent {
+    static components = { Item };
+    static template = xml`<Item t-foreach="this.items()" t-as="i" t-key="i" id="i"/>`;
+    items = signal([1]);
+    setup() {
+      onError((error) => events.push(error.message));
+    }
+  }
+  const app = new App();
+  const parent = await app.createRoot(Parent).mount(fixture);
+  parent.items.set([2, 1, 3]);
+  await nextTick();
+  expect(fixture.innerHTML).toBe("<i>1</i><i>3</i>");
+  expect(events).toEqual(["stop 2", "failed"]);
+  parent.items.set([3]);
+  await nextTick();
+  app.destroy();
+  expect(events).toEqual(["stop 2", "failed", "stop 1", "stop 3"]);
 });
 
 test("a suspended binding releases partial work before the fallback and owns the retry", async () => {

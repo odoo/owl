@@ -3,8 +3,8 @@
 exports[`memory > t-foreach does not leak stuff in global scope 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, list } = helpers;
-  const clone1 = cloneTemplate(["p"]);
+  const { insert, out, list, elementFactory } = helpers;
+  const clone1 = elementFactory("p");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = list(() => ([3,2,1]), ctx, \`item\`, (ctx1) => (ctx1['item_index']), 11, (ctx1) => {

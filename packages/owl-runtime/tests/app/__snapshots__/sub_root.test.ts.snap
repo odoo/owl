@@ -20,8 +20,8 @@ exports[`destroy a subroot while another component is mounted in main app 1`] = 
 exports[`destroy a subroot while another component is mounted in main app 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, cloneTemplate, createRef, bindRef, multi } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { text, createRef, bindRef, elementFactory, multi } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const c1 = text(\`a\`);
     const el1 = clone1();

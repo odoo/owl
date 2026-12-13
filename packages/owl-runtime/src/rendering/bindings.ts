@@ -29,6 +29,27 @@ export function bind(node: Node, ctx: any, apply: Binding) {
   });
 }
 
+// The whole element is available for the first output. Keep the text node
+// for subsequent writes, even if a ref later adds other children.
+export function bindContent(el: Element, ctx: any, read: Read) {
+  const owner = getCurrentOwner();
+  let node: Text;
+  let previous: any = UNSET;
+  renderEffect(() => {
+    const value = read(ctx);
+    if (!node) {
+      if (typeof value === "number" || (typeof value === "string" && value)) {
+        el.textContent = previous = String(value);
+        node = el.firstChild as Text;
+        return;
+      }
+      // Empty textContent creates no node. Rich output also needs an anchor.
+      node = el.appendChild(el.ownerDocument.createTextNode(""));
+    }
+    previous = updateOutput(node, previous, value, owner);
+  });
+}
+
 export function bindGroup(nodes: Node[], ctx: any, bindings: Binding[]) {
   const owner = getCurrentOwner();
   // Suspension must only interrupt the binding that read the pending value.

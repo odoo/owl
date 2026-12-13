@@ -128,7 +128,7 @@ avoiding a disposer closure for each template binding.
 | Owner | Lifetime ends |
 | --- | --- |
 | Instance scope | When the host is destroyed |
-| Render branch | When a conditional branch, keyed row or portal is removed |
+| Render branch | When a conditional branch, separately owned row or portal is removed |
 | Effect execution | Before its next run, on suspension or when the effect is disposed |
 
 A rendered instance owns its template directly. The list effect decides
@@ -387,9 +387,10 @@ A structural child ends a text group to preserve setup order. Inside
 and retry independently. Render effects and user effects share execution
 and cleanup code.
 
-A keyed row is both its own branch and the reactive storage for its item.
-It gains child and ref state only when needed. Even a text expression can
-create resources that must expire when the row leaves.
+The owner of a keyed row also stores its item as an atom. When the compiler
+can prove that one component lives for exactly the lifetime of the key,
+the component owns the row directly. Other rows have a branch of their own.
+Even a text expression can create resources that must expire when the row leaves.
 
 An empty list tracks its collection and keeps an anchor. The first items
 create the shared loop getters. Clearing releases those getters and all

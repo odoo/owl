@@ -3,8 +3,9 @@
 // Runs list.html in headless Chrome for each given owl build (an owl.iife.js
 // file). By default it reports median time in ms. --heap measures live keyed rows in KiB.
 //
-//   node tools/benchmark/run.mjs [--heap] [--legacy-props=label] [label=]path/to/owl.iife.js ...
+//   node tools/benchmark/run.mjs [--heap|--construction=MODE] [--legacy-props=label] [label=]path/to/owl.iife.js ...
 //
+// Construction modes: components or inline first, or isolate Owl 4 nodes or templates.
 // Chrome is driven through the DevTools protocol (fetch + WebSocket, Node 22),
 // so there is no dependency. The CHROME environment variable overrides the
 // browser binary (google-chrome by default).
@@ -21,7 +22,13 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const args = process.argv.slice(2);
 const heap = args[0] === "--heap";
-if (heap) args.shift();
+const construction = args[0]?.match(/^--construction=(components|inline|nodes|templates)$/);
+if (heap || construction) args.shift();
+const benchmark = construction
+  ? `measureConstruction("${construction[1]}")`
+  : heap
+    ? "measureHeap()"
+    : "runBenchmark()";
 const legacy = new Set(
   args.filter((arg) => arg.startsWith("--legacy-props=")).map((arg) => arg.split("=")[1])
 );
@@ -33,7 +40,7 @@ const builds = args
   });
 if (!builds.length) {
   console.log(
-    "usage: node tools/benchmark/run.mjs [--heap] [--legacy-props=label] [label=]path/to/owl.iife.js ..."
+    "usage: node tools/benchmark/run.mjs [--heap|--construction=MODE] [--legacy-props=label] [label=]path/to/owl.iife.js ..."
   );
   process.exit(1);
 }
@@ -118,7 +125,7 @@ try {
     results[label] = await evaluate(
       target.webSocketDebuggerUrl,
       `new Promise((r) => document.readyState === "complete" ? r() : addEventListener("load", r))
-        .then(() => ${heap ? "measureHeap" : "runBenchmark"}())`
+        .then(() => ${benchmark})`
     );
     await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`);
   }

@@ -14,13 +14,12 @@ exports[`Reactivity: proxy > a child's reader selects the live record before its
 exports[`Reactivity: proxy > a child's reader selects the live record before its next read 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].value());
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -29,8 +28,8 @@ exports[`Reactivity: proxy > a child's reader selects the live record before its
 exports[`Reactivity: proxy > destroyed component before being mounted is inactive 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, toggle, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = component(this, node, "Loading", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -49,13 +48,12 @@ exports[`Reactivity: proxy > destroyed component before being mounted is inactiv
 exports[`Reactivity: proxy > destroyed component before being mounted is inactive 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].value());
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -64,8 +62,8 @@ exports[`Reactivity: proxy > destroyed component before being mounted is inactiv
 exports[`Reactivity: proxy > destroyed component is inactive 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
@@ -81,13 +79,12 @@ exports[`Reactivity: proxy > destroyed component is inactive 1`] = `
 exports[`Reactivity: proxy > destroyed component is inactive 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].contextObj.a));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].contextObj.a);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -112,7 +109,7 @@ exports[`Reactivity: proxy > one components can subscribe twice to same context 
 exports[`Reactivity: proxy > parent and children subscribed to same context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, output, bind } = helpers;
+  const { insert, component, cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   const binding1 = output((ctx) => (ctx['this'].read()));
   return function template(ctx, node) {
@@ -129,13 +126,12 @@ exports[`Reactivity: proxy > parent and children subscribed to same context 1`] 
 exports[`Reactivity: proxy > parent and children subscribed to same context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].read()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].read());
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -144,7 +140,7 @@ exports[`Reactivity: proxy > parent and children subscribed to same context 2`] 
 exports[`Reactivity: proxy > several nodes on different level use same context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
+  const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -161,7 +157,7 @@ exports[`Reactivity: proxy > several nodes on different level use same context 1
 exports[`Reactivity: proxy > several nodes on different level use same context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, insert, component } = helpers;
+  const { output, bind, insert, component, cloneTemplate } = helpers;
   const binding1 = output((ctx) => (ctx['this'].read(ctx['this'].contextObj.a)));
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
@@ -195,13 +191,12 @@ exports[`Reactivity: proxy > several nodes on different level use same context 3
 exports[`Reactivity: proxy > several nodes on different level use same context 4`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].read(ctx['this'].contextObj.b)));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].read(ctx['this'].contextObj.b));
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -210,7 +205,7 @@ exports[`Reactivity: proxy > several nodes on different level use same context 4
 exports[`Reactivity: proxy > two components are updated in parallel 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
+  const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -227,13 +222,12 @@ exports[`Reactivity: proxy > two components are updated in parallel 1`] = `
 exports[`Reactivity: proxy > two components are updated in parallel 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].contextObj.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].contextObj.value);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -242,7 +236,7 @@ exports[`Reactivity: proxy > two components are updated in parallel 2`] = `
 exports[`Reactivity: proxy > two components can subscribe to same context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
+  const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -259,13 +253,12 @@ exports[`Reactivity: proxy > two components can subscribe to same context 1`] = 
 exports[`Reactivity: proxy > two components can subscribe to same context 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].contextObj.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].contextObj.value);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -274,7 +267,7 @@ exports[`Reactivity: proxy > two components can subscribe to same context 2`] = 
 exports[`Reactivity: proxy > two independent components on different levels are updated in parallel 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
+  const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -291,13 +284,12 @@ exports[`Reactivity: proxy > two independent components on different levels are 
 exports[`Reactivity: proxy > two independent components on different levels are updated in parallel 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].contextObj.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].contextObj.value);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -306,8 +298,8 @@ exports[`Reactivity: proxy > two independent components on different levels are 
 exports[`Reactivity: proxy > two independent components on different levels are updated in parallel 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Child", {});
@@ -320,13 +312,12 @@ exports[`Reactivity: proxy > two independent components on different levels are 
 exports[`Reactivity: proxy > useContext=proxy hook is proxy, for one component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].contextObj.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].contextObj.value);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -335,18 +326,15 @@ exports[`Reactivity: proxy > useContext=proxy hook is proxy, for one component 1
 exports[`Reactivity: proxy > useless atoms should be deleted 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, list, output, bindGroup } = helpers;
+  const { insert, componentRows, list, cloneTemplate, output, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",null,[""," Total: ",""," Count: ",""]]);
   const binding1 = [output((ctx) => (ctx['this'].total)), output((ctx) => (Object.keys(ctx['this'].state).length))];
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild.nextSibling.nextSibling;
     const el1_1 = el1_0.nextSibling.nextSibling;
-    const c2 = list(() => (ctx['this'].read()), ctx, \`id\`, (ctx1) => (ctx1['id']), 15, (ctx1) => {
-    const c1 = component(this, node, "Quantity", {id: ctx1['id']});
-    return c1;
-  }, false);
-    insert(c2, el1, el1.firstChild);
+    const c1 = list(() => (ctx['this'].read()), ctx, \`id\`, (ctx1) => (ctx1['id']), 15, componentRows(this, node, "Quantity", (ctx1) => ({id: ctx1['id']})), false);
+    insert(c1, el1, el1.firstChild);
     bindGroup([el1_0, el1_1], ctx, binding1);
     return el1;
   }
@@ -356,13 +344,12 @@ exports[`Reactivity: proxy > useless atoms should be deleted 1`] = `
 exports[`Reactivity: proxy > useless atoms should be deleted 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].read()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].read());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -371,13 +358,12 @@ exports[`Reactivity: proxy > useless atoms should be deleted 2`] = `
 exports[`Reactivity: proxy > very simple use, with initial value 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].contextObj.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].contextObj.value);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"

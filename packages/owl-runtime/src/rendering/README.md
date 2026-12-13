@@ -33,9 +33,16 @@ as local variables, resolved before any insertion can change sibling positions.
 An only structural child can use a null insertion point. Other positions
 get empty text anchors.
 
-[cloneTemplate](../blockdom/template.ts) builds an inert DOM prototype on
-first use. Each call returns a deep clone made with `cloneNode(true)`.
+The compiler selects a factory from [template.ts](../blockdom/template.ts).
+A fixed HTML tag with no static attributes or children uses `elementFactory`
+to create an element in an inert document. For a larger block, `cloneTemplate`
+builds a prototype on first use and returns deep clones with `cloneNode(true)`.
 A dynamic tag caches one prototype per tag at that site.
+
+When a plain `t-out` is the only child of the block root, `bindContent` can
+fill the element on its first successful read. It retains the text node for
+subsequent updates. Nested elements keep their text placeholders so the
+entire subtree can be cloned in one operation.
 
 For example, the compiler translates this template
 
@@ -46,14 +53,13 @@ For example, the compiler translates this template
 into code equivalent to
 
 ```js
-const clone1 = cloneTemplate(["li", null, [""]]);
-const binding1 = output(ctx => ctx.todo.text);
+const clone1 = elementFactory("li");
+const binding1 = ctx => ctx.todo.text;
 const binding2 = attribute(ctx => ({ done: ctx.todo.done }), setClass, updateClass);
 
 function template(ctx, node) {
   const el1 = clone1();
-  const el1_0 = el1.firstChild;
-  bind(el1_0, ctx, binding1);
+  bindContent(el1, ctx, binding1);
   bind(el1, ctx, binding2);
   return el1;
 }
@@ -78,7 +84,7 @@ suspend and retry while sibling requests start immediately.
 ## Owners
 
 A component owns its template directly. A `Branch` owns a replaceable range
-such as a keyed row, a conditional branch or a portal. They form one tree
+such as a conditional branch or a portal. They form one tree
 for insertion and disposal. The parent stores its first child directly.
 A second child promotes the pair to an ordered set, which is released
 when the last child leaves. A keyed move keeps the parent and child linked.
@@ -146,8 +152,8 @@ without tracking what the creation reads), inserts it before the current one,
 then removes and disposes the current one. A region always has a sub-content (an
 empty text when there is nothing to show), so it needs no anchor node.
 
-Top-level `t-out` and outputs with fallback bodies use `Out`. Inside a clone,
-a plain `t-out` starts with a cloned text node. If the binding yields markup
+Top-level `t-out` and outputs with fallback bodies use `Out`. A plain `t-out`
+with siblings starts with a cloned text node. If the binding yields markup
 or a lazy template body, the binding keeps an `Out` as its previous value and
 continues driving it from the same effect. Replacing a body disposes its branch.
 
@@ -160,10 +166,21 @@ Key expressions run under tracking so a change to a record's key still
 updates the list. A deep proxy exposes wrapped records and `signal.Array`
 keeps the original records.
 
-Each row is a `Branch` and an atom holding the loop item. This gives bindings a lifetime even
-when a plain text expression acquires resources. Child sets, pending ref
-callbacks and extra loop variables get storage on demand. `_first` shares
+Each row owner doubles as the atom holding the loop item. Child sets, pending
+ref callbacks and extra loop variables get storage on demand. `_first` shares
 `_index`.
+
+When the entire loop body is one fixed component, the compiler emits
+`componentRows`. A `ComponentRow` is the component node itself. The list
+sets its key and loop variables before props or `setup()` can read them.
+Props evaluate in a reusable caller frame. If an expression acquires
+resources, that frame stays with the row for cleanup after the child.
+Slots and `t-props` use the usual argument builder.
+
+All other bodies use a `BranchRow`. A dynamic component can change class
+while its key survives, a named view borrows an instance, and a component
+with `t-on` has an event catcher outside it. Both row types share key
+matching, moves, insertion under `Loading` and disposal.
 
 An empty list keeps its anchor and tracks the collection. On the first
 non-empty read, it creates the key context and the getters shared by all

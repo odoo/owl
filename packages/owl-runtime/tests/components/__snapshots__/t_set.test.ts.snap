@@ -3,17 +3,16 @@
 exports[`t-set > a callback stored in a local runs only when invoked 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, cloneTemplate, callHandler, createElementHandler, output, bind } = helpers;
+  const { tset, callHandler, createElementHandler, bindContent, elementFactory } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['inc'], ctx, ev);
   const event1 = createElementHandler("click");
-  const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['this'].count()));
+  const binding1 = (ctx1) => (ctx1['this'].count());
+  const clone1 = elementFactory("button");
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`inc\`, () => (()=>ctx['this'].count.set(ctx['this'].count()+1)));
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
     event1.setup.call(el1, [hdlr_fn1, ctx1]);
-    bind(el1_0, ctx1, binding1);
+    bindContent(el1, ctx1, binding1);
     return el1;
   }
 }"
@@ -22,22 +21,20 @@ exports[`t-set > a callback stored in a local runs only when invoked 1`] = `
 exports[`t-set > a local defined in a branch stays inside it 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, cloneTemplate, output, bind, toggle, multi } = helpers;
-  const clone1 = cloneTemplate(["b",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['label']));
-  const clone2 = cloneTemplate(["p",null,[""]]);
-  const binding2 = output((ctx) => (ctx['label']));
+  const { tset, bindContent, elementFactory, toggle, multi } = helpers;
+  const binding1 = (ctx1) => (ctx1['label']);
+  const clone1 = elementFactory("b");
+  const binding2 = (ctx) => (ctx['label']);
+  const clone2 = elementFactory("p");
   return function template(ctx, node) {
     const c1 = toggle(() => (ctx['this'].visible()) ? 0 : -1, [() => {
     const ctx1 = tset(ctx, \`label\`, \`inside\`);
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx1, binding1);
+    bindContent(el1, ctx1, binding1);
     return el1;
   }]);
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx, binding2);
+    bindContent(el2, ctx, binding2);
     const c2 = multi([c1, el2]);
     return c2;
   }
@@ -47,40 +44,36 @@ exports[`t-set > a local defined in a branch stays inside it 1`] = `
 exports[`t-set > each active branch can shadow an outer local 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { tset, cloneTemplate, output, bind, toggle, multi } = helpers;
-  const clone1 = cloneTemplate(["b",null,[""]]);
-  const binding1 = output((ctx3) => (ctx3['value']));
-  const clone2 = cloneTemplate(["b",null,[""]]);
-  const binding2 = output((ctx4) => (ctx4['value']));
-  const clone3 = cloneTemplate(["b",null,[""]]);
-  const binding3 = output((ctx5) => (ctx5['value']));
-  const clone4 = cloneTemplate(["p",null,[""]]);
-  const binding4 = output((ctx2) => (ctx2['value']));
+  const { tset, bindContent, elementFactory, toggle, multi } = helpers;
+  const binding1 = (ctx3) => (ctx3['value']);
+  const clone1 = elementFactory("b");
+  const binding2 = (ctx4) => (ctx4['value']);
+  const clone2 = elementFactory("b");
+  const binding3 = (ctx5) => (ctx5['value']);
+  const clone3 = elementFactory("b");
+  const binding4 = (ctx2) => (ctx2['value']);
+  const clone4 = elementFactory("p");
   return function template(ctx, node) {
     const ctx1 = tset(ctx, \`value\`, () => (0));
     const ctx2 = tset(ctx1, \`flag\`, () => (ctx1['this'].flag()));
     const c1 = toggle(() => (ctx2['flag']==='if') ? 0 : (ctx2['flag']==='elif') ? 1 : 2, [() => {
     const ctx3 = tset(ctx2, \`value\`, () => (ctx2['value']+2));
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx3, binding1);
+    bindContent(el1, ctx3, binding1);
     return el1;
   }, () => {
     const ctx4 = tset(ctx2, \`value\`, () => (ctx2['value']+3));
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx4, binding2);
+    bindContent(el2, ctx4, binding2);
     return el2;
   }, () => {
     const ctx5 = tset(ctx2, \`value\`, () => (ctx2['value']+4));
     const el3 = clone3();
-    const el3_0 = el3.firstChild;
-    bind(el3_0, ctx5, binding3);
+    bindContent(el3, ctx5, binding3);
     return el3;
   }]);
     const el4 = clone4();
-    const el4_0 = el4.firstChild;
-    bind(el4_0, ctx2, binding4);
+    bindContent(el4, ctx2, binding4);
     const c2 = multi([c1, el4]);
     return c2;
   }
@@ -90,7 +83,7 @@ exports[`t-set > each active branch can shadow an outer local 1`] = `
 exports[`t-set > slot setted value (with t-set) not accessible with t-out 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, output, bind, insert, text, markRaw, component } = helpers;
+  const { tset, output, bind, insert, text, markRaw, component, cloneTemplate } = helpers;
   const binding1 = output((ctx1) => (ctx1['iter']));
   const clone1 = cloneTemplate(["div",null,[["p",null,[""]],"",["p",null,[""]]]]);
   const binding2 = output((ctx1) => (ctx1['iter']));
@@ -118,7 +111,7 @@ exports[`t-set > slot setted value (with t-set) not accessible with t-out 1`] = 
 exports[`t-set > slot setted value (with t-set) not accessible with t-out 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, output, bindGroup } = helpers;
+  const { tset, cloneTemplate, output, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   const binding1 = [output(([ctx, ctx1]) => (ctx['iter'])), output(([ctx, ctx1]) => (ctx1['iter']))];
   return function template(ctx, node) {
@@ -260,7 +253,7 @@ exports[`t-set > slots with an unused t-set with a component in body 2`] = `
 exports[`t-set > t-set can't alter component even if key in component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, output, bindGroup } = helpers;
+  const { tset, cloneTemplate, output, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",null,[["p",null,[""]],["p",null,[""]],["p",null,[""]]]]);
   const binding1 = [output(([ctx, ctx1]) => (ctx['this'].iter)), output(([ctx, ctx1]) => (ctx1['this'].iter)), output(([ctx, ctx1]) => (ctx1['iter']))];
   return function template(ctx, node) {
@@ -281,7 +274,7 @@ exports[`t-set > t-set can't alter component even if key in component 1`] = `
 exports[`t-set > t-set can't alter component if key not in component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, output, bindGroup } = helpers;
+  const { tset, cloneTemplate, output, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",null,[["p",null,[""]],["p",null,[""]],["p",null,[""]]]]);
   const binding1 = [output(([ctx, ctx1]) => (ctx['this'].iter)), output(([ctx, ctx1]) => (ctx1['this'].iter)), output(([ctx, ctx1]) => (ctx1['iter']))];
   return function template(ctx, node) {
@@ -302,7 +295,7 @@ exports[`t-set > t-set can't alter component if key not in component 1`] = `
 exports[`t-set > t-set not altered by child comp 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, output, bind, insert, component } = helpers;
+  const { tset, output, bind, insert, component, cloneTemplate } = helpers;
   const binding1 = output((ctx1) => (ctx1['iter']));
   const clone1 = cloneTemplate(["div",null,[["p",null,[""]],"",["p",null,[""]]]]);
   const binding2 = output((ctx1) => (ctx1['iter']));
@@ -326,7 +319,7 @@ exports[`t-set > t-set not altered by child comp 1`] = `
 exports[`t-set > t-set not altered by child comp 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, output, bindGroup } = helpers;
+  const { tset, cloneTemplate, output, bindGroup } = helpers;
   const clone1 = cloneTemplate(["div",null,["","",""]]);
   const binding1 = [output(([ctx, ctx1]) => (ctx['this'].iter)), output(([ctx, ctx1]) => (ctx1['this'].iter)), output(([ctx, ctx1]) => (ctx1['iter']))];
   return function template(ctx, node) {
@@ -344,7 +337,7 @@ exports[`t-set > t-set not altered by child comp 2`] = `
 exports[`t-set > t-set with a component in body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, lazy, component, tset, output, bind } = helpers;
+  const { lazy, component, tset, cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div",null,[""]]]]);
   const binding1 = output((ctx1) => (ctx1['v']));
   return function template(ctx, node) {
@@ -376,7 +369,7 @@ exports[`t-set > t-set with a component in body 2`] = `
 exports[`t-set > t-set with something in body 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, lazy, tset, output, bind } = helpers;
+  const { lazy, cloneTemplate, tset, output, bind } = helpers;
   const clone2 = cloneTemplate(["p",null,["coucou"]]);
   const clone1 = cloneTemplate(["div",null,[["div",null,[""]]]]);
   const binding1 = output((ctx1) => (ctx1['v']));

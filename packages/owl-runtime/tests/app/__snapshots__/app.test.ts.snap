@@ -3,18 +3,16 @@
 exports[`app > a second update scheduled during a flush reaches the DOM 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, multi } = helpers;
-  const clone1 = cloneTemplate(["b",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].read()));
-  const clone2 = cloneTemplate(["i",null,[""]]);
-  const binding2 = output((ctx) => (ctx['this'].state.b));
+  const { bindContent, elementFactory, multi } = helpers;
+  const binding1 = (ctx) => (ctx['this'].read());
+  const clone1 = elementFactory("b");
+  const binding2 = (ctx) => (ctx['this'].state.b);
+  const clone2 = elementFactory("i");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx, binding2);
+    bindContent(el2, ctx, binding2);
     const c1 = multi([el1, el2]);
     return c1;
   }
@@ -24,7 +22,7 @@ exports[`app > a second update scheduled during a flush reaches the DOM 1`] = `
 exports[`app > can add functions to the bdom 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, createElementHandler } = helpers;
+  const { createElementHandler, cloneTemplate } = helpers;
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["div",["class","my-div"]]);
   return function template(ctx, node) {
@@ -40,13 +38,12 @@ exports[`app > can add functions to the bdom 1`] = `
 exports[`app > can configure an app with props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -110,13 +107,12 @@ exports[`app > destroy aborts a pending child and drops its queued updates 1`] =
 exports[`app > destroy aborts a pending child and drops its queued updates 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["b",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].value());
+  const clone1 = elementFactory("b");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -125,8 +121,8 @@ exports[`app > destroy aborts a pending child and drops its queued updates 2`] =
 exports[`app > destroy remove the widget from the DOM 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -185,8 +181,8 @@ exports[`app > destroying one root does not mount another pending root 2`] = `
 exports[`useApp > destroy remove the widget from the DOM 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;

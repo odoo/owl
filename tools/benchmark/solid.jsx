@@ -38,6 +38,7 @@ export function list(target, kind) {
   const [rows, setRows] = createSignal([]);
   const empty = [];
   const views = {
+    inline: (row) => <li>{row.label}</li>,
     components: (row) => <Item label={row.label} />,
     plain: (row) => (
       <li>

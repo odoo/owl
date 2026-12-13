@@ -1,4 +1,4 @@
-import { signal } from "@odoo/owl-core";
+import { markup, signal } from "@odoo/owl-core";
 import { mount } from "../../src/blockdom";
 import { cloneTemplate } from "../../src/blockdom/template";
 import { renderToContent, waitScheduler } from "../helpers";
@@ -45,6 +45,29 @@ test("a text binding updates the original node", async () => {
     expect(fixture.innerHTML).toBe(`<div><p>${next}</p></div>`);
     expect(fixture.querySelector("p")!.firstChild).toBe(node);
   }
+});
+
+test("a sole output keeps its text node through empty values and upgrades to markup", async () => {
+  const value = signal<string | String | number | null>("");
+  const el = renderToContent('<p t-out="value()"/>', { value }) as HTMLElement;
+  mount(el, fixture);
+  const label = el.firstChild;
+  expect(label).toBeInstanceOf(Text);
+  const icon = document.createElement("i");
+  el.prepend(icon);
+  for (const next of [0, "next", null, "<b>plain</b>"]) {
+    value.set(next);
+    await waitScheduler();
+    expect(el.lastChild).toBe(label);
+    expect(label!.textContent).toBe(String(next ?? ""));
+  }
+  value.set(markup("<b>rich</b>"));
+  await waitScheduler();
+  expect(el.innerHTML).toBe("<i></i><b>rich</b>");
+  value.set("plain");
+  await waitScheduler();
+  expect(el.innerHTML).toBe("<i></i>plain");
+  expect(el.firstChild).toBe(icon);
 });
 
 test("two dynamic text nodes", async () => {

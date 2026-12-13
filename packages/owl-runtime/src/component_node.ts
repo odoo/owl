@@ -1,4 +1,4 @@
-import { OwlError, Scope, useScope } from "@odoo/owl-core";
+import { type Atom, OwlError, Scope, useScope } from "@odoo/owl-core";
 import type { App } from "./app";
 import type { ComponentConstructor } from "./component";
 import { handleError } from "./rendering/error_handling";
@@ -15,8 +15,8 @@ import {
 
 export class ComponentNode extends Scope {
   declare instance: object;
-  componentName: string;
-  readonly props: Record<string, any>;
+  componentName!: string;
+  props!: Record<string, any>;
   parent: ComponentNode | null;
   declare children?: RenderOwner | Set<RenderOwner>;
   depth = 0;
@@ -27,18 +27,22 @@ export class ComponentNode extends Scope {
   declare pending?: (() => void)[];
 
   constructor(
-    C: ComponentConstructor,
-    props: Record<string, any>,
+    C: ComponentConstructor | null,
+    props: Record<string, any> | null,
     app: App,
     outer: Scope,
     parentOwner: RenderOwner | null = null
   ) {
     super(app, outer);
     this.parent = parentOwner?.node ?? null;
+    if (C) this.startComponent(C, props!);
+    if (parentOwner) attach(parentOwner, this);
+  }
+
+  startComponent(C: ComponentConstructor, props: Record<string, any>) {
     this.componentName = C.name;
     this.props = props;
     this.initialize(C);
-    if (parentOwner) attach(parentOwner, this);
   }
 
   get root(): ComponentNode {
@@ -78,6 +82,19 @@ export class ComponentNode extends Scope {
   destroy() {
     if (this.content) remove(this.content);
     disposeTree(this);
+  }
+}
+
+export class ComponentRow extends ComponentNode {
+  declare content: Content;
+  observers?: Atom["observers"];
+  isNew = false;
+  key: any;
+  value: any;
+
+  // Readers in props and setup need the row atom before initialization.
+  constructor(host: ComponentNode, owner: RenderOwner) {
+    super(null, null, host.app, host, owner);
   }
 }
 

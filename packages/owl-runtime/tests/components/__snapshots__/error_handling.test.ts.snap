@@ -14,8 +14,8 @@ exports[`basics > a nested handler delegates recovery to its parent 1`] = `
 exports[`basics > a nested handler delegates recovery to its parent 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, component, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].error()) ? 0 : 1, [() => {
@@ -34,13 +34,12 @@ exports[`basics > a nested handler delegates recovery to its parent 2`] = `
 exports[`basics > a nested handler delegates recovery to its parent 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['a'].b.c));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['a'].b.c);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -71,13 +70,12 @@ exports[`basics > a sync re-render error deep in the tree is only wrapped once 2
 exports[`basics > a sync re-render error deep in the tree is only wrapped once 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.flag()&&ctx['this'].state.this.will.crash));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.flag()&&ctx['this'].state.this.will.crash);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -100,13 +98,12 @@ exports[`basics > async computed errors keep their identity and restore tracking
 exports[`basics > async computed errors keep their identity and restore tracking (dev=false) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].data()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].data());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -129,13 +126,12 @@ exports[`basics > async computed errors keep their identity and restore tracking
 exports[`basics > async computed errors keep their identity and restore tracking (dev=true) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].data()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].data());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -155,13 +151,12 @@ exports[`basics > currentComputation does not leak when an uncaught render error
 exports[`basics > currentComputation does not leak when an uncaught render error propagates 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.flag()&&ctx['this'].state.this.will.crash));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.flag()&&ctx['this'].state.this.will.crash);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -214,8 +209,8 @@ exports[`basics > display a nice error if it cannot find component 1`] = `
 exports[`basics > display a nice error if the components key is missing with subcomponents 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "MissingChild", {});
@@ -228,8 +223,8 @@ exports[`basics > display a nice error if the components key is missing with sub
 exports[`basics > no component catching error lead to full app destruction 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "ErrorComponent", {flag: ()=>ctx['this'].state.flag});
@@ -257,8 +252,8 @@ exports[`basics > no component catching error lead to full app destruction 2`] =
 exports[`basics > simple catchError 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, component, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].error()) ? 0 : 1, [() => {
@@ -277,13 +272,12 @@ exports[`basics > simple catchError 1`] = `
 exports[`basics > simple catchError 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['a'].b.c));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['a'].b.c);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -403,8 +397,8 @@ exports[`can catch errors > calling a hook outside setup should crash 1`] = `
 exports[`can catch errors > can catch an error from an async computed 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = component(this, node, "ErrorBoundary", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -423,8 +417,8 @@ exports[`can catch errors > can catch an error from an async computed 1`] = `
 exports[`can catch errors > can catch an error from an async computed 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -443,13 +437,12 @@ exports[`can catch errors > can catch an error from an async computed 2`] = `
 exports[`can catch errors > can catch an error from an async computed 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].data()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].data());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -458,8 +451,8 @@ exports[`can catch errors > can catch an error from an async computed 3`] = `
 exports[`can catch errors > can catch an error in a component render function 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "ErrorBoundary", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -475,8 +468,8 @@ exports[`can catch errors > can catch an error in a component render function 1`
 exports[`can catch errors > can catch an error in a component render function 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -510,7 +503,7 @@ exports[`can catch errors > can catch an error in a component render function 3`
 exports[`can catch errors > can catch an error in an effect reading a prop 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, insert, component, markRaw } = helpers;
+  const { output, bind, insert, component, markRaw, cloneTemplate } = helpers;
   const binding1 = output((ctx) => (ctx['this'].state.message));
   const clone1 = cloneTemplate(["div",null,[["span",null,[""]],""]]);
   return function template(ctx, node) {
@@ -532,8 +525,8 @@ exports[`can catch errors > can catch an error in an effect reading a prop 1`] =
 exports[`can catch errors > can catch an error in an effect reading a prop 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -552,13 +545,12 @@ exports[`can catch errors > can catch an error in an effect reading a prop 2`] =
 exports[`can catch errors > can catch an error in an effect reading a prop 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.message()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.message());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -607,8 +599,8 @@ exports[`can catch errors > can catch an error in onmounted 4`] = `
 exports[`can catch errors > can catch an error in the constructor call of a component render function 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "ErrorBoundary", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -624,8 +616,8 @@ exports[`can catch errors > can catch an error in the constructor call of a comp
 exports[`can catch errors > can catch an error in the constructor call of a component render function 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -644,8 +636,8 @@ exports[`can catch errors > can catch an error in the constructor call of a comp
 exports[`can catch errors > can catch an error in the constructor call of a component render function 2 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, multi, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, multi, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c4 = component(this, node, "ErrorBoundary", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -663,8 +655,8 @@ exports[`can catch errors > can catch an error in the constructor call of a comp
 exports[`can catch errors > can catch an error in the constructor call of a component render function 2 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -695,8 +687,8 @@ exports[`can catch errors > can catch an error in the constructor call of a comp
 exports[`can catch errors > can catch an error in the initial call of a component render function (parent mounted) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "ErrorBoundary", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -712,8 +704,8 @@ exports[`can catch errors > can catch an error in the initial call of a componen
 exports[`can catch errors > can catch an error in the initial call of a component render function (parent mounted) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -747,8 +739,8 @@ exports[`can catch errors > can catch an error in the initial call of a componen
 exports[`can catch errors > can catch an error in the initial call of a component render function (parent updated) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, markRaw, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
@@ -767,8 +759,8 @@ exports[`can catch errors > can catch an error in the initial call of a componen
 exports[`can catch errors > can catch an error in the initial call of a component render function (parent updated) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -813,8 +805,8 @@ exports[`can catch errors > can catch an error in the mounted call (in child of 
 exports[`can catch errors > can catch an error in the mounted call (in child of child) 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "C", {});
@@ -827,8 +819,8 @@ exports[`can catch errors > can catch an error in the mounted call (in child of 
 exports[`can catch errors > can catch an error in the mounted call (in child of child) 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, component, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -859,8 +851,8 @@ exports[`can catch errors > can catch an error in the mounted call (in child of 
 exports[`can catch errors > can catch an error in the mounted call (in root component) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, component, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -891,8 +883,8 @@ exports[`can catch errors > can catch an error in the mounted call (in root comp
 exports[`can catch errors > can catch an error in the mounted call 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = component(this, node, "ErrorBoundary", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -908,8 +900,8 @@ exports[`can catch errors > can catch an error in the mounted call 1`] = `
 exports[`can catch errors > can catch an error in the mounted call 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -940,8 +932,8 @@ exports[`can catch errors > can catch an error in the mounted call 3`] = `
 exports[`can catch errors > can catch an error thrown by a child's setup 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, multi, markRaw } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, multi, markRaw, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c4 = component(this, node, "ErrorBoundary", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
@@ -959,8 +951,8 @@ exports[`can catch errors > can catch an error thrown by a child's setup 1`] = `
 exports[`can catch errors > can catch an error thrown by a child's setup 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -991,8 +983,8 @@ exports[`can catch errors > can catch an error thrown by a child's setup 3`] = `
 exports[`can catch errors > catchError in catchError 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, component, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].error()) ? 0 : 1, [() => {
@@ -1011,8 +1003,8 @@ exports[`can catch errors > catchError in catchError 1`] = `
 exports[`can catch errors > catchError in catchError 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Boom", {});
@@ -1025,13 +1017,12 @@ exports[`can catch errors > catchError in catchError 2`] = `
 exports[`can catch errors > catchError in catchError 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['a'].b.c));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['a'].b.c);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1040,16 +1031,13 @@ exports[`can catch errors > catchError in catchError 3`] = `
 exports[`can catch errors > catching error, rethrow, render parent  -- a main component loop implementation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { dynamicComponent, markRaw, component, list } = helpers;
+  const { dynamicComponent, markRaw, componentRows, list } = helpers;
   return function template(ctx, node) {
-    const c3 = list(() => (Object.values(ctx['this'].state.cps)), ctx, \`cp\`, (ctx1) => (ctx1['cp'].id), 15, (ctx1) => {
-    const c2 = component(this, node, "ErrorHandler", {onError: ()=>ctx1['this'].cleanUp(ctx1['cp'].id), slots: markRaw({["default"]: {__render: (ctx2, node) => {
+    const c2 = list(() => (Object.values(ctx['this'].state.cps)), ctx, \`cp\`, (ctx1) => (ctx1['cp'].id), 15, componentRows(this, node, "ErrorHandler", (ctx1) => ({onError: ()=>ctx1['this'].cleanUp(ctx1['cp'].id), slots: markRaw({["default"]: {__render: (ctx2, node) => {
       const c1 = dynamicComponent(node, () => (ctx2['cp'].Comp), () => ({}));
       return c1;
-    }, __ctx: ctx1}})});
+    }, __ctx: ctx1}})})), false);
     return c2;
-  }, false);
-    return c3;
   }
 }"
 `;
@@ -1091,16 +1079,13 @@ exports[`can catch errors > catching error, rethrow, render parent  -- a main co
 exports[`can catch errors > catching in child makes parent render 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { dynamicComponent, markRaw, component, list } = helpers;
+  const { dynamicComponent, markRaw, componentRows, list } = helpers;
   return function template(ctx, node) {
-    const c3 = list(() => (Object.entries(ctx['this'].elements)), ctx, \`elem\`, (ctx1) => (ctx1['elem'][0]), 15, (ctx1) => {
-    const c2 = component(this, node, "Catch", {onError: (_error)=>ctx1['this'].onError(ctx1['elem'][0],_error), slots: markRaw({["default"]: {__render: (ctx2, node) => {
+    const c2 = list(() => (Object.entries(ctx['this'].elements)), ctx, \`elem\`, (ctx1) => (ctx1['elem'][0]), 15, componentRows(this, node, "Catch", (ctx1) => ({onError: (_error)=>ctx1['this'].onError(ctx1['elem'][0],_error), slots: markRaw({["default"]: {__render: (ctx2, node) => {
       const c1 = dynamicComponent(node, () => (ctx2['elem'][1]), () => ({id: ctx2['elem'][0]}));
       return c1;
-    }, __ctx: ctx1}})});
+    }, __ctx: ctx1}})})), false);
     return c2;
-  }, false);
-    return c3;
   }
 }"
 `;
@@ -1119,13 +1104,12 @@ exports[`can catch errors > catching in child makes parent render 2`] = `
 exports[`can catch errors > catching in child makes parent render 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => ('Child '+ctx['this'].props.id));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => ('Child '+ctx['this'].props.id);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1134,7 +1118,7 @@ exports[`can catch errors > catching in child makes parent render 3`] = `
 exports[`can catch errors > error in mounted on a component with a sibling (properly mounted) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, markRaw } = helpers;
+  const { insert, component, markRaw, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -1165,8 +1149,8 @@ exports[`can catch errors > error in mounted on a component with a sibling (prop
 exports[`can catch errors > error in mounted on a component with a sibling (properly mounted) 3`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, callSlot, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, callSlot, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (ctx['this'].state.error) ? 0 : 1, [() => {
@@ -1329,8 +1313,8 @@ exports[`can catch errors > onError in class inheritance is called if rethrown 1
 exports[`can catch errors > onError in class inheritance is called if rethrown 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (!ctx['this'].state.error) ? 0 : 1, [() => {
@@ -1360,8 +1344,8 @@ exports[`can catch errors > onError in class inheritance is not called if no ret
 exports[`can catch errors > onError in class inheritance is not called if no rethrown 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c3 = toggle(() => (!ctx['this'].state.error) ? 0 : 1, [() => {
@@ -1380,8 +1364,8 @@ exports[`can catch errors > onError in class inheritance is not called if no ret
 exports[`errors and promises > a cleanup failure cannot mask the original insertion error 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -1392,8 +1376,8 @@ exports[`errors and promises > a cleanup failure cannot mask the original insert
 exports[`errors and promises > a failing conditional update reaches onError 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].flag()) ? 0 : -1, [() => {
@@ -1409,13 +1393,12 @@ exports[`errors and promises > a failing conditional update reaches onError 1`] 
 exports[`errors and promises > a failure during cleanup reaches the instance handler 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].val()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].val());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1424,13 +1407,12 @@ exports[`errors and promises > a failure during cleanup reaches the instance han
 exports[`errors and promises > a failure during effect reaches the instance handler 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].val()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].val());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1439,7 +1421,7 @@ exports[`errors and promises > a failure during effect reaches the instance hand
 exports[`errors and promises > a rendering error after a subcomponent rejects mount 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, output, bind } = helpers;
+  const { insert, component, cloneTemplate, output, bind } = helpers;
   const clone1 = cloneTemplate(["div",null,["",""]]);
   const binding1 = output((ctx) => (ctx['x'].y));
   return function template(ctx, node) {
@@ -1456,8 +1438,8 @@ exports[`errors and promises > a rendering error after a subcomponent rejects mo
 exports[`errors and promises > a rendering error after a subcomponent rejects mount 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["span"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -1468,8 +1450,8 @@ exports[`errors and promises > a rendering error after a subcomponent rejects mo
 exports[`errors and promises > a rendering error in a sub component will reject the mount promise 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Child", {});
@@ -1482,13 +1464,12 @@ exports[`errors and promises > a rendering error in a sub component will reject 
 exports[`errors and promises > a rendering error in a sub component will reject the mount promise 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].will.crash));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].will.crash);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1497,13 +1478,12 @@ exports[`errors and promises > a rendering error in a sub component will reject 
 exports[`errors and promises > a rendering error will reject the mount promise 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].will.crash));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].will.crash);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1547,13 +1527,12 @@ exports[`errors and promises > async setup in a child rejects mount 1`] = `
 exports[`errors and promises > errors in rerender 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].state.a.b));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].state.a.b);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1576,13 +1555,12 @@ exports[`errors while deriving data from new props > async error reaches the clo
 exports[`errors while deriving data from new props > async error reaches the closest handler 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].value());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1605,13 +1583,12 @@ exports[`errors while deriving data from new props > local error reaches the clo
 exports[`errors while deriving data from new props > local error reaches the closest handler 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].value());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -1634,13 +1611,12 @@ exports[`errors while deriving data from new props > sync error reaches the clos
 exports[`errors while deriving data from new props > sync error reaches the closest handler 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].value());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"

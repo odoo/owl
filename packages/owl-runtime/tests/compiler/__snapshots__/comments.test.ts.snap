@@ -26,10 +26,10 @@ exports[`comments > only a comment 1`] = `
 exports[`comments > properly handle comments between t-if/t-else 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, toggle } = helpers;
+  const { insert, cloneTemplate, toggle, elementFactory } = helpers;
   const clone2 = cloneTemplate(["span",null,["true"]]);
   const clone3 = cloneTemplate(["span",null,["owl"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = toggle(() => (true) ? 0 : 1, [() => {

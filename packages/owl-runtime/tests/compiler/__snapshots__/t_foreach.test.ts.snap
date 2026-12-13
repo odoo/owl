@@ -3,8 +3,8 @@
 exports[`t-foreach > does not pollute the rendering context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = list(() => ([1]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
@@ -20,16 +20,15 @@ exports[`t-foreach > does not pollute the rendering context 1`] = `
 exports[`t-foreach > iterate on items (on a element node) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, list } = helpers;
-  const clone2 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['item']));
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, bindContent, elementFactory, list } = helpers;
+  const binding1 = (ctx1) => (ctx1['item']);
+  const clone2 = elementFactory("span");
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = list(() => ([1,2]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx1, binding1);
+    bindContent(el2, ctx1, binding1);
     return el2;
   }, false);
     insert(c1, el1, el1.firstChild);
@@ -41,8 +40,8 @@ exports[`t-foreach > iterate on items (on a element node) 1`] = `
 exports[`t-foreach > iterate on items 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, out, multi, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, out, multi, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c9 = list(() => ([3,2,1]), ctx, \`item\`, (ctx1) => (ctx1['item']), 3, (ctx1) => {
@@ -107,8 +106,8 @@ exports[`t-foreach > iterate, Set param 1`] = `
 exports[`t-foreach > iterate, dict param 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, out, multi, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, out, multi, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c9 = list(() => (ctx['value']), ctx, \`item\`, (ctx1) => (ctx1['item_index']), 3, (ctx1) => {
@@ -173,8 +172,8 @@ exports[`t-foreach > iterate, iterable param 1`] = `
 exports[`t-foreach > iterate, position 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, toggle, out, multi, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, toggle, out, multi, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c10 = list(() => (Array(5)), ctx, \`elem\`, (ctx1) => (ctx1['elem']), 8, (ctx1) => {
@@ -223,8 +222,8 @@ exports[`t-foreach > iterate, string param 1`] = `
 exports[`t-foreach > simple iteration (in a node) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, out, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, out, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = list(() => ([3,2,1]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
@@ -278,9 +277,9 @@ exports[`t-foreach > simple iteration with two nodes inside 1`] = `
 exports[`t-foreach > t-call with body in t-foreach in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callCtx, callTemplate, list, output, bind, multi, bindGroup } = helpers;
-  const clone2 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['c']));
+  const { insert, callCtx, callTemplate, list, bindContent, elementFactory, multi, cloneTemplate, output, bindGroup } = helpers;
+  const binding1 = (ctx1) => (ctx1['c']);
+  const clone2 = elementFactory("span");
   const clone1 = cloneTemplate(["div",null,["",["span",null,["[","","][","","][","","]"]]]]);
   const binding2 = [output((ctx) => (ctx['a'])), output((ctx) => (ctx['b'])), output((ctx) => (ctx['c']))];
   return function template(ctx, node) {
@@ -295,8 +294,7 @@ exports[`t-foreach > t-call with body in t-foreach in t-foreach 1`] = `
       return c1;
     }, false);
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx1, binding1);
+    bindContent(el2, ctx1, binding1);
     const c3 = multi([c2, el2]);
     return c3;
   }, false);
@@ -328,9 +326,9 @@ exports[`t-foreach > t-call with body in t-foreach in t-foreach 2`] = `
 exports[`t-foreach > t-call without body in t-foreach in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, callTemplate, list, output, bind, multi, bindGroup } = helpers;
-  const clone2 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['c']));
+  const { insert, callTemplate, list, bindContent, elementFactory, multi, cloneTemplate, output, bindGroup } = helpers;
+  const binding1 = (ctx1) => (ctx1['c']);
+  const clone2 = elementFactory("span");
   const clone1 = cloneTemplate(["div",null,["",["span",null,["[","","][","","][","","]"]]]]);
   const binding2 = [output((ctx) => (ctx['a'])), output((ctx) => (ctx['b'])), output((ctx) => (ctx['c']))];
   return function template(ctx, node) {
@@ -345,8 +343,7 @@ exports[`t-foreach > t-call without body in t-foreach in t-foreach 1`] = `
       return c1;
     }, false);
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx1, binding1);
+    bindContent(el2, ctx1, binding1);
     const c3 = multi([c2, el2]);
     return c3;
   }, false);
@@ -379,8 +376,8 @@ exports[`t-foreach > t-call without body in t-foreach in t-foreach 2`] = `
 exports[`t-foreach > t-foreach in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, text, out, multi, list } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, text, out, multi, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c7 = list(() => (ctx['numbers']), ctx, \`number\`, (ctx1) => (ctx1['number']), 15, (ctx1) => {
@@ -403,15 +400,14 @@ exports[`t-foreach > t-foreach in t-foreach 1`] = `
 exports[`t-foreach > t-foreach with t-if inside (no external node) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, toggle, list } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['elem'].text));
+  const { bindContent, elementFactory, toggle, list } = helpers;
+  const binding1 = (ctx1) => (ctx1['elem'].text);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const c2 = list(() => (ctx['elems']), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, (ctx1) => {
     const c1 = toggle(() => (ctx1['elem'].id<3) ? 0 : -1, [() => {
       const el1 = clone1();
-      const el1_0 = el1.firstChild;
-      bind(el1_0, ctx1, binding1);
+      bindContent(el1, ctx1, binding1);
       return el1;
     }]);
     return c1;
@@ -424,17 +420,16 @@ exports[`t-foreach > t-foreach with t-if inside (no external node) 1`] = `
 exports[`t-foreach > t-foreach with t-if inside 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, toggle, list } = helpers;
-  const clone2 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['elem'].text));
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, bindContent, elementFactory, toggle, list } = helpers;
+  const binding1 = (ctx1) => (ctx1['elem'].text);
+  const clone2 = elementFactory("span");
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = list(() => (ctx['elems']), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, (ctx1) => {
     const c1 = toggle(() => (ctx1['elem'].id<3) ? 0 : -1, [() => {
       const el2 = clone2();
-      const el2_0 = el2.firstChild;
-      bind(el2_0, ctx1, binding1);
+      bindContent(el2, ctx1, binding1);
       return el2;
     }]);
     return c1;
@@ -448,16 +443,15 @@ exports[`t-foreach > t-foreach with t-if inside 1`] = `
 exports[`t-foreach > t-key on t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, output, bind, list } = helpers;
-  const clone2 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['thing']));
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, bindContent, elementFactory, list } = helpers;
+  const binding1 = (ctx1) => (ctx1['thing']);
+  const clone2 = elementFactory("span");
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = list(() => (ctx['this'].things()), ctx, \`thing\`, (ctx1) => (ctx1['thing']), 15, (ctx1) => {
     const el2 = clone2();
-    const el2_0 = el2.firstChild;
-    bind(el2_0, ctx1, binding1);
+    bindContent(el2, ctx1, binding1);
     return el2;
   }, false);
     insert(c1, el1, el1.firstChild);
@@ -469,9 +463,9 @@ exports[`t-foreach > t-key on t-foreach 1`] = `
 exports[`t-foreach > throws error if invalid loop expression 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, keyed, list } = helpers;
-  const clone2 = cloneTemplate(["span"]);
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, keyed, elementFactory, list } = helpers;
+  const clone2 = elementFactory("span");
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = list(() => (ctx['abc']), ctx, \`item\`, (ctx1) => (ctx1['item']), 11, (ctx1) => {

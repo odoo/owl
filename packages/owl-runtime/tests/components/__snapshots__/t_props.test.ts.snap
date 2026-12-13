@@ -3,8 +3,8 @@
 exports[`t-props > basic use 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Child", {...(ctx['this'].some.obj)});
@@ -17,13 +17,12 @@ exports[`t-props > basic use 1`] = `
 exports[`t-props > basic use 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.a+ctx['this'].props.b));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.a+ctx['this'].props.b);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -43,8 +42,8 @@ exports[`t-props > child receives a readonly view of t-props 1`] = `
 exports[`t-props > child receives a readonly view of t-props 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;
@@ -55,7 +54,7 @@ exports[`t-props > child receives a readonly view of t-props 2`] = `
 exports[`t-props > t-props and other props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
+  const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -86,7 +85,7 @@ exports[`t-props > t-props and other props 2`] = `
 exports[`t-props > t-props captures a shallow snapshot 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
+  const { insert, component, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,[["div"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -101,13 +100,12 @@ exports[`t-props > t-props captures a shallow snapshot 1`] = `
 exports[`t-props > t-props captures a shallow snapshot 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.a));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.a);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -116,8 +114,8 @@ exports[`t-props > t-props captures a shallow snapshot 2`] = `
 exports[`t-props > t-props with props 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = component(this, node, "Child", {...(ctx['this'].childProps), a: 1, b: 2});
@@ -130,8 +128,8 @@ exports[`t-props > t-props with props 1`] = `
 exports[`t-props > t-props with props 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     return el1;

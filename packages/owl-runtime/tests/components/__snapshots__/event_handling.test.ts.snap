@@ -3,7 +3,7 @@
 exports[`event handling > Invalid handler throws an error 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler } = helpers;
+  const { callHandler, createElementHandler, cloneTemplate } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].dosomething, ctx, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["button",null,["click"]]);
@@ -18,10 +18,10 @@ exports[`event handling > Invalid handler throws an error 1`] = `
 exports[`event handling > handler is not called if component is destroyed 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler } = helpers;
+  const { callHandler, createElementHandler, elementFactory } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].click, ctx, ev);
   const event1 = createElementHandler("click");
-  const clone1 = cloneTemplate(["span"]);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
@@ -33,7 +33,7 @@ exports[`event handling > handler is not called if component is destroyed 1`] = 
 exports[`event handling > handler receive the event as argument 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, insert, component, output, bind } = helpers;
+  const { callHandler, createElementHandler, insert, component, cloneTemplate, output, bind } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["span",null,["",""]]);
@@ -65,7 +65,7 @@ exports[`event handling > handler receive the event as argument 2`] = `
 exports[`event handling > handler works when app is mounted in an iframe 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler } = helpers;
+  const { callHandler, createElementHandler, cloneTemplate } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].inc, ctx, ev);
   const event1 = createElementHandler("click");
   const clone1 = cloneTemplate(["span",null,["click me"]]);
@@ -80,7 +80,7 @@ exports[`event handling > handler works when app is mounted in an iframe 1`] = `
 exports[`event handling > input blur event is not called if component is destroyed 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle } = helpers;
+  const { insert, component, toggle, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["div",null,["",["textarea"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
@@ -97,10 +97,10 @@ exports[`event handling > input blur event is not called if component is destroy
 exports[`event handling > input blur event is not called if component is destroyed 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler } = helpers;
+  const { callHandler, createElementHandler, elementFactory } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].blur, ctx, ev);
   const event1 = createElementHandler("blur");
-  const clone1 = cloneTemplate(["input"]);
+  const clone1 = elementFactory("input");
   return function template(ctx, node) {
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
@@ -112,11 +112,11 @@ exports[`event handling > input blur event is not called if component is destroy
 exports[`event handling > objects from scope are properly captured by t-on 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, createElementHandler, list } = helpers;
+  const { insert, createElementHandler, cloneTemplate, list, elementFactory } = helpers;
   const hdlr_fn1 = (ctx,_ev)=>ctx['this'].onClick(ctx['item'].val,_ev);
   const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["div",["class","item"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = list(() => (ctx['this'].items), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
@@ -133,7 +133,7 @@ exports[`event handling > objects from scope are properly captured by t-on 1`] =
 exports[`event handling > support for callable expression in event handler 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, output, bind } = helpers;
+  const { callHandler, createElementHandler, cloneTemplate, output, bind } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].obj.onInput, ctx, ev);
   const event1 = createElementHandler("input");
   const clone1 = cloneTemplate(["div",null,["",["input",["type","text"]]]]);
@@ -152,11 +152,11 @@ exports[`event handling > support for callable expression in event handler 1`] =
 exports[`event handling > t-on with handler bound to dynamic argument on a t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, createElementHandler, list } = helpers;
+  const { insert, createElementHandler, cloneTemplate, list, elementFactory } = helpers;
   const hdlr_fn1 = (ctx,_ev)=>ctx['this'].onClick(ctx['item'],_ev);
   const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["div",["class","item"]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = list(() => (ctx['this'].items), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {

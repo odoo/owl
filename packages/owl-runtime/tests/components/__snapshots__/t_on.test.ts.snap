@@ -3,11 +3,11 @@
 exports[`t-on > t-on expression captured in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, insert, createElementHandler, list } = helpers;
+  const { tset, insert, createElementHandler, cloneTemplate, list, elementFactory } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].otherState.vals.push(ctx['iter']+'_'+ctx['iter']);
   const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["div",null,[["button",null,["expr"]]]]);
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const ctx1 = tset(ctx, \`iter\`, () => (0));
@@ -27,12 +27,12 @@ exports[`t-on > t-on expression captured in t-foreach 1`] = `
 exports[`t-on > t-on expression in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, createElementHandler, output, bindGroup, list } = helpers;
+  const { insert, createElementHandler, cloneTemplate, output, bindGroup, list, elementFactory } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].otherState.vals.push(ctx['val']);
   const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["div",null,["",": ","",["button",null,["Expr"]]]]);
   const binding1 = [output((ctx1) => (ctx1['val_index'])), output((ctx1) => (ctx1['val']+''))];
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = list(() => (ctx['this'].state.values), ctx, \`val\`, (ctx1) => (ctx1['val']), 11, (ctx1) => {
@@ -53,12 +53,12 @@ exports[`t-on > t-on expression in t-foreach 1`] = `
 exports[`t-on > t-on expression in t-foreach with t-set 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, tset, insert, createElementHandler, output, bindGroup, list } = helpers;
+  const { tset, insert, createElementHandler, cloneTemplate, output, bindGroup, list, elementFactory } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].otherState.vals.push(ctx['val']+'_'+ctx['bossa']);
   const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["div",null,["",": ","",["button",null,["Expr"]]]]);
   const binding1 = [output((ctx3) => (ctx3['val_index'])), output((ctx3) => (ctx3['val']+''))];
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const ctx1 = tset(ctx, \`bossa\`, () => ('nova'));
@@ -81,12 +81,12 @@ exports[`t-on > t-on expression in t-foreach with t-set 1`] = `
 exports[`t-on > t-on method call in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, createElementHandler, output, bindGroup, list } = helpers;
+  const { insert, createElementHandler, cloneTemplate, output, bindGroup, list, elementFactory } = helpers;
   const hdlr_fn1 = (ctx)=>ctx['this'].addVal(ctx['val']);
   const event1 = createElementHandler("click");
   const clone2 = cloneTemplate(["div",null,["",": ","",["button",null,["meth call"]]]]);
   const binding1 = [output((ctx1) => (ctx1['val_index'])), output((ctx1) => (ctx1['val']+''))];
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c1 = list(() => (ctx['this'].state.values), ctx, \`val\`, (ctx1) => (ctx1['val']), 11, (ctx1) => {
@@ -107,7 +107,7 @@ exports[`t-on > t-on method call in t-foreach 1`] = `
 exports[`t-on > t-on on component next to t-on on div 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, catcher, callHandler, createElementHandler } = helpers;
+  const { insert, component, catcher, callHandler, createElementHandler, cloneTemplate } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
   const hdlr_fn2 = (ctx, ev) => callHandler(ctx['this'].decrement, ctx, ev);
   const event1 = createElementHandler("click");
@@ -127,13 +127,12 @@ exports[`t-on > t-on on component next to t-on on div 1`] = `
 exports[`t-on > t-on on component next to t-on on div 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value());
+  const clone1 = elementFactory("button");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -155,13 +154,12 @@ exports[`t-on > t-on on components 1`] = `
 exports[`t-on > t-on on components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value());
+  const clone1 = elementFactory("button");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -186,13 +184,12 @@ exports[`t-on > t-on on components and t-foreach 1`] = `
 exports[`t-on > t-on on components and t-foreach 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -201,7 +198,7 @@ exports[`t-on > t-on on components and t-foreach 2`] = `
 exports[`t-on > t-on on components, variation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, catcher, callHandler } = helpers;
+  const { insert, component, catcher, callHandler, cloneTemplate } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].increment, ctx, ev);
   const clone1 = cloneTemplate(["div",null,[["span"],"",["p"]]]);
   return function template(ctx, node) {
@@ -218,13 +215,12 @@ exports[`t-on > t-on on components, variation 1`] = `
 exports[`t-on > t-on on components, variation 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value());
+  const clone1 = elementFactory("button");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -246,13 +242,12 @@ exports[`t-on > t-on on components, with 'prevent' modifier 1`] = `
 exports[`t-on > t-on on components, with 'prevent' modifier 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["button",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value());
+  const clone1 = elementFactory("button");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -275,13 +270,12 @@ exports[`t-on > t-on on components, with a handler update 1`] = `
 exports[`t-on > t-on on components, with a handler update 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind } = helpers;
-  const clone1 = cloneTemplate(["div",null,[""]]);
-  const binding1 = output((ctx) => (ctx['this'].props.value()));
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (ctx) => (ctx['this'].props.value());
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx, binding1);
+    bindContent(el1, ctx, binding1);
     return el1;
   }
 }"
@@ -290,8 +284,8 @@ exports[`t-on > t-on on components, with a handler update 2`] = `
 exports[`t-on > t-on on destroyed components 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, insert, component, toggle } = helpers;
-  const clone1 = cloneTemplate(["div"]);
+  const { insert, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     const c2 = toggle(() => (ctx['this'].state.flag) ? 0 : -1, [() => {
@@ -307,10 +301,10 @@ exports[`t-on > t-on on destroyed components 1`] = `
 exports[`t-on > t-on on destroyed components 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler } = helpers;
+  const { callHandler, createElementHandler, elementFactory } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].onClick, ctx, ev);
   const event1 = createElementHandler("click");
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
@@ -417,11 +411,11 @@ exports[`t-on > t-on on t-set-slots 2`] = `
 exports[`t-on > t-on when first component child is an empty component 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, callHandler, createElementHandler, insert, component, catcher } = helpers;
+  const { callHandler, createElementHandler, insert, component, catcher, elementFactory } = helpers;
   const hdlr_fn1 = (ctx, ev) => callHandler(ctx['this'].push, ctx, ev);
   const event1 = createElementHandler("click");
   const hdlr_fn2 = (ctx)=>{};
-  const clone1 = cloneTemplate(["div"]);
+  const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
     event1.setup.call(el1, [hdlr_fn1, ctx]);
@@ -436,14 +430,13 @@ exports[`t-on > t-on when first component child is an empty component 1`] = `
 exports[`t-on > t-on when first component child is an empty component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { cloneTemplate, output, bind, list } = helpers;
-  const clone1 = cloneTemplate(["span",null,[""]]);
-  const binding1 = output((ctx1) => (ctx1['c']));
+  const { bindContent, elementFactory, list } = helpers;
+  const binding1 = (ctx1) => (ctx1['c']);
+  const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const c1 = list(() => (ctx['this'].props.list), ctx, \`c\`, (ctx1) => (ctx1['c_index']), 11, (ctx1) => {
     const el1 = clone1();
-    const el1_0 = el1.firstChild;
-    bind(el1_0, ctx1, binding1);
+    bindContent(el1, ctx1, binding1);
     return el1;
   }, false);
     return c1;

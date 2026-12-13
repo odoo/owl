@@ -196,6 +196,196 @@
         return { set: (v) => view.value.set(v), destroy };
       }
 
+      function matches(list, data, original) {
+        const nodes = list.querySelectorAll("li");
+        return (
+          nodes.length === data.length &&
+          data.every(
+            (row, i) =>
+              nodes[i].textContent === row.label && (!original || nodes[i] === original[i])
+          )
+        );
+      }
+
+      async function measureCreation(list, setRows, rows, warmup, runs) {
+        // Include teardown in the round trip, and check the rendered labels outside timing.
+        const create = [],
+          clear = [];
+        for (let i = 0; i < warmup + runs; i++) {
+          const start = performance.now();
+          setRows(rows);
+          await waitFor(() => list.childElementCount === rows.length);
+          const created = performance.now() - start;
+          if (!matches(list, rows)) throw new Error("Incorrect row labels");
+          const beforeClear = performance.now();
+          setRows([]);
+          await waitFor(() => list.childElementCount === 0);
+          if (i >= warmup) {
+            clear.push(performance.now() - beforeClear);
+            create.push(created);
+          }
+        }
+        const median = (data) => +data.sort((a, b) => a - b)[Math.floor(runs / 2)].toFixed(2);
+        return [median(create), median(clear)];
+      }
+
+      // Owl 4 only. Use the same internal constructor as createChild, without
+      // attaching a parent, running the template or scheduling DOM insertion.
+      function measureNodes() {
+        if (solid || legacyProps) throw new Error("The node benchmark requires Owl 4 with readers");
+        class Empty {
+          static template = xml`<li/>`;
+        }
+        const app = new owl.App();
+        const ComponentNode = app.createRoot(Empty).node.constructor;
+        const inputs = Array.from({ length: 10000 }, (_, i) => ({ label: () => i }));
+        const nodes = new Array(inputs.length);
+        const cases = {
+          Empty,
+          Selected: class extends Empty {
+            props = owl.useProps(["label"]);
+          },
+          All: class extends Empty {
+            props = owl.useProps();
+          },
+          Schema: class extends Empty {
+            props = owl.useProps({ label: owl.t.function() });
+          },
+          Setup: class extends Empty {
+            props = owl.useProps(["label"]);
+            setup() {
+              this.value = this.props.label();
+            }
+          },
+        };
+        const results = {};
+        for (const [name, C] of Object.entries(cases)) {
+          const samples = [];
+          for (let r = 0; r < 40; r++) {
+            const start = performance.now();
+            for (let i = 0; i < nodes.length; i++) {
+              nodes[i] = new ComponentNode(C, inputs[i], app, app.scope);
+            }
+            if (r >= 15) samples.push(performance.now() - start);
+            for (let i = 0; i < nodes.length; i++) {
+              const { instance } = nodes[i];
+              if (
+                !(instance instanceof C) ||
+                (C !== Empty && instance.props.label() !== i) ||
+                (C === cases.Setup && instance.value !== i)
+              ) {
+                throw new Error("Incorrect instance for " + name);
+              }
+              nodes[i].destroy();
+              nodes[i] = null;
+            }
+          }
+          results[name] = +samples.sort((a, b) => a - b)[12].toFixed(2);
+        }
+        app.destroy();
+        return results;
+      }
+
+      // Time the first render after construction. The first three cases return
+      // the context as a test value to keep the JS work observable without DOM.
+      async function measureTemplates() {
+        if (solid || legacyProps) throw new Error("The template benchmark requires Owl 4");
+        const app = new owl.App();
+        class Item {
+          value = "example";
+          label = signal(this.value);
+        }
+        const ComponentNode = app.createRoot(Item).node.constructor;
+        const { bind } = owl.__templates;
+        const assign = (target, ctx) => (target.value = ctx.this.value);
+        const track = (target, ctx) => (target.value = ctx.this.label());
+        const cases = {
+          context(ctx) {
+            assign(ctx, ctx);
+            return ctx;
+          },
+          effect(ctx) {
+            bind(ctx, ctx, assign);
+            return ctx;
+          },
+          subscription(ctx) {
+            bind(ctx, ctx, track);
+            return ctx;
+          },
+          static: xml`<li>example</li>`,
+          field: xml`<li t-out="this.value"/>`,
+          signal: xml`<li t-out="this.label()"/>`,
+          subtree: xml`<li><b t-out="this.label()"/><span t-out="this.value"/></li>`,
+        };
+        const results = {};
+        const list = document.createElement("ul");
+        target.appendChild(list);
+        const median = (data) => +data.sort((a, b) => a - b)[10].toFixed(2);
+        for (const [name, template] of Object.entries(cases)) {
+          Item.template = template;
+          const dom = !!template.isTemplate;
+          const tracked = ["subscription", "signal", "subtree"].includes(name);
+          const render = [],
+            insert = [];
+          for (let r = 0; r < 31; r++) {
+            const nodes = Array.from(
+              { length: 4000 },
+              () => new ComponentNode(Item, {}, app, app.scope)
+            );
+            const start = performance.now();
+            for (const node of nodes) node.renderContent();
+            const created = performance.now();
+            if (dom) for (const node of nodes) list.appendChild(node.content);
+            const inserted = performance.now();
+            if (r >= 10) {
+              render.push(created - start);
+              insert.push(inserted - created);
+            }
+            const read = (node) => (dom ? node.content.textContent : node.content.value);
+            const suffix = name === "subtree" ? "example" : "";
+            if (nodes.some((node) => read(node) !== "example" + suffix))
+              throw Error("Wrong initial " + name);
+            if (tracked) {
+              for (const node of nodes) node.instance.label.set("edited");
+              await waitFor(() => read(nodes.at(-1)) === "edited" + suffix);
+              if (nodes.some((node) => read(node) !== "edited" + suffix))
+                throw Error("Wrong update " + name);
+            }
+            list.textContent = "";
+            for (const node of nodes) {
+              if (!dom) node.content = null;
+              node.destroy();
+            }
+          }
+          results[name] = median(render);
+          if (dom) results[name + " insertion"] = median(insert);
+        }
+        list.remove();
+        app.destroy();
+        return results;
+      }
+
+      async function measureConstruction(first) {
+        if (first === "nodes") return measureNodes();
+        if (first === "templates") return measureTemplates();
+        const rows = buildData(3000);
+        const results = {};
+        const kinds = ["components", "inline"];
+        if (first === "inline") kinds.reverse();
+        for (const kind of kinds) {
+          const { setRows, destroy } = await mountList(kind);
+          [results["create " + kind], results["clear " + kind]] = await measureCreation(
+            target.querySelector("ul"),
+            setRows,
+            rows,
+            15,
+            45
+          );
+          destroy();
+        }
+        return results;
+      }
+
       async function measureUpdates(results, warmup, runs) {
         async function time(name, update, check) {
           const samples = [];
@@ -259,36 +449,8 @@
         const { setRows, destroy } = await mountList("components");
         const list = target.querySelector("ul");
         const rows = buildData(1000);
-        const matches = (data, original) => {
-          const nodes = list.querySelectorAll("li");
-          return (
-            nodes.length === data.length &&
-            data.every(
-              (row, i) =>
-                nodes[i].textContent === row.label && (!original || nodes[i] === original[i])
-            )
-          );
-        };
-        // Include teardown in the round trip, and check the rendered labels outside timing.
-        const create = [],
-          clear = [];
-        for (let i = 0; i < warmup + runs; i++) {
-          const start = performance.now();
-          setRows(rows);
-          await waitFor(() => list.childElementCount === rows.length);
-          const created = performance.now() - start;
-          if (!matches(rows)) throw new Error("Incorrect component labels");
-          const beforeClear = performance.now();
-          setRows([]);
-          await waitFor(() => list.childElementCount === 0);
-          if (i >= warmup) {
-            clear.push(performance.now() - beforeClear);
-            create.push(created);
-          }
-        }
-        const median = (data) => +data.sort((a, b) => a - b)[Math.floor(runs / 2)].toFixed(2);
-        results["create 1000 components"] = median(create);
-        results["clear 1000 components"] = median(clear);
+        [results["create 1000 components"], results["clear 1000 components"]] =
+          await measureCreation(list, setRows, rows, warmup, runs);
         // Solid's For keys on object identity. Replacing objects there would remount them.
         if (!solid) {
           const changed = rows.map(({ id, label }) => ({ id, label: label + "!" }));
@@ -303,7 +465,7 @@
               setRows(next);
               await waitFor(() => list.lastElementChild.textContent === next.at(-1).label);
             },
-            (i) => matches(data(i), original)
+            (i) => matches(list, data(i), original)
           );
         }
         destroy();
@@ -349,6 +511,12 @@
           );
         }
         plain.destroy();
+
+        // Same rows, keys and DOM as the component test, with the label bound directly.
+        const inline = await mountList("inline");
+        [results["create 1000 inline rows"], results["clear 1000 inline rows"]] =
+          await measureCreation(target.querySelector("ul"), inline.setRows, rows, warmup, runs);
+        inline.destroy();
       }
 
       function heapSize() {
@@ -397,6 +565,7 @@
         const plain = await measureList("plain");
         const empty = await measureList("empty");
         const table = await measureList("table");
+        const inline = await measureList("inline");
         const signals = measureSignals();
         const results = {
           "5000 interactive table rows": table.live,
@@ -404,6 +573,8 @@
           "after clearing table 5 times": table.repeated,
           "5000 live components": components.live,
           "after clearing components": components.cleared,
+          "5000 inline rows": inline.live,
+          "after clearing inline rows": inline.cleared,
           "5000 plain rows": plain.live,
           "after clearing plain rows": plain.cleared,
           "5000 rows with empty child lists": empty.live,
@@ -434,6 +605,7 @@
         }
         if (solid) return solid.list(target, kind);
         const templates = {
+          inline: xml`<ul><li t-foreach="this.rows()" t-as="row" t-key="row.id" t-out="row.label"/></ul>`,
           components: legacyProps
             ? xml`
           <ul>

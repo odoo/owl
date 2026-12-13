@@ -381,12 +381,16 @@ export class CodeGenerator {
     const block = new Block(generateId("el"));
     const spec: ElementSpec = [ast.tag];
     const clone = generateId("clone");
-    const helper = tagVar ? "dynamicTemplate" : "cloneTemplate";
-    this.helpers.add(helper);
     this.addLine(`const ${block.root} = ${clone}(${tagVar ?? ""});`);
     const start = this.lines.length;
     this.genDomNode(ast, new DomRef(block, spec));
-    this.staticDefs.push({ id: clone, expr: `${helper}(${JSON.stringify(spec)})` });
+    const bare = !tagVar && spec.length === 1;
+    const helper = bare ? "elementFactory" : tagVar ? "dynamicTemplate" : "cloneTemplate";
+    this.helpers.add(helper);
+    this.staticDefs.push({
+      id: clone,
+      expr: `${helper}(${JSON.stringify(bare ? ast.tag : spec)})`,
+    });
     const pad = "  ".repeat(this.indent + 1);
     this.lines.splice(start, 0, ...block.refs.map((line) => pad + line));
     this.bind(block.texts);
@@ -614,13 +618,14 @@ export class CodeGenerator {
           inPreTag: this.state.inPreTag || ast.tag === "pre",
         },
         () => {
-          for (const child of ast.content) this.genChildInBlock(child, el);
+          const sole = !el.parent && ast.content.length === 1;
+          for (const child of ast.content) this.genChildInBlock(child, el, sole);
         }
       );
     }
   }
 
-  genChildInBlock(child: AST, parent: DomRef) {
+  genChildInBlock(child: AST, parent: DomRef, sole = false) {
     const block = parent.block;
     switch (child.type) {
       case ASTType.DomNode:
@@ -631,11 +636,17 @@ export class CodeGenerator {
         break;
       case ASTType.TOut:
         if (!child.body && child.expr !== "0") {
-          block.texts.push({
-            target: parent.append("").ref,
-            ctx: this.ctxVar,
-            expr: this.expr(child.expr),
-          });
+          const ctx = this.ctxVar;
+          const expr = this.expr(child.expr);
+          if (sole) {
+            // No sibling needs an anchor. The first read can fill the element.
+            this.helpers.add("bindContent");
+            const id = generateId("binding");
+            this.staticDefs.push({ id, expr: thunk(expr, ctx), reader: true });
+            this.addLine(`bindContent(${parent.ref}, ${ctx}, ${id});`);
+          } else {
+            block.texts.push({ target: parent.append("").ref, ctx, expr });
+          }
           return;
         }
         break;
@@ -728,10 +739,19 @@ export class CodeGenerator {
       withCtxName(rowCtx, () => compileExpr(ast.key)),
       rowCtx
     );
-    const rowFn = this.genFunction(rowCtx, () => {
+    const body = ast.body;
+    // A fixed component owns its whole row. Views borrow an instance and
+    // dynamic components can replace theirs without removing the row.
+    const direct =
+      body.type === ASTType.TComponent && !body.isDynamic && !body.on && !body.name.includes(".");
+    let rowFn = this.genFunction(rowCtx, () => {
       this.ctxVar = rowCtx;
-      return this.genContent(ast.body);
+      return direct ? `(${this.componentProps(body)})` : this.genContent(body);
     });
+    if (direct) {
+      this.helpers.add("componentRows");
+      rowFn = `componentRows(this, node, ${JSON.stringify(body.name)}, ${rowFn})`;
+    }
     this.helpers.add("list");
     return this.define(
       "c",
@@ -858,7 +878,7 @@ export class CodeGenerator {
     return this.define("c", `catcher(${content}, {${handlers.join(", ")}})`);
   }
 
-  genComponent(ast: ASTComponent): string {
+  componentProps(ast: ASTComponent): string {
     // Slot attributes belong to this instantiation, even for a dynamic class.
     let slots: string | null = null;
     if (ast.slots) {
@@ -896,6 +916,11 @@ export class CodeGenerator {
       this.helpers.add("withSlots");
       props = `withSlots(${props}, ${slots})`;
     }
+    return props;
+  }
+
+  genComponent(ast: ASTComponent): string {
+    const props = this.componentProps(ast);
     let content: string;
     if (ast.isDynamic) {
       this.helpers.add("dynamicComponent");

@@ -6,7 +6,7 @@ import { makeTestFixture, nextTick } from "../helpers";
 test("the compiler imports only the helpers used by each module", () => {
   const code = compileModule({ Button: '<button t-on-click="() => this.click()"/>' });
   expect(code.split("\n")[0]).toBe(
-    'import { cloneTemplate, createElementHandler } from "@odoo/owl-runtime/internal";'
+    'import { createElementHandler, elementFactory } from "@odoo/owl-runtime/internal";'
   );
   expect(code).not.toContain("createSyntheticHandler");
   const delegated = compileModule({
@@ -18,6 +18,35 @@ test("the compiler imports only the helpers used by each module", () => {
   expect(code).not.toContain("new Function");
   const text = compileModule({ Title: "Title" });
   expect(text.split("\n")[0]).toBe('import { text } from "@odoo/owl-runtime/internal";');
+});
+
+test("a sole output fills the block root while nested outputs keep their clone paths", () => {
+  const single = compileModule({ Label: '<li t-out="this.label()"/>' });
+  expect(single).toContain('elementFactory("li")');
+  expect(single).not.toContain("cloneTemplate");
+  expect(single).toContain("bindContent(");
+  expect(single).not.toContain(".firstChild");
+  const nested = compileModule({ Row: '<li><b t-out="this.id"/><i t-out="this.name"/></li>' });
+  expect(nested).toContain("bindGroup(");
+  expect(nested).not.toContain("bindContent");
+});
+
+test("only a single fixed component can own a keyed row", () => {
+  const compileRow = (body: string) =>
+    compileModule({ List: `<t t-foreach="this.items" t-as="item" t-key="item.id">${body}</t>` });
+  const direct = compileRow('<Item label="() => item.label"><i t-out="item_index"/></Item>');
+  expect(direct).toContain('componentRows(this, node, "Item",');
+  expect(direct).not.toContain("component(this,");
+  for (const body of [
+    '<Item t-if="item.visible"/>',
+    '<t t-component="item.View"/>',
+    "<Item.label/>",
+    '<Item t-on-click="this.select"/>',
+    "<Item/><i/>",
+    "<div><Item/></div>",
+  ]) {
+    expect(compileRow(body)).not.toContain("componentRows");
+  }
 });
 
 test("literal text containing __globals__ keeps its clone factory outside the render function", () => {

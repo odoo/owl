@@ -31,6 +31,30 @@ test("a sole output fills the block root while nested outputs keep their clone p
   expect(nested).not.toContain("bindContent");
 });
 
+test("self-contained rows read atoms and other rows retain the template context", () => {
+  const compileRow = (body: string, key = "r.id") =>
+    compileModule({ List: `<t t-foreach="this.items" t-as="r" t-key="${key}">${body}</t>` });
+  const direct = compileRow('<Item label="() => r.label"/>');
+  expect(direct).toContain("(ctx1, index, value, last) => (ctx1.id)");
+  expect(direct).toContain("label: ()=>readAtom(ctx1).label");
+  expect(direct).not.toContain("ctx1['r']");
+  const inline = compileRow('<li t-att-title="r.label"><b t-out="r.id"/><i t-out="r_index"/></li>');
+  expect(inline).toContain("readAtom(ctx1).label");
+  expect(inline).toContain("readAtom(ctx1.index)");
+  expect(compileRow('<li t-out="r"/>', "r_index")).toContain("=> (index), 15,");
+  expect(compileRow('<li t-out="r"/>', "this.key(r)")).not.toContain("readAtom");
+  for (const body of [
+    '<li t-out="r.label + suffix"/>',
+    '<li t-out="r()"/>',
+    '<li t-on-click="this.click" t-out="r"/>',
+    '<t t-call="other"/>',
+    '<Item><t t-out="r"/></Item>',
+    '<li><t t-set="r" t-value="1"/><t t-out="r"/></li>',
+  ]) {
+    expect(compileRow(body)).not.toContain("readAtom");
+  }
+});
+
 test("only a single fixed component can own a keyed row", () => {
   const compileRow = (body: string) =>
     compileModule({ List: `<t t-foreach="this.items" t-as="item" t-key="item.id">${body}</t>` });

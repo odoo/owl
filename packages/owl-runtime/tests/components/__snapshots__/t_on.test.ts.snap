@@ -430,11 +430,11 @@ exports[`t-on > t-on when first component child is an empty component 1`] = `
 exports[`t-on > t-on when first component child is an empty component 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { bindContent, elementFactory, list } = helpers;
-  const binding1 = (ctx1) => (ctx1['c']);
+  const { readAtom, bindContent, elementFactory, list } = helpers;
+  const binding1 = (ctx1) => (readAtom(ctx1));
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
-    const c1 = list(() => (ctx['this'].props.list), ctx, \`c\`, (ctx1) => (ctx1['c_index']), 11, (ctx1) => {
+    const c1 = list(() => (ctx['this'].props.list), null, null, (ctx1, index, value, last) => (index), 15, (ctx1) => {
     const el1 = clone1();
     bindContent(el1, ctx1, binding1);
     return el1;

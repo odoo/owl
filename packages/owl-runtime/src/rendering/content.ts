@@ -675,6 +675,7 @@ export interface ComponentRows {
   create(owner: RenderOwner): ComponentRow;
   render(row: ComponentRow, ctx: any): Content;
 }
+type KeyFn = (item: any, index?: number, value?: unknown, last?: boolean) => any;
 type RowRenderer = ((ctx: any) => Content) | ComponentRows;
 
 function updateRow(row: Row, item: any, entry: any, index: number, n: number) {
@@ -709,8 +710,8 @@ class List implements ContentRange {
   constructor(
     collectionFn: () => any,
     ctx: any,
-    elem: string,
-    keyFn: (ctx: any) => any,
+    elem: string | null,
+    keyFn: KeyFn,
     noFlags: number,
     rowFn: RowRenderer,
     dev: boolean
@@ -718,10 +719,7 @@ class List implements ContentRange {
     this.owner = getCurrentOwner();
     this.noFlags = noFlags;
     this.rowFn = rowFn;
-    const indexName = `${elem}_index`;
-    const valueName = `${elem}_value`;
-    const firstName = `${elem}_first`;
-    const lastName = `${elem}_last`;
+    let indexName: string, valueName: string, firstName: string, lastName: string;
     let keyCtx: any;
     renderEffect(() => {
       const entries = prepareList(collectionFn());
@@ -730,7 +728,12 @@ class List implements ContentRange {
         keyCtx = this.ctx = this.rowKey = undefined;
         return;
       }
-      if (!keyCtx) {
+      // A null loop name means the compiler takes the item and row directly.
+      if (elem !== null && !keyCtx) {
+        indexName = `${elem}_index`;
+        valueName = `${elem}_value`;
+        firstName = `${elem}_first`;
+        lastName = `${elem}_last`;
         // One set of getters per list. Nested loops inherit the outer getters,
         // so each list needs its own symbol to find the corresponding row.
         const key = Symbol();
@@ -761,12 +764,14 @@ class List implements ContentRange {
       const rowKeys = new Array(n);
       const seen = dev ? new Set<string>() : null;
       for (let i = 0; i < n; i++) {
-        keyCtx[elem] = keys[i];
-        if (!(noFlags & NO_INDEX)) keyCtx[indexName] = i;
-        if (!(noFlags & NO_VALUE)) keyCtx[valueName] = values[i];
-        if (!(noFlags & NO_FIRST)) keyCtx[firstName] = i === 0;
-        if (!(noFlags & NO_LAST)) keyCtx[lastName] = i === n - 1;
-        rowKeys[i] = keyFn(keyCtx);
+        if (keyCtx) {
+          keyCtx[elem!] = keys[i];
+          if (!(noFlags & NO_INDEX)) keyCtx[indexName] = i;
+          if (!(noFlags & NO_VALUE)) keyCtx[valueName] = values[i];
+          if (!(noFlags & NO_FIRST)) keyCtx[firstName] = i === 0;
+          if (!(noFlags & NO_LAST)) keyCtx[lastName] = i === n - 1;
+          rowKeys[i] = keyFn(keyCtx);
+        } else rowKeys[i] = keyFn(keys[i], i, values[i], i === n - 1);
         if (seen) {
           const key = String(rowKeys[i]);
           if (seen.has(key)) throw new OwlError(`Got duplicate key in t-foreach: ${key}`);
@@ -787,8 +792,11 @@ class List implements ContentRange {
     if (!(flags & NO_VALUE)) row.entry = createAtom(value);
     if (!(flags & NO_INDEX) || !(flags & NO_FIRST)) row.index = createAtom(index);
     if (!(flags & NO_LAST)) row.last = createAtom(index === n - 1);
-    const ctx = Object.create(this.ctx);
-    ctx[this.rowKey!] = row;
+    let ctx: any = row;
+    if (this.rowKey) {
+      ctx = Object.create(this.ctx);
+      ctx[this.rowKey] = row;
+    }
     // The entire reconciliation already runs untracked.
     row.content =
       typeof build === "function"
@@ -923,8 +931,8 @@ class List implements ContentRange {
 export function list(
   collectionFn: () => any,
   ctx: any,
-  elem: string,
-  keyFn: (ctx: any) => any,
+  elem: string | null,
+  keyFn: KeyFn,
   noFlags: number,
   rowFn: RowRenderer,
   dev: boolean

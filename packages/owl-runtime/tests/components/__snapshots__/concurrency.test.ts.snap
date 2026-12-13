@@ -3,12 +3,12 @@
 exports[`Cascading renders after microtaskTick 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { component, text, out, list, multi } = helpers;
+  const { component, text, readAtom, out, list, multi } = helpers;
   return function template(ctx, node) {
     const c1 = component(this, node, "Child", {});
     const c2 = text(\` _ \`);
-    const c4 = list(() => (ctx['this'].state), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, (ctx1) => {
-    const c3 = out(() => (ctx1['elem'].id));
+    const c4 = list(() => (ctx['this'].state), null, null, (ctx1, index, value, last) => (ctx1.id), 15, (ctx1) => {
+    const c3 = out(() => (readAtom(ctx1).id));
     return c3;
   }, false);
     const c5 = multi([c1, c2, c4]);
@@ -20,9 +20,9 @@ exports[`Cascading renders after microtaskTick 1`] = `
 exports[`Cascading renders after microtaskTick 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { componentRows, list } = helpers;
+  const { readAtom, componentRows, list } = helpers;
   return function template(ctx, node) {
-    const c1 = list(() => (ctx['this'].state), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, componentRows(this, node, "Element", (ctx1) => ({id: ctx1['elem'].id})), false);
+    const c1 = list(() => (ctx['this'].state), null, null, (ctx1, index, value, last) => (ctx1.id), 15, componentRows(this, node, "Element", (ctx1) => ({id: readAtom(ctx1).id})), false);
     return c1;
   }
 }"

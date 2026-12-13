@@ -3,12 +3,12 @@
 exports[`t-foreach > does not pollute the rendering context 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, out, list, elementFactory } = helpers;
+  const { insert, readAtom, out, list, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c2 = list(() => ([1]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
-    const c1 = out(() => (ctx1['item']));
+    const c2 = list(() => ([1]), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
+    const c1 = out(() => (readAtom(ctx1)));
     return c1;
   }, false);
     insert(c2, el1, el1.firstChild);
@@ -20,13 +20,13 @@ exports[`t-foreach > does not pollute the rendering context 1`] = `
 exports[`t-foreach > iterate on items (on a element node) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, bindContent, elementFactory, list } = helpers;
-  const binding1 = (ctx1) => (ctx1['item']);
+  const { insert, readAtom, bindContent, elementFactory, list } = helpers;
+  const binding1 = (ctx1) => (readAtom(ctx1));
   const clone2 = elementFactory("span");
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = list(() => ([1,2]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
+    const c1 = list(() => ([1,2]), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
     const el2 = clone2();
     bindContent(el2, ctx1, binding1);
     return el2;
@@ -222,12 +222,12 @@ exports[`t-foreach > iterate, string param 1`] = `
 exports[`t-foreach > simple iteration (in a node) 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, out, list, elementFactory } = helpers;
+  const { insert, readAtom, out, list, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c2 = list(() => ([3,2,1]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
-    const c1 = out(() => (ctx1['item']));
+    const c2 = list(() => ([3,2,1]), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
+    const c1 = out(() => (readAtom(ctx1)));
     return c1;
   }, false);
     insert(c2, el1, el1.firstChild);
@@ -239,10 +239,10 @@ exports[`t-foreach > simple iteration (in a node) 1`] = `
 exports[`t-foreach > simple iteration 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, list } = helpers;
+  const { readAtom, out, list } = helpers;
   return function template(ctx, node) {
-    const c2 = list(() => ([3,2,1]), ctx, \`item\`, (ctx1) => (ctx1['item']), 15, (ctx1) => {
-    const c1 = out(() => (ctx1['item']));
+    const c2 = list(() => ([3,2,1]), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
+    const c1 = out(() => (readAtom(ctx1)));
     return c1;
   }, false);
     return c2;
@@ -443,13 +443,13 @@ exports[`t-foreach > t-foreach with t-if inside 1`] = `
 exports[`t-foreach > t-key on t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, bindContent, elementFactory, list } = helpers;
-  const binding1 = (ctx1) => (ctx1['thing']);
+  const { insert, readAtom, bindContent, elementFactory, list } = helpers;
+  const binding1 = (ctx1) => (readAtom(ctx1));
   const clone2 = elementFactory("span");
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = list(() => (ctx['this'].things()), ctx, \`thing\`, (ctx1) => (ctx1['thing']), 15, (ctx1) => {
+    const c1 = list(() => (ctx['this'].things()), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
     const el2 = clone2();
     bindContent(el2, ctx1, binding1);
     return el2;

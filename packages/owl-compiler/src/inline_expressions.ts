@@ -268,11 +268,12 @@ interface ProcessedExpr {
   freeVariables: string[] | null;
 }
 
-// Name of the variable holding the rendering context in the generated code.
-// The code generator changes it when a t-set introduces a new context layer.
-let ctxName = "ctx";
+// Most expressions read a named context. A self-contained loop can resolve
+// each free name to a parameter or an atom read during compilation.
+type Context = string | ((name: string) => string);
+let ctxName: Context = "ctx";
 
-export function withCtxName<T>(name: string, fn: () => T): T {
+export function withCtxName<T>(name: Context, fn: () => T): T {
   const previous = ctxName;
   ctxName = name;
   try {
@@ -388,7 +389,8 @@ export function processExpr(expr: string, seededLocals?: Set<string>): Processed
       token.varName = token.value;
       if (!isLocal(token.value)) {
         token.originalValue = token.value;
-        token.value = `${ctxName}['${token.value}']`;
+        token.value =
+          typeof ctxName === "string" ? `${ctxName}['${token.value}']` : ctxName(token.value);
       } else {
         token.value = `_${token.value}`;
         token.isLocal = true;

@@ -14,3 +14,4 @@ export {
   updateClass,
   updateStyle,
 } from "./blockdom/attributes";
+export { readAtom } from "@odoo/owl-core";

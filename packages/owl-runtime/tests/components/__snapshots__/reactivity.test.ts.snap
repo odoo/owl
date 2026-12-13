@@ -40,13 +40,13 @@ exports[`components and computed > simple component and computed value 1`] = `
 exports[`computed with equals in components > a recompute with a shallow-equal result does not re-render 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, bindContent, elementFactory, list } = helpers;
-  const binding1 = (ctx1) => (ctx1['todo'].text);
+  const { insert, readAtom, bindContent, elementFactory, list } = helpers;
+  const binding1 = (ctx1) => (readAtom(ctx1).text);
   const clone2 = elementFactory("li");
   const clone1 = elementFactory("ul");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = list(() => (ctx['this'].track()), ctx, \`todo\`, (ctx1) => (ctx1['todo'].id), 15, (ctx1) => {
+    const c1 = list(() => (ctx['this'].track()), null, null, (ctx1, index, value, last) => (ctx1.id), 15, (ctx1) => {
     const el2 = clone2();
     bindContent(el2, ctx1, binding1);
     return el2;

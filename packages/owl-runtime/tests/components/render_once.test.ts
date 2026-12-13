@@ -363,6 +363,54 @@ test("a row owns resources created when its template is built, independently of 
   expect(events).toEqual(["create 1", "create 2", "release 1", "release 2"]);
 });
 
+test("direct keys use plain loop values while bindings track the corresponding row", async () => {
+  class Root {
+    static template = xml`<div>
+      <i t-foreach="this.items()" t-as="k" t-key="k_value.id" t-out="k"/>
+      <b t-foreach="this.items()" t-as="k" t-key="k_index" t-out="k_value.id"/>
+    </div>`;
+    items = signal({ a: { id: 1 }, b: { id: 2 } });
+  }
+  const app = new App();
+  const root = await app.createRoot(Root).mount(fixture);
+  const firstItem = fixture.querySelector("i");
+  const firstPosition = fixture.querySelector("b");
+  expect(fixture.textContent).toBe("ab12");
+  root.items.set({ a: { id: 2 }, b: { id: 1 } });
+  await nextTick();
+  expect(fixture.querySelectorAll("i")[1]).toBe(firstItem);
+  expect(fixture.querySelector("b")).toBe(firstPosition);
+  expect(fixture.textContent).toBe("ab21");
+  app.destroy();
+});
+
+test("direct row readers follow moved keys, replacement records and loop metadata", async () => {
+  class Item {
+    static template = xml`<i t-out="this.props.info()"/>`;
+    props = useProps();
+  }
+  class Root {
+    static components = { Item };
+    static template = xml`<div>
+      <Item t-foreach="this.items()" t-as="k" t-key="k"
+            info="() => k + k_index + k_value.label + k_first"/>
+      <b t-foreach="this.items()" t-as="k" t-key="k" t-att-title="k_value.label"
+         t-out="k_last ? k : k_index"/>
+    </div>`;
+    items = signal({ a: { label: "A" }, b: { label: "B" } });
+  }
+  const app = new App();
+  const root = await app.createRoot(Root).mount(fixture);
+  const first = fixture.querySelector("i");
+  expect(fixture.textContent).toBe("a0Atrueb1Bfalse0b");
+  root.items.set({ b: { label: "X" }, a: { label: "Y" } });
+  await nextTick();
+  expect(fixture.querySelectorAll("i")[1]).toBe(first);
+  expect(fixture.textContent).toBe("b0Xtruea1Yfalse0a");
+  expect(fixture.querySelector("b")!.title).toBe("X");
+  app.destroy();
+});
+
 test("component rows attach directly and own their props, slots and loop locals", async () => {
   const events: string[] = [];
   class Item {

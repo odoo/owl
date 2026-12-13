@@ -54,13 +54,13 @@ exports[`t-key > can use t-key directive on a node as a function 1`] = `
 exports[`t-key > t-key directive in a list 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, bindContent, elementFactory, list } = helpers;
-  const binding1 = (ctx1) => (ctx1['beer'].name);
+  const { insert, readAtom, bindContent, elementFactory, list } = helpers;
+  const binding1 = (ctx1) => (readAtom(ctx1).name);
   const clone2 = elementFactory("li");
   const clone1 = elementFactory("ul");
   return function template(ctx, node) {
     const el1 = clone1();
-    const c1 = list(() => (ctx['beers']), ctx, \`beer\`, (ctx1) => (ctx1['beer'].id), 15, (ctx1) => {
+    const c1 = list(() => (ctx['beers']), null, null, (ctx1, index, value, last) => (ctx1.id), 15, (ctx1) => {
     const el2 = clone2();
     bindContent(el2, ctx1, binding1);
     return el2;

@@ -182,10 +182,17 @@ while its key survives, a named view borrows an instance, and a component
 with `t-on` has an event catcher outside it. Both row types share key
 matching, moves, insertion under `Loading` and disposal.
 
-An empty list keeps its anchor and tracks the collection. On the first
-non-empty read, it creates the key context and the getters shared by all
-rows. A symbol unique to the list identifies each row through nested loops.
-The list inserts all new rows before publishing refs. Clearing drops both
+The compiler separately checks whether the key and body can run using only
+loop variables. For simple reads, the key receives the item, index, value
+and last flag directly. The body receives the row and reads its atoms.
+Only variables read in the body need reactive storage. For example, using
+`item_index` only as the key costs no index atom.
+
+An empty list keeps its anchor and tracks the collection. If the body needs
+the template context, the first non-empty read creates a key context and a
+prototype with shared getters. Each row context inherits those getters.
+A symbol unique to the list identifies its row through nested loops.
+The list inserts all new rows before publishing refs. Clearing releases any
 contexts, removes the DOM and disposes every row. If the list occupies the
 whole parent, it clears the parent in one operation and restores the anchor.
 

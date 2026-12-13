@@ -473,10 +473,10 @@ exports[`t-call (template calling) > recursive template, part 4: with t-set recu
 exports[`t-call (template calling) > root t-call with body: t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { text, list, callCtx, callTemplate } = helpers;
+  const { readAtom, text, list, callCtx, callTemplate } = helpers;
   return function template(ctx, node) {
     const c3 = callTemplate("subTemplate", this, callCtx(ctx, {}, () => {
-    const c2 = list(() => ([1]), ctx, \`i\`, (ctx1) => (ctx1['i']), 15, (ctx1) => {
+    const c2 = list(() => ([1]), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
       const c1 = text(\`1\`);
       return c1;
     }, false);

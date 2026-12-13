@@ -392,9 +392,10 @@ can prove that one component lives for exactly the lifetime of the key,
 the component owns the row directly. Other rows have a branch of their own.
 Even a text expression can create resources that must expire when the row leaves.
 
-An empty list tracks its collection and keeps an anchor. The first items
-create the shared loop getters. Clearing releases those getters and all
-rows. Unchanged keys reuse the row array. A change of keys between two
+An empty list tracks its collection and keeps an anchor. Self-contained
+rows can read the owner's atoms directly. Other loops create shared getters
+when the first items arrive. Clearing releases the getters and all rows.
+Unchanged keys reuse the row array. A change of keys between two
 populated lists builds a temporary map to match rows and identify removals.
 A swap leaves rows at unchanged indices in place.
 

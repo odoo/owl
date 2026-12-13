@@ -1,6 +1,7 @@
 # List benchmark
 
-See [component rows](COMPONENT_ROWS.md) for compiler-directed ownership,
+See [row contexts](ROW_CONTEXTS.md) for direct loop variable reads,
+[component rows](COMPONENT_ROWS.md) for compiler-directed ownership,
 [template initialization](TEMPLATES.md) for simple labels and
 [component construction](CONSTRUCTION.md) for the earlier props change.
 The [list updates and tree shaking](OPTIMIZATIONS.md) report compares the

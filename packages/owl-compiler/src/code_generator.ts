@@ -16,6 +16,7 @@ import {
   ASTType,
   Attrs,
   EventHandlers,
+  ForEachNoFlag,
 } from "./parser";
 
 // -----------------------------------------------------------------------------
@@ -109,7 +110,81 @@ function thunk(expr: string, params: string = ""): string {
 // Compiler code
 // -----------------------------------------------------------------------------
 
+// A self-contained row only needs its atom. Use the normal expression
+// compiler so literals, property names and arrow parameters stay untouched.
+function rowReaders(ast: ASTTForEach, row: string) {
+  const { elem } = ast;
+  const { First, Last, Index, Value } = ForEachNoFlag;
+  let noFlags = First | Last | Index | Value;
+  // Keys see plain values. Only the body can subscribe to a loop variable.
+  const locals = new Map<string, [string, string, number]>([
+    [elem, [row, `readAtom(${row})`, 0]],
+    [elem + "_value", ["value", `readAtom(${row}.entry)`, Value]],
+    [elem + "_index", ["index", `readAtom(${row}.index)`, Index]],
+    [elem + "_first", ["(index === 0)", `(readAtom(${row}.index) === 0)`, First]],
+    [elem + "_last", ["last", `readAtom(${row}.last)`, Last]],
+  ]);
+  const readers = new Map<string, string>();
+  function capture(expr: string, key = false) {
+    // Preserve the receiver for calls and writes. Allow a leading reader
+    // arrow, then restrict the expression to simple reads.
+    if (/[()`=]|\bnew\b|\+\+|--/.test(expr.replace(/^\s*\(\s*\)\s*=>/, ""))) return false;
+    let valid = true;
+    const code = withCtxName(
+      (name) => {
+        const local = locals.get(name);
+        if (!local) {
+          valid = false;
+          return name;
+        }
+        if (key) return local[0];
+        noFlags &= ~local[2];
+        return local[1];
+      },
+      () => compileExpr(expr)
+    );
+    readers.set(expr, code);
+    return valid;
+  }
+  if (!capture(ast.key, true)) return;
+  const key = thunk(readers.get(ast.key)!, `${row}, index, value, last`);
+  function simple(body: AST): boolean {
+    switch (body.type) {
+      case ASTType.Text:
+        return true;
+      case ASTType.TOut:
+        return !body.body && body.expr !== "0" && capture(body.expr);
+      case ASTType.DomNode:
+        return (
+          !body.dynamicTag &&
+          !body.ref &&
+          !body.model &&
+          !body.on &&
+          Object.entries(body.attrs || {}).every(
+            ([name, value]) =>
+              !name.startsWith("t-att") || (!name.startsWith("t-attf") && capture(value))
+          ) &&
+          body.content.every(simple)
+        );
+      case ASTType.TComponent:
+        return (
+          !body.isDynamic &&
+          !body.on &&
+          !body.slots &&
+          (!body.dynamicProps || capture(body.dynamicProps)) &&
+          Object.entries(body.props || {}).every(
+            ([name, value]) => !name.includes(".") && capture(value)
+          )
+        );
+      default:
+        return false;
+    }
+  }
+  return simple(ast.body) ? { readers, key, noFlags } : undefined;
+}
+
 interface State {
+  readers?: Map<string, string>;
   translate: boolean;
   translationCtx: string;
   inPreTag: boolean;
@@ -223,7 +298,7 @@ export class CodeGenerator {
   }
 
   expr(expr: string): string {
-    return withCtxName(this.ctxVar, () => compileExpr(expr));
+    return this.state.readers?.get(expr) ?? withCtxName(this.ctxVar, () => compileExpr(expr));
   }
 
   interp(str: string): string {
@@ -735,10 +810,14 @@ export class CodeGenerator {
   genTForEach(ast: ASTTForEach): string {
     const rowCtx = generateId("ctx");
     const collection = this.expr(ast.collection);
-    const keyFn = thunk(
-      withCtxName(rowCtx, () => compileExpr(ast.key)),
-      rowCtx
-    );
+    const fastRow = rowReaders(ast, rowCtx);
+    if (fastRow) this.helpers.add("readAtom");
+    const keyFn =
+      fastRow?.key ??
+      thunk(
+        withCtxName(rowCtx, () => compileExpr(ast.key)),
+        rowCtx
+      );
     const body = ast.body;
     // A fixed component owns its whole row. Views borrow an instance and
     // dynamic components can replace theirs without removing the row.
@@ -746,16 +825,18 @@ export class CodeGenerator {
       body.type === ASTType.TComponent && !body.isDynamic && !body.on && !body.name.includes(".");
     let rowFn = this.genFunction(rowCtx, () => {
       this.ctxVar = rowCtx;
+      if (fastRow) this.state = { ...this.state, readers: fastRow.readers };
       return direct ? `(${this.componentProps(body)})` : this.genContent(body);
     });
     if (direct) {
       this.helpers.add("componentRows");
       rowFn = `componentRows(this, node, ${JSON.stringify(body.name)}, ${rowFn})`;
     }
+    const scope = fastRow ? "null, null" : `${this.ctxVar}, \`${ast.elem}\``;
     this.helpers.add("list");
     return this.define(
       "c",
-      `list(${thunk(collection)}, ${this.ctxVar}, \`${ast.elem}\`, ${keyFn}, ${ast.noFlags}, ${rowFn}, ${this.dev})`
+      `list(${thunk(collection)}, ${scope}, ${keyFn}, ${fastRow?.noFlags ?? ast.noFlags}, ${rowFn}, ${this.dev})`
     );
   }
 

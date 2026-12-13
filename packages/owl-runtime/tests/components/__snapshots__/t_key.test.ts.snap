@@ -56,10 +56,10 @@ exports[`t-key > t-key change on a component rendering an empty list 1`] = `
 exports[`t-key > t-key change on a component rendering an empty list 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { out, list } = helpers;
+  const { readAtom, out, list } = helpers;
   return function template(ctx, node) {
-    const c2 = list(() => (ctx['this'].props.items), ctx, \`item\`, (ctx1) => (ctx1['item_index']), 11, (ctx1) => {
-    const c1 = out(() => (ctx1['item']));
+    const c2 = list(() => (ctx['this'].props.items), null, null, (ctx1, index, value, last) => (index), 15, (ctx1) => {
+    const c1 = out(() => (readAtom(ctx1)));
     return c1;
   }, false);
     return c2;

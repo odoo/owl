@@ -497,16 +497,16 @@ exports[`t-model directive > t-model on select with static options 1`] = `
 exports[`t-model directive > t-model with dynamic number values on select options in foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { modelExpr, toNumber, createElementHandler, insert, createAttrUpdater, bindContent, elementFactory, attribute, bindGroup, list } = helpers;
+  const { modelExpr, toNumber, createElementHandler, insert, readAtom, createAttrUpdater, bindContent, elementFactory, attribute, bindGroup, list } = helpers;
   const event1 = createElementHandler("change");
-  const binding1 = (ctx1) => (ctx1['o'].value);
+  const binding1 = (ctx1) => (readAtom(ctx1).value);
   const clone2 = elementFactory("option");
-  const binding2 = [attribute(([ctx1, ctx]) => (ctx1['o'].value), createAttrUpdater("value")), attribute(([ctx1, ctx]) => (modelExpr(ctx['this'].value)() === ctx1['o'].value), createAttrUpdater("selected"))];
+  const binding2 = [attribute(([ctx1, ctx]) => (readAtom(ctx1).value), createAttrUpdater("value")), attribute(([ctx1, ctx]) => (modelExpr(ctx['this'].value)() === readAtom(ctx1).value), createAttrUpdater("selected"))];
   const clone1 = elementFactory("select");
   return function template(ctx, node) {
     const el1 = clone1();
     event1.setup.call(el1, [(_ctx, ev) => { modelExpr(ctx['this'].value).set(toNumber(ev.target.value)); }, ctx]);
-    const c1 = list(() => (ctx['this'].options), ctx, \`o\`, (ctx1) => (ctx1['o'].value), 15, (ctx1) => {
+    const c1 = list(() => (ctx['this'].options), null, null, (ctx1, index, value, last) => (ctx1.value), 15, (ctx1) => {
     const el2 = clone2();
     bindContent(el2, ctx1, binding1);
     bindGroup([el2, el2], [ctx1, ctx], binding2);
@@ -590,17 +590,17 @@ exports[`t-model directive > t-model with dynamic values on select options 1`] =
 exports[`t-model directive > t-model with dynamic values on select options in foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { modelExpr, toNumber, createElementHandler, insert, createAttrUpdater, bindContent, elementFactory, attribute, bindGroup, list, cloneTemplate } = helpers;
+  const { modelExpr, toNumber, createElementHandler, insert, readAtom, createAttrUpdater, bindContent, elementFactory, attribute, bindGroup, list, cloneTemplate } = helpers;
   const event1 = createElementHandler("change");
-  const binding1 = (ctx1) => (ctx1['v']);
+  const binding1 = (ctx1) => (readAtom(ctx1));
   const clone2 = elementFactory("option");
-  const binding2 = [attribute(([ctx1, ctx]) => (ctx1['v']), createAttrUpdater("value")), attribute(([ctx1, ctx]) => (modelExpr(ctx['this'].model)() === ctx1['v']), createAttrUpdater("selected"))];
+  const binding2 = [attribute(([ctx1, ctx]) => (readAtom(ctx1)), createAttrUpdater("value")), attribute(([ctx1, ctx]) => (modelExpr(ctx['this'].model)() === readAtom(ctx1)), createAttrUpdater("selected"))];
   const clone1 = cloneTemplate(["div",null,[["select"]]]);
   return function template(ctx, node) {
     const el1 = clone1();
     const el1_0 = el1.firstChild;
     event1.setup.call(el1_0, [(_ctx, ev) => { modelExpr(ctx['this'].model).set(ev.target.value); }, ctx]);
-    const c1 = list(() => (ctx['this'].options), ctx, \`v\`, (ctx1) => (ctx1['v']), 15, (ctx1) => {
+    const c1 = list(() => (ctx['this'].options), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
     const el2 = clone2();
     bindContent(el2, ctx1, binding1);
     bindGroup([el2, el2], [ctx1, ctx], binding2);

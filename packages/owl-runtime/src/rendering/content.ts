@@ -86,7 +86,7 @@ export type RenderOwner = ComponentNode | Branch;
 
 export function attach(parent: RenderOwner, child: RenderOwner) {
   child.depth = parent.depth + 1;
-  child.boundary = parent.boundary;
+  if (parent.boundary) child.boundary = parent.boundary;
   const children = parent.children;
   if (!children) parent.children = child;
   else if (children instanceof Set) children.add(child);
@@ -103,7 +103,7 @@ function detach(parent: RenderOwner | null, owner: RenderOwner) {
 }
 
 export class Branch implements Owner {
-  boundary?: LoadingRegion;
+  declare boundary?: LoadingRegion;
   depth = 0;
   // Plain rows need neither child registration nor insertion callbacks.
   declare children?: RenderOwner | Set<RenderOwner>;

@@ -9,6 +9,7 @@ import {
   OwlError,
   provide,
   signal,
+  use,
   useListener,
   xml,
 } from "../../src";
@@ -335,6 +336,34 @@ test("reads made by onError are outside the failing effect", async () => {
   await nextTick();
   expect(caught).toHaveBeenCalledExactlyOnceWith(0);
   app.destroy();
+});
+
+test("a subroot inherits injection from its scope but has its own error chain", async () => {
+  const caught = vi.fn();
+  const error = new Error("subroot");
+  class Host {
+    static template = xml`<div/>`;
+    setup() {
+      onError(caught);
+    }
+  }
+  class Subroot {
+    static template = xml`<button t-on-click="this.fail"/>`;
+    host = use(Host);
+    fail() {
+      throw error;
+    }
+  }
+  const app = new App();
+  app._handleError = vi.fn();
+  const root = app.createRoot(Host);
+  const host = await root.mount(fixture);
+  const subroot = await app.createRoot(Subroot, { scope: root.node! }).mount(fixture);
+  expect(subroot.host).toBe(host);
+  fixture.querySelector("button")!.click();
+  expect(caught).not.toHaveBeenCalled();
+  expect(app._handleError).toHaveBeenCalledExactlyOnceWith(error);
+  expect(app.destroyed).toBe(true);
 });
 
 test("without a handler the original event error reaches the app exactly once", async () => {

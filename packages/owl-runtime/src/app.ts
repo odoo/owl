@@ -1,3 +1,4 @@
+import type { Template } from "@odoo/owl-compiler";
 import { version } from "./version";
 import { ComponentConstructor } from "./component";
 import { ComponentNode } from "./component_node";
@@ -109,10 +110,13 @@ export class App extends TemplateSet {
     });
     const subConfig = config as SubRootConfig<any>;
     let node: ComponentNode | null = null;
+    let template: Template | undefined;
     let failed = false;
     let mounted = false;
     try {
-      node = new ComponentNode(Root, props, this, subConfig.scope ?? this.scope);
+      const root = new ComponentNode(this, subConfig.scope ?? this.scope);
+      template = root.initComponent(Root, props);
+      node = root;
     } catch (e) {
       failed = true;
       reject(e);
@@ -135,9 +139,11 @@ export class App extends TemplateSet {
     let destroyed = false;
     const prepare = (): Promise<void> => {
       if (failed) return promise;
-      if (!destroyed && !node!.content) {
+      if (!destroyed && template) {
         try {
-          node!.renderContent();
+          const render = template;
+          template = undefined;
+          node!.renderContent(render);
         } catch (e) {
           failed = true;
           reject(e);
@@ -190,6 +196,7 @@ export class App extends TemplateSet {
           return;
         }
         destroyed = true;
+        template = undefined;
         this.roots.delete(root);
         if (!mounted && !failed) {
           // A root can be prepared and discarded without anyone awaiting mount.

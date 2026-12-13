@@ -39,6 +39,23 @@ test("prepare starts the first data read without inserting the tree", async () =
   app.destroy();
 });
 
+test("each root keeps the template selected before its setup until preparation", async () => {
+  class Root {
+    static template = xml`<span>first</span>`;
+    setup() {
+      Root.template = xml`<span>second</span>`;
+    }
+  }
+  const app = new App();
+  const first = app.createRoot(Root);
+  const second = app.createRoot(Root);
+  expect(first.prepared).toBe(false);
+  await second.mount(fixture);
+  await first.mount(fixture);
+  expect(fixture.innerHTML).toBe("<span>second</span><span>first</span>");
+  app.destroy();
+});
+
 test("prepare() is idempotent", async () => {
   class Root {
     static template = xml`<span>ok</span>`;

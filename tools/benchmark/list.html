@@ -229,7 +229,20 @@
         return [median(create), median(clear)];
       }
 
-      // Owl 4 only. Use the same internal constructor as createChild, without
+      // Older Owl 4 builds ran setup in the constructor.
+      function nodeFactory(app, Sample) {
+        const ComponentNode = app.createRoot(Sample).node.constructor;
+        if (!ComponentNode.prototype.initComponent) {
+          return (C, props) => new ComponentNode(C, props, app, app.scope);
+        }
+        return (C, props) => {
+          const node = new ComponentNode(app, app.scope);
+          node.initComponent(C, props);
+          return node;
+        };
+      }
+
+      // Owl 4 only. Use the same internal construction path as createChild, without
       // attaching a parent, running the template or scheduling DOM insertion.
       function measureNodes() {
         if (solid || legacyProps) throw new Error("The node benchmark requires Owl 4 with readers");
@@ -237,7 +250,7 @@
           static template = xml`<li/>`;
         }
         const app = new owl.App();
-        const ComponentNode = app.createRoot(Empty).node.constructor;
+        const makeNode = nodeFactory(app, Empty);
         const inputs = Array.from({ length: 10000 }, (_, i) => ({ label: () => i }));
         const nodes = new Array(inputs.length);
         const cases = {
@@ -264,7 +277,7 @@
           for (let r = 0; r < 40; r++) {
             const start = performance.now();
             for (let i = 0; i < nodes.length; i++) {
-              nodes[i] = new ComponentNode(C, inputs[i], app, app.scope);
+              nodes[i] = makeNode(C, inputs[i]);
             }
             if (r >= 15) samples.push(performance.now() - start);
             for (let i = 0; i < nodes.length; i++) {
@@ -295,7 +308,7 @@
           value = "example";
           label = signal(this.value);
         }
-        const ComponentNode = app.createRoot(Item).node.constructor;
+        const makeNode = nodeFactory(app, Item);
         const { bind } = owl.__templates;
         const assign = (target, ctx) => (target.value = ctx.this.value);
         const track = (target, ctx) => (target.value = ctx.this.label());
@@ -328,12 +341,9 @@
           const render = [],
             insert = [];
           for (let r = 0; r < 31; r++) {
-            const nodes = Array.from(
-              { length: 4000 },
-              () => new ComponentNode(Item, {}, app, app.scope)
-            );
+            const nodes = Array.from({ length: 4000 }, () => makeNode(Item, {}));
             const start = performance.now();
-            for (const node of nodes) node.renderContent();
+            for (const node of nodes) node.renderContent(template);
             const created = performance.now();
             if (dom) for (const node of nodes) list.appendChild(node.content);
             const inserted = performance.now();

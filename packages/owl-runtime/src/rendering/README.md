@@ -89,6 +89,17 @@ for insertion and disposal. The parent stores its first child directly.
 A second child promotes the pair to an ordered set, which is released
 when the last child leaves. A keyed move keeps the parent and child linked.
 
+[`ComponentNode`](../component_node.ts) is the instance's `Scope`. It also
+owns the DOM range and routes errors. Usually its outer scope is the parent
+component. When these differ, it records a separate render parent. For
+example, a subroot can use another component's scope for injection while
+keeping an independent error chain.
+
+Initialization resolves the template after the constructor and before
+`setup()`. Children pass that function straight to the renderer. Only a
+root can defer rendering, so `createRoot` holds the function until the
+first `prepare()` or destruction.
+
 The renderer and user code share [core ownership](../../../owl-core/src/ownership.ts).
 A ref belongs to the owner active while building its DOM. A render effect
 belongs to that same owner. Each execution of the effect can acquire its own

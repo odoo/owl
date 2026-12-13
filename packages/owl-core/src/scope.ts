@@ -29,6 +29,12 @@ export interface ScopeApp {
   readonly dev?: boolean;
 }
 
+const enum ScopeState {
+  Active,
+  Closing,
+  Destroyed,
+}
+
 export class Scope {
   // A registered class starts undefined. Null marks a constructor on the stack.
   instance?: object | null;
@@ -36,8 +42,7 @@ export class Scope {
   declare private _controller?: AbortController;
   cleanups?: Owner["cleanups"];
   // Closing blocks new work immediately. Destruction completes after cleanup.
-  private closing = false;
-  private destroyed = false;
+  private state = ScopeState.Active;
 
   constructor(
     readonly app: ScopeApp,
@@ -51,15 +56,23 @@ export class Scope {
   }
 
   /** One construction path for rendered instances and explicitly provided ones. */
-  protected initialize(C: Provider) {
+  protected initialize<T>(C: Provider, beforeSetup?: (scope: this, C: Provider) => T) {
     this.instance = null;
     try {
       // Construction is synchronous. Only public run() needs to guard promises.
       getOwner();
-      withOwner(this, untrack, () => {
+      return withOwner(this, untrack, () => {
         // Publish before setup so a dependency can refer back to this instance.
         this.instance = new C();
-        this.setupInstance(this.instance, C);
+        const value = beforeSetup?.(this, C);
+        const result = (this.instance as { setup?(): unknown }).setup?.();
+        if (isPromise(result)) {
+          Promise.resolve(result).catch(() => {});
+          throw new OwlError(
+            `${C.name}.setup() must be synchronous. Use an async computed for data loading.`
+          );
+        }
+        return value;
       });
     } catch (error) {
       this.finalize((e) => console.error(e));
@@ -67,19 +80,9 @@ export class Scope {
     }
   }
 
-  protected setupInstance(instance: object, C: Provider) {
-    const result = (instance as { setup?(): unknown }).setup?.();
-    if (isPromise(result)) {
-      Promise.resolve(result).catch(() => {});
-      throw new OwlError(
-        `${C.name}.setup() must be synchronous. Use an async computed for data loading.`
-      );
-    }
-  }
-
   /** Declare the whole group before running any field initializers. */
   provide(classes: readonly Provider[], config = this.config) {
-    if (this.closing) throw new OwlError("Cannot provide in a destroyed scope");
+    if (this.state !== ScopeState.Active) throw new OwlError("Cannot provide in a destroyed scope");
     getOwner();
     const providers = (this.providers ??= new Map());
     for (const C of classes) {
@@ -106,7 +109,7 @@ export class Scope {
 
   /** Templates include their host. Constructors and setup look outwards. */
   resolve<C extends Provider>(C: C, includeSelf = false): InstanceType<C> {
-    if (this.closing) throw new OwlError("Cannot resolve in a destroyed scope");
+    if (this.state !== ScopeState.Active) throw new OwlError("Cannot resolve in a destroyed scope");
     for (let scope: Scope | undefined = this; scope; scope = scope.outer) {
       if ((scope !== this || includeSelf) && scope.instance instanceof C) {
         return scope.instance as InstanceType<C>;
@@ -147,7 +150,7 @@ export class Scope {
    * AbortController — lifetime checks are sufficient for guarding between awaits.
    */
   run<Args extends any[], T>(fn: (...args: Args) => T, ...args: Args): T {
-    if (this.closing) {
+    if (this.state !== ScopeState.Active) {
       throw new OwlError("Cannot run a callback in a destroyed scope");
     }
     getOwner(); // A computed getter cannot enter a resource-owning scope.
@@ -174,7 +177,7 @@ export class Scope {
   get abortSignal(): AbortSignal {
     if (!this._controller) {
       this._controller = new AbortController();
-      if (this.closing) this._controller.abort();
+      if (this.state !== ScopeState.Active) this._controller.abort();
     }
     return this._controller.signal;
   }
@@ -185,7 +188,7 @@ export class Scope {
    * computations are disposed.
    */
   isDestroyed(): boolean {
-    return this.destroyed;
+    return this.state === ScopeState.Destroyed;
   }
 
   /**
@@ -193,7 +196,7 @@ export class Scope {
    * already destroyed, the callback is invoked immediately.
    */
   onDestroy(cb: () => void): void {
-    if (this.closing) {
+    if (this.state !== ScopeState.Active) {
       cb();
       return;
     }
@@ -202,8 +205,8 @@ export class Scope {
   }
 
   finalize(reportError: (e: unknown) => void): void {
-    if (this.closing) return;
-    this.closing = true;
+    if (this.state !== ScopeState.Active) return;
+    this.state = ScopeState.Closing;
     this._controller?.abort();
     try {
       runCleanups(this);
@@ -211,7 +214,7 @@ export class Scope {
       reportError(e);
     } finally {
       if (this.providers) this.providers = undefined;
-      this.destroyed = true;
+      this.state = ScopeState.Destroyed;
     }
   }
 }

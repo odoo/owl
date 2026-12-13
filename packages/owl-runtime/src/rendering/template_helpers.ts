@@ -2,6 +2,7 @@ import type { Template } from "@odoo/owl-compiler";
 import { atomSymbol, computed, withOwner, markRaw, OwlError } from "@odoo/owl-core";
 import { ComponentNode, ComponentRow } from "../component_node";
 import {
+  attach,
   Branch,
   type ComponentRows,
   disposeTree,
@@ -117,13 +118,11 @@ function createChild(
   const owner = getCurrentOwner();
   let child: ComponentNode | undefined;
   try {
-    if (row) {
-      row.startComponent(C, props);
-      child = row;
-    } else {
-      child = new ComponentNode(C, props, node.app, node, owner);
-    }
-    return child.renderContent();
+    const scope = row ?? new ComponentNode(node.app, node, owner.node);
+    const template = scope.initComponent(C, props);
+    if (!row) attach(owner, scope);
+    child = scope;
+    return child.renderContent(template);
   } catch (error) {
     handleError({ node: child ?? owner.node, error });
     return text("");

@@ -1,6 +1,7 @@
 # List benchmark
 
-See [component contexts](COMPONENT_CONTEXTS.md) for direct instance reads,
+See [component scopes](COMPONENT_SCOPE.md) for retained state,
+[component contexts](COMPONENT_CONTEXTS.md) for direct instance reads,
 [row contexts](ROW_CONTEXTS.md) for direct loop variable reads,
 [component rows](COMPONENT_ROWS.md) for compiler-directed ownership,
 [template initialization](TEMPLATES.md) for simple labels and

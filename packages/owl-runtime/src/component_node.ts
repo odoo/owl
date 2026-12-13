@@ -1,3 +1,4 @@
+import type { Template } from "@odoo/owl-compiler";
 import { type Atom, OwlError, Scope, useScope } from "@odoo/owl-core";
 import type { App } from "./app";
 import type { ComponentConstructor } from "./component";
@@ -13,42 +14,37 @@ import {
   RenderOwner,
 } from "./rendering/content";
 
+function resolveTemplate(node: ComponentNode, C: ComponentConstructor): Template {
+  const template = C.template;
+  return template === undefined ? defaultSlot : node.app.getTemplate(template, C.name);
+}
+
 export class ComponentNode extends Scope {
   declare instance: object;
   componentName!: string;
   props!: Record<string, any>;
-  parent: ComponentNode | null;
+  declare private renderParent?: ComponentNode | null;
   declare children?: RenderOwner | Set<RenderOwner>;
   depth = 0;
   mounted = false;
-  boundary?: LoadingRegion;
-  template!: Function & { isTemplate?: boolean };
+  declare boundary?: LoadingRegion;
   content: Content | null = null;
   declare pending?: (() => void)[];
 
-  constructor(
-    C: ComponentConstructor | null,
-    props: Record<string, any> | null,
-    app: App,
-    outer: Scope,
-    parentOwner: RenderOwner | null = null
-  ) {
+  constructor(app: App, outer: Scope, parent: ComponentNode | null = null) {
     super(app, outer);
-    this.parent = parentOwner?.node ?? null;
-    if (C) this.startComponent(C, props!);
-    if (parentOwner) attach(parentOwner, this);
+    // A subroot or projected content can have a different injection parent.
+    if (parent !== outer) this.renderParent = parent;
   }
 
-  startComponent(C: ComponentConstructor, props: Record<string, any>) {
+  initComponent(C: ComponentConstructor, props: Record<string, any>) {
     this.componentName = C.name;
     this.props = props;
-    this.initialize(C);
+    return this.initialize(C, resolveTemplate)!;
   }
 
-  get root(): ComponentNode {
-    let node: ComponentNode = this;
-    while (node.parent) node = node.parent;
-    return node;
+  get parent(): ComponentNode | null {
+    return this.renderParent === undefined ? (this.outer as ComponentNode) : this.renderParent;
   }
 
   // The host of a component's own template is the component itself.
@@ -66,19 +62,12 @@ export class ComponentNode extends Scope {
     handleError({ node: this, error });
   }
 
-  protected setupInstance(instance: object, C: ComponentConstructor) {
-    const template = C.template;
-    this.template = template === undefined ? defaultSlot : this.app.getTemplate(template, C.name);
-    super.setupInstance(instance, C);
-  }
-
-  renderContent(): Content {
+  renderContent(template: Template & { isTemplate?: boolean }): Content {
     // Compiled templates request locals only when needed. Handwritten
     // templates still receive their usual context and node.
-    const ctx = this.template.isTemplate ? null : { this: this.instance, __owl__: this };
-    const content = create(this, () => this.template.call(this.instance, ctx, this));
-    this.content = content;
-    return content;
+    const ctx = template.isTemplate ? null : { this: this.instance, __owl__: this };
+    this.content = create<Content>(this, () => template.call(this.instance, ctx, this));
+    return this.content;
   }
 
   destroy() {
@@ -96,7 +85,8 @@ export class ComponentRow extends ComponentNode {
 
   // Readers in props and setup need the row atom before initialization.
   constructor(host: ComponentNode, owner: RenderOwner) {
-    super(null, null, host.app, host, owner);
+    super(host.app, host, owner.node);
+    attach(owner, this);
   }
 }
 

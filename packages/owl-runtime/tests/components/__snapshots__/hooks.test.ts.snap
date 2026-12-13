@@ -168,6 +168,39 @@ exports[`hooks > useListener 2`] = `
 }"
 `;
 
+exports[`hooks > useListener does not keep alive the event it is attached during 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { createElementHandler, cloneTemplate, component, toggle, multi } = helpers;
+  const hdlr_fn1 = (self)=>self.show.set(true);
+  const event1 = createElementHandler("click");
+  const clone1 = cloneTemplate(["button",null,["open"]]);
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const el1 = clone1();
+    event1.setup.call(el1, [hdlr_fn1, self, node]);
+    const c2 = toggle(() => (self.show()) ? 0 : -1, [() => {
+    const c1 = component(this, node, "Child", {});
+    return c1;
+  }]);
+    const c3 = multi([el1, c2]);
+    return c3;
+  }
+}"
+`;
+
+exports[`hooks > useListener does not keep alive the event it is attached during 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["div",null,["child"]]);
+  return function template(ctx, node) {
+    const el1 = clone1();
+    return el1;
+  }
+}"
+`;
+
 exports[`hooks > useListener ignores the event that created its component 1`] = `
 "function anonymous(helpers,refs
 ) {

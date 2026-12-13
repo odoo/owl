@@ -387,6 +387,48 @@ exports[`t-set > t-set with a component in body 2`] = `
 }"
 `;
 
+exports[`t-set > t-set with a component in body, in nested loops 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { insert, lazy, component, tset, out, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const el1 = clone1();
+    const c4 = list(() => ([1,2]), ctx, \`i\`, (ctx1) => (ctx1['i']), 15, (ctx1) => {
+    const c3 = list(() => ([1]), ctx1, \`j\`, (ctx2) => (ctx2['j']), 15, (ctx2) => {
+      const lazy1 = lazy(() => {
+        const c1 = component(this, node, "Child", {v: ctx2['i']});
+        return c1;
+      });
+      const ctx3 = tset(ctx2, \`v\`, lazy1);
+      const c2 = out(() => (ctx3['v']));
+      return c2;
+    }, false);
+    return c3;
+  }, false);
+    insert(c4, el1, el1.firstChild);
+    return el1;
+  }
+}"
+`;
+
+exports[`t-set > t-set with a component in body, in nested loops 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (self) => (self.props.v);
+  const clone1 = elementFactory("i");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const el1 = clone1();
+    bindContent(el1, self, binding1);
+    return el1;
+  }
+}"
+`;
+
 exports[`t-set > t-set with something in body 1`] = `
 "function anonymous(helpers,refs
 ) {

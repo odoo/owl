@@ -10,15 +10,15 @@ TemplateSet.prototype._compileTemplate = function (
   refs?: Record<string, Template>
 ) {
   const { dev, translateFn, translatableAttributes, customDirectives } = this;
-  const render = compile(template, {
+  const factory = compile(template, {
     name,
     dev,
     translateFn,
     translatableAttributes,
     customDirectives,
     hasReferences: !!refs,
-  })(helpers, refs);
-  return Object.assign(render, { isTemplate: true });
+  });
+  return Object.assign(factory(helpers, refs), { isTemplate: true, nodeFree: factory.nodeFree });
 };
 
 (TemplateSet.prototype as any)._parseXML = parseXML;

@@ -11,7 +11,7 @@ import {
   useProps,
   xml,
 } from "../../src";
-import { children, logStep, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
+import { logStep, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
 let fixture: HTMLElement;
@@ -390,7 +390,11 @@ describe("refs", () => {
   });
 
   test("ref in slot is unset when the host removes it in place (host survives)", async () => {
+    let wrapper!: Wrapper;
     class Wrapper {
+      setup() {
+        wrapper = this;
+      }
       static template = xml`<div t-if="this.show()"><t t-call-slot="default"/></div>`;
       show = signal(true);
     }
@@ -404,7 +408,6 @@ describe("refs", () => {
     expect(root.myRef()).toBe(fixture.querySelector(".slotted"));
 
     // The slot's branch owns the ref even while Wrapper stays mounted.
-    const wrapper = children(root)[0] as Wrapper;
     wrapper.show.set(false);
     await nextTick();
     expect(fixture.querySelector(".slotted")).toBeNull();

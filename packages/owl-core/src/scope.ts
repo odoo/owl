@@ -1,5 +1,13 @@
 import { OwlError } from "./owl_error";
-import { addCleanup, currentOwner, getOwner, Owner, runCleanups, withOwner } from "./ownership";
+import {
+  addCleanup,
+  currentOwner,
+  getOwner,
+  Owner,
+  readOwner,
+  runCleanups,
+  withOwner,
+} from "./ownership";
 import { isPromise } from "./utils";
 import { untrack } from "./computations";
 
@@ -10,7 +18,8 @@ export interface Provider {
 
 /** An instance lifetime is also an owner for effects created during setup. */
 export function getScope(): Scope | null {
-  return currentOwner instanceof Scope ? currentOwner : null;
+  const owner = currentOwner && getOwner();
+  return owner instanceof Scope ? owner.capture() : null;
 }
 
 /**
@@ -18,6 +27,11 @@ export function getScope(): Scope | null {
  * hooks and setup functions where the caller is expected to be in a scope.
  */
 export function useScope(): Scope {
+  return readScope().capture();
+}
+
+// Reading injection or configuration does not expose the lifetime itself.
+export function readScope(): Scope {
   const scope = getOwner();
   if (!(scope instanceof Scope)) {
     throw new OwlError("No active scope");
@@ -35,6 +49,37 @@ const enum ScopeState {
   Destroyed,
 }
 
+/** One construction path for rendered instances and explicitly provided ones. */
+export function initialize<
+  S extends Owner & {
+    instance?: object | null;
+    finalize(report: (error: unknown) => void): void;
+  },
+  T,
+>(scope: S, C: Provider, beforeSetup?: (scope: S, C: Provider) => T) {
+  scope.instance = null;
+  try {
+    // Construction is synchronous. Only public run() needs to guard promises.
+    readOwner();
+    return withOwner(scope, untrack, () => {
+      // Publish before setup so a dependency can refer back to this instance.
+      scope.instance = new C();
+      const value = beforeSetup?.(scope, C);
+      const result = (scope.instance as { setup?(): unknown }).setup?.();
+      if (isPromise(result)) {
+        Promise.resolve(result).catch(() => {});
+        throw new OwlError(
+          `${C.name}.setup() must be synchronous. Use an async computed for data loading.`
+        );
+      }
+      return value;
+    });
+  } catch (error) {
+    scope.finalize((e) => console.error(e));
+    throw error;
+  }
+}
+
 export class Scope {
   // A registered class starts undefined. Null marks a constructor on the stack.
   instance?: object | null;
@@ -50,40 +95,20 @@ export class Scope {
     readonly config: Record<string, any> = outer?.config ?? {}
   ) {}
 
+  // Exposing a lifetime is distinct from simply reading its context.
+  capture(): Scope {
+    return this;
+  }
+
   // Provided instances inherit the scope that created them.
   get errorTarget(): Owner["errorTarget"] {
     return this.outer?.errorTarget;
   }
 
-  /** One construction path for rendered instances and explicitly provided ones. */
-  protected initialize<T>(C: Provider, beforeSetup?: (scope: this, C: Provider) => T) {
-    this.instance = null;
-    try {
-      // Construction is synchronous. Only public run() needs to guard promises.
-      getOwner();
-      return withOwner(this, untrack, () => {
-        // Publish before setup so a dependency can refer back to this instance.
-        this.instance = new C();
-        const value = beforeSetup?.(this, C);
-        const result = (this.instance as { setup?(): unknown }).setup?.();
-        if (isPromise(result)) {
-          Promise.resolve(result).catch(() => {});
-          throw new OwlError(
-            `${C.name}.setup() must be synchronous. Use an async computed for data loading.`
-          );
-        }
-        return value;
-      });
-    } catch (error) {
-      this.finalize((e) => console.error(e));
-      throw error;
-    }
-  }
-
   /** Declare the whole group before running any field initializers. */
   provide(classes: readonly Provider[], config = this.config) {
     if (this.state !== ScopeState.Active) throw new OwlError("Cannot provide in a destroyed scope");
-    getOwner();
+    readOwner();
     const providers = (this.providers ??= new Map());
     for (const C of classes) {
       if (!providers.has(C)) providers.set(C, new Scope(this.app, this, config));
@@ -95,7 +120,7 @@ export class Scope {
     if (scope.instance === null) throw new OwlError(`Circular dependency constructing ${C.name}`);
     if (!scope.instance) {
       try {
-        scope.initialize(C);
+        initialize(scope, C);
         if (scope.isDestroyed()) throw new OwlError(`${C.name} was destroyed during setup`);
       } catch (error) {
         this.providers?.delete(C);
@@ -153,7 +178,7 @@ export class Scope {
     if (this.state !== ScopeState.Active) {
       throw new OwlError("Cannot run a callback in a destroyed scope");
     }
-    getOwner(); // A computed getter cannot enter a resource-owning scope.
+    readOwner(); // A computed getter cannot enter a resource-owning scope.
     const result = withOwner(this, fn, ...args);
     if (isPromise(result)) {
       return this._guard(result) as T;
@@ -200,7 +225,7 @@ export class Scope {
       cb();
       return;
     }
-    getOwner();
+    readOwner();
     addCleanup(this, cb);
   }
 

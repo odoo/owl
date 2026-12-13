@@ -1,6 +1,5 @@
-import { App, mount, proxy, signal, useProps, xml } from "../../src";
+import { App, mount, proxy, signal, use, useProps, xml } from "../../src";
 import {
-  children,
   getConsoleOutput,
   makeTestFixture,
   nextTick,
@@ -572,17 +571,13 @@ describe("slots", () => {
       }
     }
     class Box {
-      static template = xml`<t t-call-slot="default"><Item v="'d'"/></t>`;
+      static template = xml`<t t-call-slot="{{this.props.show() ? 'default' : 'missing'}}"><Item v="'d'"/></t>`;
       static components = { Item };
-    }
-    class Middle {
-      static template = xml`<Box slots="this.props.show ? this.props.slots : {}"/>`;
-      static components = { Box };
       props = useProps();
     }
     class Parent {
-      static template = xml`<Middle show="this.state.show"><Item v="'s1'"/><Item v="'s2'"/></Middle>`;
-      static components = { Middle, Item };
+      static template = xml`<Box show="() => this.state.show"><Item v="'s1'"/><Item v="'s2'"/></Box>`;
+      static components = { Box, Item };
       state = proxy({ show: true });
     }
 
@@ -591,11 +586,9 @@ describe("slots", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Item (s1):setup",
-        "Item (s1):willStart",
         "Item (s2):setup",
-        "Item (s2):willStart",
-        "Item (s2):mounted",
         "Item (s1):mounted",
+        "Item (s2):mounted",
       ]
     `);
     parent.state.show = false;
@@ -604,10 +597,7 @@ describe("slots", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Item (d):setup",
-        "Item (d):willStart",
-        "Item (s1):willUnmount",
         "Item (s1):willDestroy",
-        "Item (s2):willUnmount",
         "Item (s2):willDestroy",
         "Item (d):mounted",
       ]
@@ -618,13 +608,10 @@ describe("slots", () => {
     expect(steps.splice(0)).toMatchInlineSnapshot(`
       [
         "Item (s1):setup",
-        "Item (s1):willStart",
         "Item (s2):setup",
-        "Item (s2):willStart",
-        "Item (d):willUnmount",
         "Item (d):willDestroy",
-        "Item (s2):mounted",
         "Item (s1):mounted",
+        "Item (s2):mounted",
       ]
     `);
   });
@@ -946,10 +933,16 @@ describe("slots", () => {
   });
 
   test("slot preserves properly parented relationship", async () => {
+    const links: object[] = [];
     class Child {
+      parent = use(Parent);
       static template = xml`<t t-call-slot="default"/>`;
     }
     class GrandChild {
+      setup() {
+        const child = use(Child);
+        links.push(child, child.parent);
+      }
       static template = xml`Grand Child`;
     }
     class Parent {
@@ -966,21 +959,23 @@ describe("slots", () => {
 
     expect(fixture.innerHTML).toBe("<div>Grand Child</div>");
 
-    const parentChildren = children(parent);
-    expect(parentChildren.length).toBe(1);
-    expect(parentChildren[0]).toBeInstanceOf(Child);
-
-    const childrenChildren = children(parentChildren[0]);
-    expect(childrenChildren.length).toBe(1);
-    expect(childrenChildren[0]).toBeInstanceOf(GrandChild);
+    expect(links).toHaveLength(2);
+    expect(links[0]).toBeInstanceOf(Child);
+    expect(links[1]).toBe(parent);
   });
 
   test("slot preserves properly parented relationship, even through t-call", async () => {
+    const links: object[] = [];
     class Child {
+      parent = use(Parent);
       static template = xml`<t t-call-slot="default"/>`;
     }
 
     class GrandChild {
+      setup() {
+        const child = use(Child);
+        links.push(child, child.parent);
+      }
       static template = xml`Grand Child`;
     }
 
@@ -994,7 +989,6 @@ describe("slots", () => {
       static components = { Child, GrandChild };
     }
 
-    // throw new Error("boom")
     const parent = await mount(Parent, fixture, {
       templates: `
         <templates>
@@ -1004,13 +998,9 @@ describe("slots", () => {
 
     expect(fixture.innerHTML).toBe("<div>Grand Child</div>");
 
-    const parentChildren = children(parent);
-    expect(parentChildren.length).toBe(1);
-    expect(parentChildren[0]).toBeInstanceOf(Child);
-
-    const childrenChildren = children(parentChildren[0]);
-    expect(childrenChildren.length).toBe(1);
-    expect(childrenChildren[0]).toBeInstanceOf(GrandChild);
+    expect(links).toHaveLength(2);
+    expect(links[0]).toBeInstanceOf(Child);
+    expect(links[1]).toBe(parent);
   });
 
   test("t-slot scope context", async () => {
@@ -1121,11 +1111,16 @@ describe("slots", () => {
   });
 
   test("t-slot within dynamic t-call", async () => {
+    let host!: Slotted;
     class Child {
+      setup() {
+        host = use(Slotted);
+      }
       static template = xml`<div class="child"/>`;
     }
 
     class Slotted {
+      parent = use(UsingTcallInSlotted);
       static template = xml`<div class="slotted"><t t-call-slot="default" /></div>`;
     }
 
@@ -1150,12 +1145,8 @@ describe("slots", () => {
     });
 
     expect(parent).toBeInstanceOf(UsingTcallInSlotted);
-    expect(children(parent).length).toBe(1);
-    const slotted = children(parent)[0];
-    expect(slotted).toBeInstanceOf(Slotted);
-    expect(children(slotted).length).toBe(1);
-    const child = children(slotted)[0];
-    expect(child).toBeInstanceOf(Child);
+    expect(host).toBeInstanceOf(Slotted);
+    expect(host.parent).toBe(parent);
 
     expect(fixture.innerHTML).toBe(
       `<div><div class="slotted"><div class="slot"><div class="child"></div></div></div></div>`
@@ -1488,6 +1479,7 @@ describe("slots", () => {
     let child3: any = null;
 
     class Child {
+      parent = use(Parent);
       static template = xml`
           <span id="c1">
             <div>
@@ -1499,6 +1491,7 @@ describe("slots", () => {
       }
     }
     class Child2 {
+      parent = use(Child);
       static template = xml`
           <span id="c2">
             <t t-call-slot="default"/>
@@ -1508,6 +1501,7 @@ describe("slots", () => {
       }
     }
     class Child3 {
+      parent = use(Child2);
       static template = xml`
           <span>Child 3</span>`;
       setup() {
@@ -1531,9 +1525,9 @@ describe("slots", () => {
       '<span id="parent"><span id="c1"><div><span id="c2"><span>Child 3</span></span></div></span></span>'
     );
 
-    expect(children(child2)).toEqual([child3]);
-    expect(children(child)).toEqual([child2]);
-    expect(children(parent)).toEqual([child]);
+    expect(child3.parent).toBe(child2);
+    expect(child2.parent).toBe(child);
+    expect(child.parent).toBe(parent);
   });
 
   test("t-slot nested within another slot", async () => {
@@ -1542,6 +1536,7 @@ describe("slots", () => {
     let child3: any = null;
 
     class Child3 {
+      parent = use(Portal);
       static template = xml`<span>Child 3</span>`;
       setup() {
         child3 = this;
@@ -1554,6 +1549,7 @@ describe("slots", () => {
       }
     }
     class Portal {
+      parent = use(Modal);
       static template = xml`<span id="portal"><t t-call-slot="default"/></span>`;
       setup() {
         portal = this;
@@ -1585,8 +1581,8 @@ describe("slots", () => {
       '<span id="c1"><span id="c2"><span id="modal"><span id="portal"><span>Child 3</span></span></span></span></span>'
     );
 
-    expect(children(portal)[0]).toBe(child3);
-    expect(children(modal)[0]).toBe(portal);
+    expect(child3.parent).toBe(portal);
+    expect(portal.parent).toBe(modal);
   });
 
   test("slots in slots, with vars", async () => {
@@ -1672,6 +1668,7 @@ describe("slots", () => {
     let grandChild: any = null;
 
     class Slot {
+      parent = use(GrandChild);
       static template = xml`<span t-out="this.props.val"/>`;
       props = useProps();
       setup() {
@@ -1700,7 +1697,7 @@ describe("slots", () => {
     await mount(Parent, fixture);
 
     expect(fixture.innerHTML).toBe("<div><span>3</span></div>");
-    expect(children(grandChild)).toEqual([slot]);
+    expect(slot.parent).toBe(grandChild);
   });
 
   test("named slot inside slot", async () => {

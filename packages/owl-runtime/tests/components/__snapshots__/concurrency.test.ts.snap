@@ -21,11 +21,14 @@ exports[`Cascading renders after microtaskTick 1`] = `
 exports[`Cascading renders after microtaskTick 2`] = `
 "function anonymous(helpers,refs
 ) {
-  const { readAtom, componentRows, list } = helpers;
+  const { readAtom, component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
-    const c1 = list(() => (self.state), null, null, (ctx1, index, value, last) => (ctx1.id), 15, componentRows(this, node, "Element", (ctx1) => ({id: readAtom(ctx1).id})), false);
+    const c2 = list(() => (self.state), null, null, (ctx1, index, value, last) => (ctx1.id), 15, (ctx1) => {
+    const c1 = component(this, node, "Element", {id: readAtom(ctx1).id});
     return c1;
+  }, false);
+    return c2;
   }
 }"
 `;

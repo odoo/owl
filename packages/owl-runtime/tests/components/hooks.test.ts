@@ -260,13 +260,13 @@ describe("hooks", () => {
     setFlagsFromString("--expose-gc");
     const gc: () => void = runInNewContext("gc");
 
-    class Child extends Component {
+    class Child {
       static template = xml`<div>child</div>`;
       setup() {
         useListener(window, "click", () => {});
       }
     }
-    class Parent extends Component {
+    class Parent {
       static template = xml`
         <button t-on-click="() => this.show.set(true)">open</button>
         <Child t-if="this.show()"/>`;

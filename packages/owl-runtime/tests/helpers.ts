@@ -133,7 +133,7 @@ export function snapshotEverything() {
   TemplateSet.prototype._compileTemplate = function (name, template, refs) {
     const fn = compile(template, { ...this, hasReferences: !!refs });
     expect(fn.toString()).toMatchSnapshot();
-    return fn(helpers, refs);
+    return Object.assign(fn(helpers, refs), { isTemplate: true, nodeFree: fn.nodeFree });
   };
 }
 
@@ -200,10 +200,6 @@ export function nodeOf(instance: object): ComponentNode {
 
 export function children(w: object): object[] {
   return [...childNodes(nodeOf(w))].map((node) => node.instance);
-}
-
-export function isDirectChildOf(child: object, parent: object): boolean {
-  return children(parent).includes(child);
 }
 
 export function elem(component: object): any {

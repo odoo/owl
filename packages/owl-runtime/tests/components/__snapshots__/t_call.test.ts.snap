@@ -56,6 +56,57 @@ exports[`t-call > a call inside a named view keeps the receiver and its slot but
 }"
 `;
 
+exports[`t-call > a component in a t-call body and one of the sub-template 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { insert, zero, component, callTemplate, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const el1 = clone1();
+    const c2 = callTemplate("__inline__0", this, ctx, {__proto__: null, [zero]: () => {
+    const c1 = component(this, node, "Child", {v: 'B'});
+    return c1;
+  }}, node, refs);
+    insert(c2, el1, el1.firstChild);
+    return el1;
+  }
+}"
+`;
+
+exports[`t-call > a component in a t-call body and one of the sub-template 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { insert, component, callZero, cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["b",null,["",""]]);
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const el1 = clone1();
+    const el1_0 = el1.firstChild.nextSibling;
+    const c1 = component(this, node, "Child", {v: 'A'});
+    insert(c1, el1, el1.firstChild);
+    const c2 = callZero(ctx);
+    insert(c2, el1, el1_0);
+    return el1;
+  }
+}"
+`;
+
+exports[`t-call > a component in a t-call body and one of the sub-template 3`] = `
+"function anonymous(helpers,refs
+) {
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (self) => (self.props.v);
+  const clone1 = elementFactory("i");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const el1 = clone1();
+    bindContent(el1, self, binding1);
+    return el1;
+  }
+}"
+`;
+
 exports[`t-call > a dynamic call isolates locals while its lazy body and explicit readers keep them 1`] = `
 "function anonymous(helpers,refs
 ) {
@@ -122,6 +173,121 @@ exports[`t-call > a dynamic call isolates locals while its lazy body and explici
     const c1 = callZero(ctx);
     const c2 = multi([el1, c1]);
     return c2;
+  }
+}"
+`;
+
+exports[`t-call > a slot in a loop of a sub-template called in a loop 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { component, markRaw } = helpers;
+  return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const c2 = component(this, node, "Slotter", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
+    const c1 = component(this, node, "Child", {});
+    return c1;
+  }, __ctx: ctx}})});
+    return c2;
+  }
+}"
+`;
+
+exports[`t-call > a slot in a loop of a sub-template called in a loop 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { insert, callTemplate, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const el1 = clone1();
+    const c2 = list(() => ([1,2]), ctx, \`i\`, (ctx1) => (ctx1['i']), 15, (ctx1) => {
+    const c1 = callTemplate("__inline__0", this, ctx1, {__proto__: null}, node, refs);
+    return c1;
+  }, false);
+    insert(c2, el1, el1.firstChild);
+    return el1;
+  }
+}"
+`;
+
+exports[`t-call > a slot in a loop of a sub-template called in a loop 3`] = `
+"function anonymous(helpers,refs
+) {
+  const { callSlot, list } = helpers;
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const c2 = list(() => ([1]), ctx, \`j\`, (ctx1) => (ctx1['j']), 15, (ctx1) => {
+    const c1 = callSlot(ctx1, node, 'default', null, null);
+    return c1;
+  }, false);
+    return c2;
+  }
+}"
+`;
+
+exports[`t-call > a slot in a loop of a sub-template called in a loop 4`] = `
+"function anonymous(helpers,refs
+) {
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["i",null,["child"]]);
+  return function template(ctx, node) {
+    const el1 = clone1();
+    return el1;
+  }
+}"
+`;
+
+exports[`t-call > a t-call body in a loop of a sub-template called in a loop 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { insert, zero, component, callTemplate, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const el1 = clone1();
+    const c3 = list(() => ([1,2]), ctx, \`i\`, (ctx1) => (ctx1['i']), 15, (ctx1) => {
+    const c2 = callTemplate("__inline__0", this, ctx1, {__proto__: null, [zero]: () => {
+      const c1 = component(this, node, "Child", {v: ctx1['i']});
+      return c1;
+    }}, node, refs);
+    return c2;
+  }, false);
+    insert(c3, el1, el1.firstChild);
+    return el1;
+  }
+}"
+`;
+
+exports[`t-call > a t-call body in a loop of a sub-template called in a loop 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { callZero, list } = helpers;
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const c2 = list(() => ([1]), ctx, \`j\`, (ctx1) => (ctx1['j']), 15, (ctx1) => {
+    const c1 = callZero(ctx1);
+    return c1;
+  }, false);
+    return c2;
+  }
+}"
+`;
+
+exports[`t-call > a t-call body in a loop of a sub-template called in a loop 3`] = `
+"function anonymous(helpers,refs
+) {
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (self) => (self.props.v);
+  const clone1 = elementFactory("i");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const el1 = clone1();
+    bindContent(el1, self, binding1);
+    return el1;
   }
 }"
 `;

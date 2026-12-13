@@ -102,7 +102,17 @@ export const globalTemplates: Record<string, RawTemplate> = Object.create(null);
 
 // Inline templates are ordinary render functions. Compilation depends on the
 // app's translations and custom directives, so share it only within one app.
-export function xml(strings: Parameters<typeof String.raw>[0], ...values: any[]) {
+const forApp = Symbol("compile inline template");
+
+export function resolveInline(template: Template, app: TemplateSet): Template {
+  const resolve = (template as { [forApp]?: (app: TemplateSet) => Template })[forApp];
+  return resolve ? resolve(app) : template;
+}
+
+export function xml(
+  strings: Parameters<typeof String.raw>[0],
+  ...values: any[]
+): Template & { isTemplate: true } {
   let refs: References | undefined;
   for (let i = 0; i < values.length; i++) {
     if (typeof values[i] === "function") {
@@ -114,15 +124,18 @@ export function xml(strings: Parameters<typeof String.raw>[0], ...values: any[])
   }
   const source = String.raw(strings, ...values);
   let compiled: WeakMap<TemplateSet, Template> | undefined;
-  function template(this: any, ctx: any, node: any) {
-    const app: TemplateSet = node.app;
+  function resolve(app: TemplateSet): Template {
     let render = compiled?.get(app);
     if (!render) {
       render = app._compileTemplate("", source, refs);
       (compiled ??= new WeakMap()).set(app, render);
     }
-    return render.call(this, ctx, node);
+    return render;
   }
+  function template(this: any, ctx: any, node: any) {
+    return resolve(node.app).call(this, ctx, node);
+  }
+  template[forApp] = resolve;
   template.isTemplate = true as const;
   return template;
 }

@@ -131,11 +131,12 @@ avoiding a disposer closure for each template binding.
 | Render branch | When a conditional branch, separately owned row or portal is removed |
 | Effect execution | Before its next run, on suspension or when the effect is disposed |
 
-A rendered instance owns its template directly. The list effect decides
-which keys exist, while the enclosing template owns the rows. Moving a row
-preserves the instance, its DOM and subscriptions. Deleting its key releases
-all three. A loading boundary uses this same rule. A suspended binding
-registers a cleanup to release its pending read on retry or disposal.
+A component call establishes an instance and an injection context. Ordinary
+compiled bindings join the enclosing render owner. A component that needs
+an independent lifetime can still register as a child of that owner.
+Destruction visits registered child owners first, then releases the owner's
+resources in reverse registration order. This means siblings that share an
+owner release their setup resources in reverse setup order.
 
 Provider lookup belongs to instance scopes. DOM order and visibility belong
 to the render tree. Neither requires extra fields on a signal or a computed.
@@ -199,11 +200,18 @@ give independent selections.
 | `<P.someView/>` | Resolve P as above and instantiate its static `someView` template at this location.             |
 | `<P.template/>` | Render the default template of an existing P.                                                   |
 
-Owl enters the instance scope before field initializers run, constructs the
+Owl enters the instance context before field initializers run, constructs the
 object, and calls its `setup()` method once if defined. The runtime keeps its
 own metadata. A class can use ordinary inheritance, and Odoo can patch methods
 without a framework superclass. Synchronous construction lets the instance
 exist while the data it reads is loading.
+
+A child reading props can run entirely in a reusable synchronous call frame.
+The compiler marks templates that never read their host node. For those
+templates, a child only allocates a `ComponentNode` if a hook needs it.
+Capturing the scope during a field initializer, in patched `setup()` or
+while rendering produces the same stable identity for that invocation.
+The constructor and `setup()` always run exactly once.
 
 A view borrows the instance as `this`. The insertion site owns its DOM, render
 effects, refs and nested instances. Removing one view leaves the other views
@@ -375,7 +383,8 @@ The module exports a `templates` map for named lookup and individual functions
 for identifier names other than `templates`. Import individual functions
 when the bundler should discard other views. Recompile existing templates
 when upgrading the runtime. The generated calling convention for component
-templates, events and `t-call` has changed.
+templates, events and `t-call` has changed. Keyed component rows now use
+the ordinary component helper. Regenerate modules that import `componentRows`.
 
 Importing a runtime utility alone leaves the app registry untouched. Owl
 publishes the DevTools hook when the first app is constructed. Individual
@@ -408,10 +417,10 @@ A structural child ends a text group to preserve setup order. Inside
 and retry independently. Render effects and user effects share execution
 and cleanup code.
 
-The owner of a keyed row also stores its item as an atom. When the compiler
-can prove that one component lives for exactly the lifetime of the key,
-the component owns the row directly. Other rows have a branch of their own.
-Even a text expression can create resources that must expire when the row leaves.
+Each keyed row has one branch, which also stores the item as an atom.
+A component and its surrounding markup can share this branch. Moving a row
+preserves the instance and its subscriptions. Removing the key releases
+all work owned by the branch, including resources acquired by arguments.
 
 An empty list tracks its collection and keeps an anchor. Self-contained
 rows can read the owner's atoms directly. Other loops create shared getters

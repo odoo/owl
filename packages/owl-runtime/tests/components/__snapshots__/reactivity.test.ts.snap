@@ -63,15 +63,18 @@ exports[`computed with equals in components > a recompute with a shallow-equal r
 exports[`reactive cleanup on component destruction > benchmark-like scenario: signal.Array rows with computed isSelected 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, componentRows, list, cloneTemplate } = helpers;
+  const { insert, component, list, cloneTemplate } = helpers;
   const clone1 = cloneTemplate(["table",null,[["tbody"]]]);
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
     const el1_0 = el1.firstChild;
-    const c1 = list(() => (self.rows()), ctx, \`row\`, (ctx1) => (ctx1['row'].id), 15, componentRows(this, node, "TableRow", (ctx1) => ({row: ctx1['row'], selected: ctx1['this'].selectedId})), false);
-    insert(c1, el1_0, el1_0.firstChild);
+    const c2 = list(() => (self.rows()), ctx, \`row\`, (ctx1) => (ctx1['row'].id), 15, (ctx1) => {
+    const c1 = component(this, node, "TableRow", {row: ctx1['row'], selected: ctx1['this'].selectedId});
+    return c1;
+  }, false);
+    insert(c2, el1_0, el1_0.firstChild);
     return el1;
   }
 }"
@@ -135,14 +138,17 @@ exports[`reactive cleanup on component destruction > destroying a component with
 exports[`reactive cleanup on component destruction > destroying multiple children with computeds cleans up all signal observers 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, componentRows, list, elementFactory } = helpers;
+  const { insert, component, list, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
-    const c1 = list(() => (self.rows()), ctx, \`row\`, (ctx1) => (ctx1['row']), 15, componentRows(this, node, "Row", (ctx1) => ({id: ctx1['row'], selected: ctx1['this'].selectedId})), false);
-    insert(c1, el1, el1.firstChild);
+    const c2 = list(() => (self.rows()), ctx, \`row\`, (ctx1) => (ctx1['row']), 15, (ctx1) => {
+    const c1 = component(this, node, "Row", {id: ctx1['row'], selected: ctx1['this'].selectedId});
+    return c1;
+  }, false);
+    insert(c2, el1, el1.firstChild);
     return el1;
   }
 }"

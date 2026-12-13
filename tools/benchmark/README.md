@@ -1,6 +1,9 @@
 # List benchmark
 
-See [component scopes](COMPONENT_SCOPE.md) for retained state,
+See [lazy component nodes](LAZY_NODES.md) for the latest comparison with
+Owl 3 and SolidJS, [shared render ownership](SHARED_OWNERS.md) for the previous prototype,
+[scope detection](SCOPE_DETECTION.md) for the exploratory measurements,
+[component scopes](COMPONENT_SCOPE.md) for retained state,
 [component contexts](COMPONENT_CONTEXTS.md) for direct instance reads,
 [row contexts](ROW_CONTEXTS.md) for direct loop variable reads,
 [component rows](COMPONENT_ROWS.md) for compiler-directed ownership,

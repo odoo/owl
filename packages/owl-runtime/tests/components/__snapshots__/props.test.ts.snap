@@ -50,12 +50,15 @@ exports[`a bound prop stays stable when an adjacent reader updates 2`] = `
 exports[`an in-place change keeps per-row callbacks stable 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { componentRows, list } = helpers;
+  const { component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
-    const c1 = list(() => (self.state.elems), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, componentRows(this, node, "Todo", (ctx1) => ({todo: ctx1['elem'], toggle: ()=>ctx1['this'].toggle(ctx1['elem'].id)})), false);
+    const c2 = list(() => (self.state.elems), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, (ctx1) => {
+    const c1 = component(this, node, "Todo", {todo: ctx1['elem'], toggle: ()=>ctx1['this'].toggle(ctx1['elem'].id)});
     return c1;
+  }, false);
+    return c2;
   }
 }"
 `;
@@ -169,12 +172,15 @@ exports[`basics > accept ES6-like syntax for props (with getters) 2`] = `
 exports[`basics > arrow function props do not leak synthetic keys into useProps() 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { componentRows, list } = helpers;
+  const { component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
-    const c1 = list(() => (self.items), ctx, \`item\`, (ctx1) => (ctx1['item'].val), 15, componentRows(this, node, "Child", (ctx1) => ({onClick: (_ev)=>ctx1['this'].onClick(ctx1['item'].val,_ev)})), false);
+    const c2 = list(() => (self.items), ctx, \`item\`, (ctx1) => (ctx1['item'].val), 15, (ctx1) => {
+    const c1 = component(this, node, "Child", {onClick: (_ev)=>ctx1['this'].onClick(ctx1['item'].val,_ev)});
     return c1;
+  }, false);
+    return c2;
   }
 }"
 `;
@@ -197,12 +203,15 @@ exports[`basics > arrow function props do not leak synthetic keys into useProps(
 exports[`basics > arrow functions as prop correctly capture their scope 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { componentRows, list } = helpers;
+  const { component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
-    const c1 = list(() => (self.items), ctx, \`item\`, (ctx1) => (ctx1['item'].val), 15, componentRows(this, node, "Child", (ctx1) => ({onClick: (_ev)=>ctx1['this'].onClick(ctx1['item'].val,_ev)})), false);
+    const c2 = list(() => (self.items), ctx, \`item\`, (ctx1) => (ctx1['item'].val), 15, (ctx1) => {
+    const c1 = component(this, node, "Child", {onClick: (_ev)=>ctx1['this'].onClick(ctx1['item'].val,_ev)});
     return c1;
+  }, false);
+    return c2;
   }
 }"
 `;
@@ -679,12 +688,15 @@ exports[`explicit readers (issue #1908) > passing a signal does not introduce ex
 exports[`per-row callbacks stay stable and capture the latest row 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { componentRows, list } = helpers;
+  const { component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
-    const c1 = list(() => (self.state.elems), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, componentRows(this, node, "Todo", (ctx1) => ({todo: ()=>ctx1['elem'], toggle: ()=>ctx1['this'].toggle(ctx1['elem'].id)})), false);
+    const c2 = list(() => (self.state.elems), ctx, \`elem\`, (ctx1) => (ctx1['elem'].id), 15, (ctx1) => {
+    const c1 = component(this, node, "Todo", {todo: ()=>ctx1['elem'], toggle: ()=>ctx1['this'].toggle(ctx1['elem'].id)});
     return c1;
+  }, false);
+    return c2;
   }
 }"
 `;

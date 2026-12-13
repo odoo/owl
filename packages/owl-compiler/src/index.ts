@@ -7,7 +7,11 @@ export type CustomDirectives = Record<
   (node: Element, value: string, modifier: string[]) => void
 >;
 
-export type Template = (context: any, node: any) => any;
+export type Template = {
+  (context: any, node: any): any;
+  isTemplate?: boolean;
+  nodeFree?: boolean;
+};
 type TemplateFactory = (helpers: object, refs?: Record<string, Template>) => Template;
 
 interface CompileOptions extends Config {
@@ -18,15 +22,20 @@ interface CompileOptions extends Config {
 
 function generate(template: string | Element, options: CompileOptions, module = false) {
   const generator = new CodeGenerator(parse(template, options.customDirectives), options);
-  return { code: generator.generateCode(module), helpers: generator.helpers };
+  return {
+    code: generator.generateCode(module),
+    helpers: generator.helpers,
+    nodeFree: !generator.needsNode,
+  };
 }
 
 /** Link dynamic XML against the full build's helper namespace. */
-export function compile(template: string | Element, options: CompileOptions = {}): TemplateFactory {
-  const { code, helpers } = generate(template, options);
+export function compile(template: string | Element, options: CompileOptions = {}) {
+  const { code, helpers, nodeFree } = generate(template, options);
   const body = `  const { ${[...helpers].join(", ")} } = helpers;\n  ${code}`;
   try {
-    return new Function("helpers", "refs", body) as TemplateFactory;
+    const factory = new Function("helpers", "refs", body) as TemplateFactory;
+    return Object.assign(factory, { nodeFree });
   } catch (originalError: any) {
     const nameStr = options.name ? `template "${options.name}"` : "anonymous template";
     const err = new OwlError(

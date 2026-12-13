@@ -6,7 +6,7 @@ import {
   ResolveObjectType,
   ResolveReaderObjectType,
 } from "@odoo/owl-core";
-import { getComponentScope } from "./component_node";
+import { getPropsContext } from "./component_node";
 
 export declare const isProps: unique symbol;
 
@@ -35,7 +35,7 @@ export function useProps<Shape extends {}>(
   shape: Shape
 ): Props<ResolveReaderObjectType<Shape>, GetDefaultedKeys<Shape> & PropertyKey>;
 export function useProps(type?: any): Props<{}> {
-  const node = getComponentScope();
+  const node = getPropsContext();
   const props = node.props;
   // Starting from a literal lets V8 share the shape of frozen snapshots.
   // Drop the prototype before copying so even "__proto__" is an ordinary key.

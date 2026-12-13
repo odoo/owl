@@ -2,7 +2,7 @@ import { computed } from "./computed";
 import { untrack } from "./computations";
 import { effect } from "./effect";
 import { getOwner, onCleanup, type Owner, withOwner } from "./ownership";
-import { ScopeApp, useScope } from "./scope";
+import { ScopeApp, readScope, useScope } from "./scope";
 import { Signal } from "./signal";
 import { isPromise, shallowEqual } from "./utils";
 
@@ -170,5 +170,5 @@ function makeListener(handler: EventListener): EventListener {
 // -----------------------------------------------------------------------------
 
 export function useApp(): ScopeApp {
-  return useScope().app;
+  return readScope().app;
 }

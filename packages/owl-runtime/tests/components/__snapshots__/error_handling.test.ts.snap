@@ -1083,15 +1083,18 @@ exports[`can catch errors > catchError in catchError 3`] = `
 exports[`can catch errors > catching error, rethrow, render parent  -- a main component loop implementation 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { dynamicComponent, markRaw, componentRows, list } = helpers;
+  const { dynamicComponent, markRaw, component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
-    const c2 = list(() => (Object.values(self.state.cps)), ctx, \`cp\`, (ctx1) => (ctx1['cp'].id), 15, componentRows(this, node, "ErrorHandler", (ctx1) => ({onError: ()=>ctx1['this'].cleanUp(ctx1['cp'].id), slots: markRaw({["default"]: {__render: (ctx2, node) => {
+    const c3 = list(() => (Object.values(self.state.cps)), ctx, \`cp\`, (ctx1) => (ctx1['cp'].id), 15, (ctx1) => {
+    const c2 = component(this, node, "ErrorHandler", {onError: ()=>ctx1['this'].cleanUp(ctx1['cp'].id), slots: markRaw({["default"]: {__render: (ctx2, node) => {
       const c1 = dynamicComponent(node, () => (ctx2['cp'].Comp), () => ({}));
       return c1;
-    }, __ctx: ctx1}})})), false);
+    }, __ctx: ctx1}})});
     return c2;
+  }, false);
+    return c3;
   }
 }"
 `;
@@ -1133,15 +1136,18 @@ exports[`can catch errors > catching error, rethrow, render parent  -- a main co
 exports[`can catch errors > catching in child makes parent render 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { dynamicComponent, markRaw, componentRows, list } = helpers;
+  const { dynamicComponent, markRaw, component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
-    const c2 = list(() => (Object.entries(self.elements)), ctx, \`elem\`, (ctx1) => (ctx1['elem'][0]), 15, componentRows(this, node, "Catch", (ctx1) => ({onError: (_error)=>ctx1['this'].onError(ctx1['elem'][0],_error), slots: markRaw({["default"]: {__render: (ctx2, node) => {
+    const c3 = list(() => (Object.entries(self.elements)), ctx, \`elem\`, (ctx1) => (ctx1['elem'][0]), 15, (ctx1) => {
+    const c2 = component(this, node, "Catch", {onError: (_error)=>ctx1['this'].onError(ctx1['elem'][0],_error), slots: markRaw({["default"]: {__render: (ctx2, node) => {
       const c1 = dynamicComponent(node, () => (ctx2['elem'][1]), () => ({id: ctx2['elem'][0]}));
       return c1;
-    }, __ctx: ctx1}})})), false);
+    }, __ctx: ctx1}})});
     return c2;
+  }, false);
+    return c3;
   }
 }"
 `;

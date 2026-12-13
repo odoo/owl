@@ -1,5 +1,35 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`app > a mounted root does not keep the components of its first render alive 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { insert, component, toggle, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const el1 = clone1();
+    const c2 = toggle(() => (self.state.show) ? 0 : -1, [() => {
+    const c1 = component(this, node, "Child", {});
+    return c1;
+  }]);
+    insert(c2, el1, el1.firstChild);
+    return el1;
+  }
+}"
+`;
+
+exports[`app > a mounted root does not keep the components of its first render alive 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["span",null,["child"]]);
+  return function template(ctx, node) {
+    const el1 = clone1();
+    return el1;
+  }
+}"
+`;
+
 exports[`app > a second update scheduled during a flush reaches the DOM 1`] = `
 "function anonymous(helpers,refs
 ) {

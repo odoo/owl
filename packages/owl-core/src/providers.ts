@@ -1,6 +1,6 @@
 import { effect } from "./effect";
 import type { Resource } from "./resource";
-import { Provider, useScope } from "./scope";
+import { Provider, readScope, useScope } from "./scope";
 import { getDefault, objectType, type Optional, type StripBrands, type WithDefault } from "./types";
 import { assertType } from "./validation";
 
@@ -24,12 +24,12 @@ type Injected<C extends Provider> = C extends { scoped: { isTemplate: true } }
     : InstanceType<C>;
 
 export function use<C extends Provider>(C: C): Injected<C> {
-  const scope = useScope();
+  const scope = readScope();
   const instance = scope.resolve(C);
   const provider = instance.constructor as Provider;
   return (
     typeof provider.scoped === "function" && !("isTemplate" in provider.scoped)
-      ? provider.scoped(instance, scope)
+      ? provider.scoped(instance, scope.capture())
       : instance
   ) as Injected<C>;
 }
@@ -39,7 +39,7 @@ export function useConfig<T>(key: string, type: WithDefault<T>): T;
 export function useConfig<T>(key: string, type: Optional<T>): T | undefined;
 export function useConfig<T>(key: string, type: T): StripBrands<T>;
 export function useConfig(key: string, type?: any): any {
-  const scope = useScope();
+  const scope = readScope();
   if (scope.app.dev && type) {
     assertType(scope.config, objectType({ [key]: type }), "Config does not match the type");
   }

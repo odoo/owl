@@ -40,11 +40,14 @@ exports[`list of components > components in a node in a t-foreach  2`] = `
 exports[`list of components > crash on duplicate key in dev mode 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { readAtom, componentRows, list } = helpers;
+  const { readAtom, component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
-    const c1 = list(() => ([1,2]), null, null, (ctx1, index, value, last) => ('child'), 15, componentRows(this, node, "Child", (ctx1) => ({})), true);
+    const c2 = list(() => ([1,2]), null, null, (ctx1, index, value, last) => ('child'), 15, (ctx1) => {
+    const c1 = component(this, node, "Child", {});
     return c1;
+  }, true);
+    return c2;
   }
 }"
 `;
@@ -52,11 +55,14 @@ exports[`list of components > crash on duplicate key in dev mode 1`] = `
 exports[`list of components > crash when using object as keys that serialize to the same string 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { readAtom, componentRows, list } = helpers;
+  const { readAtom, component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
-    const c1 = list(() => ([{},{}]), null, null, (ctx1, index, value, last) => (ctx1), 15, componentRows(this, node, "Child", (ctx1) => ({})), true);
+    const c2 = list(() => ([{},{}]), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
+    const c1 = component(this, node, "Child", {});
     return c1;
+  }, true);
+    return c2;
   }
 }"
 `;
@@ -138,17 +144,20 @@ exports[`list of components > order is correct when slots are not of same type 2
 exports[`list of components > reconciliation alg works for t-foreach in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, readAtom, componentRows, list, elementFactory } = helpers;
+  const { insert, readAtom, component, list, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
-    const c2 = list(() => (self.state.s), ctx, \`section\`, (ctx1) => (ctx1['section_index']), 11, (ctx1) => {
-    const c1 = list(() => (ctx1['section'].blips), null, null, (ctx2, index, value, last) => (index), 15, componentRows(this, node, "Child", (ctx2) => ({blip: readAtom(ctx2)})), false);
-    return c1;
+    const c3 = list(() => (self.state.s), ctx, \`section\`, (ctx1) => (ctx1['section_index']), 11, (ctx1) => {
+    const c2 = list(() => (ctx1['section'].blips), null, null, (ctx2, index, value, last) => (index), 15, (ctx2) => {
+      const c1 = component(this, node, "Child", {blip: readAtom(ctx2)});
+      return c1;
+    }, false);
+    return c2;
   }, false);
-    insert(c2, el1, el1.firstChild);
+    insert(c3, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -215,11 +224,14 @@ exports[`list of components > reconciliation alg works for t-foreach in t-foreac
 exports[`list of components > simple list 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { readAtom, componentRows, list } = helpers;
+  const { readAtom, component, list } = helpers;
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
-    const c1 = list(() => (self.state.elems), null, null, (ctx1, index, value, last) => (ctx1.id), 15, componentRows(this, node, "Child", (ctx1) => ({value: readAtom(ctx1).value})), false);
+    const c2 = list(() => (self.state.elems), null, null, (ctx1, index, value, last) => (ctx1.id), 15, (ctx1) => {
+    const c1 = component(this, node, "Child", {value: readAtom(ctx1).value});
     return c1;
+  }, false);
+    return c2;
   }
 }"
 `;
@@ -242,13 +254,16 @@ exports[`list of components > simple list 2`] = `
 exports[`list of components > sub components rendered in a loop 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, readAtom, componentRows, list, elementFactory } = helpers;
+  const { insert, readAtom, component, list, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = list(() => (self.state.numbers), null, null, (ctx1, index, value, last) => (ctx1), 15, componentRows(this, node, "Child", (ctx1) => ({n: readAtom(ctx1)})), false);
-    insert(c1, el1, el1.firstChild);
+    const c2 = list(() => (self.state.numbers), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
+    const c1 = component(this, node, "Child", {n: readAtom(ctx1)});
+    return c1;
+  }, false);
+    insert(c2, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -272,13 +287,16 @@ exports[`list of components > sub components rendered in a loop 2`] = `
 exports[`list of components > sub components with some state rendered in a loop 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, readAtom, componentRows, list, elementFactory } = helpers;
+  const { insert, readAtom, component, list, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = list(() => (self.state.numbers), null, null, (ctx1, index, value, last) => (ctx1), 15, componentRows(this, node, "Child", (ctx1) => ({})), false);
-    insert(c1, el1, el1.firstChild);
+    const c2 = list(() => (self.state.numbers), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
+    const c1 = component(this, node, "Child", {});
+    return c1;
+  }, false);
+    insert(c2, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -302,13 +320,16 @@ exports[`list of components > sub components with some state rendered in a loop 
 exports[`list of components > switch component position 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, readAtom, componentRows, list, elementFactory } = helpers;
+  const { insert, readAtom, component, list, elementFactory } = helpers;
   const clone1 = elementFactory("span");
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = list(() => (self.clist()), null, null, (ctx1, index, value, last) => (ctx1), 15, componentRows(this, node, "Child", (ctx1) => ({key: readAtom(ctx1)})), false);
-    insert(c1, el1, el1.firstChild);
+    const c2 = list(() => (self.clist()), null, null, (ctx1, index, value, last) => (ctx1), 15, (ctx1) => {
+    const c1 = component(this, node, "Child", {key: readAtom(ctx1)});
+    return c1;
+  }, false);
+    insert(c2, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -332,13 +353,16 @@ exports[`list of components > switch component position 2`] = `
 exports[`list of components > t-foreach with t-component, and update 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, readAtom, componentRows, list, elementFactory } = helpers;
+  const { insert, readAtom, component, list, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     const el1 = clone1();
-    const c1 = list(() => (Array(2)), null, null, (ctx1, index, value, last) => (index), 11, componentRows(this, node, "Child", (ctx1) => ({val: readAtom(ctx1.index)})), false);
-    insert(c1, el1, el1.firstChild);
+    const c2 = list(() => (Array(2)), null, null, (ctx1, index, value, last) => (index), 11, (ctx1) => {
+    const c1 = component(this, node, "Child", {val: readAtom(ctx1.index)});
+    return c1;
+  }, false);
+    insert(c2, el1, el1.firstChild);
     return el1;
   }
 }"

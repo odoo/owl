@@ -1,23 +1,7 @@
 import type { Template } from "@odoo/owl-compiler";
-import { atomSymbol, computed, withOwner, markRaw, OwlError } from "@odoo/owl-core";
-import { ComponentNode, ComponentRow } from "../component_node";
-import {
-  attach,
-  Branch,
-  type ComponentRows,
-  disposeTree,
-  catcher,
-  Content,
-  getCurrentOwner,
-  keyed,
-  LazyValue,
-  list,
-  multi,
-  out,
-  text,
-  toggle,
-} from "./content";
-import { handleError } from "./error_handling";
+import { atomSymbol, computed, markRaw, OwlError } from "@odoo/owl-core";
+import { type ComponentNode, createChild } from "../component_node";
+import { catcher, Content, keyed, LazyValue, list, multi, out, text, toggle } from "./content";
 
 /**
  * This file contains utility functions that will be injected in each template,
@@ -109,26 +93,6 @@ function resolveComponent(parent: any, name: string): any {
   return C;
 }
 
-function createChild(
-  C: any,
-  node: ComponentNode,
-  props: Record<string, any>,
-  row?: ComponentRow
-): Content {
-  const owner = getCurrentOwner();
-  let child: ComponentNode | undefined;
-  try {
-    const scope = row ?? new ComponentNode(node.app, node, owner.node);
-    const template = scope.initComponent(C, props);
-    if (!row) attach(owner, scope);
-    child = scope;
-    return child.renderContent(template);
-  } catch (error) {
-    handleError({ node: child ?? owner.node, error });
-    return text("");
-  }
-}
-
 function component(
   parent: any,
   node: ComponentNode,
@@ -136,38 +100,6 @@ function component(
   props: Record<string, any>
 ): Content {
   return createChild(resolveComponent(parent, name), node, props);
-}
-
-function componentRows(
-  parent: any,
-  node: ComponentNode,
-  name: string,
-  props: (ctx: any) => Record<string, any>
-): ComponentRows {
-  // Evaluate arguments as caller code, outside the new component's scope.
-  // Reuse the empty frame unless an expression acquires its own resources.
-  let frame: Branch | undefined;
-  function build(row: ComponentRow, ctx: any) {
-    const inputs = frame!;
-    let args, C;
-    try {
-      args = props(ctx);
-      C = resolveComponent(parent, name);
-    } finally {
-      if (inputs.cleanups || inputs.children || inputs.pending) {
-        frame = undefined;
-        row.onDestroy(() => disposeTree(inputs));
-      }
-    }
-    return createChild(C, node, args, row);
-  }
-  return {
-    create: (owner) => new ComponentRow(node, owner),
-    render(row, ctx) {
-      frame ??= new Branch(null, row.parent);
-      return withOwner(frame, build, row, ctx);
-    },
-  };
 }
 
 function view(parent: any, node: ComponentNode, name: string, args: Record<string, any>): Content {
@@ -257,7 +189,6 @@ export {
   zero,
   callSlot,
   component,
-  componentRows,
   view,
   dynamicComponent,
   tset,

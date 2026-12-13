@@ -5,9 +5,25 @@ export { OwlError } from "./owl_error";
 export { batched } from "./batched";
 
 // Scope / lifetime
-export { Scope, type ScopeApp, getScope, useScope, isAbortError, makeAbortError } from "./scope";
+export {
+  Scope,
+  type ScopeApp,
+  initialize,
+  getScope,
+  useScope,
+  isAbortError,
+  makeAbortError,
+} from "./scope";
 
-export { type Owner, getOwner, withOwner, addCleanup, runCleanups, onCleanup } from "./ownership";
+export {
+  type Owner,
+  getOwner,
+  readOwner,
+  withOwner,
+  addCleanup,
+  runCleanups,
+  onCleanup,
+} from "./ownership";
 
 // Reactivity: proxy
 export { proxy, markRaw, toRaw, proxifyTarget, snapshotArray } from "./proxy";

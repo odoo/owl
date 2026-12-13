@@ -425,6 +425,53 @@ exports[`slots > content is the default slot 2`] = `
 }"
 `;
 
+exports[`slots > default content and slot content do not share components 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { component, multi, markRaw } = helpers;
+  return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const c4 = component(this, node, "Box", {show: ()=>ctx['this'].state.show, slots: markRaw({["default"]: {__render: (ctx1, node) => {
+    const c1 = component(this, node, "Item", {v: 's1'});
+    const c2 = component(this, node, "Item", {v: 's2'});
+    const c3 = multi([c1, c2]);
+    return c3;
+  }, __ctx: ctx}})});
+    return c4;
+  }
+}"
+`;
+
+exports[`slots > default content and slot content do not share components 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { component, callSlot, keyed } = helpers;
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const c2 = keyed(() => (self.props.show()?'default':'missing'), (name) => callSlot(ctx, node, name, null, () => {
+    const c1 = component(this, node, "Item", {v: 'd'});
+    return c1;
+  }));
+    return c2;
+  }
+}"
+`;
+
+exports[`slots > default content and slot content do not share components 3`] = `
+"function anonymous(helpers,refs
+) {
+  const { bindContent, elementFactory } = helpers;
+  const binding1 = (self) => (self.props.v);
+  const clone1 = elementFactory("i");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    const el1 = clone1();
+    bindContent(el1, self, binding1);
+    return el1;
+  }
+}"
+`;
+
 exports[`slots > default content is not rendered if named slot is provided 1`] = `
 "function anonymous(helpers,refs
 ) {
@@ -2196,6 +2243,55 @@ exports[`slots > slot t-props captures values and explicit attributes take prior
 }"
 `;
 
+exports[`slots > slot with a component in nested loops 1`] = `
+"function anonymous(helpers,refs
+) {
+  const { component, markRaw } = helpers;
+  return function template(ctx, node) {
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const c2 = component(this, node, "Slotter", {slots: markRaw({["default"]: {__render: (ctx1, node) => {
+    const c1 = component(this, node, "Child", {});
+    return c1;
+  }, __ctx: ctx}})});
+    return c2;
+  }
+}"
+`;
+
+exports[`slots > slot with a component in nested loops 2`] = `
+"function anonymous(helpers,refs
+) {
+  const { insert, callSlot, list, elementFactory } = helpers;
+  const clone1 = elementFactory("div");
+  return function template(ctx, node) {
+    const self = ctx === null ? this : ctx.this;
+    if (ctx === null) ctx = { this: this, __owl__: node };
+    const el1 = clone1();
+    const c3 = list(() => ([1,2]), ctx, \`i\`, (ctx1) => (ctx1['i']), 15, (ctx1) => {
+    const c2 = list(() => ([1]), ctx1, \`j\`, (ctx2) => (ctx2['j']), 15, (ctx2) => {
+      const c1 = callSlot(ctx2, node, 'default', null, null);
+      return c1;
+    }, false);
+    return c2;
+  }, false);
+    insert(c3, el1, el1.firstChild);
+    return el1;
+  }
+}"
+`;
+
+exports[`slots > slot with a component in nested loops 3`] = `
+"function anonymous(helpers,refs
+) {
+  const { cloneTemplate } = helpers;
+  const clone1 = cloneTemplate(["i",null,["child"]]);
+  return function template(ctx, node) {
+    const el1 = clone1();
+    return el1;
+  }
+}"
+`;
+
 exports[`slots > slot with slot scope and t-props 1`] = `
 "function anonymous(helpers,refs
 ) {
@@ -2521,17 +2617,20 @@ exports[`slots > slots in slots, with vars 3`] = `
 exports[`slots > slots in t-foreach and re-rendering 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, out, markRaw, componentRows, list, elementFactory } = helpers;
+  const { insert, out, markRaw, component, list, elementFactory } = helpers;
   const clone1 = elementFactory("div");
   return function template(ctx, node) {
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
-    const c2 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, componentRows(this, node, "Child", (ctx1) => ({slots: markRaw({["default"]: {__render: (ctx2, node) => {
+    const c3 = list(() => (Array(2)), ctx, \`n\`, (ctx1) => (ctx1['n_index']), 11, (ctx1) => {
+    const c2 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx2, node) => {
       const c1 = out(() => (ctx2['n_index']));
       return c1;
-    }, __ctx: ctx1}})})), false);
-    insert(c2, el1, el1.firstChild);
+    }, __ctx: ctx1}})});
+    return c2;
+  }, false);
+    insert(c3, el1, el1.firstChild);
     return el1;
   }
 }"
@@ -2559,7 +2658,7 @@ exports[`slots > slots in t-foreach and re-rendering 2`] = `
 exports[`slots > slots in t-foreach in t-foreach 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { insert, bindContent, elementFactory, markRaw, componentRows, list, multi } = helpers;
+  const { insert, bindContent, elementFactory, markRaw, component, list, multi } = helpers;
   const binding1 = (ctx1) => (ctx1['node1'].value);
   const clone2 = elementFactory("div");
   const binding2 = (ctx3) => (ctx3['node1'].value);
@@ -2570,20 +2669,23 @@ exports[`slots > slots in t-foreach in t-foreach 1`] = `
     const self = ctx === null ? this : ctx.this;
     if (ctx === null) ctx = { this: this, __owl__: node };
     const el1 = clone1();
-    const c3 = list(() => (self.tree), ctx, \`node1\`, (ctx1) => (ctx1['node1'].key), 15, (ctx1) => {
+    const c4 = list(() => (self.tree), ctx, \`node1\`, (ctx1) => (ctx1['node1'].key), 15, (ctx1) => {
     const el2 = clone2();
     bindContent(el2, ctx1, binding1);
     const el3 = clone3();
-    const c1 = list(() => (ctx1['node1'].nodes), ctx1, \`node2\`, (ctx2) => (ctx2['node2'].key), 15, componentRows(this, node, "Child", (ctx2) => ({slots: markRaw({["default"]: {__render: (ctx3, node) => {
+    const c2 = list(() => (ctx1['node1'].nodes), ctx1, \`node2\`, (ctx2) => (ctx2['node2'].key), 15, (ctx2) => {
+      const c1 = component(this, node, "Child", {slots: markRaw({["default"]: {__render: (ctx3, node) => {
         const el4 = clone4();
         bindContent(el4, ctx3, binding2);
         return el4;
-      }, __ctx: ctx2}})})), false);
-    insert(c1, el3, el3.firstChild);
-    const c2 = multi([el2, el3]);
-    return c2;
+      }, __ctx: ctx2}})});
+      return c1;
+    }, false);
+    insert(c2, el3, el3.firstChild);
+    const c3 = multi([el2, el3]);
+    return c3;
   }, false);
-    insert(c3, el1, el1.firstChild);
+    insert(c4, el1, el1.firstChild);
     return el1;
   }
 }"

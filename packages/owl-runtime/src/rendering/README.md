@@ -83,17 +83,35 @@ suspend and retry while sibling requests start immediately.
 
 ## Owners
 
-A component owns its template directly. A `Branch` owns a replaceable range
-such as a conditional branch or a portal. They form one tree
-for insertion and disposal. The parent stores its first child directly.
-A second child promotes the pair to an ordered set, which is released
-when the last child leaves. A keyed move keeps the parent and child linked.
+A root owns the application view. A `Branch` owns a replaceable range
+such as a conditional branch, a keyed row or portal content. An ordinary
+compiled component shares the current render owner. A parent stores its
+first child owner directly. A second child promotes the pair to an ordered
+set, released when the last child leaves.
 
-[`ComponentNode`](../component_node.ts) is the instance's `Scope`. It also
-owns the DOM range and routes errors. Usually its outer scope is the parent
-component. When these differ, it records a separate render parent. For
-example, a subroot can use another component's scope for injection while
-keeping an independent error chain.
+[`ChildCall`](../component_node.ts) holds props and the enclosing owner during
+synchronous construction. A child that only reads props and renders a label
+can finish without allocating a `ComponentNode`. Its bindings keep the instance
+and register directly on the enclosing owner. The call frame is cleared on
+return, including when construction throws. Nested calls use separate frames.
+
+The compiler marks a template `nodeFree` when its generated code never reads
+the host argument. Events, nested components, slots, calls, globals and
+template locals need that argument. Older templates without the marker
+take the ordinary path. Inline templates resolve this per app after setup.
+
+A hook can still ask for a scope at any point. Injection, configuration
+and resource registration create a stable `ComponentNode` on demand. A
+descendant can retain its outer context, and an event can retain its host.
+An instance that acquires resources registers a finalizer on its owner.
+Setup failures release partial work immediately.
+
+Exposing a scope, installing an error boundary, publishing refs or running
+a handwritten component template can require a dedicated node in the render
+tree. Reading props, config or a plain injected instance does not. A scoped
+provider receives the consumer's lifetime and can keep it. The renderer
+tracks logical depth even when nested components share one owner, so parent
+bindings still run before their descendants.
 
 Initialization resolves the template after the constructor and before
 `setup()`. Children pass that function straight to the renderer. Only a
@@ -181,17 +199,10 @@ Each row owner doubles as the atom holding the loop item. Child sets, pending
 ref callbacks and extra loop variables get storage on demand. `_first` shares
 `_index`.
 
-When the entire loop body is one fixed component, the compiler emits
-`componentRows`. A `ComponentRow` is the component node itself. The list
-sets its key and loop variables before props or `setup()` can read them.
-Props evaluate in a reusable caller frame. If an expression acquires
-resources, that frame stays with the row for cleanup after the child.
-Slots and `t-props` use the usual argument builder.
-
-All other bodies use a `BranchRow`. A dynamic component can change class
-while its key survives, a named view borrows an instance, and a component
-with `t-on` has an event catcher outside it. Both row types share key
-matching, moves, insertion under `Loading` and disposal.
+The same row path handles inline markup, components and named views.
+Arguments run in the row before the component is constructed. Resources
+acquired there outlive the child's setup resources. A dynamic component
+can change class inside a row while the key survives.
 
 The compiler separately checks whether the key and body can run using only
 loop variables. For simple reads, the key receives the item, index, value

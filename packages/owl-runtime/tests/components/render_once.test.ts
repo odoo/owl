@@ -1,3 +1,4 @@
+import { Branch } from "../../src/rendering/content";
 import {
   App,
   effect,
@@ -411,7 +412,7 @@ test("direct row readers follow moved keys, replacement records and loop metadat
   app.destroy();
 });
 
-test("component rows attach directly and own their props, slots and loop locals", async () => {
+test("keyed rows own component props, slots and loop locals", async () => {
   const events: string[] = [];
   class Item {
     static template = xml`<button t-on-click="this.click" t-ref="this.el">
@@ -444,8 +445,7 @@ test("component rows attach directly and own their props, slots and loop locals"
   const parent = await root.mount(fixture);
   parent.items.set({ a: 1 });
   await nextTick();
-  const child = root.node!.children;
-  expect(child).toMatchObject({ instance: expect.any(Item), mounted: true });
+  expect(root.node!.children).toBeInstanceOf(Branch);
   const first = fixture.querySelector("button")!;
   expect(first.textContent?.trim()).toBe("a01F");
   parent.items.set({ b: 2, a: 3 });

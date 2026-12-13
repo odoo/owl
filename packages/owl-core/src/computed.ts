@@ -14,7 +14,7 @@ import {
   createComputation,
 } from "./computations";
 import { OwlError } from "./owl_error";
-import { addCleanup, currentOwner, withOwner } from "./ownership";
+import { addCleanup, currentOwner, getOwner, withOwner } from "./ownership";
 import { isPromise } from "./utils";
 
 interface ComputedOptions<TRead, TWrite = TRead> {
@@ -107,7 +107,7 @@ export function computed<TRead, TWrite = TRead>(
   readComputed.peek = () => untrack(readComputed);
   readComputed.set = options.set ?? readonlySetter;
 
-  if (currentOwner) addCleanup(currentOwner, computation);
+  if (currentOwner) addCleanup(getOwner()!, computation);
 
   return readComputed;
 }

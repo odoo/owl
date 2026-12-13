@@ -4,6 +4,7 @@ import {
   addCleanup,
   createOwnedEffect,
   getOwner,
+  readOwner,
   type Owner,
   runCleanups,
   withOwner,
@@ -19,7 +20,7 @@ import {
   untrack,
   updateComputation,
 } from "@odoo/owl-core";
-import type { ComponentNode, ComponentRow } from "../component_node";
+import type { ComponentNode } from "../component_node";
 import { createEventHandler } from "../blockdom/events";
 import { toText } from "../blockdom/text";
 import { Markup } from "../utils";
@@ -80,12 +81,12 @@ interface ContentRange {
 // Ownership
 // -----------------------------------------------------------------------------
 
-// A component owns its template directly. Only independently replaceable
-// DOM ranges (branches, rows and portals) need a separate lifetime.
+// Shared component calls keep their injection context while their bindings
+// register on the nearest root, branch or dedicated component owner.
 export type RenderOwner = ComponentNode | Branch;
 
-export function attach(parent: RenderOwner, child: RenderOwner) {
-  child.depth = parent.depth + 1;
+export function attach(parent: RenderOwner, child: RenderOwner, depth = renderDepth(parent) + 1) {
+  child.depth = depth;
   if (parent.boundary) child.boundary = parent.boundary;
   const children = parent.children;
   if (!children) parent.children = child;
@@ -103,6 +104,7 @@ function detach(parent: RenderOwner | null, owner: RenderOwner) {
 }
 
 export class Branch implements Owner {
+  declare readonly shared?: never;
   declare boundary?: LoadingRegion;
   depth = 0;
   // Plain rows need neither child registration nor insertion callbacks.
@@ -114,6 +116,7 @@ export class Branch implements Owner {
   }
   // A portal is outside the DOM range removed by its parent.
   declare remote?: Content;
+  declare disposed?: boolean;
 
   constructor(
     readonly parent: RenderOwner | null,
@@ -133,7 +136,9 @@ export function bindRef(
   el: HTMLElement,
   fn: (el: HTMLElement | null, old: HTMLElement | null) => void
 ) {
-  const owner = getCurrentOwner();
+  // Give refs an insertion boundary so children publish before parents.
+  const active = getRenderContext(getOwner());
+  const owner = active.shared ? active.capture() : active;
   const publish = () => {
     addCleanup(owner, () => fn(null, el));
     fn(el, null);
@@ -143,10 +148,22 @@ export function bindRef(
   else publish();
 }
 
-export function getCurrentOwner(): RenderOwner {
-  const owner = getOwner();
+function getRenderContext(owner = readOwner()): RenderOwner {
   // Standalone compiled templates have no parent to retain their effects.
-  return owner && "node" in owner ? (owner as RenderOwner) : new Branch(null);
+  return owner && ("node" in owner || "shared" in owner)
+    ? (owner as RenderOwner)
+    : new Branch(null);
+}
+
+export function getCurrentOwner(): RenderOwner {
+  const context = getRenderContext();
+  return context.shared ?? context;
+}
+
+// Components can share a lifetime while keeping parent-before-child reads.
+export function renderDepth(owner: RenderOwner): number {
+  const active = readOwner() as RenderOwner | undefined;
+  return active?.shared === owner ? active.depth : owner.depth;
 }
 
 export function create<T>(owner: RenderOwner, fn: () => T): T {
@@ -170,13 +187,19 @@ const KIND_DEPTH = 1 << 20;
  * is routed to the component hosting it.
  */
 export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF) {
-  const owner = getCurrentOwner();
-  const effect = createOwnedEffect(owner, fn, ComputationFlags.RENDER, renderError);
+  const context = getRenderContext();
+  const effect = createOwnedEffect(
+    context.shared ?? context,
+    fn,
+    ComputationFlags.RENDER,
+    renderError
+  );
   // Nested boundaries settle first, since their fallback may suspend too.
+  const depth = context.depth;
   effect.depth =
     kind === EffectKind.BOUNDARY
-      ? 3 * KIND_DEPTH - owner.depth
-      : owner.depth + (kind === EffectKind.LEAF ? KIND_DEPTH : 0);
+      ? 3 * KIND_DEPTH - depth
+      : depth + (kind === EffectKind.LEAF ? KIND_DEPTH : 0);
   updateComputation(effect);
   return effect;
 }
@@ -236,7 +259,7 @@ function disposeChild(child: RenderOwner, errors?: unknown[]) {
 }
 
 /** Release children first, even if an earlier sibling failed to clean up. */
-export function disposeTree(owner: RenderOwner, parent?: RenderOwner) {
+export function disposeTree(owner: RenderOwner) {
   if (owner instanceof Branch && owner.remote) remove(owner.remote);
   const children = owner.children;
   if (owner.pending) owner.pending = undefined;
@@ -248,6 +271,7 @@ export function disposeTree(owner: RenderOwner, parent?: RenderOwner) {
     } else errors = disposeChild(children);
   }
   if (owner instanceof Branch) {
+    owner.disposed = true;
     detach(owner.parent, owner);
     try {
       runCleanups(owner);
@@ -255,7 +279,6 @@ export function disposeTree(owner: RenderOwner, parent?: RenderOwner) {
       handleError({ node: owner.node, error });
     }
   } else {
-    if (parent) detach(parent, owner);
     try {
       owner.finalize((error) => handleError({ node: owner, error }));
     } finally {
@@ -657,26 +680,19 @@ function prepareList(collection: unknown): [unknown[], unknown[]] | undefined {
 
 // A row's owner doubles as the atom for its loop variable. Extra loop locals
 // only need storage when the compiler sees a read.
-class BranchRow extends Branch implements Atom {
+class Row extends Branch implements Atom {
   content!: Content;
   observers?: Atom["observers"];
   isNew = false;
   key: any;
   value: any;
+  declare entry?: Atom;
+  declare index?: Atom<number>;
+  declare last?: Atom<boolean>;
 }
 
-type Row = (BranchRow | ComponentRow) & {
-  entry?: Atom;
-  index?: Atom<number>;
-  last?: Atom<boolean>;
-};
-
-export interface ComponentRows {
-  create(owner: RenderOwner): ComponentRow;
-  render(row: ComponentRow, ctx: any): Content;
-}
 type KeyFn = (item: any, index?: number, value?: unknown, last?: boolean) => any;
-type RowRenderer = ((ctx: any) => Content) | ComponentRows;
+type RowRenderer = (ctx: any) => Content;
 
 function updateRow(row: Row, item: any, entry: any, index: number, n: number) {
   writeAtom(row, item);
@@ -783,9 +799,7 @@ class List implements ContentRange {
   }
 
   createRow(key: any, item: any, value: any, index: number, n: number): Row {
-    const build = this.rowFn;
-    const row: Row =
-      typeof build === "function" ? new BranchRow(this.owner) : build.create(this.owner);
+    const row = new Row(this.owner);
     row.key = key;
     row.value = item;
     const flags = this.noFlags;
@@ -798,10 +812,7 @@ class List implements ContentRange {
       ctx[this.rowKey] = row;
     }
     // The entire reconciliation already runs untracked.
-    row.content =
-      typeof build === "function"
-        ? withOwner(row, build, ctx)
-        : build.render(row as ComponentRow, ctx);
+    row.content = withOwner(row, this.rowFn, ctx);
     return row;
   }
 
@@ -813,7 +824,7 @@ class List implements ContentRange {
     } else {
       for (const row of this.rows) remove(row.content);
     }
-    for (const row of this.rows) disposeTree(row, this.owner);
+    for (const row of this.rows) disposeTree(row);
     this.rows = EMPTY_ROWS;
   }
 
@@ -873,7 +884,7 @@ class List implements ContentRange {
     }
     if (unmatched) {
       for (const row of unmatched.values()) remove(row.content);
-      for (const row of unmatched.values()) disposeTree(row, this.owner);
+      for (const row of unmatched.values()) disposeTree(row);
     }
     this.rows = rows;
 

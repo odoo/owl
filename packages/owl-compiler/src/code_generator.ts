@@ -221,6 +221,7 @@ export class CodeGenerator {
   ctxVar = "self";
   usesSelf = false;
   needsLocals = false;
+  needsNode = false;
 
   state: State = {
     translate: true,
@@ -268,9 +269,11 @@ export class CodeGenerator {
     mainCode.push(`${module ? "" : "return "}function ${this.fnName}(ctx, node) {`);
     if (this.usesSelf) mainCode.push("  const self = ctx === null ? this : ctx.this;");
     if (this.needsLocals) {
+      this.needsNode = true;
       mainCode.push("  if (ctx === null) ctx = { this: this, __owl__: node };");
     }
     if (localDefs.length || this.lines.some((line) => line.includes("__globals__"))) {
+      this.needsNode = true;
       mainCode.push("  const __globals__ = node.app.globalValues;", ...localDefs);
     }
     for (const line of this.lines) {
@@ -279,6 +282,7 @@ export class CodeGenerator {
     mainCode.push(`  return ${result};`);
     mainCode.push(`}`);
     if (module) {
+      if (!this.needsNode) mainCode.push(`${this.fnName}.nodeFree = true;`);
       mainCode.push(`${this.fnName}.isTemplate = true;`, `return ${this.fnName};`);
     }
     const code = mainCode.join("\n  ");
@@ -535,6 +539,7 @@ export class CodeGenerator {
   }
 
   generateHandlerCode(rawEvent: string, handler: string): string {
+    this.needsNode = true;
     const modifiers = rawEvent
       .split(".")
       .slice(1)
@@ -666,6 +671,7 @@ export class CodeGenerator {
     // t-model
     let tModelSelectedExpr: State["tModelSelectedExpr"] = null;
     if (ast.model) {
+      this.needsNode = true;
       if (ast.model.specialInitTargetAttr) this.locals();
       const {
         hasDynamicChildren,
@@ -859,19 +865,11 @@ export class CodeGenerator {
         rowCtx
       );
     const body = ast.body;
-    // A fixed component owns its whole row. Views borrow an instance and
-    // dynamic components can replace theirs without removing the row.
-    const direct =
-      body.type === ASTType.TComponent && !body.isDynamic && !body.on && !body.name.includes(".");
-    let rowFn = this.genFunction(rowCtx, () => {
+    const rowFn = this.genFunction(rowCtx, () => {
       this.ctxVar = rowCtx;
       if (fastRow) this.state = { ...this.state, readers: fastRow.readers };
-      return direct ? `(${this.componentProps(body)})` : this.genContent(body);
+      return this.genContent(body);
     });
-    if (direct) {
-      this.helpers.add("componentRows");
-      rowFn = `componentRows(this, node, ${JSON.stringify(body.name)}, ${rowFn})`;
-    }
     const scope = fastRow ? "null, null" : `${this.locals()}, \`${ast.elem}\``;
     this.helpers.add("list");
     return this.define(
@@ -962,6 +960,7 @@ export class CodeGenerator {
   }
 
   genTCall(ast: ASTTCall): string {
+    this.needsNode = true;
     const args = this.arguments(ast.attrs, ast.attrsTranslationCtx);
     if (ast.context) args.push(`this: ${this.expr(ast.context)}`);
     if (ast.body) {
@@ -1036,6 +1035,7 @@ export class CodeGenerator {
   }
 
   genComponent(ast: ASTComponent): string {
+    this.needsNode = true;
     const props = this.componentProps(ast);
     let content: string;
     if (ast.isDynamic) {
@@ -1051,6 +1051,7 @@ export class CodeGenerator {
   }
 
   genTCallSlot(ast: ASTTCallSlot): string {
+    this.needsNode = true;
     const attrs = { ...ast.attrs };
     const dynProps = attrs["t-props"];
     delete attrs["t-props"];

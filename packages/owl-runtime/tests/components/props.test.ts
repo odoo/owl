@@ -1,11 +1,5 @@
 import { effect, mount, proxy, signal, types as t, useProps, xml } from "../../src";
-import {
-  makeTestFixture,
-  nextTick,
-  snapshotEverything,
-  steps,
-  useLogLifecycle,
-} from "../helpers";
+import { makeTestFixture, nextTick, snapshotEverything, steps, useLogLifecycle } from "../helpers";
 
 let fixture: HTMLElement;
 

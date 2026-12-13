@@ -5,7 +5,8 @@ import { TemplateSet } from "../src/template_set";
 import * as helpers from "../src/internal";
 
 TemplateSet.prototype._compileTemplate = function (name, template, refs) {
-  return compile(template, { ...this, name, hasReferences: !!refs })(helpers, refs);
+  const fn = compile(template, { ...this, name, hasReferences: !!refs });
+  return Object.assign(fn(helpers, refs), { isTemplate: true, nodeFree: fn.nodeFree });
 };
 (TemplateSet.prototype as any)._parseXML = parseXML;
 

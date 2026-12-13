@@ -1,5 +1,5 @@
-import { App, mount, proxy, signal, useProps, xml } from "../../src";
-import { isDirectChildOf, makeTestFixture, nextTick, snapshotEverything } from "../helpers";
+import { App, mount, proxy, signal, use, useProps, xml } from "../../src";
+import { makeTestFixture, nextTick, snapshotEverything } from "../helpers";
 
 snapshotEverything();
 
@@ -153,6 +153,7 @@ describe("t-call", () => {
     const sub = xml`<Child/>`;
     let child: any = null;
     class Child {
+      parent = use(Parent);
       static template = xml`<span>lucas</span>`;
       setup() {
         child = this;
@@ -165,7 +166,7 @@ describe("t-call", () => {
     const parent = await mount(Parent, fixture);
 
     expect(fixture.innerHTML).toBe("<div><span>lucas</span></div>");
-    expect(isDirectChildOf(child, parent)).toBeTruthy();
+    expect(child.parent).toBe(parent);
   });
 
   test("t-call in t-foreach and children component", async () => {
@@ -195,6 +196,7 @@ describe("t-call", () => {
     let child: any = null;
 
     class Child {
+      parent = use(Parent);
       setup() {
         child = this;
       }
@@ -209,7 +211,7 @@ describe("t-call", () => {
     const parent = await mount(Parent, fixture);
 
     expect(fixture.innerHTML).toBe("<span>lucas</span>");
-    expect(isDirectChildOf(child, parent)).toBe(true);
+    expect(child.parent).toBe(parent);
   });
 
   test("handlers with arguments are properly bound through a t-call", async () => {

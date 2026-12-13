@@ -1,35 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`t-esc is deprecated > should warn 1`] = `
-"function anonymous(helpers,refs
-) {
-  const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['var']);
-  const clone1 = elementFactory("div");
-  return function template(ctx, node) {
-    if (ctx === null) ctx = { this: this, __owl__: node };
-    const el1 = clone1();
-    bindContent(el1, ctx, binding1);
-    return el1;
-  }
-}"
-`;
-
-exports[`t-esc is deprecated > t-out is actually called in t-esc's place 1`] = `
-"function anonymous(helpers,refs
-) {
-  const { bindContent, elementFactory } = helpers;
-  const binding1 = (ctx) => (ctx['var']);
-  const clone1 = elementFactory("div");
-  return function template(ctx, node) {
-    if (ctx === null) ctx = { this: this, __owl__: node };
-    const el1 = clone1();
-    bindContent(el1, ctx, binding1);
-    return el1;
-  }
-}"
-`;
-
 exports[`t-out > a single output can alternate between a template body and markup 1`] = `
 "function anonymous(helpers,refs
 ) {

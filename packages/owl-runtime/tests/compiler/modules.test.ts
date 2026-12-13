@@ -1,4 +1,4 @@
-import { compileModule } from "@odoo/owl-compiler";
+import { compile, compileModule } from "@odoo/owl-compiler";
 import { App, globalTemplates, signal, use, xml } from "../../src";
 import * as helpers from "../../src/internal";
 import { makeTestFixture, nextTick } from "../helpers";
@@ -18,6 +18,24 @@ test("the compiler imports only the helpers used by each module", () => {
   expect(code).not.toContain("new Function");
   const text = compileModule({ Title: "Title" });
   expect(text.split("\n")[0]).toBe('import { text } from "@odoo/owl-runtime/internal";');
+});
+
+test("inline and precompiled templates agree on which bindings need the host node", () => {
+  for (const [source, nodeFree] of [
+    ["<i/>", true],
+    ['<li t-out="this.label()"/>', true],
+    ['<button t-on-click="this.save"/>', false],
+    ['<input t-model="this.value"/>', false],
+    ['<li t-out="index"/>', false],
+    ['<li t-out="__globals__.label"/>', false],
+    ['<t t-call="other"/>', false],
+    ['<t t-call-slot="default"/>', false],
+    ["<Child/>", false],
+    ['<t t-if="this.show()"><Child/></t>', false],
+  ] as const) {
+    expect(compile(source).nodeFree, source).toBe(nodeFree);
+    expect(compileModule({ Item: source }).includes(".nodeFree = true"), source).toBe(nodeFree);
+  }
 });
 
 test("a sole output fills the block root while nested outputs keep their clone paths", () => {
@@ -81,12 +99,14 @@ test("self-contained rows read atoms and other rows retain the template context"
   }
 });
 
-test("only a single fixed component can own a keyed row", () => {
+test("keyed rows use ordinary component calls and keep direct row readers", () => {
   const compileRow = (body: string) =>
     compileModule({ List: `<t t-foreach="this.items" t-as="item" t-key="item.id">${body}</t>` });
   const direct = compileRow('<Item label="() => item.label"><i t-out="item_index"/></Item>');
-  expect(direct).toContain('componentRows(this, node, "Item",');
-  expect(direct).not.toContain("component(this,");
+  expect(direct).toContain('component(this, node, "Item",');
+  const simple = compileRow('<Item label="() => item.label"/>');
+  expect(simple).toContain('component(this, node, "Item",');
+  expect(simple).toContain("readAtom(");
   for (const body of [
     '<Item t-if="item.visible"/>',
     '<t t-component="item.View"/>',

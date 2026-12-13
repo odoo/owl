@@ -5,6 +5,8 @@ import { OwlError } from "./owl_error";
 type Cleanup = (() => void) | ComputationAtom;
 
 export interface Owner {
+  // A synchronous call may defer creating its lifetime until a hook needs it.
+  materialize?(): Owner;
   cleanups?: Cleanup | Cleanup[];
   // A rendered scope supplies the destination for failures after setup.
   errorTarget?: {
@@ -18,6 +20,13 @@ export interface Owner {
 export let currentOwner: Owner | null | undefined;
 
 export function getOwner() {
+  const owner = readOwner();
+  if (owner?.materialize) return (currentOwner = owner.materialize());
+  return owner;
+}
+
+// Only for synchronous context reads that never keep the owner.
+export function readOwner() {
   if (currentOwner === null) {
     throw new OwlError("Cannot create effects or acquire resources inside a computed getter");
   }

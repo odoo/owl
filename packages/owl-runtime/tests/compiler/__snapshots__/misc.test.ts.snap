@@ -3,7 +3,7 @@
 exports[`misc > complex template 1`] = `
 "function anonymous(helpers,refs
 ) {
-  const { setClass, updateClass, createAttrUpdater, output, bind, insert, cloneTemplate, toggle, componentRows, list, readAtom, bindGroup, attribute } = helpers;
+  const { setClass, updateClass, createAttrUpdater, output, bind, insert, cloneTemplate, toggle, component, list, readAtom, bindGroup, attribute } = helpers;
   const binding1 = output((ctx) => (ctx['batch'].formated_age));
   const clone2 = cloneTemplate(["i",["class","fa fa-exclamation-triangle"]]);
   const clone3 = cloneTemplate(["span",null,[["i",["class","fa fa-cog fa-spin fa-fw"]]," preparing"]]);
@@ -40,14 +40,17 @@ exports[`misc > complex template 1`] = `
     return el3;
   }]);
     insert(c2, el1_0, el1_5);
-    const c3 = list(() => (ctx['batch'].slot_ids.filter(_slot=>_slot.build_id.id&&!_slot.trigger_id.manual&&(ctx['options'].trigger_display[_slot.trigger_id.id]))), ctx, \`slot\`, (ctx1) => (ctx1['slot'].id), 15, componentRows(this, node, "SlotButton", (ctx1) => ({class: ctx1['slot_container'], slot: ctx1['slot']})), false);
-    insert(c3, el1_6, el1_6.firstChild);
-    const c4 = list(() => ([1,2,3,4]), null, null, (ctx2, index, value, last) => (ctx2), 15, (ctx2) => {
+    const c4 = list(() => (ctx['batch'].slot_ids.filter(_slot=>_slot.build_id.id&&!_slot.trigger_id.manual&&(ctx['options'].trigger_display[_slot.trigger_id.id]))), ctx, \`slot\`, (ctx1) => (ctx1['slot'].id), 15, (ctx1) => {
+    const c3 = component(this, node, "SlotButton", {class: ctx1['slot_container'], slot: ctx1['slot']});
+    return c3;
+  }, false);
+    insert(c4, el1_6, el1_6.firstChild);
+    const c5 = list(() => ([1,2,3,4]), null, null, (ctx2, index, value, last) => (ctx2), 15, (ctx2) => {
     const el4 = clone4();
     return el4;
   }, false);
-    insert(c4, el1_6, el1_7);
-    const c9 = list(() => (ctx['commit_links']), ctx, \`commit_link\`, (ctx3) => (ctx3['commit_link'].id), 15, (ctx3) => {
+    insert(c5, el1_6, el1_7);
+    const c10 = list(() => (ctx['commit_links']), ctx, \`commit_link\`, (ctx3) => (ctx3['commit_link'].id), 15, (ctx3) => {
     const el5 = clone5();
     const el5_0 = el5.firstChild;
     const el5_1 = el5_0.firstChild.nextSibling;
@@ -57,31 +60,31 @@ exports[`misc > complex template 1`] = `
     const el5_5 = el5_0.nextSibling;
     const el5_6 = el5_5.nextSibling;
     const el5_7 = el5_6.firstChild;
-    const c5 = toggle(() => (ctx3['commit_link'].match_type=='new') ? 0 : -1, [() => {
+    const c6 = toggle(() => (ctx3['commit_link'].match_type=='new') ? 0 : -1, [() => {
       const el6 = clone6();
       return el6;
     }]);
-    insert(c5, el5_0, el5_0.firstChild);
-    const c6 = toggle(() => (ctx3['commit_link'].match_type=='head') ? 0 : -1, [() => {
+    insert(c6, el5_0, el5_0.firstChild);
+    const c7 = toggle(() => (ctx3['commit_link'].match_type=='head') ? 0 : -1, [() => {
       const el7 = clone7();
       return el7;
     }]);
-    insert(c6, el5_0, el5_1);
-    const c7 = toggle(() => (ctx3['commit_link'].match_type=='base_match') ? 0 : -1, [() => {
+    insert(c7, el5_0, el5_1);
+    const c8 = toggle(() => (ctx3['commit_link'].match_type=='base_match') ? 0 : -1, [() => {
       const el8 = clone8();
       return el8;
     }]);
-    insert(c7, el5_0, el5_2);
-    const c8 = toggle(() => (ctx3['commit_link'].match_type=='base_head') ? 0 : -1, [() => {
+    insert(c8, el5_0, el5_2);
+    const c9 = toggle(() => (ctx3['commit_link'].match_type=='base_head') ? 0 : -1, [() => {
       const el9 = clone9();
       return el9;
     }]);
-    insert(c8, el5_0, el5_3);
+    insert(c9, el5_0, el5_3);
     bindGroup([el5_4, el5_7], ctx3, binding2);
     bindGroup([el5_0, el5_0, el5_5], ctx3, binding3);
     return el5;
   }, false);
-    insert(c9, el1_8, el1_8.firstChild);
+    insert(c10, el1_8, el1_8.firstChild);
     bindGroup([el1, el1_0, el1_2, el1_2], ctx, binding4);
     return el1;
   }

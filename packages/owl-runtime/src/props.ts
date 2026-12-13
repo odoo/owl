@@ -42,16 +42,25 @@ export function useProps(type?: any): Props<{}> {
   const result = Object.setPrototypeOf({}, null);
   if (!type) return Object.freeze(Object.assign(result, props));
 
-  const names = Array.isArray(type);
-  for (const key of names ? type : Object.keys(type)) {
-    const fallback = names ? undefined : getDefault(type[key])?.();
-    if (node.app.dev && fallback !== undefined) {
-      assertType(fallback, type[key], `Invalid component default props (${node.componentName})`);
+  const dev = node.app.dev;
+  if (Array.isArray(type)) {
+    for (let i = 0; i < type.length; i++) {
+      const key = type[i];
+      result[key] = Object.hasOwn(props, key) ? props[key] : undefined;
     }
-    const value = Object.hasOwn(props, key) ? props[key] : undefined;
-    result[key] = value === undefined ? fallback : value;
+  } else {
+    const keys = Object.keys(type);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const fallback = getDefault(type[key])?.();
+      if (dev && fallback !== undefined) {
+        assertType(fallback, type[key], `Invalid component default props (${node.componentName})`);
+      }
+      const value = Object.hasOwn(props, key) ? props[key] : undefined;
+      result[key] = value === undefined ? fallback : value;
+    }
   }
-  if (node.app.dev) {
+  if (dev) {
     assertType(props, objectType(type), `Invalid component props (${node.componentName})`);
   }
   return Object.freeze(result);

@@ -250,7 +250,8 @@ function toStyleObj(expr: string | { [prop: string]: any }): { [prop: string]: s
 // ---------------------------------------------------------------------------
 
 export function setClass(this: HTMLElement, val: any) {
-  val = val === "" ? {} : toClassObj(val);
+  if (val === "") return;
+  val = toClassObj(val);
   for (let k in val) {
     tokenListAdd.call(this.classList, k);
   }

@@ -209,7 +209,8 @@ export function readAtom<T>(atom: Atom<T>): T {
   } else {
     atom.observers = link.prev = link;
   }
-  if (reader.lastSource) reader.lastSource.nextSource = link;
+  const last = reader.lastSource;
+  if (last) last.nextSource = link;
   else reader.sources = link;
   reader.lastSource = link;
   return atom.value;
@@ -222,7 +223,15 @@ export function writeAtom<T>(atom: Atom<T>, next: T, equals: (a: T, b: T) => boo
 }
 
 export function onWriteAtom(atom: Atom) {
-  if (atom.observers) notify(atom.observers);
+  const first = atom.observers;
+  // A bulk array operation can notify the same list once per index.
+  // Its only reader is already queued. Running effects must still be dirtied.
+  if (
+    !first ||
+    (!first.next && first.reader.flags === (ComputationFlags.RENDER | ComputationFlags.STALE))
+  )
+    return;
+  notify(first);
 }
 
 function enqueueEffect(effect: ComputationAtom) {
@@ -342,13 +351,31 @@ function runRenderEffects() {
   // separate updates pay no per-binding storage cost.
   const start = nextRunId;
   let retries: Map<ComputationAtom, number> | undefined;
+  // A single write often wakes just one depth of bindings. Drain that
+  // queue directly until a nested write could change the ordering.
+  const initial = renderObservers;
+  const depth = initial[0].depth;
+  let same = 1;
+  while (same < initial.length && initial[same].depth === depth) same++;
+  let consumed = 0;
+  if (same === initial.length) {
+    renderObservers = [];
+    while (consumed < same && !renderObservers.length)
+      failure = runQueued(initial[consumed++], failure);
+    if (!renderObservers.length) return failure;
+  }
   // Depth includes the render phase. Preserve insertion order at equal depth.
   // Appending newly queued effects to their buckets avoids repeated sorts.
   const buckets = new Map<number, { items: ComputationAtom[]; index: number }>();
   let min = Infinity;
+  if (consumed && consumed < initial.length) {
+    min = depth!;
+    buckets.set(min, { items: initial, index: consumed });
+  }
   while (renderObservers.length || buckets.size) {
     if (renderObservers.length) {
-      for (const item of renderObservers) {
+      for (let i = 0; i < renderObservers.length; i++) {
+        const item = renderObservers[i];
         const key = item.depth!;
         let bucket = buckets.get(key);
         if (!bucket) {
@@ -384,9 +411,11 @@ function runRenderEffects() {
 const batchProcessEffects = /* @__PURE__ */ batched(processEffects);
 export function processEffects() {
   let failure = runRenderEffects();
-  const pending = observers;
-  observers = [];
-  for (const effect of pending) failure = runQueued(effect, failure);
+  if (observers.length) {
+    const pending = observers;
+    observers = [];
+    for (let i = 0; i < pending.length; i++) failure = runQueued(pending[i], failure);
+  }
   if (pendingDisposals.size !== 0) {
     const candidates = pendingDisposals;
     pendingDisposals = new Set();
@@ -450,15 +479,19 @@ export function updateComputation(computation: ComputationAtom) {
     computation.value = computation.compute();
   } finally {
     // mark executed even after a throw, as onWriteAtom only notifies an executed computation
-    computation.flags &= ~(ComputationFlags.STATE_MASK | ComputationFlags.BLOCKED);
-    if (isRender) {
-      const isDirty = computation.flags & ComputationFlags.DIRTY;
-      computation.flags &= ~(ComputationFlags.RUNNING | ComputationFlags.DIRTY);
-      if (isDirty && !(computation.flags & ComputationFlags.DISPOSED)) {
-        computation.flags |= ComputationFlags.STALE;
-        renderObservers.push(computation);
-        batchProcessEffects();
-      }
+    const flags = computation.flags;
+    computation.flags =
+      flags &
+      ~(
+        ComputationFlags.STATE_MASK |
+        ComputationFlags.BLOCKED |
+        ComputationFlags.RUNNING |
+        ComputationFlags.DIRTY
+      );
+    if ((flags & (ComputationFlags.DIRTY | ComputationFlags.DISPOSED)) === ComputationFlags.DIRTY) {
+      computation.flags |= ComputationFlags.STALE;
+      renderObservers.push(computation);
+      batchProcessEffects();
     }
     reusable = previousLinks;
     seenSources = previousSeen;
@@ -468,9 +501,10 @@ export function updateComputation(computation: ComputationAtom) {
 
 function removeSources(computation: ComputationAtom, disposing = false) {
   const sources = computation.sources;
+  if (!sources) return;
   computation.sources = computation.lastSource = undefined;
-  for (let link = sources; link; link = link.nextSource) {
-    const { source, prev, next } = link;
+  for (let link: Link | undefined = sources; link; link = link.nextSource) {
+    const { source, prev, next }: Link = link;
     if (source.observers === link) source.observers = next;
     else prev.next = next;
     if (source.observers) {
@@ -533,6 +567,7 @@ function markDownstream(computation: ComputationAtom) {
 
 export function untrack<T>(fn: (...args: any[]) => T): T {
   const previousComputation = currentComputation;
+  if (!previousComputation) return fn();
   currentComputation = undefined;
   try {
     return fn();

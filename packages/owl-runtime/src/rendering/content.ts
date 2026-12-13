@@ -50,13 +50,18 @@ export type Content = ChildNode | ContentRange;
 
 // Call native methods directly since named form controls can shadow them.
 // Use nodeType so that a node from a different window works too.
+// Resolve lazily so importing the runtime does not require a document.
+let insertBefore: typeof Node.prototype.insertBefore;
+let removeElement: typeof Element.prototype.remove;
 export function insert(content: Content, parent: Node, ref: Node | null = null) {
-  if ("nodeType" in content) Node.prototype.insertBefore.call(parent, content, ref);
+  if ("nodeType" in content)
+    (insertBefore ??= Node.prototype.insertBefore).call(parent, content, ref);
   else content.mount(parent, ref);
 }
 
 export function remove(content: Content) {
-  if ("nodeType" in content && content.nodeType === 1) Element.prototype.remove.call(content);
+  if ("nodeType" in content && content.nodeType === 1)
+    (removeElement ??= Element.prototype.remove).call(content);
   else content.remove();
 }
 
@@ -103,6 +108,11 @@ function detach(parent: RenderOwner | null, owner: RenderOwner) {
   }
 }
 
+const enum BranchFlags {
+  NEW = 1,
+  DISPOSED = 2,
+}
+
 export class Branch implements Owner {
   declare readonly shared?: never;
   declare boundary?: LoadingRegion;
@@ -116,7 +126,10 @@ export class Branch implements Owner {
   }
   // A portal is outside the DOM range removed by its parent.
   declare remote?: Content;
-  declare disposed?: boolean;
+  flags = 0;
+  get disposed() {
+    return !!(this.flags & BranchFlags.DISPOSED);
+  }
 
   constructor(
     readonly parent: RenderOwner | null,
@@ -148,7 +161,7 @@ export function bindRef(
   else publish();
 }
 
-function getRenderContext(owner = readOwner()): RenderOwner {
+export function getRenderContext(owner = readOwner()): RenderOwner {
   // Standalone compiled templates have no parent to retain their effects.
   return owner && ("node" in owner || "shared" in owner)
     ? (owner as RenderOwner)
@@ -186,8 +199,11 @@ const KIND_DEPTH = 1 << 20;
  * the effect flush, parents first) when something it read changes. An error
  * is routed to the component hosting it.
  */
-export function renderEffect(fn: () => void, kind: EffectKind = EffectKind.LEAF) {
-  const context = getRenderContext();
+export function renderEffect(
+  fn: () => void,
+  kind: EffectKind = EffectKind.LEAF,
+  context = getRenderContext()
+) {
   const effect = createOwnedEffect(
     context.shared ?? context,
     fn,
@@ -271,7 +287,7 @@ export function disposeTree(owner: RenderOwner) {
     } else errors = disposeChild(children);
   }
   if (owner instanceof Branch) {
-    owner.disposed = true;
+    owner.flags |= BranchFlags.DISPOSED;
     detach(owner.parent, owner);
     try {
       runCleanups(owner);
@@ -635,6 +651,11 @@ export function out(valueFn: () => any, defaultContent?: () => Content): Content
 
 /** The clone already has a text node. Only rich output needs a replaceable range. */
 export function updateOutput(node: Text, previous: any, value: any, owner?: RenderOwner) {
+  // After its first render a plain output keeps the last string.
+  if (typeof value === "string" && typeof previous === "string") {
+    if (previous !== value) node.data = value;
+    return value;
+  }
   if (previous instanceof Out) {
     previous.update(value);
     return previous;
@@ -683,7 +704,6 @@ function prepareList(collection: unknown): [unknown[], unknown[]] | undefined {
 class Row extends Branch implements Atom {
   content!: Content;
   observers?: Atom["observers"];
-  isNew = false;
   key: any;
   value: any;
   declare entry?: Atom;
@@ -804,7 +824,7 @@ class List implements ContentRange {
     row.value = item;
     const flags = this.noFlags;
     if (!(flags & NO_VALUE)) row.entry = createAtom(value);
-    if (!(flags & NO_INDEX) || !(flags & NO_FIRST)) row.index = createAtom(index);
+    if ((flags & (NO_INDEX | NO_FIRST)) !== (NO_INDEX | NO_FIRST)) row.index = createAtom(index);
     if (!(flags & NO_LAST)) row.last = createAtom(index === n - 1);
     let ctx: any = row;
     if (this.rowKey) {
@@ -818,23 +838,30 @@ class List implements ContentRange {
 
   clear() {
     const parent = this.anchor.parentNode;
+    const rows = this.rows;
+    const n = rows.length;
     if (parent && this.isAlone(parent)) {
       parent.textContent = "";
       parent.appendChild(this.anchor);
     } else {
-      for (const row of this.rows) remove(row.content);
+      for (let i = 0; i < n; i++) remove(rows[i].content);
     }
-    for (const row of this.rows) disposeTree(row);
+    for (let i = 0; i < n; i++) disposeTree(rows[i]);
     this.rows = EMPTY_ROWS;
   }
 
   update(keys: any[], values: any[], rowKeys: any[]) {
     const n = rowKeys.length;
     const previous = this.rows;
+    const direct = this.noFlags === (NO_FIRST | NO_LAST | NO_INDEX | NO_VALUE);
     let start = 0;
     while (start < n && start < previous.length && rowKeys[start] === previous[start].key) start++;
     if (start === n && n === previous.length) {
-      for (let i = 0; i < n; i++) updateRow(previous[i], keys[i], values[i], i, n);
+      if (direct) {
+        for (let i = 0; i < n; i++) writeAtom(previous[i], keys[i]);
+      } else {
+        for (let i = 0; i < n; i++) updateRow(previous[i], keys[i], values[i], i, n);
+      }
       return;
     }
     const rows = new Array<Row>(n);
@@ -846,8 +873,13 @@ class List implements ContentRange {
       }
       this.rows = rows;
       if (parent) {
-        for (const row of rows) insert(row.content, parent, this.anchor);
-        for (const row of rows) mountBranch(row, this.owner.node);
+        const anchor = this.anchor;
+        for (let i = 0; i < n; i++) insert(rows[i].content, parent, anchor);
+        const host = this.owner.node;
+        for (let i = 0; i < n; i++) {
+          const row = rows[i];
+          if (row.pending || row.children) mountBranch(row, host);
+        }
       }
       return;
     }
@@ -875,12 +907,15 @@ class List implements ContentRange {
         rows[i] = row;
       } else {
         const created = this.createRow(key, keys[i], values[i], i, n);
-        created.isNew = true;
+        created.flags |= BranchFlags.NEW;
         rows[i] = created;
       }
     }
     for (let i = 0; i < n; i++) {
-      if (!rows[i].isNew) updateRow(rows[i], keys[i], values[i], i, n);
+      const row = rows[i];
+      if (row.flags & BranchFlags.NEW) continue;
+      if (direct) writeAtom(row, keys[i]);
+      else updateRow(row, keys[i], values[i], i, n);
     }
     if (unmatched) {
       for (const row of unmatched.values()) remove(row.content);
@@ -894,7 +929,10 @@ class List implements ContentRange {
       let next: Node = end < n ? firstNode(rows[end].content) : this.anchor;
       for (let i = end - 1; i >= start; i--) {
         const row = rows[i];
-        if (row !== previous[i] && (row.isNew || lastNode(row.content).nextSibling !== next)) {
+        if (
+          row !== previous[i] &&
+          (row.flags & BranchFlags.NEW || lastNode(row.content).nextSibling !== next)
+        ) {
           insert(row.content, parent, next);
         }
         next = firstNode(row.content);
@@ -902,8 +940,8 @@ class List implements ContentRange {
     }
     for (let i = start; i < end; i++) {
       const row = rows[i];
-      if (row.isNew) {
-        row.isNew = false;
+      if (row.flags & BranchFlags.NEW) {
+        row.flags &= ~BranchFlags.NEW;
         if (parent) {
           mountBranch(row, this.owner.node);
         }
@@ -917,16 +955,14 @@ class List implements ContentRange {
   }
 
   mount(parent: Node, ref: Node | null) {
-    for (const row of this.rows) {
-      insert(row.content, parent, ref);
-    }
+    const rows = this.rows;
+    for (let i = 0; i < rows.length; i++) insert(rows[i].content, parent, ref);
     parent.insertBefore(this.anchor, ref);
   }
 
   remove() {
-    for (const row of this.rows) {
-      remove(row.content);
-    }
+    const rows = this.rows;
+    for (let i = 0; i < rows.length; i++) remove(rows[i].content);
     this.anchor.remove();
   }
 

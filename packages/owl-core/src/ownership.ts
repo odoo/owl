@@ -41,6 +41,9 @@ export function withOwner<T, Args extends any[]>(
   const previous = currentOwner;
   currentOwner = owner;
   try {
+    // Effect runs take no arguments. Rows and untrack take exactly one.
+    if (!args.length) return (fn as Function)();
+    if (args.length === 1) return (fn as Function)(args[0]);
     return fn(...args);
   } finally {
     currentOwner = previous;

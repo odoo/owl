@@ -61,31 +61,6 @@ function onReadTargetKey(target: object, key: PropertyKey) {
   readAtom(atom);
 }
 
-function onWriteTargetKey(target: object, key: PropertyKey) {
-  const atom = targetAtoms.get(target)?.get(key);
-  if (atom) onWriteAtom(atom);
-}
-
-/**
- * Notify Reactives that are observing the indices an array dropped when its
- * length was written: such a write does not go through the deleteProperty trap.
- *
- * @param target the array whose length was written
- * @param newLength the length after the write
- */
-function onWriteDroppedIndices(target: object, newLength: number): void {
-  const keyToAtomItem = targetAtoms.get(target);
-  if (!keyToAtomItem) {
-    return;
-  }
-  const droppedKeys = [...keyToAtomItem.keys()].filter(
-    (key) => isArrayIndex(key) && Number(key) >= newLength
-  );
-  for (const key of droppedKeys) {
-    onWriteTargetKey(target, key);
-  }
-}
-
 // Maps proxy objects to the underlying target
 const targets = new WeakMap<object, object>();
 // Both views track keys on the same target. Only deep reads wrap nested values.
@@ -165,10 +140,10 @@ export function snapshotArray(array: any[]): any[] | undefined {
   if (!target) {
     for (let i = 0; i < n; i++) copy[i] = array[i];
   } else {
-    const shallow = shallowCache.get(target) === array;
-    for (let i = 0; i < n; i++) {
-      const value = Reflect.get(target, i, array);
-      copy[i] = shallow ? value : readNested(target, i, value);
+    if (shallowCache.get(target) === array) {
+      for (let i = 0; i < n; i++) copy[i] = Reflect.get(target, i, array);
+    } else {
+      for (let i = 0; i < n; i++) copy[i] = readNested(target, i, Reflect.get(target, i, array));
     }
   }
   return copy;
@@ -179,10 +154,37 @@ function isArrayIndex(key: PropertyKey) {
   return typeof key === "string" && String(Number(key) >>> 0) === key && key !== "4294967295";
 }
 
-function notifyArray(target: object, key: PropertyKey) {
-  if (Array.isArray(target) && (key === "length" || isArrayIndex(key))) {
-    onWriteTargetKey(target, ARRAY_VALUES);
+// Mark all reads affected by one write before running immediate effects.
+function notifyWrite(
+  target: object,
+  key: PropertyKey,
+  keysChanged: boolean,
+  valueChanged: boolean,
+  oldLength = -1
+) {
+  const keys = targetAtoms.get(target);
+  if (!keys) return;
+  const value = valueChanged ? keys.get(key) : undefined;
+  if (!Array.isArray(target) || (key !== "length" && !isArrayIndex(key))) {
+    if (keysChanged) onWriteAtoms([keys.get(KEYCHANGES), value]);
+    else if (value) onWriteAtom(value);
+    return;
   }
+
+  const pending = [keys.get(ARRAY_VALUES)];
+  if (keysChanged) pending.push(keys.get(KEYCHANGES));
+  if (value) pending.push(value);
+  if (key === "length" && target.length < oldLength) {
+    // Shortening an array does not call the deleteProperty trap.
+    pending.push(keys.get(KEYCHANGES));
+    for (const [index, atom] of keys) {
+      if (isArrayIndex(index) && Number(index) >= target.length) pending.push(atom);
+    }
+  } else if (key !== "length" && oldLength !== -1 && target.length !== oldLength) {
+    // An index write past the end does not call the length trap.
+    pending.push(keys.get("length"));
+  }
+  onWriteAtoms(pending);
 }
 
 // Ordinary objects and arrays need no per-instance handler state.
@@ -199,39 +201,20 @@ function basicProxyHandler(shallow: boolean): ProxyHandler<object> {
     set(target, key, value, receiver) {
       const hadKey = Object.hasOwn(target, key);
       const originalValue = Reflect.get(target, key, receiver);
-      const originalLength = !hadKey && Array.isArray(target) ? target.length : -1;
+      const originalLength =
+        (!hadKey || key === "length") && Array.isArray(target) ? target.length : -1;
       const ret = Reflect.set(target, key, toRaw(value), receiver);
       const keyCreated = !hadKey && Object.hasOwn(target, key);
       const valueChanged = originalValue !== Reflect.get(target, key, receiver);
-      if (keyCreated || valueChanged) notifyArray(target, key);
-      if (keyCreated) {
-        onWriteTargetKey(target, KEYCHANGES);
-        // notify length on growth, as an index write past the end calls no trap for length
-        if (originalLength !== -1 && (target as any[]).length !== originalLength) {
-          onWriteTargetKey(target, "length");
-        }
-      }
-      if (valueChanged) {
-        onWriteTargetKey(target, key);
-        if (
-          key === "length" &&
-          Array.isArray(target) &&
-          target.length < (originalValue as number)
-        ) {
-          onWriteTargetKey(target, KEYCHANGES);
-          onWriteDroppedIndices(target, target.length);
-        }
+      if (keyCreated || valueChanged) {
+        notifyWrite(target, key, keyCreated, valueChanged, originalLength);
       }
       return ret;
     },
     deleteProperty(target, key) {
       const hadKey = Object.hasOwn(target, key);
       const deleted = Reflect.deleteProperty(target, key);
-      if (hadKey && deleted) {
-        notifyArray(target, key);
-        onWriteTargetKey(target, KEYCHANGES);
-        onWriteTargetKey(target, key);
-      }
+      if (hadKey && deleted) notifyWrite(target, key, true, true);
       return deleted;
     },
     ownKeys(target) {

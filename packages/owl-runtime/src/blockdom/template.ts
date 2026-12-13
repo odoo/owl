@@ -36,9 +36,13 @@ export function elementFactory(tag: string) {
 
 export function cloneTemplate(spec: ElementSpec) {
   let prototype: HTMLElement;
+  let clone: typeof Node.prototype.cloneNode;
   return () => {
-    prototype ??= build(templateDocument(), spec);
-    return Node.prototype.cloneNode.call(prototype, true) as HTMLElement;
+    if (!prototype) {
+      prototype = build(templateDocument(), spec);
+      clone = Node.prototype.cloneNode;
+    }
+    return clone.call(prototype, true) as HTMLElement;
   };
 }
 

@@ -17,8 +17,7 @@ import { defaultSlot } from "./rendering/template_helpers";
 import {
   attach,
   Branch,
-  getCurrentOwner,
-  renderDepth,
+  getRenderContext,
   text,
   Content,
   create,
@@ -33,18 +32,23 @@ function resolveTemplate(node: { app: App }, C: ComponentConstructor): Template 
   return template === undefined ? defaultSlot : node.app.getTemplate(template, C.name);
 }
 
+const enum NodeFlags {
+  CAPTURED = 1,
+  RETAINED = 2,
+  INSERTED = 4,
+}
+
 export class ComponentNode extends Scope {
+  declare readonly app: App;
   declare instance: object;
   componentName!: string;
   props!: Record<string, any>;
   declare private renderParent?: ComponentNode | null;
   declare children?: RenderOwner | Set<RenderOwner>;
   depth = 0;
-  declare private inserted?: boolean;
+  flags = 0;
   // Until something captures its lifetime a component is only a call frame.
-  declare shared?: RenderOwner;
-  declare captured?: boolean;
-  declare private retained?: boolean;
+  shared?: RenderOwner;
   declare boundary?: LoadingRegion;
   content: Content | null = null;
   declare pending?: (() => void)[];
@@ -66,7 +70,7 @@ export class ComponentNode extends Scope {
     for (let p = this.outer; p instanceof ComponentNode && p.shared; p = p.outer) {
       p.retain();
     }
-    this.captured = true;
+    this.flags |= NodeFlags.CAPTURED;
     // A descendant can re-enter an already mounted outer scope. Its render
     // owner is fixed by then, and capture must preserve its mounted state.
     if (this.shared && !this.content) this.attach();
@@ -75,22 +79,25 @@ export class ComponentNode extends Scope {
 
   get mounted(): boolean {
     const owner = this.shared;
-    return owner ? !!owner.node?.mounted && !this.isDestroyed() : !!this.inserted;
+    return owner
+      ? !!owner.node?.mounted && !this.isDestroyed()
+      : !!(this.flags & NodeFlags.INSERTED);
   }
 
   set mounted(value: boolean) {
-    this.inserted = value;
+    if (value) this.flags |= NodeFlags.INSERTED;
+    else this.flags &= ~NodeFlags.INSERTED;
   }
 
   isDestroyed(): boolean {
     const owner = this.shared;
-    if (!owner || this.retained) return super.isDestroyed();
+    if (!owner || this.flags & NodeFlags.RETAINED) return super.isDestroyed();
     return (owner instanceof Branch && !!owner.disposed) || !!owner.node?.isDestroyed();
   }
 
   retain() {
-    if (!this.shared || this.retained) return;
-    this.retained = true;
+    if (!this.shared || this.flags & NodeFlags.RETAINED) return;
+    this.flags |= NodeFlags.RETAINED;
     addCleanup(this.shared, () => {
       if (this.shared) this.finalize((error) => handleError({ node: this, error }));
     });
@@ -183,7 +190,7 @@ class ChildCall {
     this.rendering = true;
     if (this.child) {
       this.child.shared = this.shared;
-      if (this.child.captured) this.child.attach();
+      if (this.child.flags & NodeFlags.CAPTURED) this.child.attach();
       if (this.child.cleanups) this.child.retain();
     }
     template = resolveInline(template, this.app);
@@ -213,11 +220,12 @@ export function createChild(
   outer: ComponentNode,
   props: Record<string, any>
 ): Content {
-  const owner = getCurrentOwner();
+  const context = getRenderContext();
+  const owner = context.shared ?? context;
   const call = spare ?? new ChildCall();
   spare = undefined;
   call.shared = owner;
-  call.depth = renderDepth(owner) + 1;
+  call.depth = context.depth + 1;
   call.outer = outer;
   call.props = props;
   call.componentName = C.name;

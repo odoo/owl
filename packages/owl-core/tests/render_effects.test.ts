@@ -49,3 +49,20 @@ test("a failed render still drains newly queued work before reporting the first 
   expect(processEffects).toThrow("first failure");
   expect(steps).toEqual(["props", "leaf"]);
 });
+
+test("a same-depth flush yields to a new parent before resuming the original siblings", () => {
+  const steps: string[] = [];
+  const parent = renderEffect(0, () => steps.push("parent"));
+  const sibling = renderEffect(1, () => steps.push("sibling"));
+  const later = renderEffect(1, () => steps.push("later"));
+  const first = renderEffect(1, () => {
+    steps.push("first");
+    later();
+    parent();
+    throw new Error("first failure");
+  });
+  first();
+  sibling();
+  expect(processEffects).toThrow("first failure");
+  expect(steps).toEqual(["first", "parent", "sibling", "later"]);
+});

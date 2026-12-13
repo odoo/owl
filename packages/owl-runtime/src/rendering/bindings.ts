@@ -1,5 +1,11 @@
 import type { Setter } from "../blockdom/attributes";
-import { getCurrentOwner, type RenderOwner, renderEffect, updateOutput } from "./content";
+import {
+  getRenderContext,
+  EffectKind,
+  type RenderOwner,
+  renderEffect,
+  updateOutput,
+} from "./content";
 
 type Binding = (node: any, ctx: any, previous: any, owner: RenderOwner) => any;
 type Read = (ctx: any) => any;
@@ -22,43 +28,54 @@ export function output(read: Read): Binding {
 }
 
 export function bind(node: Node, ctx: any, apply: Binding) {
-  const owner = getCurrentOwner();
+  const context = getRenderContext();
+  const owner = context.shared ?? context;
   let previous: any = UNSET;
-  renderEffect(() => {
-    previous = apply(node, ctx, previous, owner);
-  });
+  renderEffect(
+    () => {
+      previous = apply(node, ctx, previous, owner);
+    },
+    EffectKind.LEAF,
+    context
+  );
 }
 
 // The whole element is available for the first output. Keep the text node
 // for subsequent writes, even if a ref later adds other children.
 export function bindContent(el: Element, ctx: any, read: Read) {
-  const owner = getCurrentOwner();
+  const context = getRenderContext();
+  const owner = context.shared ?? context;
   let node: Text;
   let previous: any = UNSET;
-  renderEffect(() => {
-    const value = read(ctx);
-    if (!node) {
-      if (typeof value === "number" || (typeof value === "string" && value)) {
-        el.textContent = previous = String(value);
-        node = el.firstChild as Text;
-        return;
+  renderEffect(
+    () => {
+      const value = read(ctx);
+      if (!node) {
+        if (typeof value === "number" || (typeof value === "string" && value)) {
+          el.textContent = previous = String(value);
+          node = el.firstChild as Text;
+          return;
+        }
+        // Empty textContent creates no node. Rich output also needs an anchor.
+        node = el.appendChild(el.ownerDocument.createTextNode(""));
       }
-      // Empty textContent creates no node. Rich output also needs an anchor.
-      node = el.appendChild(el.ownerDocument.createTextNode(""));
-    }
-    previous = updateOutput(node, previous, value, owner);
-  });
+      previous = updateOutput(node, previous, value, owner);
+    },
+    EffectKind.LEAF,
+    context
+  );
 }
 
 export function bindGroup(nodes: Node[], ctx: any, bindings: Binding[]) {
-  const owner = getCurrentOwner();
+  const context = getRenderContext();
+  const owner = context.shared ?? context;
   // Suspension must only interrupt the binding that read the pending value.
   if (owner.boundary) {
     for (let i = 0; i < bindings.length; i++) bind(nodes[i], ctx, bindings[i]);
     return;
   }
   const previous = new Array(bindings.length).fill(UNSET);
-  renderEffect(updateGroup.bind(owner, nodes, ctx, bindings, previous));
+  renderEffect(updateGroup.bind(owner, nodes, ctx, bindings, previous), EffectKind.LEAF, context);
 }
 
 function updateGroup(

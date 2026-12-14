@@ -254,9 +254,11 @@ its own arguments. For example, a row can pass a live label to a template.
 - **Locals are lexical.** A `t-set` expression runs on demand. It can shadow
   an earlier name and read its previous binding. Assignments inside a branch
   or iteration stay there. Use a computed for a total across rows.
-- **Calls and slots keep their receivers.** `t-call` retains `this` unless
-  `t-call-context` supplies another receiver. Pass its fields explicitly to
-  expose bare names. The lazy body rendered by `t-out="0"` retains the
+- **Call context.** By default, `t-call` keeps the caller's `this`. In Owl 3
+  beta 3, `t-call-context="row"` exposes the fields of `row` as local
+  variables. In Owl 4 it sets `this` to `row`. Read `this.label` in the
+  called template, or pass `label="row.label"` on the call to use `label`.
+- **Bodies and slots.** The lazy body rendered by `t-out="0"` retains the
   caller's locals. Nested calls must forward arguments and bodies explicitly.
   A slot retains the caller's `this` and locals, while the insertion site
   supplies providers and error handling. Dynamic calls and slots are keyed
@@ -407,8 +409,12 @@ if each record needs a fresh editor.
   provide an injection context. `Resource.use()` and `Registry.use()` now
   also work inside effects. Cleanup removes exactly the registration made
   by that run.
-- **Reactive reads.** Use `untrack(value)` in place of Owl 3 beta 3's
-  `value.peek()`. Collection signals such as `signal.Array` stay shallow and
+- **Reactive reads.** Signals and computed values support `value.peek()`
+  to read the current value without subscribing. Use `untrack(fn)` to
+  suppress tracking across several reads. With a collection signal,
+  `items.peek().length` still tracks the array's length. Use
+  `untrack(() => items().length)` to skip both subscriptions.
+- **Collections.** Collection signals such as `signal.Array` stay shallow and
   preserve inserted object identity. A deep `proxy` wraps nested objects on
   read. Both views of a collection share tracking. Map `has(k)` tracks
   membership, `get(k)` tracks the value, and `size` and `keys()` track key
@@ -416,12 +422,12 @@ if each record needs a fresh editor.
 - **Types.** Use `ComponentConstructor` for renderable classes and
   `Provider` or `Providers` for injection. Remove imports of `PluginConstructor`,
   `PluginInstance` and the `AsyncComputed*` types. `t.component()` accepts
-  plain classes. For string defaults, pass a primitive string instead of
-  a boxed `String`.
-- **Compiler compatibility.** This branch diverged before some Owl 3 beta 3
-  parser changes. Use `t-out` (`t-esc` warns here). Check templates that rely
-  on strict directive diagnostics, `instanceof`, `typeof(...)` or non-decimal
-  number literals. Move complex expressions into JavaScript when migrating.
+  plain classes. Both `markup()` and `t.string().optional(...)` accept
+  primitive strings and boxed `String` objects.
+- **Compiler compatibility.** As in Owl 3 beta 3, the compiler rejects
+  unknown or misplaced directives. Replace `t-esc` with `t-out` to avoid a
+  compile error. Template expressions support `instanceof`, `typeof(...)`
+  and numeric literals such as `10_000`, `1e3`, `0x1F`, `0b101` and `10n`.
 - **Compiled templates.** The public `blockDom` API and `t-call-block` are
   gone. Use templates and slots for reusable content. **Recompile all Owl 3
   templates.** Generated functions now return DOM nodes or ranges. Run
@@ -435,7 +441,7 @@ if each record needs a fresh editor.
 From the repository root, run `npm ci` and `npm run build` with Node.js 20+
 to build the workspace packages used above. Run `npm test` for the test suite.
 
-[Design notes](OWL4_DESIGN.md) ·
-[Rendering internals](packages/owl-runtime/src/rendering/README.md) ·
-[Benchmarks against Owl 3 and Solid](tools/benchmark/MICRO_OPTIMIZATIONS.md) ·
+[Design notes](https://github.com/odoo/owl/blob/owl-4/OWL4_DESIGN.md) ·
+[Rendering internals](https://github.com/odoo/owl/blob/owl-4/packages/owl-runtime/src/rendering/README.md) ·
+[Benchmarks against Owl 3 and Solid](https://github.com/odoo/owl/blob/owl-4/tools/benchmark/MICRO_OPTIMIZATIONS.md) ·
 [LGPL v3 license](LICENSE)

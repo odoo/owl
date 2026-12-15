@@ -117,6 +117,11 @@ session = usePlugin(SessionPlugin); // template: this.session.user()?.name
 - `usePlugin(P)` throws `Unknown plugin "P"` if no ancestor provides it, in a
   plugin too. A dependency given in the same list is started first, whatever
   the order of the list.
+- A library can export `const Storage = Plugin.interface("Storage", { read: t.function() })`
+  and call `usePlugin(Storage)`. Import that same interface in the app and
+  register `Storage.provide(FileStorage)` in `plugins` or `providePlugins`.
+  This also provides `FileStorage` itself. The optional shape checks the
+  consumer's view in dev mode. Each interface has its own identity.
 - Hooks allowed in plugins: `usePlugin`, `useConfig`, `onWillStart`,
   `onWillDestroy`, `useEffect`, `useImmediateEffect`, `useOnChange`,
   `useListener`, `useScope`. There is no mounted/patched lifecycle.

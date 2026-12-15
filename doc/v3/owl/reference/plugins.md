@@ -134,10 +134,10 @@ carries the overridden members and inherits everything else (including any
 reactive state) from the shared instance. The factory runs once per
 `usePlugin` call, so each consumer gets a view bound to its own scope.
 
-`scoped` is a static rather than an instance method so that the view does
-not itself inherit it. The return type of `usePlugin` follows the factory's
-return type. See [Scope](./scope.md) for the cancellation model of
-`scope.run`.
+Owl calls `scoped` on the resolved implementation, including when a child
+shadows a plugin. For a concrete class, TypeScript types `usePlugin` as the
+instance without `setup`. Use a plugin interface to describe a different
+public view. See [Scope](./scope.md) for the cancellation model of `scope.run`.
 
 ## Providing Plugins
 
@@ -203,6 +203,71 @@ A dependency given in the same list is started first, whatever the order of the
 list: if both are given to the same `providePlugins`, `ActionPlugin` gets that
 `RouterPlugin`, even when a parent also provides one. A dependency that is not
 provided anywhere is an error (`Unknown plugin "RouterPlugin"`).
+
+## Plugin Interfaces
+
+A library can declare the API it needs and let the application choose the
+plugin that implements it. For example, an editor needs to read and write
+files. The library exports a single interface and uses it like a plugin class.
+
+```js
+import { Plugin, t, usePlugin } from "@odoo/owl";
+
+export const FileStorage = Plugin.interface("FileStorage", {
+  read: t.function([t.string()], t.promise(t.string())),
+  write: t.function([t.string(), t.string()], t.promise()),
+});
+
+export class Editor extends Plugin {
+  storage = usePlugin(FileStorage);
+
+  async open(path) {
+    this.content = await this.storage.read(path);
+  }
+}
+```
+
+The application imports `FileStorage` and binds it to a plugin with
+`FileStorage.provide(...)`. The plugin itself needs no special declaration.
+
+```js
+class BrowserStorage extends Plugin {
+  async read(path) {
+    return localStorage.getItem(path) ?? "";
+  }
+
+  async write(path, content) {
+    localStorage.setItem(path, content);
+  }
+}
+
+await mount(Root, document.body, {
+  plugins: [Editor, FileStorage.provide(BrowserStorage)],
+});
+```
+
+This also registers `BrowserStorage`. Calls to `usePlugin(BrowserStorage)`
+and `usePlugin(FileStorage)` share one underlying instance, even if several
+interfaces use that implementation. The usual startup order, cleanup and
+[scoped views](#scoped-plugin-views) apply.
+
+- Each call to `Plugin.interface` creates a unique key. Import the library's
+  exported interface. The name is only used in error messages.
+- A missing implementation throws when the interface is used. Registering two
+  different implementations for the same interface in one scope also throws.
+- A component can override the binding for its subtree with
+  `providePlugins([FileStorage.provide(MemoryStorage)])`. Inherited bindings
+  keep their original instance until explicitly overridden.
+
+The shape is optional. When supplied, it gives TypeScript the return type of
+`usePlugin(FileStorage)` and lets Owl check the view in dev mode. Extra members
+are allowed. As with other [type validators](./types_validation.md),
+`t.function` checks that the member is callable at runtime. Its parameter and
+return types are checked by TypeScript.
+
+For an existing TypeScript API, use `Plugin.interface<FileStorageAPI>("FileStorage")`.
+This checks the implementation passed to `.provide()` at compile time only.
+Use `Plugin.interface("FileStorage")` for an untyped interface.
 
 ## Configuration
 

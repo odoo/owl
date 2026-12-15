@@ -92,7 +92,15 @@ export { Registry } from "./registry";
 export { Resource, type ResourceAddOptions } from "./resource";
 
 // Plugin system
-export { Plugin, PluginManager, startPlugins, type PluginConstructor } from "./plugin_manager";
+export {
+  Plugin,
+  PluginManager,
+  startPlugins,
+  type PluginBinding,
+  type PluginConstructor,
+  type PluginInterface,
+  type PluginProvider,
+} from "./plugin_manager";
 
 // Hooks
 export {

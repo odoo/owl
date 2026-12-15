@@ -3,7 +3,7 @@ import { ComponentConstructor } from "./component";
 import { ComponentNode } from "./component_node";
 import { GetProps } from "./props";
 import {
-  PluginConstructor,
+  PluginProvider,
   PluginManager,
   proxy,
   Resource,
@@ -44,7 +44,7 @@ interface SubRootConfig<P> extends RootConfig<P> {
 
 export interface AppConfig extends TemplateSetConfig {
   name?: string;
-  plugins?: PluginConstructor[] | Resource<PluginConstructor>;
+  plugins?: PluginProvider[] | Resource<PluginProvider>;
   config?: Record<string, any>;
   test?: boolean;
 }

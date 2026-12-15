@@ -95,7 +95,12 @@ export { OwlError } from "@odoo/owl-core";
 export { useConfig, usePlugin, providePlugins } from "./plugin_hooks";
 export type { PluginInstance } from "./plugin_hooks";
 export { Plugin } from "@odoo/owl-core";
-export type { PluginConstructor } from "@odoo/owl-core";
+export type {
+  PluginBinding,
+  PluginConstructor,
+  PluginInterface,
+  PluginProvider,
+} from "@odoo/owl-core";
 export { getScope, Scope, useScope } from "@odoo/owl-core";
 export { STATUS } from "@odoo/owl-core";
 

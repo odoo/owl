@@ -10,12 +10,15 @@ import {
   onWillStart,
   Plugin,
   PluginInstance,
+  PluginProvider,
   providePlugins,
   Resource,
+  Scope,
   signal,
   types as t,
   useConfig,
   useListener,
+  useScope,
   xml,
 } from "../src";
 import { makeDeferred, makeTestFixture, nextMicroTick, nextTick, waitScheduler } from "./helpers";
@@ -1340,4 +1343,189 @@ test("can use useListener in a plugin", () => {
   expect(n).toBe(2);
   bus.dispatchEvent(new Event("blip"));
   expect(n).toBe(2);
+});
+
+describe("plugin interfaces", () => {
+  test("interfaces and the concrete plugin share one lifecycle, regardless of list order", async () => {
+    const Reader = Plugin.interface("Storage", { read: t.function() });
+    const Writer = Plugin.interface("Storage");
+    const steps: string[] = [];
+    class Files extends Plugin {
+      static sequence = 100;
+      read() {}
+      setup() {
+        steps.push("setup");
+        onWillStart(async () => {
+          steps.push("start");
+        });
+        onWillDestroy(() => steps.push("destroy"));
+      }
+    }
+    class Editor extends Plugin {
+      reader = usePlugin(Reader);
+      writer = usePlugin(Writer);
+      files = usePlugin(Files);
+    }
+    const app = new App({
+      plugins: [Editor, Reader.provide(Files), Writer.provide(Files), Files],
+    });
+    await app.pluginManager.ready;
+    const editor = app.pluginManager.getPlugin(Editor)!;
+    expect(editor.reader).toBe(editor.files);
+    expect(editor.writer).toBe(editor.files);
+    app.destroy();
+    expect(steps).toEqual(["setup", "start", "destroy"]);
+  });
+
+  test("the same name does not satisfy a missing dependency", () => {
+    const Reader = Plugin.interface("Files");
+    const Other = Plugin.interface("Files");
+    class Files extends Plugin {}
+    class Editor extends Plugin {
+      reader = usePlugin(Reader);
+    }
+    const manager = new PluginManager(new App());
+    expect(() => manager.startPlugins([Other.provide(Files), Editor])).toThrow(
+      'No implementation provided for plugin interface "Files" (used by plugin "Editor")'
+    );
+  });
+
+  test("an interface alone cannot be started", () => {
+    const Storage = Plugin.interface("Storage");
+    const manager = new PluginManager(new App());
+    // @ts-expect-error a JavaScript caller may forget .provide()
+    expect(() => manager.startPlugins([Storage])).toThrow(
+      'Plugin interface "Storage" needs an implementation'
+    );
+  });
+
+  test("conflicting implementations fail before setup", () => {
+    const Storage = Plugin.interface("Storage");
+    class Files extends Plugin {
+      setup() {
+        throw new Error("should not start");
+      }
+    }
+    class Memory extends Plugin {}
+    const manager = new PluginManager(new App());
+    expect(() => manager.startPlugins([Storage.provide(Files), Storage.provide(Memory)])).toThrow(
+      'Conflicting implementations for plugin interface "Storage": "Files" and "Memory"'
+    );
+  });
+
+  test("an inherited binding keeps its own instance when the concrete id is shadowed", () => {
+    const Storage = Plugin.interface("Storage");
+    class Files extends Plugin {}
+    class Local extends Plugin {
+      static id = Files.id;
+      static scoped() {
+        return { local: true };
+      }
+    }
+    class Editor extends Plugin {
+      storage = usePlugin(Storage);
+      files = usePlugin(Files);
+    }
+    const app = new App({ plugins: [Storage.provide(Files)] });
+    const child = new PluginManager(app, { parent: app.pluginManager });
+    child.startPlugins([Local, Editor]);
+    const editor = child.getPlugin(Editor)!;
+    expect(editor.storage).toBe(app.pluginManager.getPlugin(Files));
+    expect(editor.files).toEqual({ local: true });
+    child.destroy();
+    app.destroy();
+  });
+
+  test("dev mode validates the scoped view when the interface is used", () => {
+    const Reader = Plugin.interface("Reader", { read: t.function() });
+    class Files extends Plugin {
+      read() {}
+      static scoped() {
+        return {};
+      }
+    }
+    class Editor extends Plugin {
+      reader = usePlugin(Reader);
+    }
+    const manager = new PluginManager(new App({ test: true }));
+    // @ts-expect-error simulate a JavaScript provider with an invalid view
+    manager.startPlugins([Reader.provide(Files)]);
+    expect(() => manager.startPlugins([Editor])).toThrow(
+      /Plugin "Files" does not match interface "Reader"[\s\S]*read/
+    );
+    const prod = new PluginManager(new App());
+    // @ts-expect-error validation is skipped in production
+    prod.startPlugins([Editor, Reader.provide(Files)]);
+    expect(prod.getPlugin(Editor)!.reader).toEqual({});
+  });
+
+  test("a resource can bind an already started plugin and add a consumer", async () => {
+    const Storage = Plugin.interface("Storage");
+    class Files extends Plugin {}
+    class Editor extends Plugin {
+      storage = usePlugin(Storage);
+    }
+    const providers = new Resource<PluginProvider>().add(Files);
+    const app = new App({ plugins: providers });
+    const files = app.pluginManager.getPlugin(Files);
+    providers.add(Storage.provide(Files));
+    providers.add(Editor);
+    await nextMicroTick();
+    expect(app.pluginManager.getPlugin(Editor)!.storage).toBe(files);
+    app.destroy();
+  });
+
+  test("an inherited implementation creates a fresh view in the consumer's scope", async () => {
+    const Reader = Plugin.interface("Reader", { read: t.function() });
+    class Files extends Plugin {
+      static scoped(self: Files, scope: Scope) {
+        return { read: () => scope };
+      }
+    }
+    class Root extends Component {
+      static template = xml``;
+      setup() {
+        providePlugins([]);
+        const first = usePlugin(Reader);
+        expect(first).not.toBe(usePlugin(Reader));
+        expect(first.read()).toBe(useScope());
+      }
+    }
+    const app = new App({ test: true, plugins: [Reader.provide(Files)] });
+    await app.createRoot(Root).mount(makeTestFixture());
+    app.destroy();
+  });
+
+  test("providePlugins can override an interface for a subtree", async () => {
+    const fixture = makeTestFixture();
+    const Theme = Plugin.interface("Theme", { color: t.string() });
+    class Light extends Plugin {
+      color = "light";
+    }
+    class Dark extends Plugin {
+      color = "dark";
+    }
+    class Panel extends Plugin {
+      theme = usePlugin(Theme);
+    }
+    class Child extends Component {
+      static template = xml`<t t-out="this.theme.color"/>`;
+      theme = usePlugin(Theme);
+    }
+    class Section extends Component {
+      static components = { Child };
+      static template = xml`<div><t t-out="this.panel.theme.color"/>:<Child/></div>`;
+      setup() {
+        providePlugins([Panel, Theme.provide(Dark)]);
+        this.panel = usePlugin(Panel);
+      }
+      declare panel: PluginInstance<typeof Panel>;
+    }
+    class Root extends Component {
+      static components = { Child, Section };
+      static template = xml`<Child/><Section/><Child/>`;
+    }
+    await mount(Root, fixture, { plugins: [Theme.provide(Light)] });
+    expect(fixture.innerHTML).toBe("light<div>dark:dark</div>light");
+  });
 });

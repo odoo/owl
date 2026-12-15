@@ -4,6 +4,7 @@ import { Resource } from "./resource";
 import { Scope, ScopeApp, scopeStack } from "./scope";
 import { STATUS } from "./status";
 import { untrack } from "./computations";
+import { types, type ResolveOptionalEntries, type Type } from "./types";
 
 export interface PluginConstructor {
   new (...args: any[]): Plugin;
@@ -36,7 +37,44 @@ export interface PluginConstructor {
   scoped?(plugin: any, scope: Scope): object;
 }
 
+// An interface describes what the consumer gets, which may be a scoped view.
+type PluginImplementation<T> = PluginConstructor &
+  ({ scoped(plugin: any, scope: Scope): T } | { new (...args: any[]): T; scoped?: never });
+
+export interface PluginInterface<T = any> {
+  readonly key: symbol;
+  readonly name: string;
+  readonly validation?: Type<T>;
+  provide(implementation: PluginImplementation<T>): PluginBinding;
+}
+
+export interface PluginBinding {
+  readonly token: PluginInterface;
+  readonly implementation: PluginConstructor;
+}
+
+export type PluginProvider = PluginConstructor | PluginBinding;
+
 export class Plugin {
+  /**
+   * Declare a dependency whose implementation is chosen by the application.
+   * Each call creates a distinct key, even when the names match.
+   */
+  static interface<T = any>(name: string): PluginInterface<T>;
+  static interface<S extends object>(
+    name: string,
+    shape: S
+  ): PluginInterface<ResolveOptionalEntries<S>>;
+  static interface(name: string, shape?: object): PluginInterface {
+    const token: PluginInterface = {
+      key: Symbol(name),
+      name,
+      validation: shape && types.object(shape),
+      provide: (implementation) => ({ token, implementation }),
+    };
+    return token;
+  }
+
   private static _shadowId: string;
   static get id(): string {
     return this._shadowId ?? this.name;
@@ -64,6 +102,9 @@ interface PluginManagerOptions {
 export class PluginManager extends Scope {
   config: Record<string, any>;
   plugins: Record<string, Plugin>;
+  // An inherited binding belongs to the manager that registered it, even
+  // when a child shadows the implementation's concrete id.
+  private bindings: Record<symbol, { manager: PluginManager; implementation: PluginConstructor }>;
 
   // Resolves once all batches of plugins have started and their willStart
   // callbacks have settled. The scope transitions to MOUNTED as the last step
@@ -82,6 +123,7 @@ export class PluginManager extends Scope {
     super(app);
     this.config = options.config ?? {};
     this.pluginManager = this;
+    this.bindings = Object.create(options.parent?.bindings ?? null);
 
     if (options.parent) {
       // The parent deliberately keeps NO reference to this sub manager: an
@@ -106,6 +148,35 @@ export class PluginManager extends Scope {
 
   getPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null {
     return this.getPluginById<InstanceType<T>>(pluginConstructor.id);
+  }
+
+  private registerBinding(provider: PluginBinding | PluginInterface) {
+    if (!("token" in provider)) {
+      throw new OwlError(
+        `Plugin interface "${provider.name}" needs an implementation. Use .provide(PluginClass).`
+      );
+    }
+    const { token, implementation } = provider;
+    const existing = this.bindings[token.key];
+    if (existing?.manager === this) {
+      if (existing.implementation !== implementation) {
+        throw new OwlError(
+          `Conflicting implementations for plugin interface "${token.name}": "${existing.implementation.id}" and "${implementation.id}"`
+        );
+      }
+    } else {
+      this.bindings[token.key] = { manager: this, implementation };
+    }
+    return implementation;
+  }
+
+  getBinding(token: PluginInterface) {
+    const binding = this.bindings[token.key];
+    if (!binding) {
+      const user = this.startingPlugin ? ` (used by plugin "${this.startingPlugin.id}")` : "";
+      throw new OwlError(`No implementation provided for plugin interface "${token.name}"${user}`);
+    }
+    return binding;
   }
 
   /**
@@ -156,16 +227,19 @@ export class PluginManager extends Scope {
     }
   }
 
-  startPlugins(pluginConstructors: PluginConstructor[]): void {
-    const fresh = pluginConstructors.filter((ctor) => {
+  startPlugins(providers: PluginProvider[]): void {
+    // Register all bindings before any setup can request a dependency.
+    const fresh: PluginConstructor[] = [];
+    for (const provider of providers) {
+      const ctor = typeof provider === "function" ? provider : this.registerBinding(provider);
       if (!ctor.id || this.plugins.hasOwnProperty(ctor.id)) {
         // already started (or invalid): startPlugin throws on missing ids and
         // id conflicts, and is a no-op otherwise
         this.startPlugin(ctor);
-        return false;
+      } else {
+        fresh.push(ctor);
       }
-      return true;
-    });
+    }
     if (!fresh.length) {
       return;
     }
@@ -253,7 +327,7 @@ export class PluginManager extends Scope {
 
 export function startPlugins(
   manager: PluginManager,
-  plugins: PluginConstructor[] | Resource<PluginConstructor>
+  plugins: PluginProvider[] | Resource<PluginProvider>
 ) {
   if (Array.isArray(plugins)) {
     manager.startPlugins(plugins);

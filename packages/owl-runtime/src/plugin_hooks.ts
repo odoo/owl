@@ -1,7 +1,7 @@
 import {
   onWillDestroy,
   onWillStart,
-  PluginConstructor,
+  PluginProvider,
   PluginManager,
   Resource,
   startPlugins,
@@ -12,7 +12,7 @@ import { getComponentScope } from "./component_node";
 export { useConfig, usePlugin, type PluginInstance } from "@odoo/owl-core";
 
 export function providePlugins(
-  pluginConstructors: PluginConstructor[] | Resource<PluginConstructor>,
+  providers: PluginProvider[] | Resource<PluginProvider>,
   config?: Record<string, any>
 ) {
   const node = getComponentScope();
@@ -21,7 +21,7 @@ export function providePlugins(
   node.pluginManager = manager;
   onWillDestroy(() => manager.destroy());
 
-  startPlugins(manager, pluginConstructors);
+  startPlugins(manager, providers);
 
   if (manager.status < STATUS.MOUNTED) {
     // Provided plugins registered onWillStart — defer the owning component's

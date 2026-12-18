@@ -51,6 +51,47 @@ describe("effect", () => {
     expectSpy(spy, 4, { args: [200] });
   });
 
+  test("effects run in subscription order through an intermediate computed", async () => {
+    const steps: string[] = [];
+    const list = signal.Array(["a", "b", "c"]);
+    const derived = computed(() => list());
+    const a = computed(() => derived()[0]);
+    const b = computed(() => derived()[1]);
+    const c = computed(() => derived()[2]);
+    effect(() => {
+      steps.push(a());
+    });
+    effect(() => {
+      steps.push(b());
+    });
+    effect(() => {
+      steps.push(c());
+    });
+    list.set(["d", "e", "f"]);
+    await waitScheduler();
+    expect(steps).toEqual(["a", "b", "c", "d", "e", "f"]);
+  });
+
+  test("effects run in subscription order without an intermediate computed", async () => {
+    const steps: string[] = [];
+    const list = signal.Array(["a", "b", "c"]);
+    const a = computed(() => list()[0]);
+    const b = computed(() => list()[1]);
+    const c = computed(() => list()[2]);
+    effect(() => {
+      steps.push(a());
+    });
+    effect(() => {
+      steps.push(b());
+    });
+    effect(() => {
+      steps.push(c());
+    });
+    list.set(["d", "e", "f"]);
+    await waitScheduler();
+    expect(steps).toEqual(["a", "b", "c", "d", "e", "f"]);
+  });
+
   test("effect should not run if dependencies do not change", async () => {
     const state = proxy({ a: 1 });
     const spy = vi.fn();

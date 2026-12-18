@@ -514,4 +514,22 @@ describe("children in the same order are not moved", () => {
     expect(fixture.innerHTML).toBe("02346");
     expect(moved).toEqual([]);
   });
+
+  test("add before and remove after: [1,2,3,4,5] => [1,2,6,3,5]", () => {
+    const tree = list([1, 2, 3, 4, 5].map(n));
+    mount(tree, fixture);
+
+    const moved = movedNodes(() => patch(tree, list([1, 2, 6, 3, 5].map(n))));
+    expect(fixture.innerHTML).toBe("12635");
+    expect(moved).toEqual([]);
+  });
+
+  test("remove before and add after: [1,2,3,4,5] => [1,3,6,4,5]", () => {
+    const tree = list([1, 2, 3, 4, 5].map(n));
+    mount(tree, fixture);
+
+    const moved = movedNodes(() => patch(tree, list([1, 3, 6, 4, 5].map(n))));
+    expect(fixture.innerHTML).toBe("13645");
+    expect(moved).toEqual([]);
+  });
 });

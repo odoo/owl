@@ -71,6 +71,9 @@ export enum ComputationFlags {
   // Effect disposed by its own dispose function or by its parent: a run still
   // in progress unsubscribes again when it ends.
   DISPOSED = 16,
+  // Derived computation that stays subscribed while unobserved, until its
+  // scope disposes it (see the `keepAlive` option of `computed`).
+  KEEP_ALIVE = 32,
 }
 
 export interface Atom<T = any> {
@@ -140,7 +143,7 @@ export function invalidateAtom(atom: Atom) {
       }
     }
     ctx.flags = (flags & ~ComputationFlags.STATE_MASK) | ComputationFlags.STALE;
-    if (flags & ComputationFlags.DERIVED && ctx.observers.size === 0) {
+    if (isDetachable(ctx)) {
       pendingDisposals.add(ctx);
     }
   }
@@ -288,13 +291,22 @@ export function disposeComputation(computation: ComputationAtom) {
     // this a ComputationAtom?" discriminator that the previous
     // `"compute" in source` test served.
     const derived = source as ComputationAtom;
-    if (derived.flags & ComputationFlags.DERIVED && derived.observers.size === 0) {
+    if (isDetachable(derived)) {
       disposeComputation(derived);
     }
   }
   sources.clear();
-  // Mark as stale so it recomputes correctly if ever re-used (shared computed case)
-  computation.flags = (computation.flags & ~ComputationFlags.STATE_MASK) | ComputationFlags.STALE;
+  // Mark as stale so it recomputes correctly if ever re-used (shared computed case).
+  // Clear KEEP_ALIVE: once its scope released it, it is detached like a regular computed.
+  computation.flags =
+    (computation.flags & ~(ComputationFlags.STATE_MASK | ComputationFlags.KEEP_ALIVE)) |
+    ComputationFlags.STALE;
+}
+
+// An unobserved derived computation, not kept alive: nothing needs its cache.
+function isDetachable(computation: ComputationAtom): boolean {
+  const flags = computation.flags & (ComputationFlags.DERIVED | ComputationFlags.KEEP_ALIVE);
+  return flags === ComputationFlags.DERIVED && computation.observers.size === 0;
 }
 
 function markDownstream(computation: ComputationAtom) {
@@ -305,7 +317,7 @@ function markDownstream(computation: ComputationAtom) {
       const flags = observer.flags;
       // Collect dead branches before the staleness short-circuit below: an
       // already-stale unobserved derived still needs to be unsubscribed.
-      if (flags & ComputationFlags.DERIVED && observer.observers.size === 0) {
+      if (isDetachable(observer)) {
         pendingDisposals.add(observer);
       }
       if (flags & ComputationFlags.STATE_MASK) {

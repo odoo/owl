@@ -21,6 +21,11 @@ interface ComputedOptions<TRead, TWrite = TRead> {
    * `shallowEqual`, an equal result stops the propagation.
    */
   equals?: Equals<TRead>;
+  /**
+   * Keep the computed value cached while nothing observes it, until the scope
+   * it was created in is destroyed. Ignored outside of a scope.
+   */
+  keepAlive?: boolean;
 }
 
 function readonlySetter(): never {
@@ -34,6 +39,11 @@ export function computed<TRead, TWrite = TRead>(
   options: ComputedOptions<TRead, TWrite> = {}
 ): ReactiveValue<TRead, TWrite> {
   const equalsFn = toEqualsFn(options.equals);
+  const scope = getScope();
+  let flags = ComputationFlags.DERIVED | ComputationFlags.STALE;
+  if (options.keepAlive && scope) {
+    flags |= ComputationFlags.KEEP_ALIVE;
+  }
   // The first compute has no previous value to compare against (and nothing
   // observes the computation until the first read returns): skip the equality
   // check so a custom equals never receives the initial undefined.
@@ -59,7 +69,7 @@ export function computed<TRead, TWrite = TRead>(
     hasError = false;
     hasValue = true;
     return newValue;
-  }, ComputationFlags.DERIVED | ComputationFlags.STALE);
+  }, flags);
 
   function readComputed() {
     if (computation.flags & ComputationFlags.STATE_MASK) {
@@ -85,7 +95,7 @@ export function computed<TRead, TWrite = TRead>(
   readComputed.peek = peekComputed;
   readComputed.set = options.set ?? readonlySetter;
 
-  getScope()?.computations.push(computation);
+  scope?.computations.push(computation);
 
   return readComputed;
 }

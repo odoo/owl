@@ -1,5 +1,5 @@
 import { vi, type Mock } from "vitest";
-import { proxy, computed, effect, shallowEqual, signal } from "../src";
+import { proxy, computed, effect, PluginManager, shallowEqual, signal } from "../src";
 import {
   atomSymbol,
   ComputationAtom,
@@ -502,6 +502,68 @@ describe("detach on write", () => {
     await waitScheduler();
     expect(storeAtom.observers.size).toBe(0);
     stop();
+  });
+});
+
+describe("keepAlive option", () => {
+  const atomOf = (r: any): ComputationAtom => r[atomSymbol];
+
+  test("unobserved, it stays subscribed and keeps what it reads cached", async () => {
+    const manager = new PluginManager({});
+    const title = signal("Draft");
+    const lines = signal([1, 2]);
+    const total = spyComputed(() => lines().reduce((sum, line) => sum + line, 0));
+    const label = manager.run(() => computed(() => `${title()}: ${total()}`, { keepAlive: true }));
+    expect(label()).toBe("Draft: 3");
+    title.set("Order");
+    await waitScheduler();
+    expect(label()).toBe("Order: 3");
+    expectSpy(total.spy, 1);
+    // a write that reaches it through total does not detach it either
+    lines.set([1, 5]);
+    await waitScheduler();
+    expect(atomOf(title).observers.size).toBe(1);
+    expect(label()).toBe("Order: 6");
+    manager.destroy();
+  });
+
+  test("is not detached with an unobserved computed that reads it", async () => {
+    const manager = new PluginManager({});
+    const price = signal(1);
+    const doubled = manager.run(() => computed(() => price() * 2, { keepAlive: true }));
+    const display = computed(() => `${doubled()} EUR`);
+    expect(display()).toBe("2 EUR");
+    price.set(2);
+    await waitScheduler();
+    expect(atomOf(doubled).observers.size).toBe(0);
+    expect(atomOf(price).observers.size).toBe(1);
+    expect(doubled()).toBe(4);
+    manager.destroy();
+  });
+
+  test("is released by its scope, then detached like a regular computed", async () => {
+    const manager = new PluginManager({});
+    const price = signal(1);
+    const doubled = manager.run(() => computed(() => price() * 2, { keepAlive: true }));
+    doubled();
+    expect(atomOf(price).observers.size).toBe(1);
+    manager.destroy();
+    expect(atomOf(price).observers.size).toBe(0);
+    expect(doubled()).toBe(2);
+    expect(atomOf(price).observers.size).toBe(1);
+    price.set(2);
+    await waitScheduler();
+    expect(atomOf(price).observers.size).toBe(0);
+  });
+
+  test("is ignored outside of a scope", async () => {
+    const price = signal(1);
+    const doubled = computed(() => price() * 2, { keepAlive: true });
+    doubled();
+    expect(atomOf(price).observers.size).toBe(1);
+    price.set(2);
+    await waitScheduler();
+    expect(atomOf(price).observers.size).toBe(0);
   });
 });
 

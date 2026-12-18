@@ -87,6 +87,28 @@ never receives the initial `undefined`.
 fetch resolving to an equal value does not notify. Note that there, the
 previous value _can_ be `undefined` when no `initial` is given.
 
+## Keeping an Unobserved Computed Value Alive
+
+When nothing observes a computed value (no effect, component or other computed
+value), the next write to one of its sources detaches it and drops its cache.
+This way, a long-lived signal does not retain a discarded computed value. The
+cost: a computed value only read on demand (in an event handler for example)
+recomputes after each write, even when its result did not change.
+
+With `keepAlive`, it keeps its cache, and the cache of the computed values it
+reads, until the [scope](scope.md) it was created in is destroyed. Outside of
+a scope, the option is ignored.
+
+```js
+const total = computed(() => expensiveSum(lines()));
+const label = computed(() => `${title()}: ${total()}`, { keepAlive: true });
+
+label();
+title.set("Order");
+// later, in an event handler:
+label(); // recomputes label only: without keepAlive, total recomputes too
+```
+
 ## Manual Invalidation
 
 A computed value only tracks reactive reads. If its getter also depends on

@@ -298,28 +298,35 @@ export function disposeComputation(computation: ComputationAtom) {
 }
 
 function markDownstream(computation: ComputationAtom) {
-  const stack: ComputationAtom[] = [computation];
-  let current: ComputationAtom | undefined;
-  while ((current = stack.pop())) {
-    for (const observer of current.observers) {
-      const flags = observer.flags;
-      // Collect dead branches before the staleness short-circuit below: an
-      // already-stale unobserved derived still needs to be unsubscribed.
-      if (flags & ComputationFlags.DERIVED && observer.observers.size === 0) {
-        pendingDisposals.add(observer);
-      }
-      if (flags & ComputationFlags.STATE_MASK) {
-        continue;
-      }
-      // the state bits are 0 (EXECUTED) here
-      observer.flags = flags | ComputationFlags.PENDING;
-      if (flags & ComputationFlags.DERIVED) {
-        stack.push(observer);
-      } else if (flags & ComputationFlags.IMMEDIATE) {
-        immediateObservers.push(observer);
-      } else {
-        observers.push(observer);
-      }
+  // Depth-first in subscription order, like invalidateAtom walks an atom's
+  // observers: effects are queued in the order they subscribed, whether or not
+  // a derived computation sits between them and the written atom. A stack of
+  // iterators keeps the walk iterative for long derived chains.
+  const stack: Iterator<ComputationAtom>[] = [computation.observers.values()];
+  while (stack.length) {
+    const next = stack[stack.length - 1].next();
+    if (next.done) {
+      stack.pop();
+      continue;
+    }
+    const observer = next.value;
+    const flags = observer.flags;
+    // Collect dead branches before the staleness short-circuit below: an
+    // already-stale unobserved derived still needs to be unsubscribed.
+    if (flags & ComputationFlags.DERIVED && observer.observers.size === 0) {
+      pendingDisposals.add(observer);
+    }
+    if (flags & ComputationFlags.STATE_MASK) {
+      continue;
+    }
+    // the state bits are 0 (EXECUTED) here
+    observer.flags = flags | ComputationFlags.PENDING;
+    if (flags & ComputationFlags.DERIVED) {
+      stack.push(observer.observers.values());
+    } else if (flags & ComputationFlags.IMMEDIATE) {
+      immediateObservers.push(observer);
+    } else {
+      observers.push(observer);
     }
   }
 }
